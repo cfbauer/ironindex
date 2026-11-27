@@ -18,7 +18,7 @@ are already filled from last time), then Save. Data comes first and decoration s
   - Every text colour must clear 4.5:1 contrast in **both** themes.
 - **Colour roles** (keep these): Volt for actions, Ultraviolet for data emphasis and personal records, Ember for delete and error only, and near-black surfaces in dark.
 - **Category colours.** The 11 workout categories each have a fixed colour (table below), shown as a dot or strip next
-  to exercises. Several are dark, for example Abs #2C3E50 and Back #2980B9, and will disappear on near-black. Propose
+  to exercises. Several are dark, for example Chest #C0392B and Back #2980B9, and will disappear on near-black. Propose
   how category colour reads in dark mode. Options include a lighter tint, a ring, or a dot on a raised chip. Any non-text mark needs at least 3:1 contrast against its background.
 
 | Category | Colour | Category | Colour |
@@ -26,7 +26,7 @@ are already filled from last time), then Save. Data comes first and decoration s
 | Shoulders | #8E44AD | Hamstrings | #16A085 |
 | Triceps | #27AE60 | Glutes | #E67E22 |
 | Biceps | #F39C12 | Calves | #8D6E63 |
-| Chest | #C0392B | Abs | #2C3E50 |
+| Chest | #C0392B | Abs | #F1C40F |
 | Back | #2980B9 | Cardio | #607D8B |
 | Quads | #54B2B6 | | |
 

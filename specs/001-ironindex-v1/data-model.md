@@ -82,8 +82,9 @@ including those for features that ship after the first release.
 - **Index**: `(owner_type_id, owner_id)`.
 
 ### WorkoutComment
-`date TEXT NOT NULL`, `comment TEXT NOT NULL`. When several rows exist for a date, the newest one is shown. Delete
-Workout History removes it under the FR-052 rule.
+`date TEXT NOT NULL UNIQUE`, `comment TEXT NOT NULL`. There is exactly one row per date. Saving a comment inserts or
+updates the row for that date. Copying or moving a workout comment replaces any existing comment on the target date.
+Delete Workout History removes the row under the FR-052 rule.
 
 ### WorkoutTime
 `workout_date TEXT NOT NULL`, `start_date_time TEXT NULL`, `end_date_time TEXT NULL` (timestamps). Delete Workout

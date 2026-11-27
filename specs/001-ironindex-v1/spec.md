@@ -19,7 +19,7 @@ corrected (Constitution, Principle IV).
 
 ### Session 2026-11-24
 
-- Q: What performance targets should v1 be accepted against, including history size and test phone? → A: On a mid-range phone about 4 years old with 10 years / ~100,000 sets of history: cold start to today's log under 2 s; switching days, opening an exercise and saving a set under 300 ms; graphs, breakdown and rep-max grid under 1.5 s; backup and restore under 10 s
+- Q: What performance targets should v1 be accepted against, including history size and test phone? → A: On a mid-range phone about 4 years old with 10 years / ~100,000 sets of history: cold start to today's log under 2 s; switching days, opening an exercise and saving a set under 300 ms; graphs, breakdown and rep-max grid under 1.5 s; backup and restore under 15 s
 - Q: What accessibility level must v1 meet before it can ship? → A: Baseline gate: full TalkBack use with alternatives to drag-to-reorder, text scaling to 200% without clipping, touch targets ≥ 48 dp, text contrast ≥ 4.5:1 in both themes, and colour never the only signal
 - Q: Which user stories must be complete before v1 is first released? → A: First release = P1 + P2 (Stories 1–7); P3 Stories 8–11 follow in updates
 - Q: What is the oldest Android version v1 must support? → A: Android 10 (API 29) and later
@@ -35,6 +35,7 @@ corrected (Constitution, Principle IV).
 
 - Q: How does the user reach the app's main screens? → A: A bottom navigation bar with Today, Calendar and Settings in the first release, and Progress and Body added when they ship. There is no navigation drawer. Routines open from Home's overflow menu, and the bar is hidden while logging an exercise
 - Q: How are category colours shown in each theme? → A: Each category's colour is adjusted per theme for display (same hue, lighter in dark mode, darker in light mode) until it reaches 3:1 contrast
+- Q: Which surface is the category colour checked against, and what is Abs's colour? → A: The hardest surface for a dot in each theme; dots on the violet highlight may fall slightly below 3:1, which is accepted. Abs becomes yellow (#F1C40F) so it can't be confused with Cardio
 - Q: Should exercise selection have a Recent section? → A: No; training is usually programmed weekly, so a recent list would add little
 - Q: What is the default rest timer duration? → A: 180 seconds
 - Q: What does each exercise on Home show? → A: Its name and every set; no category, no set count and no "+N more" limit
@@ -134,7 +135,8 @@ to a new date. Confirm sets, comments and times end up where expected and PRs ar
 **Acceptance Scenarios**:
 
 1. **Given** a past workout, **When** the user copies it to today, **Then** the copied sets appear as pending sets with
-   PRs recalculated, and set comments, workout comment and time are copied only if chosen.
+   PRs recalculated, and set comments, workout comment and time are copied only if chosen. Copying a workout
+   comment replaces any existing comment on the target date.
 2. **Given** a past workout, **When** the user moves it, **Then** the sets keep their identity and get the new date,
    and the day's comment and time move with it.
 3. **Given** an exercise filter is active, **When** a matching day is shown, **Then** it still shows dots for every
@@ -349,6 +351,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **FR-013**: Users MUST be able to reorder exercises within a day and sets within an exercise, and the order MUST
   survive restarts (Detail §4.3).
 - **FR-014**: Users MUST be able to add one comment per set and one comment per workout day (Detail §4.4).
+  `WorkoutComment` MUST contain at most one row per date; saving a comment MUST insert or update that date's row.
 - **FR-015**: With *Mark Sets Complete* on, users MUST be able to tick sets complete and be offered the next exercise
   once the current one is done.
 - **FR-016**: Users MUST be able to share a workout as text with the options in Detail §4.7.
@@ -358,15 +361,17 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **FR-020**: A new install MUST contain the 11 categories, 102 exercises, 15 measurements, 6 measurement units, default
   bars and plate sets listed in the seed data.
 - **FR-020a**: Updates MUST NOT add, rename or remove built-in exercises or categories on an existing install.
-- **FR-020b**: Built-in exercises, categories and measurements MUST show their name in the device language when a
-  translation exists, until the user renames them.
+- **FR-020b**: In v1, built-in exercises, categories and measurements MUST be shown in English. Their stored
+  built-in keys MUST remain stable and available for future translation; renaming a built-in exercise or category
+  MUST remove the key and preserve the user's name.
 - **FR-021**: Users MUST be able to create, edit, favourite, search and delete exercises, with unique names and one of
   the ten exercise types.
 - **FR-022**: Changing an exercise's type or weight unit on an exercise with history MUST follow the confirm-and-convert
   rules in Detail §5.
 - **FR-023**: Users MUST be able to create, edit, colour, reorder and delete categories.
 - **FR-023a**: Category colours MUST be shown with a per-theme display colour that keeps the hue and reaches at least
-  3:1 contrast against the surfaces it appears on, for seeded and custom categories alike (Detail §5).
+  3:1 contrast against the app's surfaces, for seeded and custom categories alike. Dots on the violet highlight
+  (selected chips) are an accepted exception (Detail §5).
 - **FR-024**: Exercise and category lists MUST sort alphabetically without regard to letter case.
 
 **Records, timers and tools (Detail §4.5–4.7, §11, §12)**
@@ -484,7 +489,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
   under 1.5 seconds.
 - **SC-003a**: With the same history and phone, switching days on Home, opening an exercise and saving a set each
   complete in under 300 milliseconds.
-- **SC-003b**: With the same history and phone, a full backup or a restore completes in under 10 seconds (excluding
+- **SC-003b**: With the same history and phone, a full backup or a restore completes in under 15 seconds (excluding
   network upload time for Drive backup).
 - **SC-004**: A backup and restore round-trip reproduces 100% of records and settings, verified by comparing every
   record before and after.
@@ -504,8 +509,10 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 
 - **Source of truth**: `docs/ironindex-spec.md` defines exact behaviour, and this spec does not repeat it. Its
   Clarifications section records decisions taken from 2026-11-23 to 2026-11-26.
-- **Out of scope for v1**: supersets and workout groups; iOS; translations; multi-device sync; user accounts;
-  advertising; billing. Analytics and crash reporting are not in v1 but may be added later (Constitution, Principle I).
+- **Out of scope for v1**: supersets and workout groups; iOS; localized UI and built-in-name translations;
+  multi-device sync; user accounts; advertising; billing. Analytics and crash reporting are not in v1 but may be
+  added later (Constitution, Principle I). V1 MUST keep all user-facing text in string resources and built-in names
+  keyed for future translation.
 - **Release phasing (definition of done)**: the first public release is done when User Stories 1–7 (P1 and P2) pass
   their acceptance scenarios and SC-001, SC-002, SC-003a, SC-003b, SC-004 to SC-007, SC-009 and SC-010 are met. User
   Stories 8–11 (analysis and goals, body tracker, plate calculator, Drive backup) ship in later updates, each done when

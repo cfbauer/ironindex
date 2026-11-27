@@ -100,7 +100,9 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
 - **Alternatives considered**:
   - **Vico or MPAndroidChart:** less control over the specified rendering, and an extra dependency.
 - **Validation**: the Accessibility Test Framework checks run in Compose instrumented tests on every screen (SC-010).
-  Font-scale 200% screenshot tests cover the main screens.
+  Font-scale 200% screenshot tests cover the main screens. Category dots on the violet selected-chip container are an
+  accepted contrast exception (about 2.7:1, Detail §5): if an image-contrast check flags them, suppress that check for
+  the dot only, with a comment pointing to the spec.
 
 ## R8. Rest timer and workout timer
 

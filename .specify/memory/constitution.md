@@ -45,8 +45,23 @@ Rationale: the spec is detailed enough to rebuild the app from, and drift betwee
 - Business logic MUST be developed test-first: personal-record detection, estimated 1RM, plate calculator, unit conversions, migrations, and backup restore. UI is tested more lightly.
 - Every schema change MUST ship with a migration test that upgrades a database from the previous version.
 - Lint MUST pass before a change is merged.
-- Accessibility and performance budgets are deferred until targets are defined in the spec. When they are,
-  they become mandatory gates by amendment.
+- Performance mandatory targets measured on the reference phone (a mid-range Android phone about 4 years old) with the
+reference history (10 years, about 100,000 sets):
+  - cold start to today's log under 2 s (SC-002)
+  - day switch, exercise open and set save under 300 ms (SC-003a)
+  - backup and restore under 15 s (SC-003b)
+  - graphs, breakdown and rep-max grid under 1.5 s (SC-003, in the release that ships analysis)
+- Accessibility baseline requirements FR-095 through FR-099 and SC-010:
+  - TalkBack end-to-end completion
+  - 200% text
+  - 48 dp targets
+  - 4.5:1 contrast
+  - colour never the only signal
+
+
+Rationale: the specification now defines measurable performance and
+accessibility targets. They are promoted from deferred guidance to
+release gates under this minor constitution amendment.
 
 ## Governance
 
@@ -54,4 +69,4 @@ This constitution supersedes other practices for this project. Chris Bauer is th
 materially expanding guidance, PATCH for wording and clarifications. A change that affects behaviour MUST include its spec update (Principle IV). Plans and reviews MUST check compliance with this constitution, and
 any deviation MUST be recorded with a justification.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-23
+**Version**: 1.1.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27

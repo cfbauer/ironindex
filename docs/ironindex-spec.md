@@ -25,7 +25,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 
 - Q: Which built-in exercises need different types? → A: Remove Dragon Flag; Hanging Knee Raise and Hanging Leg Raise become Reps; Plank and Side Plank become Time (95 seeded exercises at that point; see the seed changes below)
 - Q: May migrations add new built-in exercises to existing users? → A: No; the built-in list is fixed when a database is created
-- Q: How do seeded names work with later translation? → A: Seeded exercises and categories carry a `builtin_key`; the translated name is shown until the user renames the row
+- Q: How do seeded names work with later translation? → A: Seeded exercises and categories carry a stable `builtin_key`; v1 shows the stored English name, and later translations may resolve the key until the user renames the row
 - Q: Should the welcome dialog's unit system set the measurement units? → A: Yes; Metric gives kg and cm, Imperial gives lbs and in, and the Body Tracker setup dialog is removed
 - Q: Which seed exercises and categories change? → A: Add walking lunges, standing lunges, rear leg elevated split squats, hack squats, kettlebell swings and sled drag (weight and distance); replace Legs with Quads, Hamstrings, Glutes and Calves (102 exercises, 11 categories)
 - Q: How should built-in exercises be named? → A: Equipment + movement, no hyphens (bodyweight moves use the movement alone)
@@ -46,6 +46,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How does the user reach the app's main screens? → A: A bottom navigation bar on the top-level screens: Today, Calendar and Settings in release 1, with Progress and Body inserted before Settings when they ship (five in all). There is no navigation drawer, because Material 3 Expressive deprecated it. Routines, used less often, open from Home's overflow menu. The bar is hidden on the training screen, which has the workout bar instead
 - Q: How does the user move between the day's exercises on the training screen? → A: A slim workout bar pinned to the bottom shows `Workout · n of m` (no date). Tapping it, or dragging its handle, opens a modal bottom sheet with the date in its header, the day's exercises, *Add exercise* and *Go to day view*. It replaces the left drawer, and reordering stays on Home
 - Q: How are category colours shown in each theme? → A: The stored colour is adjusted per theme for display: same hue, mixed toward white (dark) or black (light) until it reaches 3:1 contrast; colours that already pass are unchanged. This applies to seeded and custom categories
+- Q: Which surface is the category colour checked against, and what is Abs's colour? → A: `surfaceContainerHighest` in both themes, the hardest surface for a dot. On the violet container (selected chips) a dot may fall to about 2.7:1; that is accepted, because the category name is always beside it. Abs changes from #2C3E50 to #F1C40F, because after adjustment #2C3E50 was indistinguishable from Cardio in dark mode
 - Q: Should exercise selection have a Recent section? → A: No. Training is usually programmed weekly, so a recent list would hold most of the week's exercises and add little
 - Q: What is the default rest timer duration? → A: 180 seconds (`rest_timer_seconds`)
 - Q: What does each exercise on Home show? → A: Its name and every set, nothing else: no category, no set count and no "+N more" limit. The set-limit and category-visibility settings are removed
@@ -148,10 +149,11 @@ and distance, 2 reps, 2 time, in fixed order with ids 1 to 102), 15 measurements
 unit plus EZ curl bar and trap bar presets for their exercises, and a plate set per unit. The full lists are in [`seed-data.md`](seed-data.md). Seeding runs only for a new database; migrations never add,
 rename or remove built-in rows.
 
-**Built-in names.** Seeded exercises and categories carry a `builtin_key` (null for user-created rows). While it is set,
-the displayed name is the translation for that key in the device language, falling back to the stored English `name`;
-renaming the row clears the key. Built-in measurements (`custom` 0) are always shown by their translated name, since
-they cannot be renamed. Search, sorting, uniqueness checks, sharing and CSV export use the displayed name.
+**Built-in names.** V1 is English-only. Seeded exercises and categories carry a stable `builtin_key` (null for
+user-created rows) and show the stored English `name`; renaming the row clears the key. Built-in measurements
+(`custom` 0) carry stable keys for future translation and cannot be renamed. The infrastructure must allow later
+key-based name resolution, with the stored English `name` as the fallback. Search, sorting, uniqueness checks,
+sharing and CSV export use the displayed English name.
 
 ### 3.5 Schema version
 
@@ -247,9 +249,10 @@ date. Ids are never reused.
 ### 4.4 Comments
 
 Set comment: one per set, a `Comment` row (owner_type 1), non-empty text, timestamp `yyyy-MM-dd HH:mm:ss`. Workout
-comment: one `WorkoutComment` row per date; when several exist for a date the newest is shown. The comment dialog opens
-read-only for an existing comment (Edit, Done) and in edit mode for a new one (Cancel, Delete for an existing comment,
-Save); empty text is refused and Delete confirms. Deleting a set deletes its comment.
+comment: exactly one `WorkoutComment` row per date. Saving a comment on a date with no row inserts it; saving over an
+existing comment updates that row. Multiple rows for the same date are not retained. The comment dialog opens read-only
+for an existing comment (Edit, Done) and in edit mode for a new one (Cancel, Delete for an existing comment, Save);
+empty text is refused and Delete confirms. Deleting a set deletes its comment.
 
 ### 4.5 Rest timer
 
@@ -345,8 +348,10 @@ Plate calculator: section 11.
   used by another category is only a hint, not an error; a new category defaults to the first unused palette colour.
   **Display colour:** the stored colour is never shown as is. Each theme derives a display colour from it: keep the
   hue and mix toward white (dark theme) or black (light theme) in small steps until the colour reaches 3:1 contrast
-  against the most contrasting surface it can sit on (`surfaceContainerHighest` in dark, the background in light). A
-  colour that already passes is unchanged. The rule applies to every category, seeded or custom, and to the
+  against `surfaceContainerHighest` in both themes (the surface a dot is hardest to see on: the lightest dark surface,
+  the darkest light surface). A colour that already passes is unchanged. On the violet secondary
+  container (selected chips) a dot may fall to about 2.7:1. That is an accepted exception, because the category name
+  is always beside it. The rule applies to every category, seeded or custom, and to the
   20-colour picker's swatches. The category name is always shown next to its colour, or the mark has a
   screen-reader label.
   New `sort_order` = MAX + 1 (the first user category gets 1). List sort mode is the `category_sort_order` preference:
@@ -395,12 +400,12 @@ Plate calculator: section 11.
   calendar in the matching mode.
 - **Copy workout:** choose sets from the source date; new rows are appended to the target date (pending flags, PR
   cleared then recomputed). Confirmation: "Are you sure you want to copy the selected sets to <date>?" with remembered
-  options: set comments (false), workout comment (false), workout time (false). Copying the
-  workout comment inserts a new comment row for the target date, which becomes the one shown.
+  options: set comments (false), workout comment (false), workout time (false). Copying the workout comment inserts
+  it as the target date's sole comment, replacing any comment already on the target date.
 - **Move workout:** choose sets; rows keep their ids and get the new date; PRs recomputed. The confirmation shows a
   workout-comment checkbox and a workout-time checkbox only when the source day has one; both start ticked and are not
   remembered. The comment and the time move with the day even when only some sets
-  were selected.
+  were selected. Moving a workout comment replaces any existing comment on the target date.
 - **Set selection dialogs:** copy, move, replace-exercise, routine-apply and share dialogs open with every set ticked;
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
   select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a

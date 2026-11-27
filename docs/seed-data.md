@@ -229,7 +229,7 @@ All of these are created with the tables when a **new database** is made, like t
 | 7 | Hamstrings | #16A085 |
 | 8 | Glutes | #E67E22 |
 | 9 | Calves | #8D6E63 |
-| 10 | Abs | #2C3E50 |
+| 10 | Abs | #F1C40F |
 | 11 | Cardio | #607D8B |
 
 All with `sort_order` 0 (so alphabetical or id order until the user reorders). Colours are stored as signed ARGB ints with

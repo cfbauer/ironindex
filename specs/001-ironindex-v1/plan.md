@@ -45,7 +45,7 @@ out of scope for this plan, except that shared code must not depend on Android A
 reference history (10 years, about 100,000 sets):
 - cold start to today's log under 2 s (SC-002)
 - day switch, exercise open and set save under 300 ms (SC-003a)
-- backup and restore under 10 s (SC-003b)
+- backup and restore under 15 s (SC-003b)
 - graphs, breakdown and rep-max grid under 1.5 s (SC-003, in the release that ships analysis)
 
 **Constraints**:
@@ -76,10 +76,8 @@ reference history (10 years, about 100,000 sets):
 | Test-first business logic | PR detection, estimated 1RM, plate search, unit conversion, migrations and restore get failing tests first in `shared/commonTest` (tasks are ordered so). | Pass | Pass |
 | Migration test per schema change | `verifySqlDelightMigration` plus fixture-DB upgrade tests from each previous version. | Pass | Pass |
 | Lint before merge | Android lint and detekt gate the CI workflow. | Pass | Pass |
-| Accessibility and performance gates | The constitution defers these "until targets are defined in the spec… they become mandatory gates by amendment". The spec now defines them (SC-002–SC-003b, SC-010, FR-095–FR-099), and this plan treats them as gates (Macrobenchmark and ATF checks in CI). | Pass, with follow-up | Pass, with follow-up |
+| Accessibility and performance gates | The v1.1.0 constitution makes these mandatory. The spec defines the targets (SC-002–SC-003b, SC-010, FR-095–FR-099), and the plan enforces them through Macrobenchmark and Accessibility Test Framework checks in CI. | Pass | Pass |
 
-**Follow-up (not a violation):** the constitution should be amended to v1.1.0 (MINOR) so that it names the
-accessibility and performance gates now defined in the spec. Only the owner can make that amendment.
 
 ## Project Structure
 

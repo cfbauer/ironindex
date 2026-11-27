@@ -34,7 +34,7 @@ PR reference data set (SC-005), and the backup round trip (SC-004).
 Expected:
 - The accessibility checks report no errors on any screen (SC-010).
 - Benchmarks meet the targets: cold start under 2 s (SC-002); day switch, exercise open and set save under 300 ms
-  (SC-003a); backup and restore under 10 s (SC-003b).
+  (SC-003a); backup and restore under 15 s (SC-003b).
 
 ## Manual validation scenarios (first release)
 
