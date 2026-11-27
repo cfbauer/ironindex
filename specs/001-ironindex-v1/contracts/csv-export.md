@@ -1,0 +1,36 @@
+# Contract: CSV export
+
+The exact formats are in Detail §13.4. This contract states the rules the formatter tests check (FR-084, SC-009).
+
+## Common rules
+
+| Rule | Value |
+|---|---|
+| Encoding | UTF-8, no BOM |
+| Delimiter / rows | `,` / LF, no trailing newline |
+| Header | First row, unquoted |
+| Text cells | Always quoted with `"`, internal quotes doubled, newlines replaced with a space, and an empty value written as `""`. This covers names and comments |
+| Numbers | Rounded to 2 decimals, `.` as the decimal separator whatever the locale, unquoted. Unused numeric fields are empty |
+| Dates / times | `yyyy-MM-dd` / `H:MM:SS` (durations) or `HH:mm:ss` (measurement times) |
+| Names | The displayed name: translated built-in name, or the user's own |
+| File names | `IronIndex_Export[_ts].csv`, `IronIndex_BodyTracker_Export[_ts].csv`, with `_ts` when `export_include_timestamp` is on |
+
+## Workout data
+
+`Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time[,Comment]`
+- One row per set, ordered by date, then id.
+- Weight is in the exercise's display unit (`kg` or `lbs`).
+- Distance is in its stored unit (`m`, `km`, `ft`, `mi`).
+- The Comment column appears only when `export_include_comments` is on.
+
+## Body tracker data
+
+`Date,Time,Measurement,Value,Unit[,Comment]`
+- Only enabled measurements are included.
+- Rows are ordered by date, then measurement order, then time.
+
+## Test cases
+
+- A name containing `,`, `"` and a line break round-trips through a standard CSV parser into the right column.
+- A comma-decimal locale (for example `de-DE`) still exports `62.5`, not `62,5`.
+- Empty optional fields keep the column count constant on every row.

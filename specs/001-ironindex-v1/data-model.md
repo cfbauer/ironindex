@@ -1,0 +1,193 @@
+# Data Model: IronIndex v1
+
+The storage design for [plan.md](plan.md). Column names, encodings and enumerations come from Detail §3; this document
+adds SQL types, keys, cascades, indexes, validation and state. **Schema version 1 contains every table below**,
+including those for features that ship after the first release.
+
+## Conventions
+
+- **Primary keys.** Every table has `_id INTEGER PRIMARY KEY AUTOINCREMENT`, so ids are never reused (Detail §4.3).
+- **Value encodings.**
+  - Weights are stored in kilograms as `REAL`.
+  - Distances use the unit in the row's `unit` column.
+  - Durations are whole seconds as `INTEGER`.
+  - Dates are `TEXT` in `yyyy-MM-dd`, times in `HH:mm:ss`, and timestamps in `yyyy-MM-dd HH:mm:ss`.
+  - Booleans are `INTEGER` 0/1, and colours are signed ARGB `INTEGER`.
+- **Foreign keys.** `PRAGMA foreign_keys = ON` is set on every connection. **FK ↓** means
+  `REFERENCES … ON DELETE CASCADE`, **FK ⊘** means `ON DELETE SET NULL`, and **FK ✕** means `ON DELETE RESTRICT`.
+- **App-level cascade.** Some references can't be foreign keys. The repository deletes or rewrites them in the same
+  transaction, and `OrphanAudit` checks them in tests (research R3).
+- **Built-in names.** `builtin_key TEXT NULL` is set only on seeded rows. Renaming a row clears it (Detail §3.4).
+- **Schema version.** `PRAGMA user_version` holds it; version 1 is the first release (Detail §3.5).
+
+## Entities
+
+### Category
+| Column | Type | Rules |
+|---|---|---|
+| name | TEXT NOT NULL | Trimmed, non-empty, unique by displayed name (exact match) |
+| builtin_key | TEXT NULL | Seeded rows only |
+| colour | INTEGER NOT NULL | One of the 20-colour palette for new categories |
+| sort_order | INTEGER NOT NULL DEFAULT 0 | New = MAX + 1. Manual reorder rewrites 0..n-1 |
+
+### exercise
+| Column | Type | Rules |
+|---|---|---|
+| name | TEXT NOT NULL | Trimmed, non-empty, unique by displayed name |
+| builtin_key | TEXT NULL | |
+| category_id | INTEGER NOT NULL | **FK ↓ Category**. Deleting a category deletes its exercises (Detail §5) |
+| exercise_type_id | INTEGER NOT NULL | 0–9 (Detail §3.3) |
+| notes | TEXT NULL | |
+| weight_increment | REAL NULL | NULL means the global default |
+| default_graph_id | INTEGER NULL | Graph type 0–13 |
+| default_rest_time | INTEGER NULL | 1–3600 s, or NULL |
+| weight_unit_id | INTEGER NOT NULL DEFAULT 0 | 0 default, 1 metric, 2 imperial |
+| is_favourite | INTEGER NOT NULL DEFAULT 0 | |
+
+### training_log (set)
+| Column | Type | Rules |
+|---|---|---|
+| exercise_id | INTEGER NOT NULL | **FK ↓ exercise** |
+| date | TEXT NOT NULL | `yyyy-MM-dd` |
+| metric_weight | REAL NOT NULL DEFAULT 0 | kg, 2 decimals |
+| reps | INTEGER NOT NULL DEFAULT 0 | |
+| unit | INTEGER NOT NULL DEFAULT 2 | Distance unit 2–5. **Never 0**: the migration rewrites 0 to 2 (metres) |
+| distance | REAL NOT NULL DEFAULT 0 | |
+| duration_seconds | INTEGER NOT NULL DEFAULT 0 | |
+| routine_section_exercise_set_id | INTEGER NULL | **FK ⊘ RoutineSectionExerciseSet**. The set keeps its values when the routine is deleted |
+| timer_auto_start | INTEGER NOT NULL DEFAULT 0 | |
+| is_personal_record | INTEGER NOT NULL DEFAULT 0 | Maintained by `domain/records` |
+| is_complete | INTEGER NOT NULL DEFAULT 0 | |
+| is_pending_update | INTEGER NOT NULL DEFAULT 0 | |
+
+- **Validation**: at least one field shown for the exercise type is > 0 (Detail §4.2).
+- **Order**: within a date, an exercise's position is the minimum `_id` of its sets, and sets are ordered by `_id`
+  (Detail §4.3).
+- **Counted set**: not all-zero, and `is_pending_update = 0` (spec FR-061).
+- **PR-eligible set**: `is_pending_update = 0`, in addition to the Detail §12 rules (spec FR-030).
+- **Save target**: with no set selected, Save updates the sole all-zero placeholder, else the first pending set
+  (lowest `_id`), else inserts (Detail §4.2, spec FR-042). Pending sets are never deleted automatically.
+- **Indexes**: `(date)`, `(exercise_id, date)`, `(exercise_id, is_personal_record)`.
+
+### Comment (set comment)
+| Column | Type | Rules |
+|---|---|---|
+| date | TEXT NOT NULL | Timestamp |
+| owner_type_id | INTEGER NOT NULL | 1 = set |
+| owner_id | INTEGER NOT NULL | `training_log._id`. Polymorphic, so no FK (app-level cascade) |
+| comment | TEXT NOT NULL | Non-empty |
+
+- At most one per set. When a set is deleted, its comment is deleted. On exercise reorder, comments are re-pointed to
+  the new ids (Detail §4.3).
+- **Index**: `(owner_type_id, owner_id)`.
+
+### WorkoutComment
+`date TEXT NOT NULL`, `comment TEXT NOT NULL`. When several rows exist for a date, the newest one is shown. Delete
+Workout History removes it under the FR-052 rule.
+
+### WorkoutTime
+`workout_date TEXT NOT NULL`, `start_date_time TEXT NULL`, `end_date_time TEXT NULL` (timestamps). Delete Workout
+History removes it under the FR-052 rule.
+
+### Routine → RoutineSection → RoutineSectionExercise → RoutineSectionExerciseSet
+| Table | Columns | Keys and rules |
+|---|---|---|
+| Routine | name TEXT NOT NULL UNIQUE-by-app, notes TEXT NULL | |
+| RoutineSection | routine_id, name TEXT NOT NULL, sort_order | **FK ↓ Routine** |
+| RoutineSectionExercise | routine_section_id, exercise_id, sort_order, populate_sets_type 0–2 | **FK ↓ RoutineSection**, **FK ↓ exercise**. Unique `(routine_section_id, exercise_id)` |
+| RoutineSectionExerciseSet | routine_section_exercise_id, metric_weight, reps, sort_order, distance, duration_seconds, unit | **FK ↓ RoutineSectionExercise** |
+
+### Goal
+`type_id` 0–14, `exercise_id` (**FK ↓ exercise**), `metric_weight`, `reps`, `unit`, `distance`, `duration_seconds`,
+`start_date TEXT NULL`, `target_date TEXT NULL`, `sort_order`.
+- **Validation**: every field shown for the goal type is > 0, and target ≥ start when both are set.
+- **Changing the exercise**: allowed only to an exercise whose type supports the goal type (Detail §9).
+- **Index**: `(exercise_id)`.
+
+### Measurement / MeasurementRecord / MeasurementUnit
+| Table | Columns | Keys and rules |
+|---|---|---|
+| MeasurementUnit | type 0–4, long_name, short_name | Seeded 1–6 (`kg`, `lbs`, `cm`, `in`, `%`, none) |
+| Measurement | name, unit_id, goal_type 0–3, goal_value REAL, custom, enabled, sort_order | **FK ✕ MeasurementUnit**: deleting a unit in use is refused |
+| MeasurementRecord | measurement_id, date, time, value REAL > 0, comment NULL | **FK ↓ Measurement**. Index `(measurement_id, date)` |
+
+Built-in measurements (`custom = 0`) can't be renamed, and their name is shown translated. A unit change with
+*Convert* rescales both the records and `goal_value` (Detail §10).
+
+### Plate / Barbell
+| Table | Columns | Keys and rules |
+|---|---|---|
+| Plate | weight 0.1–100, unit 0/1, count (even, > 0), enabled, colour, width_ratio 0.1–2, height_ratio 0.1–1 | Weight unique per unit |
+| Barbell | weight 0–1000, unit 0/1, exercise_id | `exercise_id = 0` is the default bar, a sentinel, so no FK. App-level cascade on exercise delete. One row per (exercise, unit) |
+
+Seeded bars: the default bar, plus the EZ curl bar (3 exercises) and trap bar presets ([seed-data.md](../../docs/seed-data.md)).
+
+### ExerciseGraphFavourite
+`group_id` (rows with the same group form one favourite), `exercise_id` (**FK ↓ exercise**), `graph_type_id`,
+`sort_order`, `is_default`, **`time_period INTEGER NOT NULL DEFAULT 0`** (0 = 1 month, 1 = 3 months, 2 = 6 months,
+3 = 1 year, 4 = all, 5 = custom), **`custom_start_date TEXT NULL`**, **`custom_end_date TEXT NULL`**.
+- The three period columns implement the 2026-11-24 decision that favourites remember their period. They are added to
+  Detail §3.1.
+- When a favourite's last exercise is deleted, the favourite is gone.
+
+### RepMaxGridFavourite
+`exercise_ids TEXT` and `rep_counts TEXT` (both comma-joined), `is_default`, `sort_order`. Deleting an exercise
+removes its id from every list in the same transaction, and a favourite left with no exercises is deleted
+(app-level cascade).
+
+### settings (backup file only)
+One row with one column per preference key in the Detail §14 registry. It is created only inside a backup copy, never
+in the live database ([contracts/backup-file.md](contracts/backup-file.md)).
+
+## Relationships
+
+```text
+Category 1─* exercise 1─* training_log 1─0..1 Comment(owner_type 1)
+                     ├─* RoutineSectionExercise *─1 RoutineSection *─1 Routine
+                     │        1─* RoutineSectionExerciseSet 1─* training_log (SET NULL)
+                     ├─* Goal
+                     ├─* ExerciseGraphFavourite
+                     ├─* Barbell (by value, 0 = default)
+                     └─* RepMaxGridFavourite (by comma list)
+Measurement *─1 MeasurementUnit;  Measurement 1─* MeasurementRecord
+WorkoutComment, WorkoutTime: keyed by date only
+```
+
+## State transitions
+
+### Set
+```text
+            routine apply / copy                save/update (values entered)
+ (none) ──────────────────────────▶ PENDING ──────────────────────────────▶ LOGGED
+   │       is_pending_update=1,                is_pending_update=0              │
+   │       timer_auto_start=1                                                    │ tick complete
+   │                                                                             ▼  (mark_sets_complete on)
+   └── manual add ───────────────────────────────────────────────▶ LOGGED ──▶ COMPLETE (is_complete=1)
+```
+- An all-zero row is a **placeholder**. The next save on that day updates it instead of inserting a new row.
+- The PR flag is recomputed when a set is saved, updated, deleted, moved or restored (Detail §12). A PENDING set is
+  never a PR and is ignored by the recompute; it is evaluated on the PENDING → LOGGED transition.
+- PENDING has no expiry: a pending set on a past date stays PENDING until it is logged or deleted.
+
+### Workout timer
+`IDLE → RUNNING` (manual start or auto-start rule) → `STOPPED` (manual or auto-stop), which saves a `WorkoutTime` row.
+*Cancel Timer* goes back to `IDLE` without saving.
+
+### Rest timer
+`IDLE → RUNNING (1..3600 s) → FINISHED` (alert) or `→ CANCELLED` (no sound). A start while running is ignored, and
+pause is stop followed by restart from the displayed seconds.
+
+### Restore
+```text
+SELECTED → VALIDATING → (newer version) REFUSED
+                      → (older version) MIGRATING_COPY → (fail) FAILED, live DB untouched
+                      → READY → SWAPPING → PREFS_RESTORED → PRS_RECOMPUTED → RESTARTED
+```
+
+## Migration policy
+
+- Version 1 is created from the `.sq` files, and seeding runs only here (Detail §3.4). Migrations never add, rename or
+  remove built-in rows.
+- Each later version ships a `.sqm` migration and a fixture database of the previous version in
+  `shared/src/jvmTest/resources/fixtures/`.
+- The upgrade test (fixture → current) is mandatory (Constitution, Testing & Quality Gates).

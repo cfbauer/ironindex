@@ -1,0 +1,725 @@
+# IronIndex — product specification
+
+Written for: the people designing and building IronIndex, an offline-first workout and body-tracking log.
+
+This is the baseline behaviour IronIndex starts from. Everything here is a requirement. Seed data is listed in [`seed-data.md`](seed-data.md).
+
+---
+
+## Clarifications
+
+### Session 2026-11-23
+
+- Q: Which platform or platforms must the first release run on? → A: Android first, iOS later (v1 ships on Android only; design so iOS is not blocked)
+- Q: Should local SQLite remain the storage engine? → A: Yes, stay on local SQLite (sync-capable and object/document stores considered and rejected)
+- Q: How should the database schema be versioned and how should restore treat older or newer backups? → A: Integer schema version stored in the database and backup file; older files are migrated up on restore; newer files are refused with a clear message
+- Q: How should the open design decisions in section 16 be resolved? → A: Adopt the proposed fix for every item and rewrite section 16 into normal requirements; items that are real product choices are asked individually first (done: section 16 removed, each item folded into the section it affects)
+- Q: Should Delete Workout History also delete the day's comment and time? → A: Yes when the delete covers all exercises or no sets remain on that day; otherwise only the chosen exercises' sets
+- Q: Should Total Sets count all-zero placeholder and pending sets? → A: No; exclude all-zero placeholder rows and rows with `is_pending_update = 1`
+- Q: Should v1 be translated into other languages? → A: English only in v1, but all text lives in string resources, dates and numbers use locale formatting, and `unit_system` is a language-independent value
+- Q: Should the spec rule out analytics and crash reporting? → A: No; removed the statements that excluded them from section 1 (advertising, billing and paid tier remain excluded). Telemetry may be added later.
+
+- Q: Should supersets (workout groups) be part of the product? → A: No; the feature is not implemented, so the spec no longer mentions groups, supersets, circuits, auto-jump or group rest-timer behaviour
+
+### Session 2026-11-24
+
+- Q: Which built-in exercises need different types? → A: Remove Dragon Flag; Hanging Knee Raise and Hanging Leg Raise become Reps; Plank and Side Plank become Time (95 seeded exercises at that point; see the seed changes below)
+- Q: May migrations add new built-in exercises to existing users? → A: No; the built-in list is fixed when a database is created
+- Q: How do seeded names work with later translation? → A: Seeded exercises and categories carry a `builtin_key`; the translated name is shown until the user renames the row
+- Q: Should the welcome dialog's unit system set the measurement units? → A: Yes; Metric gives kg and cm, Imperial gives lbs and in, and the Body Tracker setup dialog is removed
+- Q: Which seed exercises and categories change? → A: Add walking lunges, standing lunges, rear leg elevated split squats, hack squats, kettlebell swings and sled drag (weight and distance); replace Legs with Quads, Hamstrings, Glutes and Calves (102 exercises, 11 categories)
+- Q: How should built-in exercises be named? → A: Equipment + movement, no hyphens (bodyweight moves use the movement alone)
+- Q: Which weight abbreviation is used? → A: `kg` (not `kgs`); `lbs` unchanged
+- Q: Which plate and bar defaults change? → A: Enable the 25 kg plate; add EZ curl bar and trap bar presets
+- Q: Should Cardio's seed colour come from the category palette? → A: Yes; Cardio is #607D8B, so every seeded category colour is a palette colour
+- Q: Which further seed changes? → A: Remove Machine Shrug; move Barbell Sumo Deadlift to Back; add Cable Glute Kickback to Glutes (still 102 exercises)
+
+### Session 2026-11-25
+
+- Q: Should Home show the workout comment and workout time? → A: No; Home shows only the day's exercises and sets (plus optional measurements). Comment and time stay reachable from the overflow menu and in the calendar
+- Q: When the exercise has pending sets on the day and no set is selected, what does Save do? → A: It fills the first pending set (lowest id) with the entered values, as an Update would, instead of inserting a new row. The fields are prefilled from that first pending set
+- Q: Can a pending set be a personal record? → A: No; pending sets are excluded from PR detection and recompute until they are logged
+- Q: What happens to pending sets left on a past date? → A: Nothing; they stay until the user logs or deletes them, are never removed automatically, and are never counted
+
+### Session 2026-11-26
+
+- Q: How does the user reach the app's main screens? → A: A bottom navigation bar on the top-level screens: Today, Calendar and Settings in release 1, with Progress and Body inserted before Settings when they ship (five in all). There is no navigation drawer, because Material 3 Expressive deprecated it. Routines, used less often, open from Home's overflow menu. The bar is hidden on the training screen, which has the workout bar instead
+- Q: How does the user move between the day's exercises on the training screen? → A: A slim workout bar pinned to the bottom shows `Workout · n of m` (no date). Tapping it, or dragging its handle, opens a modal bottom sheet with the date in its header, the day's exercises, *Add exercise* and *Go to day view*. It replaces the left drawer, and reordering stays on Home
+
+---
+
+## 1. Product summary
+
+An offline-first workout and body-tracking log. Single user, no account, no server of its own. Main capabilities: log
+sets per exercise per day; personal records and estimated 1RM; a calendar and history with copy and move; graphs, a
+category/exercise breakdown and a rep-max grid; goals; a body measurement tracker; a plate calculator; rest and workout
+timers; Google Drive automatic backup; local backup and restore; CSV export. Network use in v1 is Google Drive backup
+and Google sign-in. No advertising or billing SDKs, and no paid tier: every feature is
+available to every user.
+
+## 2. Platform and architecture
+
+- **Target platform:** v1 ships on Android only, supporting Android 10 (API 29) and later. iOS is a later release, so platform-specific parts (foreground service,
+  background scheduling, file provider, Google sign-in) sit behind interfaces, and the database, backup file format and
+  business rules stay platform-neutral (a `.ironindex` file made on one platform must restore on the other).
+- Local SQLite database. Settings live in a separate key-value preference store, not in the database; a `settings` table
+  exists only inside backup files as a snapshot of the preferences (13.1).
+- No explicit indexes, views or triggers are required. Ordering of exercises and sets within a day is **implicit** in
+  row ids (4.3).
+- Google Drive backup uses only the `drive.file` and `drive.appdata` scopes; backups go to the app-data folder (13.3).
+- The rest timer runs as a foreground service with a notification for the whole countdown; the workout timer uses a
+  plain ongoing notification (4.5, 4.6).
+- Needed device capabilities: network (Drive backup), notifications (timers, backup notices), vibration (rest timer),
+  background scheduling that survives reboots (automatic backup), foreground service for media playback (rest timer
+  sound).
+- **Accessibility:** every control works with TalkBack; every drag-to-reorder list also offers Move up / Move down;
+  text scales to 200% without clipping; touch targets are at least 48 dp; text contrast is at least 4.5:1 in both
+  themes; colour is never the only signal (good/bad changes, PRs, completed sets and category dots also carry text, an
+  icon or a screen-reader description).
+- **Language:** v1 is English only. All user-facing text lives in Android string resources, dates and numbers use locale
+  formatting, and `unit_system` is stored as a language-independent value, so translations can be added without code changes.
+- Files to export or share are written to a private `IronIndex/` folder and handed to other apps through a file
+  provider. The folder is emptied before each new export or share, so only the latest file stays.
+- Outbound links (opened in the browser or store): privacy policy, help, release notes, the app's store page, feedback
+  by email.
+
+## 3. Data model
+
+### 3.1 Tables (18)
+
+| Table | Columns (all `_id INTEGER PRIMARY KEY AUTOINCREMENT`) | Notes |
+|---|---|---|
+| `Category` | name, builtin_key, colour (ARGB int), sort_order | Seeded: 1 Shoulders, 2 Triceps, 3 Biceps, 4 Chest, 5 Back, 6 Quads, 7 Hamstrings, 8 Glutes, 9 Calves, 10 Abs, 11 Cardio |
+| `exercise` | name, builtin_key, category_id, exercise_type_id, notes, weight_increment, default_graph_id, default_rest_time, weight_unit_id, is_favourite | Name unique by app check, exact match |
+| `training_log` | exercise_id, date, metric_weight, reps, unit, distance, duration_seconds, routine_section_exercise_set_id, timer_auto_start, is_personal_record, is_complete, is_pending_update | One row per set |
+| `Comment` | date, owner_type_id, owner_id, comment | owner_type 1 = set comment |
+| `WorkoutComment` | date, comment | One per date |
+| `WorkoutTime` | workout_date, start_date_time, end_date_time | |
+| `Routine` | name, notes | |
+| `RoutineSection` | routine_id, name, sort_order | A routine "day" |
+| `RoutineSectionExercise` | routine_section_id, exercise_id, sort_order, populate_sets_type | |
+| `RoutineSectionExerciseSet` | routine_section_exercise_id, metric_weight, reps, sort_order, distance, duration_seconds, unit | Predefined sets |
+| `Goal` | type_id, exercise_id, metric_weight, reps, unit, target_date, sort_order, distance, duration_seconds, start_date | |
+| `Measurement` | name, unit_id, goal_type, goal_value, custom, enabled, sort_order | 15 seeded |
+| `MeasurementRecord` | measurement_id, date, time, value, comment | |
+| `MeasurementUnit` | type, long_name, short_name | 6 seeded |
+| `Plate` | weight, unit, count, enabled, colour, width_ratio, height_ratio | |
+| `Barbell` | weight, unit, exercise_id | exercise_id 0 = default bar |
+| `ExerciseGraphFavourite` | group_id, exercise_id, graph_type_id, sort_order, is_default, time_period, custom_start_date, custom_end_date | Period: 0 1 month, 1 3 months, 2 6 months, 3 1 year, 4 all, 5 custom |
+| `RepMaxGridFavourite` | exercise_ids, rep_counts (comma-joined ids), is_default, sort_order | |
+
+### 3.2 Encodings
+
+- **Weight** `metric_weight`: always **kilograms** (stored as a real number). Pounds are display only:
+  lbs = kg × 2.20462, kg = lbs ÷ 2.20462. Each exercise chooses its display unit via `weight_unit_id`
+  (0 default = the app-wide unit, 1 metric, 2 imperial). Rounding is 2 decimals.
+- **Distance** `distance`: stored in the unit named by `training_log.unit` (2 metres, 3 kilometres, 4 feet,
+  5 miles); aggregations convert to metres. Ratios to metres: 1, 1000, 0.3048, 1609.344. Unit 0 (unset) is not allowed: a distance field
+  always carries a unit (default: the last unit used for the exercise, else metres), and migration rewrites existing unit 0
+  rows to metres (2).
+- **Duration** `duration_seconds`: whole seconds.
+- **Number entry** accepts the device locale's decimal separator (`1,5` reads as 1.5 in a comma-decimal locale); storage
+  and exports always use `.`.
+- **Dates** are text: `yyyy-MM-dd`; measurement time `HH:mm:ss`; comment timestamps `yyyy-MM-dd HH:mm:ss`. Date ranges
+  compare as text, inclusive on both ends.
+- **Booleans** are 0/1 integers. Colours are signed ARGB ints.
+
+### 3.3 Enumerations
+
+| Enum | Values |
+|---|---|
+| `exercise_type_id` | 0 WEIGHT_AND_REPS, 1 DISTANCE_AND_TIME, 2 WEIGHT_AND_DISTANCE, 3 WEIGHT_AND_TIME, 4 REPS_AND_DISTANCE, 5 REPS_AND_TIME, 6 WEIGHT, 7 REPS, 8 DISTANCE, 9 TIME |
+| `weight_unit_id` | 0 Default, 1 Metric, 2 Imperial |
+| `Plate.unit`, `Barbell.unit` | 0 Kg, 1 Lbs |
+| `populate_sets_type` | 0 NONE, 1 PREDEFINED_SETS, 2 COPY_PREVIOUS_WORKOUT |
+| `Goal.type_id` | 0 MAX_WEIGHT, 1 MAX_REPS, 2 TOTAL_VOLUME, 3 TOTAL_REPS, 4 MAX_DISTANCE, 5 MAX_DURATION, 6 TOTAL_DISTANCE, 7 TOTAL_DURATION, 8 MAX_WEIGHT_AND_REPS, 9 ESTIMATED_1RM, 10 MAX_VOLUME, 11 MAX_WORKOUT_VOLUME, 12 MAX_WORKOUT_REPS, 13 MAX_WORKOUT_DISTANCE, 14 MAX_WORKOUT_DURATION |
+| `Measurement.goal_type` | 0 None, 1 Increase, 2 Decrease, 3 Specific |
+| `MeasurementUnit` | 1 none (type 0), 2 kg, 3 lbs (type 1), 4 cm, 5 in (type 2), 6 % (type 3), custom units type 4 |
+| `graph_type_id` | 0 Estimated 1RM, 1 Max weight, 2 Volume, 3 Total reps, 4 Max reps, 5 Max distance, 6 Max time, 7 Max speed, 8 Total distance, 9 Total time, 10 Weight and reps, 11 Personal records, 12 Max pace, 13 Max volume |
+
+### 3.4 Seed data (created with the tables)
+
+A new database is seeded with 11 categories, 102 default exercises (89 weight and reps, 8 distance and time, 1 weight
+and distance, 2 reps, 2 time, in fixed order with ids 1 to 102), 15 measurements, 6 measurement units, a default bar per
+unit plus EZ curl bar and trap bar presets for their exercises, and a plate set per unit. The full lists are in [`seed-data.md`](seed-data.md). Seeding runs only for a new database; migrations never add,
+rename or remove built-in rows.
+
+**Built-in names.** Seeded exercises and categories carry a `builtin_key` (null for user-created rows). While it is set,
+the displayed name is the translation for that key in the device language, falling back to the stored English `name`;
+renaming the row clears the key. Built-in measurements (`custom` 0) are always shown by their translated name, since
+they cannot be renamed. Search, sorting, uniqueness checks, sharing and CSV export use the displayed name.
+
+### 3.5 Schema version
+
+The database holds one integer schema version (SQLite `PRAGMA user_version`), starting at 1 and increased by one for
+every schema change. The backup file is a copy of the database, so it carries the same value. The app has an ordered
+chain of migrations, one per version step, applied on app upgrade and on restore of an older backup (13.2).
+
+## 4. Logging a workout
+
+### 4.1 Screens and navigation
+
+- **Home** is a day pager around one global "current date". Default: 1000 pages, today in the middle. Optional
+  "skip empty dates" mode pages only through dates that have training sets, a workout comment, a workout time or
+  (if enabled) a measurement record, plus the selected date and today. Day content is a summary list of that day's
+  exercises with sets and optional measurements. The workout comment and workout time are not shown on Home; they
+  are opened from the overflow menu (comment / time workout) and shown in the calendar's workout detail and list view.
+- Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
+  *Yesterday*, *Tomorrow* or the date (`EEEE, MMMM d`, with the year when not the current year). Tapping the title returns
+  to today.
+- **Navigation bar** (Material 3 navigation bar, at the bottom of the screen): it is shown on the top-level screens
+  (Home, Calendar, Settings, and later Analysis and Body tracker) and hidden on the training screen and other detail
+  screens. The app has no navigation drawer.
+  - Release 1 has three destinations: **Today** (Home), **Calendar** and **Settings**.
+  - When they ship, **Progress** (analysis) and **Body** (body tracker) are inserted before Settings, for five in all:
+    Today, Calendar, Progress, Body, Settings. Unreleased destinations are hidden.
+  - Every destination has an icon and a visible label.
+  - Selecting Today while Home is already showing returns Home to today's date.
+- Overflow menu: actions for the day. These are add (exercise list), *Routines* (opens the routine list to apply a
+  routine to the day) and comment/copy/share/time workout. Optional exit confirmation.
+- Empty dates show *Start New Workout* and *Copy Previous Workout*. In the day summary, exercises can be selected
+  (press-and-hold, *Select All*), deleted, replaced, and reordered by dragging or with Move up / Move down (4.3).
+  Home is the only place a day's exercises are reordered, replaced or deleted.
+- Tapping an exercise opens the **training screen** for that exercise and the current date. It has three tabs:
+  **Track**, **History**, **Graph**. Action bar: exercise notes, stats, rest timer, plate calculator, set calculator,
+  1RM calculator.
+- **Workout bar and sheet** (training screen): a slim bar, about 56 dp tall, is pinned to the bottom of the screen. It
+  shows only `Workout · n of m` (the current exercise's position among the day's exercises) with a drag handle. It
+  does not show the date. Tapping the bar (the primary way) or dragging the handle up opens a modal bottom sheet:
+  - The header shows the date being logged, using the same rule as the Home title.
+  - Below it are the day's exercises with set counts (plus completed/pending counts when those apply), with the
+    current exercise highlighted. Tapping one switches the training screen to it.
+  - *Add exercise* opens the exercise list for that date.
+  - *Go to day view* returns to Home on that date.
+
+  The sheet has no reorder or per-item menu. The screen reader announces the bar as one button, for example
+  "Workout, exercise 2 of 5, open".
+
+### 4.2 Set lifecycle on the Track tab
+
+- Fields shown depend on the exercise type (weight, reps, distance + unit, time). A form is valid if any shown field
+  is > 0. Weight typed in lbs is converted to kg. Failing validation writes nothing. The weight − and + buttons step by
+  the exercise's weight increment (or the default); reps step by 1.
+- **Prefill.** Opening an exercise that has history fills the fields from the first set (lowest `_id`) on its most
+  recent date that has any non-zero value; all-zero placeholder rows are ignored. When the day's list grows, the fields
+  take the newest set's values; if that row is an all-zero placeholder, or the day was empty on first load, they take
+  the first set of the most recent day with real values. A day that already has sets is never prefilled from older
+  history. When the exercise has pending sets on the day, the fields instead take the values of the first pending set
+  (lowest `_id`), and after each save the next pending set's values.
+- **Add.** With no set selected, Save works in this order:
+  1. If the day contains exactly one set for the exercise and it is an all-zero placeholder, it is *updated* with the
+     entered values.
+  2. Otherwise, if the exercise has pending sets on the day, the first pending set (lowest `_id`) is *updated* with the
+     entered values, exactly as Update would (PR evaluated, `is_pending_update` cleared).
+  3. Otherwise a new row is inserted with the current date.
+
+  After saving, the list scrolls to the saved row.
+- **Select / update / delete.** Tapping a set loads it into the fields and swaps Save/Clear for Update/Delete;
+  tapping it again deselects. Update re-evaluates the PR flag, clears `is_pending_update` and (when
+  `mark_sets_complete` is off) clears `timer_auto_start`. Delete confirms, deletes by id, and recomputes PRs for the
+  exercise when the set was a PR. Clear only empties the fields.
+- Every row on the Track tab shows a comment icon (highlighted when the set has a comment); tapping it opens the set
+  comment dialog. Press and hold drags a row to reorder sets.
+- After a save: show a toast, start the rest timer
+  (4.5), possibly auto-start the workout timer (4.6).
+- **Next Exercise prompt:** with `mark_sets_complete` on, once all of the current exercise's sets are complete (or,
+  with only `auto_select_next_set` on, once none are pending), a dialog offers the day's exercises preselected to the
+  next one (after the current, wrapping to the first) that still has incomplete or pending sets; *Go* opens it.
+- Preferences: `mark_sets_complete` (per-set checkbox, adds completed counts), `auto_select_next_set` (the first
+  `is_pending_update` set is auto-selected in edit mode), `track_personal_records`, `keep_screen_on`.
+- Pending sets: rows created by a routine or a copy are inserted with `is_pending_update = 1`, `timer_auto_start = 1`,
+  `is_complete = 0`, `is_personal_record = 0`. They are never PRs (section 12) and never counted (section 9). Pending
+  sets left on a past date stay until the user logs or deletes them; nothing removes them automatically.
+
+### 4.3 Ordering
+
+There is no sort column. Within a date, an exercise's position is the **minimum `_id`** of its sets, and sets are
+ordered by `_id`. Reordering (Home day summary) rewrites rows: exercise reorder deletes all of the date's rows and
+re-inserts them in the new order (new ids, set comments re-pointed); set reorder updates existing rows in place keeping
+the id sequence. Moving sets to another date keeps their ids, so they may interleave with existing sets on the target
+date. Ids are never reused.
+
+### 4.4 Comments
+
+Set comment: one per set, a `Comment` row (owner_type 1), non-empty text, timestamp `yyyy-MM-dd HH:mm:ss`. Workout
+comment: one `WorkoutComment` row per date; when several exist for a date the newest is shown. The comment dialog opens
+read-only for an existing comment (Edit, Done) and in edit mode for a new one (Cancel, Delete for an existing comment,
+Save); empty text is refused and Delete confirms. Deleting a set deletes its comment.
+
+### 4.5 Rest timer
+
+- Started per exercise with a duration in seconds (1..3600); − and + step by 10 s. Default duration: the exercise's
+  `default_rest_time` if > 0, else preference `rest_timer_seconds` (60). If an exercise has no default, the last manually
+  entered duration becomes the global default.
+- One timer at a time; starting while one runs is ignored. Ticks every second; remaining seconds shown in the action
+  bar and in a foreground notification (silent channel, Cancel action; tapping opens the exercise).
+- On finish: optional vibration (pattern 0/1500/1000/1500 ms) and optional beep at `rest_timer_volume` (0..1,
+  default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds.
+- `rest_timer_auto_start`: start automatically after saving a set. When notifications are disabled the dialog shows a
+  banner that opens the system settings.
+
+### 4.6 Workout timer
+
+State in private preferences (`workout_date`, `start_millis`); on stop it is saved as a `WorkoutTime` row. Auto-start
+(`workout_time_auto_start_enabled`) fires after saving when the date is today, no timer is running, no `WorkoutTime`
+exists for the date, and the saved sets are exactly the counted sets of the day. Auto-stop
+(`workout_time_auto_stop_enabled`, needs `mark_sets_complete`) fires when every counted set is complete. A silent
+notification shows a chronometer; its action opens the workout time dialog.
+
+The dialog shows start and end times (pickers), the duration when both are set, Start Timer or Stop Timer, and Close,
+Delete and Save. Its overflow has *Settings* (the Auto Start and Auto Stop toggles, saved when tapped; a banner warns when
+Auto Stop is on but Mark Sets Complete is off) and *Cancel Timer*. *Delete*, visible only when a time exists for the
+date, removes every `WorkoutTime` row for that date after a confirmation.
+
+### 4.7 Calculators and tools on the training screen
+
+Plate calculator: section 11.
+
+- **Set calculator:** weight (prefilled from the Track tab) × percentage / 100, optionally rounded to the nearest
+  multiple of an interval (0.25, 0.5, 1, 1.25, 2, 2.5, 5, 10; default 2.5 metric, 5 imperial; halves round up). The last
+  percentage, rounding on/off and interval are remembered. *Select Max* fills the weight from a personal record (weight
+  and reps types only); *Select Percentage* lists 100% down to 5% in steps of 5 with rounded weights; *Add To Workout*
+  opens a small set editor and writes the set on the current date: it fills an existing all-zero placeholder row for the
+  exercise if there is one, otherwise inserts a row that is not marked complete.
+- **1RM calculator:** weight and reps in, a 1..15 rep table out (weights rounded down to 0.5 in the exercise unit, plus
+  % of 1RM). Opened from the training screen or the Records tab; the reps cap setting does not apply here.
+- **Exercise notes dialog:** opens read-only (Edit, Close); edit mode covers notes, weight increment (list or custom),
+  default graph and default rest time (max 3600 s), saved in one update. Saving pins the shown increment to the
+  exercise even if it was only the global default.
+- **Share Workout:** select sets (all ticked at start), then share plain text: a title with the date, optional workout
+  lines (time, body weight, totals, workout comment), then per exercise `** Name **`, optional totals and one line per
+  set (`- 100.0 kg x 5 reps`, `[PR]`, `[comment]`; unit strings `kg`/`lbs`). The workout time range reads
+  `<start> - <end>` in the device's 12 or 24 hour pattern (with ` MMM d` on an end date that differs); durations print
+  as `1h 05m 09s`. Options (all off by default), reached through the dialog's *Options* button: Personal Records,
+  Workout Comments, Workout Time, Body Weight; Total Workout Volume, Sets, Reps; Total Exercise Volume, Sets,
+  Reps.
+
+## 5. Exercises and categories
+
+- **Exercise list:** alphabetical by name, case-insensitive (exercise and category lists). Filters: category id, or Favourites
+  (`is_favourite = 1`), or all. Search splits the text on whitespace and requires every word to appear in the name (any
+  order, case-insensitive); matches are bolded. Subtitle = category name (Favourites view only) and an optional detail
+  from the `exercise_list_show_details_type` preference (0 none, 1 workout count, 2 last used, 3 both; two independent
+  menu toggles; parts joined with " • "). Last used is *Never* or a relative date (Today, Yesterday, N days, weeks of 7
+  days, months of 30 days, years of 365 days, all "ago"). The *Favourites* pseudo-category (id -1) appears at the top of
+  the category list only while at least one exercise is a favourite.
+- Item actions: tap opens the training screen for that exercise; the overflow menu has Edit, Delete,
+  Favourite/Unfavourite and History (opens Exercise Overview). Un-favouriting asks for confirmation only inside the
+  Favourites view. Delete confirms; when the exercise has logged workouts the dialog adds the workout count and requires
+  a ticked checkbox. Search from the category list searches all exercises; inside a category it is scoped to that
+  category. Creating an exercise preselects the category being shown.
+- The same list is reused as a picker: the row and category menus exist only on the All Exercises screen and the
+  routine section exercise picker; every other picker (replace, comparison, calendar filter, add from workout)
+  shows plain rows that only select.
+- Exercise list navigation: an action-bar drop-down with *All exercises*, each routine and *Create new routine*; the
+  last selection is stored in `navigation_item_id`.
+- **Exercise Overview:** tabs History, Graph, Records (only for weight and reps types), Stats, Goals. History tab: all
+  sets, newest date first, under date headers (`EEEE, MMMM d`, with the year when not the current year); tapping a date
+  shows per-date statistics filtered by exercise type, tapping a set shows Estimated 1RM and Total Volume (weight and
+  reps types) or Speed and Pace (distance and time types). Edit Sets, Copy Sets, Edit Set and Copy Set appear only on
+  the training screen's History tab; Copy Set creates a pending set on the current date (the date being viewed, not
+  necessarily today).
+- **Add/edit:** screen titled *New Exercise* or *Update Exercise*. Validation: non-empty trimmed name; unique name
+  (exact match); a category; an exercise type. Fields: name, notes, category (with a button to add a category), type
+  (all ten types), weight unit (Default, Metric (kg), Imperial (lbs); only for types with weight). *Save and New*
+  (adding only) saves and resets name and notes, keeping category, type and unit. Leaving with unsaved changes asks to
+  keep editing or discard.
+- Editing an exercise with logged sets: changing the **type** asks *Edit Exercise Type* (only when the exercise has at
+  least one logged set), then zeroes the fields the new type no longer has in `training_log` and
+  `RoutineSectionExerciseSet`, deletes goals that are invalid for the new type and graph favourites that are invalid.
+  Changing the **weight unit** (only when the new type has weight and some logged set has weight > 0) asks *Change
+  Weight Unit* with an example from the latest logged weight ("X will become Y"): *Convert Existing Values* (stored kg
+  unchanged) or *Just Change Unit* (keep the displayed number: multiply stored kg by 2.20462 when switching to Kg, by
+  0.45359… when switching to Lbs, in `training_log`, `RoutineSectionExerciseSet` and `Goal`); one must be picked.
+- Delete exercise removes its training log rows (and their set comments), routine entries (and their predefined sets), goals, graph favourites and bars. Deleting any owner removes its dependent rows; none are left orphaned.
+- Separate small updates: notes, weight increment, default graph, default rest time, favourite.
+- **Categories:** `Category(name, colour ARGB int, sort_order)`. Eleven seeded categories. Add exists only on the
+  add/edit-exercise screen; edit and delete come from the category row menu. Name: trimmed, non-empty, unique by exact
+  match. Colour: pick from a fixed 20-colour grid (#54B2B6 #2ECC71 #3498DB #9B59B6 #607D8B #16A085 #27AE60 #2980B9
+  #8E44AD #2C3E50 #F1C40F #E67E22 #E74C3C #8D6E63 #BDBDBD #F39C12 #D35400 #C0392B #5D4037 #757575); a colour already
+  used by another category is only a hint, not an error; a new category defaults to the first unused palette colour.
+  New `sort_order` = MAX + 1 (the first user category gets 1). List sort mode is the `category_sort_order` preference:
+  alphabetical (default) or manual (`sort_order, _id`); Reorder Save in manual mode rewrites `sort_order` 0..n-1, in
+  alphabetical mode only the preference changes. The *Colours* toggle (`category_show_colours`, default off) only shows
+  colour circles on this list. *Favourites* is a pseudo-row. Delete confirmation lists the exercise and workout counts
+  and requires a ticked checkbox when the category has exercises.
+- **Category delete:** in one transaction deletes the training logs (with their set comments), routine entries, goals, graph
+  favourites and bars of every exercise in the category, then the exercises, then the category.
+
+## 6. Routines
+
+- Routine → sections ("days") → exercises → predefined sets. Names unique for routines (exact match); section name
+  required. Order via `sort_order` (a new day gets MAX + 1, so the first day is 1; reorder rewrites 0..n-1). Copy
+  routine is a deep copy. Deleting a routine or section cascades over sets, exercises and
+  sections.
+- An exercise appears at most once per section. `populate_sets_type` per exercise:
+  - **NONE** ("Don't populate any sets", record sets on the fly): opening it just opens the exercise.
+  - **PREDEFINED_SETS:** one training log row per predefined set. For weight, reps, distance and duration the routine
+    value is used if > 0, otherwise the value from the latest log by (date, _id) that came from the same routine set
+    (0 if never logged). Distance unit: routine unit if valid, else last unit, else metres. "Use predefined sets" with
+    no sets is refused.
+  - **COPY_PREVIOUS_WORKOUT:** copies every set of the exercise's latest logged date; if never logged, one empty row.
+- Applying a day (or one exercise) creates rows as *pending* (4.2), recomputes PRs,
+  runs the workout-timer automation, and opens the first created exercise.
+- "Add from workout" adds the exercises of a chosen date as COPY_PREVIOUS_WORKOUT entries with no predefined sets.
+- **Screen modes.** *View mode* logs from the routine: *LOG ALL* on a day opens the set selection dialog for the whole
+  day (refused when the day is empty); tapping an exercise opens the training screen (NONE) or the set selection dialog
+  for that exercise (copy previous or predefined); each exercise's menu has History. The action bar shows Notes (when
+  the routine has notes) and Edit. *Edit mode* (pencil, *Done* to leave) adds a day's ＋ and menu (Add From Workout, Edit
+  Day, Delete Day), per-exercise remove and drag handles, the routine menu (Edit, Copy, Delete, Reorder) and *Tap to
+  create a new day*; tapping an exercise opens Edit Sets and Move Day (refused if the target day has
+  the exercise). Exercise subtitles: "N sets" (predefined), "Copy previous sets" (copy) or none.
+
+## 7. Calendar and past workouts
+
+- Modes: browse, copy current to a date, copy another date to current, move current to a date, select a date (for "add
+  from workout"). A notice line tells the user what to do in the non-browse modes. Month view (infinite vertical list,
+  category colour dots per day, optional navigation bar, optional workout panel) and a List view (newest first; sets,
+  workout comments, times, optional measurements per date). The list view's overflow has three checkable toggles,
+  Category dots, Category names and Show sets, each flipping its preference and redrawing at once.
+- Filters (in the drawer): **category** set with match-any (default) or match-all; **exercise** filter = one exercise
+  plus optional weight/reps/distance/duration criteria (exactly / at least / at most / any), ANDed on the same set row. While an exercise filter is active, a matching day still shows the
+  dots of all categories that have sets that day.
+- **Copy Workout** (Home menu) offers Copy This Workout, Move This Workout or Copy Previous Workout, each opening the
+  calendar in the matching mode.
+- **Copy workout:** choose sets from the source date; new rows are appended to the target date (pending flags, PR
+  cleared then recomputed). Confirmation: "Are you sure you want to copy the selected sets to <date>?" with remembered
+  options: set comments (false), workout comment (false), workout time (false). Copying the
+  workout comment inserts a new comment row for the target date, which becomes the one shown.
+- **Move workout:** choose sets; rows keep their ids and get the new date; PRs recomputed. The confirmation shows a
+  workout-comment checkbox and a workout-time checkbox only when the source day has one; both start ticked and are not
+  remembered. The comment and the time move with the day even when only some sets
+  were selected.
+- **Set selection dialogs:** copy, move, replace-exercise, routine-apply and share dialogs open with every set ticked;
+  tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
+  select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a
+  discard-changes prompt; Options in the share dialog) and the action (Copy, Move, Share, OK).
+- **Delete workout history** (in Settings): all or date-range workouts × all or selected exercises; requires a
+  disclaimer checkbox; deletes the matching `training_log` rows (with their set comments). For each
+  affected date it also deletes the workout comment and `WorkoutTime` rows when the delete covers all
+  exercises or no sets remain on that date; otherwise those stay. Afterwards offers PR recalculation.
+
+### 7.1 Workout detail, navigation and drawing
+
+- **Workout detail** (read-only view of one day): a dialog titled `EEEE, MMM d yyyy` with a swipeable page per date.
+  Each page shows the workout comment, workout time and measurement strip (tap to edit), then every set grouped under
+  exercise headings (the exercise the view was opened for is in the accent colour; sets with a comment show a comment icon that opens the comment dialog). Buttons by mode: **OK**, **Go to**
+  (opens the home screen on that date) or **Select** (returns the date to the calendar's select mode), each with Cancel
+  where it applies.
+- **Day tap** by mode: copy from or to the current date, move to the tapped date, select, or (browsing) update the
+  workout panel if it is showing (`calendar_detail_visible`, default off) or open the detail view in Go to mode. The
+  dates offered to the pager are the dates with events plus the tapped date.
+- **Action bar:** *Today* selects today and shows it (toast *Today selected*); *Go to selected date* opens home on that
+  date and is visible only while the Workout Panel is on and the calendar is browsing; the overflow toggles Workout
+  Panel, Category Dots and Navigation Bar. The Workout Panel sits below the grid in portrait and beside it in landscape.
+- **Navigation bar** (`calendar_navigation_bar_visible`, default on): previous and next jump to the nearest date with
+  events, or toast *No more workouts found*; the text *N workouts* opens a *Workouts* dialog with the history list. N
+  counts every date in the whole history that has sets and passes the category filter (comment-, time- or
+  measurement-only dates are not counted).
+- **Exercise filter Reset:** the filter dialog's *Reset* button (visible only while a filter is active) clears it,
+  unchecks the categories, toasts *Filter removed* and closes. The drawer's exercise-filter icon shows add or edit, and
+  the category filter shows a tick while a category filter (and no exercise filter) is active.
+- **Month grid:** `MONTH yyyy` title in capitals; seven weekday columns from `first_day_of_week`; today bold, selected day
+  a filled circle; days with events show one dot per category colour under the number (when `calendar_category_dots_visible`
+  is on, default true) or an outline circle around the number (when off).
+
+## 8. Analysis
+
+Tabs: Workouts, Breakdown, Exercises, Goals, Records (all five stay loaded). A *Full screen* menu item hides the action
+bar and tab strip and makes the window full screen (swiping still works); Back leaves full screen first.
+
+- **Common graph behaviour:** periods 1/3/6 months, 1 year, all (30, 90, 180, 365 days back from now, no end; default 1
+  month); custom date range (start then end, start after end rejected; overrides the period; shown as a row with both
+  dates, each tappable; the menu item becomes *Clear Custom Date*). Period and range survive rotation only, not
+  restarts. Toggles `graph_show_points` (true), `graph_show_trend_line` (false, least-squares line over a single
+  series), `graph_start_at_zero` (false); goal line only when the goal value > 0 and the data spans at least two x
+  values (horizontal, #99CC00, titled "Goal: value"); up to 10 series (palette of 10 colours). Tapping a point shows its
+  value (and the set behind it, in brackets, for derived values) and its date, with previous and next buttons; before a
+  tap the panel reads "Tap a point on the graph to view more details". No data: "No records found for the selected time
+  period".
+- **Share as PNG:** written to the private `IronIndex/` folder as `IronIndex_Graph_<yyyy_MM_dd_HH_mm_ss_SSS>.png` on the
+  graph's background colour and shared through the file provider. With `graph_share_include_graph_details` (default
+  true) a centred header of detail lines is drawn above the graph.
+- **Workouts tab:** 19 metrics — per workout: volume, sets, reps, duration; per week/month/year: workouts, volume, sets,
+  reps, duration. Base series per date (workouts = 1, sets = COUNT of counted sets (section 9), volume = Σ weight×reps for weight-and-reps
+  exercises, reps = Σ reps, duration from `WorkoutTime`), then bucketing into weeks (start = `first_day_of_week`),
+  months, years with empty buckets filled as 0. Filter: none, category or exercise. A settings dialog saves the default
+  graph and period (Reset: volume per workout, 1 month).
+- **Exercises tab:** the exercise graph (graph types in 3.3) with an exercise field. With nothing chosen the field opens
+  the exercise picker; afterwards a compare dialog (Cancel, Clear, Add) adds exercises of the same type, up to 10 (errors
+  for another type or a duplicate). Per date: best set of the day for the max types, sums for the total types, one
+  series per selected rep count for Max Weight for Reps and Personal Records (up to 10 rep counts with one exercise, 1
+  when comparing). Favourites are groups of exercises + a graph type + the period; one can be the default and is loaded when the tab
+  opens.
+- **Breakdown tab:** pie + list. By category or by exercise × sets, reps, workouts, volume (a category spinner appears
+  for the by-exercise kinds). Ranges: workout, week, month, year, all time, custom; ▲ ▼ step between periods. Rows:
+  colour, name, value, percentage; only values above 0, largest first; tapping a row selects its slice; exercise rows
+  have a History menu. Summary totals for the range: workouts, workout time (when recorded), sets, reps, volume, and
+  distance and time when present. A settings dialog saves the default breakdown and period.
+- **Records tab (rep-max grid):** exercises are the **columns** (names across the top, sorted by name) and rep counts
+  are the **rows** (labelled *n RM*, 1 RM at the top), both headers fixed while scrolling. Only sets flagged as personal
+  records of weight-and-reps exercises are used. A cell holds the PR set at exactly that rep count, otherwise the set
+  carried down from the next higher rep count (best weight for *that many reps or more*); cells above an exercise's
+  highest PR rep count show `_ _`. Exact PRs are drawn in the normal colour, carried and empty cells muted. Weight is
+  shown as the converted value with one or two decimals (`62.5`, `100.0`) plus `kg` or `lbs`. Tapping a cell opens that
+  set's personal-record history; tapping a header opens Exercise Overview. Empty: "No personal records found".
+  - **Filter dialog:** tabs Exercises (category spinner of categories that have PR exercises, list headed *All
+    exercises*) and Reps (*All reps*, then *n RM*); Cancel, Reset, Save; Save with no exercise selected is refused. The
+    filter icon is highlighted while a filter is active; no match shows "No records found matching your applied filter
+    settings".
+  - **Favourites dialog:** saves the current filter (refused if it has no exercises or duplicates an existing favourite);
+    rows show up to 10 exercise names plus "+n more", the rep counts, delete (confirmed) and a *default* checkbox (ticking
+    makes it the only default, unticking clears all); drag to reorder. The default favourite is applied when the tab
+    loads. One-time hint preference `rep_max_grid_favourites_info_shown`.
+- **Exercise stats screen** (training screen's stats button, titled with the exercise name): tabs Records (weight and
+  reps exercises only, with Calculate and Settings actions), Stats and Goals.
+- **Period selector** shared by Breakdown and the exercise Stats tab: Workout (each workout date, newest first), Week
+  (`d MMM yyyy - d MMM yyyy`, weeks from `first_day_of_week`), Month (`MMMM yyyy`), Year, All and Custom (from/to
+  pickers), with earlier and later arrows. The Records tab uses the same periods plus an Actual / Estimated switch
+  (`personal_record_type_actual_selected`, default Actual): Actual lists the PR frontier within the period (recomputing
+  the exercise's PR flags on its first load), tapping a row opens that rep count's record history within the period;
+  Estimated shows the period's best estimated set and the 1..15 rep table.
+- **Stats tab list**, filtered by type: Total Workouts, Total Sets, Total Reps, Total Volume or Total Weight, Total
+  Distance, Total Time, Max Weight, Estimated 1RM, Workout Weight, Max Reps, Workout Reps, Max Volume, Workout Volume,
+  Max Distance, Workout Distance, Max Time, Workout Time, Max Speed, Max Pace.
+- **Speed, pace and PR graphs:** speed in mph if the exercise's most frequent distance unit in the period is feet or
+  miles, otherwise km/h, rounded to 2 decimals; pace = 60 / speed shown as `mm:ss`. *Max Weight for Reps* plots the
+  heaviest weight at exactly each chosen rep count per date. *Personal Records* plots the record progression per rep
+  count (a set with R reps counts for every rep count up to R); a record counts when it is the best set at that rep count among all sets up to the
+  end of the period (earlier records carry into the period; the first plotted point is the record standing at the period start). Choosing either graph for the
+  first time shows a one-time info dialog.
+- **Personal-record history dialog:** the record progression for one exercise and rep count (bounded by a period when
+  opened from the Records tab); a *Graph* button, shown when not bounded, opens the Personal Records graph (all time) for
+  the lowest rep count in the list.
+
+### 8.1 Labels and rendering rules
+
+- **Goal type labels** (id: label): 0 Max Weight, 1 Max Reps, 2 Total Volume, 3 Total Reps, 4 Max Distance, 5 Max Time,
+  6 Total Distance, 7 Total Time, 8 Max Weight for Reps, 9 Estimated 1RM, 10 Max Volume, 11 Max Workout Volume,
+  12 Max Workout Reps, 13 Max Workout Distance, 14 Max Workout Time.
+- **Exercise graph type labels** (id: label): 0 Estimated 1RM, 1 Max Weight, 2 Workout Volume, 3 Workout Reps, 4 Max
+  Reps, 5 Max Distance, 6 Max Time, 7 Max Speed, 8 Workout Distance, 9 Workout Time, 10 Max Weight for Reps, 11 Personal
+  Records, 12 Max Pace, 13 Max Volume.
+- **Graph y axis:** from all points and the goal value (a goal below the data lowers the minimum, above raises the
+  maximum): minimum 0 when *Y-Axis From 0* is on, otherwise `floor(max(0, min - 2.5% of min))`; maximum
+  `ceil(max + 2.5% of max)`; horizontal grid lines only; legend only for several series; x labels `d MMM`, or
+  `d MMM yyyy` across years. A single point with the trend line on gets a synthetic second point.
+- **Breakdown pie:** angle = value / total × 360 from 12 o'clock; the selected slice (first by default) shows `dd.dd%`;
+  category slices use the category colour, exercise slices cycle a 14-colour palette by position; no data shows one
+  light grey slice.
+
+## 9. Goals
+
+Aggregates used by goals, the Stats tab and the history-date statistics: totals are SUM/COUNT over `training_log` (Total
+Volume only for weight and reps exercises). **Counted sets** exclude all-zero placeholder rows and rows with
+`is_pending_update = 1`; every set count (Total Sets, the Workouts tab "sets" metrics, Breakdown by sets, share-workout
+totals) uses counted sets only. The remaining rules: distances are normalised to metres by unit, speed is metres per second,
+single-set maxima and best-workout values break ties by the earliest date. Estimated 1RM graph: when two sets on a date tie,
+the earliest (lower id) is shown, and dates whose best value is 0 are not plotted.
+
+- 15 goal types, each with "fields to enter" and "fields the exercise must have" (e.g. Max volume asks for a weight but
+  needs weight and reps). Validation: every displayed field > 0; start and target dates optional, target not before
+  start (equal is allowed). New goal `sort_order` = max + 1 per exercise. The goal's exercise can be changed on edit only to an exercise whose type supports the goal type.
+- Progress is computed on demand: best set (by weight, reps, volume, estimated 1RM, distance, duration) or best workout
+  day or totals over the goal's inclusive date range; percentage = clamp(current ÷ target × 100, 0, 100), truncated. No
+  completed or expired state; goals stay listed at 100%.
+- UI: Goals tab with an exercise spinner (all, or exercises that have goals), cards grouped by exercise (header menu:
+  Add Goal, Reorder Goals; tap the header for Exercise Overview). A card shows the type, optional dates (`d MMM yyyy`), a
+  progress bar and current and target values. Tap → options dialog (target, current, the set or workout behind it, View
+  Workout, Edit Goal, Delete Goal with confirmation). Empty: "You haven't created any training goals yet".
+
+## 10. Body tracker
+
+- Screen: tabs Track, History and Graph; action bar Measurements (the list) and Settings (*Show measurements in workout
+  log*). Measurement units start from the unit system chosen in the welcome dialog (14); there is no separate setup
+  dialog.
+- Measurements: enabled flag, custom flag, unit, goal (None/Increase/Decrease/Specific + value), sort_order. The
+  Measurements list has an enabled checkbox per row (saved at once; disabled rows muted) and drag-to-reorder (sort_order
+  rewritten 0..n-1 on drop). A new measurement is custom, enabled and placed at the top. Only enabled measurements appear
+  anywhere else. Built-in measurements keep their name; Reset (built-in) deletes their records, Delete (custom) deletes
+  the measurement and its records; both confirm.
+- Record: value > 0 (2 decimals), date and time (default now), optional comment. Tapping a Track row adds a record,
+  tapping a History row edits one. Track tab shows the latest value, relative time and change vs the previous record;
+  colour good/bad from the goal type (Specific compares the *previous* value with the goal). With no previous record, a
+  change of exactly 0, or goal type None, the colour is neutral; for Specific, a previous value equal to the goal marks
+  any non-zero change as bad. History lists records newest first with a filter to one measurement. Graph: one
+  measurement over time; a Specific goal draws a goal line.
+- Units: conversion only kg↔lbs (2.20462) and cm↔in (0.393701). Unit types 0 none, 1 weight, 2 length, 3 percent, 4
+  custom. A built-in measurement may only pick units of its own type; new and custom measurements may pick any unit. The
+  convert-or-relabel dialog (*Convert Existing Values* or *Just Change Unit*) appears only when the unit changes,
+  records exist and a conversion pair exists; with Convert the measurement's goal value is rescaled too; any other change just relabels. Records have no unit of their own. Custom
+  units: name and abbreviation required (trimmed, no uniqueness check); delete is refused while a measurement uses the
+  unit.
+- Day view: with `measurement_tracker_show_in_workout_log` on, the home day summary and the calendar workout detail list
+  that date's records of enabled measurements (measurement order, then newest time first): name, value with unit,
+  comment; tapping one opens the record dialog.
+
+## 11. Plate calculator
+
+- Per unit (kg / lbs) plate set with weight, owned count (both sides), enabled, colour, width/height ratios; bar weight
+  per unit, with optional exercise-specific bars (0..1000; one per exercise and unit). Everything is in the exercise's
+  unit; there is no conversion between plate sets.
+- Algorithm: target T, bar B, enabled plates. The result is a symmetric loading (pairs of plates) whose total is the
+  largest loadable weight not above T, shown with its true total; when T can't be reached exactly, a message shows the
+  nearest loadable weight. Errors for T ≤ bar and T > 1000. A fast heaviest-plate-first pass is enough for the default
+  plate sets; custom plate sets need an exact search. Among loadings with the same total and the fewest plates, the one using the heaviest
+  plates first is shown.
+- The weight field recalculates on every change; − and + step by the exercise's weight increment.
+- Plate edit validation: weight 0.1–100, count > 0 and even, width ratio 0.1–2, height ratio 0.1–1, weight unique in the
+  unit; a confirmation shows the sorted list with the new plate highlighted. Add form defaults: count 20, colour grey
+  #7F8C8D, weight and ratios empty (hints "0.1 - 2.0" and "0.1 - 1.0"); ratios are relative to the 20 kg or 45 lb plate,
+  whose own edit form hides the ratio fields. Reset deletes and reseeds the unit's plates and/or bars.
+- Display: graphical stack of plates (one side of the bar, size from the ratios, filled with the plate colour) with a
+  summary line, or a two-column list (Plate Weight, Each Side); *Switch View* toggles and remembers
+  `plate_calculator_show_plate_view` (true).
+
+## 12. Personal records and estimated 1RM
+
+- Eligible: exercise type WEIGHT_AND_REPS, weight > 0, reps > 0, `is_pending_update = 0`, preference
+  `track_personal_records` (true). Pending sets are ignored both as candidates and as the existing sets a candidate is
+  compared against, in detection and in recompute. A pending set is evaluated when it is logged.
+- Stored flag `is_personal_record`. A set is a PR if no existing set has reps ≥ its reps, or its weight (2 decimals) is
+  greater than the best such set's weight, or the weights tie and its reps are ≥ and it is earlier (date, then lower id).
+  A new PR clears older PR flags of the same exercise with weight ≤ and reps ≤ the new set.
+- Recompute (Settings → Calculate Personal Records, and after deletes, moves and restores): sort by reps asc, weight
+  desc, date, id; first row per rep count; then walk reps descending keeping only strictly heavier (2 decimals). The
+  recalculation screen shows *Tap To Calculate*, progress, then *Records Calculated*.
+- **Estimated 1RM** (kg): reps ≤ 10 → `w / (1.0278 − 0.0278·reps)` (Brzycki); reps > 10 → `w · (1 + reps/30)` (Epley);
+  0 if w ≤ 0 or reps ≤ 0. Weight for reps from a 1RM is the inverse. Rep table 1..15 in 0.5 steps with percent of 1RM.
+  Preferences: `estimated_1rm_max_reps_to_include` (0 = no cap; recommended 10–15) and
+  `estimated_1rm_max_apply_to_graph`.
+
+## 13. Backup, restore, export
+
+### 13.1 Backup file and local backup
+
+A backup file (`.ironindex`) is a **plain SQLite database**: a byte copy of the database after a WAL checkpoint, with a
+`settings` table rebuilt in the copy holding one row of preferences (metric, first day of week, selected navigation
+item, weight increment, goal fields, estimated-1RM options, track personal records, mark sets complete, and the rest of
+section 14). On restore the row is written back to preferences column by column (columns missing from the file are
+skipped) and the first-run tutorial flags are turned off. File names: manual
+`IronIndex_Backup[_yyyy_MM_dd_HH_mm_ss].ironindex`; automatic `IronIndex_Automatic_Backup_<ts>.ironindex`. MIME
+`application/octet-stream`.
+
+**Entry points.** Settings → *Backup* opens a dialog with *Save Backup* (system document picker; suggested name with or
+without a timestamp per the *Include timestamp in file name* checkbox, preference `backup_include_timestamp`) and *Share
+Backup* (share chooser). Backups are not encrypted; the dialog shows a notice that the file holds the user's personal
+training and body data and can be read by anyone who has it. Settings → *Restore* offers *Select Backup* (system file chooser) or *Select Automatic Backup*
+(the Drive backup list, Restore only, 13.3); both end in a confirmation naming the file ("This will overwrite your
+existing IronIndex data and can not be undone") and then the restore below.
+
+### 13.2 Restore
+
+Validate the file opens and has `Category`, `exercise` and `training_log`; read its integer schema version (3.5). A
+version higher than the app's is refused with a message saying the backup comes from a newer IronIndex and nothing is
+changed; a lower version is migrated up to the current version (in a temporary copy, so a failed migration leaves the live
+database untouched) before it replaces the live database. Then: close the live database, remove WAL/SHM, copy the file over the database, reopen it, copy the `settings` row back into
+preferences, recompute personal records and restart the app.
+
+### 13.3 Automatic backup to Google Drive
+
+Enabled by `automatic_backup_enabled`. After any database write (insert, update, delete or transaction), unique work is
+enqueued if the last enqueue was more than 1 h ago: network required, **2 h** initial delay, exponential backoff starting
+at 10 min, up to 5 attempts; a new enqueue replaces the pending job. Pending work survives reboots. Procedure: checks
+(online, Google Play services, signed-in account, Drive client), checkpoint + copy the database + rebuild settings, list
+backups in the Drive app-data folder, delete all but the newest 4, upload the new file (so 5 remain). If trimming fails
+the upload does not happen. Preferences: `automatic_backup_enabled`, `auto_backup_notifications`,
+`automatic_backup_error_type_id` and `automatic_backup_error_message` (last failure, drives the Home banner),
+`automatic_backup_last_enqueue_timestamp`, `automatic_backup_last_success_timestamp`.
+
+**Automatic Backup screen** (Settings → Automatic Backup). Four states: disabled (an *Enable Automatic Backup* button),
+loading, enabled and error; an *Information* row (tap for a help dialog: where backups are stored, how to restore) is
+always shown. Enabling signs in to Google (Play services check first; reuses the last account unless forced; requests
+only the `drive.file` and `drive.appdata` scopes plus the account email) and only a successful sign-in sets
+`automatic_backup_enabled`. A failed sign-in shows an error state with *Cancel* (back to disabled) and *Retry* (forces a
+new sign-in). The enabled state has: *Last Backup* (time of the newest Drive backup, or a red error that retries when
+offline, signs in again when re-authentication is needed, or shows details), *Backup Now* (refused within 10 minutes of
+the last success; otherwise confirm, then a cancellable progress dialog, then success or an error dialog), *Manage
+Backups* (list with loading, empty, offline, sign-in and error states; per backup Restore, Download and Delete, Delete
+confirmed; only Restore when opened from Settings → Restore), *Show Notifications* (`auto_backup_notifications`, default
+off; asks for the notification permission where the OS requires it) and *Disable* (confirm; cancels the scheduled job,
+clears the enable flag and signs the account out of the app; uploaded backups are kept). Backup failure notifications
+and the Home banner (*Automatic Backup Error*, *View Details*) lead to an error dialog whose action reopens this screen
+with a forced sign-in.
+
+### 13.4 CSV export
+
+Settings → Spreadsheet Export: *Save Export* or *Share Export*, Workout Data or Body Tracker Data, *Include timestamp in
+file name* (`export_include_timestamp`, false), *Include comments in export* (`export_include_comments`, false).
+
+Delimiter `,`, LF rows, no trailing newline, no BOM, header row unquoted, numbers rounded to 2 decimals, dates
+`yyyy-MM-dd`. Comment cells are quoted (quotes doubled, newlines → space, empty → `""`); every other text cell (exercise and category names, units) is quoted the same way; numeric and date
+  cells are not.
+
+- `IronIndex_Export[_ts].csv`: `Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time[,Comment]`,
+  one row per set ordered by date then id; Weight in the exercise's display unit; Distance in its own stored unit (`m`,
+  `km`, `ft`, `mi`); Time `H:MM:SS`; unused fields empty.
+- `IronIndex_BodyTracker_Export[_ts].csv`: `Date,Time,Measurement,Value,Unit[,Comment]` for enabled measurements, ordered
+  by date, measurement order, then time.
+
+## 14. Preferences reference
+
+Known keys and defaults (all booleans unless stated). Logging: `track_personal_records` true, `mark_sets_complete`
+false, `auto_select_next_set` false, `keep_screen_on` false,
+`workout_time_auto_start_enabled` false, `workout_time_auto_stop_enabled` false. Rest timer: `rest_timer_auto_start`
+false, `rest_timer_seconds` 60 (long), `rest_timer_vibrate` false, `rest_timer_sound` false, `rest_timer_volume` 0.5
+(float), `rest_timer_show_hint` true. Home: `home_screen_skip_empty_dates` false, `home_screen_confirm_exit` false.
+Calendar: `calendar_category_dots_visible` true, `calendar_detail_visible` false, `calendar_navigation_bar_visible` true,
+`calendar_category_filter_match_all` false, `calendar_history_category_dots_visible` true,
+`calendar_history_category_names_visible` true, `calendar_history_sets_visible` true. Copy: `copy_comments` false, `copy_workout_comments` false, `copy_workout_time` false. Graphs: `graph_show_points` true,
+`graph_show_trend_line` false, `graph_start_at_zero` false, `graph_share_include_graph_details` true,
+`workout_graph_settings_graph_type` and `..._time_period` (int, unset), `analysis_breakdown_settings_breakdown_type` (0)
+and `..._time_period` (1). Estimated 1RM: `estimated_1rm_max_reps_to_include` (int, 0),
+`estimated_1rm_max_apply_to_graph` false. Body: `measurement_tracker_show_in_workout_log` false. Plates:
+`plate_calculator_show_plate_view` true. Export and backup: see 13. General: `app_theme` (Light default, Dark),
+`unit_system` (Metric default or Imperial), `first_day_of_week` (Monday, Sunday or Saturday; default the device locale's
+first day if it is one of those, else Monday), `weight_increment` (0.25, 0.5, 1.0, 1.25, 2.0, 2.5, 5.0, 10.0; default 2.5
+metric or 5.0 imperial). Home screen: `home_screen_set_limit_type_id` (0 first, 1 last; default 0),
+`home_screen_set_limit_value` (1..10, default 5), `home_screen_category_visibility` (0 none default, 1 name, 2 name and
+colour). Navigation: `navigation_item_id` (long), `exercise_list_show_details_type` 0.
+
+First-run and info flags. Default true, switched off once shown: `exercise_list_initial_log`, `calendar_initial_load`,
+`calendar_list_view_initial_load`, `training_log_initial_load` (the welcome dialog), `measurement_list_initial_load`. Default false, switched on once shown: `weight_and_reps_graph_info_shown`,
+`rep_maxes_graph_info_shown`, `rep_max_grid_favourites_info_shown`. *Show Tutorials Again* re-arms the exercise-list and
+calendar first-run dialogs.
+
+**Welcome dialog** (first launch): Theme (Light, Dark; applies at once) and Unit System (Metric (kg), Imperial (lbs));
+OK is refused until a unit system is picked. The choice also sets the built-in measurement units: Metric gives kg and
+cm, Imperial gives lbs and in. "Your selections can be changed from the Settings menu later."
+
+### 14.1 Settings screen and day-summary actions
+
+- **Settings > General:** Theme, Unit System, Calendar Week Start (Monday, Sunday or Saturday), Default Weight Increment,
+  Home Screen Settings, Track Personal Records, Mark Sets Complete, Auto-Select Next Set, Keep Screen On. Changing the
+  theme restarts Home on today. Switching unit system converts nothing (weights are stored in kg). Turning Track
+  Personal Records on offers to calculate records now.
+- **Home Screen Settings:** Exercise Set Limit (first or last 1..10 sets per exercise; the rest shows as "N more"),
+  Exercise Category (none, name, name and colour), Skip Empty Dates (asks to restart), Confirm Exit.
+- **Data:** Backup, Restore, Automatic Backup, Spreadsheet Export, Calculate Personal Records, Delete Workout History.
+  **Other:** Rate, Help, Feedback (email), Change Log, Show Tutorials Again, Privacy Policy, About.
+- **Delete Workout History:** choose all or a date range, and all or specific exercises; confirmation needs a ticked
+  "cannot be undone" box. Deletion rules for the day's comment and time are in section 7; it offers a
+  personal-record recalculation after a date-range delete.
+- **Day summary actions:** long-press selects exercises; Delete removes all their sets for that date (recomputing PRs
+  that were flagged); Replace exercise (one exercise at a time,
+  choose a different exercise, then the sets to move; fields the new type lacks are zeroed, PR flags cleared); Select
+  all; drag to re-order (rewrites the day's sets, see 4.3).
+
+## 15. Suggested build order
+
+1. SQLite schema + enums + seed data + preference store (sections 3, 14).
+2. Home pager, training screen Track tab (set lifecycle, ordering, comments) (4.1–4.4).
+3. Exercise CRUD with the type and unit change rules (section 5).
+4. PR detection/recompute and estimated 1RM (section 12).
+5. Calendar/history with copy, move and delete (section 7).
+6. Routines (section 6), timers (4.5, 4.6).
+7. Analysis tabs, goals, body tracker (sections 8–10), plate calculator (section 11).
+8. CSV export and local backup and restore (section 13); Drive backup last, since it depends on the network.
+
+## 16. Terminology
+
+User-facing terms and what they mean in this spec: **Navigation bar** (the bottom bar of
+top-level destinations, 4.1; not the calendar's date navigation bar in section 7), **Workout bar / Workout sheet** (the training screen's bottom bar and the day's exercise
+list it opens, 4.1), **Personal Records: Estimated / Actual** (section 12), **Records** (the rep-max grid,
+section 8), **Re-order a Workout** (Home day-summary reorder, 4.3), **Show Exercise Details** (the exercise list detail line,
+section 5), **Settings > Data** (backup, restore, export, delete history, section 13).

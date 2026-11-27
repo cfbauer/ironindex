@@ -1,0 +1,513 @@
+# Feature Specification: IronIndex v1
+
+**Feature Branch**: `001-ironindex-v1`
+
+**Created**: 2026-11-24
+
+**Status**: Draft
+
+**Input**: User description: "IronIndex v1: an offline-first, single-user Android workout and body-tracking log, as
+fully described in docs/ironindex-spec.md (source of truth, including its Clarifications section) and
+docs/seed-data.md. Create the feature directory and spec from that existing document rather than inventing new scope."
+
+**Detailed behaviour**: This spec is the stakeholder-level view. Exact rules, field lists, labels, defaults and
+formulas live in [`docs/ironindex-spec.md`](../../docs/ironindex-spec.md) (cited below as "Detail §n") and
+[`docs/seed-data.md`](../../docs/seed-data.md). Where the two disagree, the detail document wins and this spec is
+corrected (Constitution, Principle IV).
+
+## Clarifications
+
+### Session 2026-11-24
+
+- Q: What performance targets should v1 be accepted against, including history size and test phone? → A: On a mid-range phone about 4 years old with 10 years / ~100,000 sets of history: cold start to today's log under 2 s; switching days, opening an exercise and saving a set under 300 ms; graphs, breakdown and rep-max grid under 1.5 s; backup and restore under 10 s
+- Q: What accessibility level must v1 meet before it can ship? → A: Baseline gate: full TalkBack use with alternatives to drag-to-reorder, text scaling to 200% without clipping, touch targets ≥ 48 dp, text contrast ≥ 4.5:1 in both themes, and colour never the only signal
+- Q: Which user stories must be complete before v1 is first released? → A: First release = P1 + P2 (Stories 1–7); P3 Stories 8–11 follow in updates
+- Q: What is the oldest Android version v1 must support? → A: Android 10 (API 29) and later
+- Q: Should backup files be password-protected or stay unencrypted? → A: Unencrypted in v1; the Save/Share dialog warns that the file contains personal data; optional encryption may come later as a versioned format change
+
+### Session 2026-11-25
+
+- Q: When the exercise has pending sets on the day and no set is selected, what does Save do? → A: It fills the first pending set with the entered values instead of adding a new set; the fields are prefilled from that pending set
+- Q: Can a pending set be a personal record? → A: No; pending sets are excluded from PR detection and recalculation until they are logged
+- Q: What happens to pending sets left on a past date? → A: Nothing; they stay until the user logs or deletes them and are never counted
+
+### Session 2026-11-26
+
+- Q: How does the user reach the app's main screens? → A: A bottom navigation bar with Today, Calendar and Settings in the first release, and Progress and Body added when they ship. There is no navigation drawer. Routines open from Home's overflow menu, and the bar is hidden while logging an exercise
+- Q: How does the user move between the day's exercises while logging? → A: A slim workout bar at the bottom of the logging screen shows only the exercise position (no date); tapping it opens a bottom sheet with the date, the day's exercises, Add exercise and Go to day view
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Log today's workout (Priority: P1)
+
+A lifter opens the app on today's date, picks an exercise, and records each set (weight and reps, or distance, time
+or reps depending on the exercise). They can correct or delete a set, add a comment to a set or to the whole workout,
+and reorder exercises and sets. Next time they open the exercise, the fields are prefilled from their last real
+session.
+
+**Why this priority**: Recording sets is the reason the app exists. Every other feature reads this data.
+
+**Independent Test**: On a fresh install, log three exercises with several sets each, edit one set, delete one, add
+comments, reorder, close and reopen the app, and confirm everything is shown exactly as entered.
+
+**Acceptance Scenarios**:
+
+1. **Given** an exercise with past sessions, **When** the user opens it on an empty day, **Then** the fields show the
+   first set of the most recent day that has real (non-zero) values.
+2. **Given** a set form where every shown field is 0, **When** the user taps Save, **Then** nothing is recorded.
+3. **Given** a weight entered in pounds, **When** it is saved, **Then** it is shown back in pounds with the same
+   value (stored internally in one canonical unit).
+4. **Given** the day already has sets, **When** the user reorders exercises by dragging, **Then** the new order is
+   kept after restarting the app.
+5. **Given** a set with a comment, **When** the set is deleted, **Then** its comment is deleted too.
+6. **Given** any date, **When** the user pages left or right on Home, **Then** they move one day (or, with "skip empty
+   dates" on, to the next date that has data).
+7. **Given** the user is logging the second of five exercises, **When** they tap the workout bar, **Then** a sheet
+   opens showing the date and the day's five exercises; tapping another exercise switches to it, and *Go to day view*
+   returns to Home on that date.
+
+---
+
+### User Story 2 - Manage exercises and categories (Priority: P1)
+
+The user starts with 11 categories and 102 built-in exercises. They can search, favourite, create, edit and delete
+exercises and categories, choose each exercise's type and display unit, and safely change type or unit on an exercise
+that already has history.
+
+**Why this priority**: Logging needs exercises. Correct type and unit changes protect existing history.
+
+**Independent Test**: On a fresh install, confirm the seeded lists. Create a custom exercise, log a set, change its
+weight unit using each option, change its type, and delete it; confirm history is converted, zeroed or removed as
+described.
+
+**Acceptance Scenarios**:
+
+1. **Given** a fresh install, **When** the exercise list opens, **Then** it shows the 11 seeded categories and 102
+   seeded exercises from the seed data.
+2. **Given** the search text "bench inc", **When** filtering, **Then** only exercises whose names contain both words
+   (any order, any case) are shown.
+3. **Given** an exercise name that already exists, **When** saving a new exercise with it, **Then** the save is
+   refused.
+4. **Given** an exercise with logged weights, **When** the user changes its weight unit, **Then** they must choose
+   *Convert Existing Values* or *Just Change Unit*, with an example of the result.
+5. **Given** a category with exercises and history, **When** it is deleted after the required confirmation, **Then**
+   its exercises and all their dependent data are removed, and nothing is left orphaned.
+
+---
+
+### User Story 3 - See personal records and estimated 1RM (Priority: P1)
+
+As the user logs weight-and-reps sets, the app marks personal records (the best weight at each rep count) and shows
+estimated one-rep maxes. Records stay correct after edits, deletes, moves and restores.
+
+**Why this priority**: Progress tracking is the main motivation for logging. Wrong PRs destroy trust in the app.
+
+**Independent Test**: Log a sequence of sets with known weights and reps, then delete and move some. Compare the PR
+flags and estimated 1RM values against hand-calculated results.
+
+**Acceptance Scenarios**:
+
+1. **Given** no set yet with at least 5 reps, **When** the user logs 100 kg × 5, **Then** it is marked as a PR.
+2. **Given** a PR at 100 kg × 5, **When** the user logs 105 kg × 5, **Then** the new set is a PR and the older one
+   loses its flag.
+3. **Given** a PR set, **When** it is deleted, **Then** records for that exercise are recalculated.
+4. **Given** 100 kg × 5, **When** estimated 1RM is shown, **Then** it uses the formula in Detail §12 for the rep range.
+
+---
+
+### User Story 4 - Browse history, copy and move workouts (Priority: P2)
+
+The user browses past training in a month calendar or a list, filters by category or by exercise and set criteria,
+opens a read-only day view, and copies or moves a past workout to another date.
+
+**Why this priority**: Users repeat and compare workouts. Copying a past session is the fastest way to log a new one.
+
+**Independent Test**: Log workouts on several dates, then filter the calendar, copy one day to today and move another
+to a new date. Confirm sets, comments and times end up where expected and PRs are recalculated.
+
+**Acceptance Scenarios**:
+
+1. **Given** a past workout, **When** the user copies it to today, **Then** the copied sets appear as pending sets with
+   PRs recalculated, and set comments, workout comment and time are copied only if chosen.
+2. **Given** a past workout, **When** the user moves it, **Then** the sets keep their identity and get the new date,
+   and the day's comment and time move with it.
+3. **Given** an exercise filter is active, **When** a matching day is shown, **Then** it still shows dots for every
+   category trained that day.
+4. **Given** the user deletes workout history for all exercises in a date range, **When** the delete completes,
+   **Then** those dates' sets, workout comments and workout times are gone.
+
+---
+
+### User Story 5 - Protect data with local backup, restore and export (Priority: P2)
+
+The user saves a full backup file to a place they choose or shares it, restores from a backup file, and exports
+workouts or body measurements as a spreadsheet file.
+
+**Why this priority**: Data lives only on the device. Losing a phone must not mean losing years of training history.
+
+**Independent Test**: Log varied data, back it up, wipe the app, restore, and confirm every record and setting is back.
+Export to CSV and open it in a spreadsheet app.
+
+**Acceptance Scenarios**:
+
+1. **Given** a backup made by this version, **When** it is restored, **Then** all data and settings match the moment
+   of backup.
+2. **Given** a backup from an older schema version, **When** it is restored, **Then** it is upgraded and restored; if
+   the upgrade fails, the current data is unchanged.
+3. **Given** a backup from a newer app version, **When** restore is attempted, **Then** it is refused with a clear
+   message and the current data is unchanged.
+4. **Given** an exercise name that contains a comma or quote, **When** exported to CSV, **Then** the row still opens
+   correctly in a spreadsheet.
+
+---
+
+### User Story 6 - Train from routines (Priority: P2)
+
+The user builds routines made of days, each with exercises that either have predefined sets, copy the previous
+workout, or start empty. They apply a whole day (or one exercise) to the current date and log against it.
+
+**Why this priority**: Most lifters follow a program. Routines remove repetitive entry.
+
+**Independent Test**: Create a routine with one day containing one exercise of each populate type, apply it, and
+confirm the pending sets created match the rules.
+
+**Acceptance Scenarios**:
+
+1. **Given** a routine exercise with predefined sets, **When** applied, **Then** one pending set is created per
+   predefined set, filling empty values from the last time that routine set was logged.
+2. **Given** a routine exercise set to copy the previous workout and never logged, **When** applied, **Then** one
+   empty set is created.
+3. **Given** a routine day with no exercises, **When** the user taps *LOG ALL*, **Then** the action is refused.
+4. **Given** an exercise with three pending sets on today, **When** the user opens it and taps Save without selecting a
+   set, **Then** the first pending set becomes a logged set with the entered values, no new set is added, and the
+   fields show the second pending set's values.
+5. **Given** a pending set heavier than any logged set, **When** it is created, **Then** it is not marked as a PR; it
+   becomes a PR only once it is logged.
+
+---
+
+### User Story 7 - Time rests and workouts (Priority: P2)
+
+Between sets the user runs a rest timer (optionally starting automatically after each saved set, with optional
+vibration and sound), and records how long each workout lasted with a workout timer that can start and stop
+automatically.
+
+**Why this priority**: Rest timing is used during almost every session, and workout duration feeds the analysis.
+
+**Independent Test**: Start a rest timer, leave the app, and confirm the notification counts down and alerts at zero.
+Turn on workout timer auto-start and auto-stop, log a full session, and confirm the duration is saved.
+
+**Acceptance Scenarios**:
+
+1. **Given** a running rest timer, **When** the user starts another, **Then** the second start is ignored.
+2. **Given** an exercise with no default rest, **When** the user enters a duration manually, **Then** it becomes the
+   global default.
+3. **Given** auto-start is on and today has no workout time, **When** the first set of the day is saved, **Then** the
+   workout timer starts.
+
+---
+
+### User Story 8 - Analyse progress and set goals (Priority: P3)
+
+The user views graphs per workout, per exercise and over time, a category or exercise breakdown, a rep-max grid of
+their records, and per-exercise statistics. They set goals per exercise and see progress toward each goal.
+
+**Why this priority**: Analysis turns logged data into insight, but the app is useful without it.
+
+**Independent Test**: With a known data set, open each analysis tab and goal type and compare the values shown with
+hand-calculated totals, maxima and percentages.
+
+**Acceptance Scenarios**:
+
+1. **Given** a routine applied but not yet performed, **When** set totals are shown, **Then** the pending and all-zero
+   placeholder sets are not counted.
+2. **Given** a goal of 140 kg max weight and a best set of 120 kg, **When** the goal is shown, **Then** progress reads
+   85% (truncated).
+3. **Given** a period with no data, **When** a graph opens, **Then** it shows "No records found for the selected time
+   period".
+4. **Given** the Personal Records graph for a period, **When** it is drawn, **Then** records set before the period are
+   carried in as the starting point.
+
+---
+
+### User Story 9 - Track body measurements (Priority: P3)
+
+The user records body weight, body fat, girths and custom measurements, sets a goal direction for each, and sees
+history, change since last time (coloured good or bad), and a graph.
+
+**Why this priority**: A valued companion to training data, but independent of workout logging.
+
+**Independent Test**: Enable a few measurements, add records over several dates, set goals, and confirm the colours,
+history, graph and unit conversion behave as described.
+
+**Acceptance Scenarios**:
+
+1. **Given** a measurement with goal *Decrease*, **When** a lower value is recorded, **Then** the change is shown as
+   good.
+2. **Given** a measurement with records, **When** its unit changes from kg to lbs with *Convert*, **Then** both the
+   records and the goal value are converted.
+3. **Given** a custom unit used by a measurement, **When** the user tries to delete the unit, **Then** it is refused.
+
+---
+
+### User Story 10 - Calculate plates and working weights (Priority: P3)
+
+The user enters a target weight and sees which plates to load on each side of the bar. They also use a set
+calculator (percentage of a weight, rounded) and a 1RM calculator, and can manage their own plates and bars.
+
+**Why this priority**: Convenience tools during a session, not core to the log.
+
+**Independent Test**: With the default plate set and custom plate sets, enter targets that are and aren't exactly
+loadable, and confirm the loading and messages.
+
+**Acceptance Scenarios**:
+
+1. **Given** a target that can't be loaded exactly, **When** calculated, **Then** the heaviest loadable weight below
+   the target is shown, with a message naming it.
+2. **Given** two loadings with the same total and number of plates, **When** calculated, **Then** the one that uses
+   heavier plates first is shown.
+3. **Given** a target at or below the bar weight, **When** calculated, **Then** an error is shown.
+
+---
+
+### User Story 11 - Automatic backup to Google Drive (Priority: P3)
+
+The user turns on automatic backup with their Google account. The app then keeps the five newest backups in a private
+app folder on their Drive, notifies them of failures if they choose, and lets them back up now, manage, download or
+restore those backups.
+
+**Why this priority**: Protects users who forget manual backups. It depends on the network and on local backup working
+first.
+
+**Independent Test**: Enable automatic backup, make changes, wait for the scheduled job, and confirm a backup appears.
+Make six backups and confirm only five remain. Restore one onto a fresh install.
+
+**Acceptance Scenarios**:
+
+1. **Given** sign-in fails, **When** enabling automatic backup, **Then** it stays disabled and offers Retry and Cancel.
+2. **Given** a successful backup less than 10 minutes ago, **When** the user taps *Backup Now*, **Then** the request is
+   refused.
+3. **Given** automatic backup is disabled, **When** the user confirms, **Then** scheduled backups stop and uploaded
+   backups are kept.
+
+---
+
+### Edge Cases
+
+- A day with only all-zero placeholder sets: the next save updates the placeholder instead of adding a new set.
+- Moving sets onto a date that already has sets: moved sets may interleave with existing ones (ordering follows
+  creation order, Detail §4.3).
+- Decimal input in a comma-decimal locale: `1,5` is read as 1.5.
+- A distance set with no unit chosen: the unit defaults (last used, else metres) and is never left unset.
+- Ties: equal best sets resolve to the earliest; equal plate loadings resolve to heavier plates first; dates whose best
+  estimated 1RM is 0 are not plotted.
+- Restore of a corrupt file or a file missing the core data: refused with no change to current data.
+- Automatic backup with no network, Google services unavailable or an expired sign-in: retried with backoff, and the failure
+  is shown on Home and (if enabled) as a notification.
+- Notifications disabled at OS level: the rest timer still runs, and the timer dialog offers a shortcut to system
+  settings.
+- Deleting history for only some exercises: the day's comment and time stay unless no sets remain on that day.
+- Turning off "Track Personal Records" and on again: the app offers to recalculate records.
+- Pending sets left on a past date: they stay as they are, are never counted, and are removed only if the user deletes
+  them.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Platform and data ownership**
+
+- **FR-001**: The app MUST work fully without a network connection; only Google Drive backup and Google sign-in need
+  the network.
+- **FR-002**: The app MUST have no user account and no server of its own, and MUST keep all user data on the device
+  except backups and exports the user enables or starts.
+- **FR-003**: Every feature MUST be available to every user, with no advertising and no paid tier.
+- **FR-004**: v1 MUST ship on Android and MUST support Android 10 and every later version; acceptance scenarios are
+  run on the oldest and newest supported versions. Backup files MUST be platform-neutral so a later iOS version can restore them.
+- **FR-005**: v1 MUST be in English, with all text translatable later without changing behaviour, and dates and
+  numbers formatted for the device locale.
+
+**Logging (Detail §4)**
+
+- **FR-010**: Users MUST be able to page through days on Home, jump to today, and (optionally) skip dates without data.
+- **FR-010a**: The top-level screens MUST show a bottom navigation bar with the released destinations: Today, Calendar
+  and Settings in the first release, with Progress and Body added when they ship. Every destination MUST have an icon
+  and a visible label. The bar MUST be hidden on the logging screen. Routines MUST be reachable from Home's overflow
+  menu (Detail §4.1).
+- **FR-010b**: The logging screen MUST show a slim workout bar at the bottom with the current exercise's position among
+  the day's exercises and no date. Tapping it MUST open a sheet showing the date being logged, the day's exercises
+  (tap to switch), *Add exercise* and *Go to day view* (Detail §4.1).
+- **FR-011**: Users MUST be able to add, select, update and delete sets for an exercise on a date, with fields matching
+  the exercise type (Detail §4.2).
+- **FR-012**: The app MUST prefill set fields from history using the rules in Detail §4.2.
+- **FR-013**: Users MUST be able to reorder exercises within a day and sets within an exercise, and the order MUST
+  survive restarts (Detail §4.3).
+- **FR-014**: Users MUST be able to add one comment per set and one comment per workout day (Detail §4.4).
+- **FR-015**: With *Mark Sets Complete* on, users MUST be able to tick sets complete and be offered the next exercise
+  once the current one is done.
+- **FR-016**: Users MUST be able to share a workout as text with the options in Detail §4.7.
+
+**Exercises and categories (Detail §5, seed data)**
+
+- **FR-020**: A new install MUST contain the 11 categories, 102 exercises, 15 measurements, 6 measurement units, default
+  bars and plate sets listed in the seed data.
+- **FR-020a**: Updates MUST NOT add, rename or remove built-in exercises or categories on an existing install.
+- **FR-020b**: Built-in exercises, categories and measurements MUST show their name in the device language when a
+  translation exists, until the user renames them.
+- **FR-021**: Users MUST be able to create, edit, favourite, search and delete exercises, with unique names and one of
+  the ten exercise types.
+- **FR-022**: Changing an exercise's type or weight unit on an exercise with history MUST follow the confirm-and-convert
+  rules in Detail §5.
+- **FR-023**: Users MUST be able to create, edit, colour, reorder and delete categories.
+- **FR-024**: Exercise and category lists MUST sort alphabetically without regard to letter case.
+
+**Records, timers and tools (Detail §4.5–4.7, §11, §12)**
+
+- **FR-030**: The app MUST detect, store and recalculate personal records using the rules in Detail §12, and MUST
+  recalculate after deletes, moves and restores. Pending sets MUST NOT be personal records and MUST be ignored when
+  records are detected or recalculated.
+- **FR-031**: The app MUST compute estimated 1RM with the formulas and rep table in Detail §12.
+- **FR-032**: Users MUST be able to run a rest timer that keeps counting while the app is in the background and alerts
+  at zero (Detail §4.5).
+- **FR-033**: Users MUST be able to record workout start and end times manually or with an automatic timer
+  (Detail §4.6).
+- **FR-034**: Users MUST have a plate calculator, set calculator and 1RM calculator, and be able to manage plates and
+  bars per unit (Detail §4.7, §11).
+
+**Routines (Detail §6)**
+
+- **FR-040**: Users MUST be able to create, copy, reorder and delete routines, days and routine exercises, with
+  predefined sets.
+- **FR-041**: Applying a routine day or exercise MUST create pending sets according to its populate type.
+- **FR-042**: When an exercise has pending sets on the day and no set is selected, Save MUST fill the first pending set
+  with the entered values instead of adding a new set, and the fields MUST be prefilled from the next pending set.
+  Pending sets MUST NOT be removed automatically.
+
+**History (Detail §7)**
+
+- **FR-050**: Users MUST be able to browse history by month and as a list, and filter by category (any or all) and by
+  exercise with set criteria.
+- **FR-051**: Users MUST be able to copy and move sets between dates with the options in Detail §7.
+- **FR-052**: Users MUST be able to delete workout history by date range and exercise. When the delete covers all
+  exercises, or no sets remain on a date, that date's workout comment and time MUST also be deleted.
+
+**Analysis and goals (Detail §8, §9)**
+
+- **FR-060**: Users MUST be able to view workout graphs, exercise graphs (including comparisons of up to 10 exercises),
+  a breakdown, a rep-max grid and per-exercise statistics, over preset or custom periods.
+- **FR-061**: Set counts everywhere MUST exclude all-zero placeholder sets and pending sets.
+- **FR-062**: Users MUST be able to save favourite graph and rep-max grid configurations, including the graph period,
+  and mark one as default.
+- **FR-063**: Users MUST be able to create, edit, reorder and delete goals of the 15 goal types, and see progress as a
+  percentage from 0 to 100.
+- **FR-064**: Users MUST be able to share a graph as an image.
+
+**Body tracker (Detail §10)**
+
+- **FR-070**: Users MUST be able to enable, reorder, create and delete measurements and custom units, and record dated
+  values with optional comments.
+- **FR-071**: The app MUST colour changes good, bad or neutral according to each measurement's goal.
+- **FR-072**: Changing a measurement's unit with *Convert* MUST convert both its records and its goal value.
+- **FR-073**: Users MUST be able to show measurement records in the day view of the workout log.
+
+**Backup, restore, export (Detail §13)**
+
+- **FR-080**: Users MUST be able to save or share a full backup file, including settings. Backup files are not
+  encrypted in v1, and the Save and Share options MUST show a notice that the file contains the user's personal
+  training and body data and can be read by anyone who has it.
+- **FR-081**: Restore MUST validate the file, upgrade older versions, refuse newer versions, and leave current data
+  unchanged on any failure.
+- **FR-082**: Users MUST be able to turn on automatic Google Drive backup, which keeps the 5 newest backups and retries
+  on failure (Detail §13.3).
+- **FR-083**: Users MUST be able to back up now, list, download, delete and restore Drive backups.
+- **FR-084**: Users MUST be able to export workout data and body tracker data as CSV files in which every text cell is
+  safely quoted.
+
+**Data integrity**
+
+- **FR-090**: Deleting any item MUST delete everything that depends on it; no hidden orphaned data may remain.
+- **FR-091**: Multi-step changes (delete, copy, move, reorder, restore) MUST either complete fully or leave data
+  unchanged.
+- **FR-092**: Number entry MUST accept the device locale's decimal separator.
+
+**Accessibility**
+
+- **FR-095**: Every control MUST be labelled and operable with the Android screen reader (TalkBack).
+- **FR-096**: Every drag-to-reorder list (exercises, sets, categories, routines, measurements, favourites) MUST also
+  offer a non-drag way to move an item (for example, Move up / Move down actions).
+- **FR-097**: Text MUST scale up to 200% without being clipped or overlapping, and touch targets MUST be at least
+  48 dp.
+- **FR-098**: Text MUST have a contrast ratio of at least 4.5:1 against its background in both light and dark themes.
+- **FR-099**: Colour MUST NOT be the only way information is shown. Good/bad measurement changes, personal records,
+  completed sets and category dots MUST also carry text, an icon or a screen-reader description.
+
+**Settings (Detail §14)**
+
+- **FR-100**: Users MUST be able to change theme, unit system, week start, default weight increment, Home display
+  options and the logging preferences listed in Detail §14, with the defaults stated there.
+- **FR-101**: A first-launch welcome MUST require choosing a unit system before continuing, and that choice MUST also
+  set the units of the built-in body measurements.
+
+### Key Entities
+
+- **Category**: a named, coloured group of exercises (for example, Chest). Has an optional manual order.
+- **Exercise**: something the user trains. Has a name, a category, one of ten types (which fields a set records),
+  a display unit, notes, a weight increment, a default rest time and a favourite flag.
+- **Set (training log entry)**: one performed or planned set of an exercise on a date, with weight, reps, distance
+  and unit, and duration as the type requires. Flags for personal record, complete and pending.
+- **Set comment / Workout comment**: free text attached to one set or to one day.
+- **Workout time**: start and end of the session on a date.
+- **Routine → Routine day → Routine exercise → Predefined set**: a training program and its planned sets.
+- **Goal**: a target for one exercise (15 types), with optional start and target dates.
+- **Measurement / Measurement record / Measurement unit**: a body metric, its dated values, and the unit they use.
+- **Plate / Barbell**: equipment for the plate calculator, per unit (kg or lbs).
+- **Graph favourite / Rep-max grid favourite**: saved analysis views.
+- **Backup file**: a complete copy of the user's data and settings, with a schema version.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: After opening an exercise, a returning user can log a set that repeats their last session in 2 taps or
+  fewer (open is prefilled, Save).
+- **SC-002**: With the reference history (10 years, about 100,000 sets) on the reference phone (a mid-range Android
+  phone about 4 years old), a cold start reaches today's log in under 2 seconds.
+- **SC-003**: With the same history and phone, every analysis graph, the breakdown and the rep-max grid display in
+  under 1.5 seconds.
+- **SC-003a**: With the same history and phone, switching days on Home, opening an exercise and saving a set each
+  complete in under 300 milliseconds.
+- **SC-003b**: With the same history and phone, a full backup or a restore completes in under 10 seconds (excluding
+  network upload time for Drive backup).
+- **SC-004**: A backup and restore round-trip reproduces 100% of records and settings, verified by comparing every
+  record before and after.
+- **SC-005**: Personal-record flags match an independent calculation for 100% of sets in a reference data set,
+  including after deletes, moves and restores.
+- **SC-006**: All logging, history, analysis, body tracker and calculator features work with the device in airplane
+  mode.
+- **SC-007**: No user data is lost when the app is killed or the phone restarts during any multi-step operation.
+- **SC-008**: With automatic backup on and a network available, a backup exists on Drive within 4 hours of the first
+  change, and no more than 5 backups are ever kept.
+- **SC-009**: CSV exports open in common spreadsheet apps with every row in the right columns, including names that
+  contain commas, quotes or line breaks.
+- **SC-010**: Every screen passes an automated accessibility scan with no contrast, touch-target or missing-label
+  errors, and a tester using only TalkBack can complete User Stories 1, 2 and 5 end to end.
+
+## Assumptions
+
+- **Source of truth**: `docs/ironindex-spec.md` defines exact behaviour, and this spec does not repeat it. Its
+  Clarifications section records decisions taken from 2026-11-23 to 2026-11-26.
+- **Out of scope for v1**: supersets and workout groups; iOS; translations; multi-device sync; user accounts;
+  advertising; billing. Analytics and crash reporting are not in v1 but may be added later (Constitution, Principle I).
+- **Release phasing (definition of done)**: the first public release is done when User Stories 1–7 (P1 and P2) pass
+  their acceptance scenarios and SC-001, SC-002, SC-003a, SC-003b, SC-004 to SC-007, SC-009 and SC-010 are met. User
+  Stories 8–11 (analysis and goals, body tracker, plate calculator, Drive backup) ship in later updates, each done when
+  its own acceptance scenarios and related criteria pass (SC-003 for analysis, SC-008 for Drive backup). The first release creates the complete data model and all seed data,
+  so later updates add features without changing the stored data. Screens and menu items for features not yet released
+  are hidden, not shown disabled.
+- **Users**: one person per device, training in the gym, often one-handed and between sets.
+- **Scale**: up to about 10 years of training history (about 100,000 sets). This is also the reference data set for
+  the performance criteria SC-002 to SC-003b, which are quality gates (Constitution, Testing & Quality Gates).
+- **Accessibility**: FR-095 to FR-099 and SC-010 are a release gate (Constitution, Testing & Quality Gates). Graphs
+  need a TalkBack summary but not point-by-point navigation or a data-table alternative in v1.
+- **Dependencies**: Google sign-in and Google Drive (app-data folder only) for automatic backup; device notifications,
+  vibration and background scheduling for timers and backups.
