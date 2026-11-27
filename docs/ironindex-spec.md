@@ -275,9 +275,10 @@ exists for the date, and the saved sets are exactly the counted sets of the day.
 notification shows a chronometer; its action opens the workout time dialog.
 
 The dialog shows start and end times (pickers), the duration when both are set, Start Timer or Stop Timer, and Close,
-Delete and Save. Its overflow has *Settings* (the Auto Start and Auto Stop toggles, saved when tapped; a banner warns when
+Delete and Save. Saving inserts a `WorkoutTime` row for the date or updates the existing row, so each date has at most
+one workout time. Delete removes that date's row. Its overflow has *Settings* (the Auto Start and Auto Stop toggles, saved when tapped; a banner warns when
 Auto Stop is on but Mark Sets Complete is off) and *Cancel Timer*. *Delete*, visible only when a time exists for the
-date, removes every `WorkoutTime` row for that date after a confirmation.
+date, removes that date's single `WorkoutTime` row after a confirmation.
 
 ### 4.7 Calculators and tools on the training screen
 
@@ -401,11 +402,12 @@ Plate calculator: section 11.
 - **Copy workout:** choose sets from the source date; new rows are appended to the target date (pending flags, PR
   cleared then recomputed). Confirmation: "Are you sure you want to copy the selected sets to <date>?" with remembered
   options: set comments (false), workout comment (false), workout time (false). Copying the workout comment inserts
-  it as the target date's sole comment, replacing any comment already on the target date.
+  it as the target date's sole comment, replacing any comment already on the target date. Copying workout time replaces
+  any time already on the target date.
 - **Move workout:** choose sets; rows keep their ids and get the new date; PRs recomputed. The confirmation shows a
   workout-comment checkbox and a workout-time checkbox only when the source day has one; both start ticked and are not
-  remembered. The comment and the time move with the day even when only some sets
-  were selected. Moving a workout comment replaces any existing comment on the target date.
+  remembered. Moving a comment or time replaces any existing comment or time on the target date. Metadata moves only
+  if no sets remain on the source date; if sets remain, the source comment and time stay on the source date.
 - **Set selection dialogs:** copy, move, replace-exercise, routine-apply and share dialogs open with every set ticked;
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
   select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a
@@ -612,8 +614,9 @@ the earliest (lower id) is shown, and dates whose best value is 0 are not plotte
 A backup file (`.ironindex`) is a **plain SQLite database**: a byte copy of the database after a WAL checkpoint, with a
 `settings` table rebuilt in the copy holding one row of preferences (metric, first day of week, selected navigation
 item, weight increment, goal fields, estimated-1RM options, track personal records, mark sets complete, and the rest of
-section 14). On restore the row is written back to preferences column by column (columns missing from the file are
-skipped) and the first-run tutorial flags are turned off. File names: manual
+section 14). On restore, preferences present in the row are written back exactly. Preferences missing from the file
+are reset to their defined defaults, not inherited from live app settings. Unknown preference columns are ignored, and
+the first-run tutorial flags are turned off. File names: manual
 `IronIndex_Backup[_yyyy_MM_dd_HH_mm_ss].ironindex`; automatic `IronIndex_Automatic_Backup_<ts>.ironindex`. MIME
 `application/octet-stream`.
 

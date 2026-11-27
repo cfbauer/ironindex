@@ -138,7 +138,8 @@ to a new date. Confirm sets, comments and times end up where expected and PRs ar
    PRs recalculated, and set comments, workout comment and time are copied only if chosen. Copying a workout
    comment replaces any existing comment on the target date.
 2. **Given** a past workout, **When** the user moves it, **Then** the sets keep their identity and get the new date,
-   and the day's comment and time move with it.
+   and its comment and time move if no sets remain on the source date. If sets remain on the source date, the comment
+   and time stay with the source date.
 3. **Given** an exercise filter is active, **When** a matching day is shown, **Then** it still shows dots for every
    category trained that day.
 4. **Given** the user deletes workout history for all exercises in a date range, **When** the delete completes,
@@ -383,7 +384,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **FR-032**: Users MUST be able to run a rest timer that keeps counting while the app is in the background and alerts
   at zero (Detail §4.5).
 - **FR-033**: Users MUST be able to record workout start and end times manually or with an automatic timer
-  (Detail §4.6).
+  (Detail §4.6). Each date MUST have at most one workout-time row; saving it MUST insert or update that date's row.
 - **FR-034**: Users MUST have a plate calculator, set calculator and 1RM calculator, and be able to manage plates and
   bars per unit (Detail §4.7, §11).
 
