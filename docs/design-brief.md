@@ -73,10 +73,10 @@ Must also show:
   *Workout time*, *Share* and *Copy*.
 - **Date title**: *Today*, *Yesterday*, *Tomorrow*, or `Wednesday, November 19` (with the year when it isn't this
   year). Tapping the title jumps back to today. Swiping left or right changes the day.
-- **Set limit**: each card shows only the first (or last) N sets, 5 by default, followed by "+N more".
+- **Every set, nothing else**: each card shows the exercise name and all of its sets. No category, no set count, and
+  no "+N more".
 - **No comment or time row**: don't show the workout comment or workout time as a row at the top of Home. Both stay
   available from the day's overflow menu (*Workout comment*, *Workout time*), which opens their dialogs.
-- **Category**: optionally, the category name, or the name and colour, on each card.
 - **Empty day**: two clear actions, *Start New Workout* and *Copy Previous Workout*.
 - **Selection mode**: long-press a card to enter it. It offers Delete, Replace exercise, Select all and reorder
   (drag, plus Move up / down).

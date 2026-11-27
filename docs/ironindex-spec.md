@@ -45,6 +45,10 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 
 - Q: How does the user reach the app's main screens? → A: A bottom navigation bar on the top-level screens: Today, Calendar and Settings in release 1, with Progress and Body inserted before Settings when they ship (five in all). There is no navigation drawer, because Material 3 Expressive deprecated it. Routines, used less often, open from Home's overflow menu. The bar is hidden on the training screen, which has the workout bar instead
 - Q: How does the user move between the day's exercises on the training screen? → A: A slim workout bar pinned to the bottom shows `Workout · n of m` (no date). Tapping it, or dragging its handle, opens a modal bottom sheet with the date in its header, the day's exercises, *Add exercise* and *Go to day view*. It replaces the left drawer, and reordering stays on Home
+- Q: How are category colours shown in each theme? → A: The stored colour is adjusted per theme for display: same hue, mixed toward white (dark) or black (light) until it reaches 3:1 contrast; colours that already pass are unchanged. This applies to seeded and custom categories
+- Q: Should exercise selection have a Recent section? → A: No. Training is usually programmed weekly, so a recent list would hold most of the week's exercises and add little
+- Q: What is the default rest timer duration? → A: 180 seconds (`rest_timer_seconds`)
+- Q: What does each exercise on Home show? → A: Its name and every set, nothing else: no category, no set count and no "+N more" limit. The set-limit and category-visibility settings are removed
 
 ---
 
@@ -162,7 +166,8 @@ chain of migrations, one per version step, applied on app upgrade and on restore
 - **Home** is a day pager around one global "current date". Default: 1000 pages, today in the middle. Optional
   "skip empty dates" mode pages only through dates that have training sets, a workout comment, a workout time or
   (if enabled) a measurement record, plus the selected date and today. Day content is a summary list of that day's
-  exercises with sets and optional measurements. The workout comment and workout time are not shown on Home; they
+  exercises with sets and optional measurements. Each exercise shows only its name and every one of its sets, in
+  order: no category, no set count, and no limit or "+N more". The workout comment and workout time are not shown on Home; they
   are opened from the overflow menu (comment / time workout) and shown in the calendar's workout detail and list view.
 - Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
   *Yesterday*, *Tomorrow* or the date (`EEEE, MMMM d`, with the year when not the current year). Tapping the title returns
@@ -249,7 +254,7 @@ Save); empty text is refused and Delete confirms. Deleting a set deletes its com
 ### 4.5 Rest timer
 
 - Started per exercise with a duration in seconds (1..3600); − and + step by 10 s. Default duration: the exercise's
-  `default_rest_time` if > 0, else preference `rest_timer_seconds` (60). If an exercise has no default, the last manually
+  `default_rest_time` if > 0, else preference `rest_timer_seconds` (180). If an exercise has no default, the last manually
   entered duration becomes the global default.
 - One timer at a time; starting while one runs is ignored. Ticks every second; remaining seconds shown in the action
   bar and in a foreground notification (silent channel, Cancel action; tapping opens the exercise).
@@ -338,6 +343,12 @@ Plate calculator: section 11.
   match. Colour: pick from a fixed 20-colour grid (#54B2B6 #2ECC71 #3498DB #9B59B6 #607D8B #16A085 #27AE60 #2980B9
   #8E44AD #2C3E50 #F1C40F #E67E22 #E74C3C #8D6E63 #BDBDBD #F39C12 #D35400 #C0392B #5D4037 #757575); a colour already
   used by another category is only a hint, not an error; a new category defaults to the first unused palette colour.
+  **Display colour:** the stored colour is never shown as is. Each theme derives a display colour from it: keep the
+  hue and mix toward white (dark theme) or black (light theme) in small steps until the colour reaches 3:1 contrast
+  against the most contrasting surface it can sit on (`surfaceContainerHighest` in dark, the background in light). A
+  colour that already passes is unchanged. The rule applies to every category, seeded or custom, and to the
+  20-colour picker's swatches. The category name is always shown next to its colour, or the mark has a
+  screen-reader label.
   New `sort_order` = MAX + 1 (the first user category gets 1). List sort mode is the `category_sort_order` preference:
   alphabetical (default) or manual (`sort_order, _id`); Reorder Save in manual mode rewrites `sort_order` 0..n-1, in
   alphabetical mode only the preference changes. The *Colours* toggle (`category_show_colours`, default off) only shows
@@ -377,7 +388,7 @@ Plate calculator: section 11.
   category colour dots per day, optional navigation bar, optional workout panel) and a List view (newest first; sets,
   workout comments, times, optional measurements per date). The list view's overflow has three checkable toggles,
   Category dots, Category names and Show sets, each flipping its preference and redrawing at once.
-- Filters (in the drawer): **category** set with match-any (default) or match-all; **exercise** filter = one exercise
+- Filters (in a filter sheet, a modal bottom sheet opened from the action bar): **category** set with match-any (default) or match-all; **exercise** filter = one exercise
   plus optional weight/reps/distance/duration criteria (exactly / at least / at most / any), ANDed on the same set row. While an exercise filter is active, a matching day still shows the
   dots of all categories that have sets that day.
 - **Copy Workout** (Home menu) offers Copy This Workout, Move This Workout or Copy Previous Workout, each opening the
@@ -417,7 +428,7 @@ Plate calculator: section 11.
   counts every date in the whole history that has sets and passes the category filter (comment-, time- or
   measurement-only dates are not counted).
 - **Exercise filter Reset:** the filter dialog's *Reset* button (visible only while a filter is active) clears it,
-  unchecks the categories, toasts *Filter removed* and closes. The drawer's exercise-filter icon shows add or edit, and
+  unchecks the categories, toasts *Filter removed* and closes. The filter sheet's exercise-filter icon shows add or edit, and
   the category filter shows a tick while a category filter (and no exercise filter) is active.
 - **Month grid:** `MONTH yyyy` title in capitals; seven weekday columns from `first_day_of_week`; today bold, selected day
   a filled circle; days with events show one dot per category colour under the number (when `calendar_category_dots_visible`
@@ -662,7 +673,7 @@ Delimiter `,`, LF rows, no trailing newline, no BOM, header row unquoted, number
 Known keys and defaults (all booleans unless stated). Logging: `track_personal_records` true, `mark_sets_complete`
 false, `auto_select_next_set` false, `keep_screen_on` false,
 `workout_time_auto_start_enabled` false, `workout_time_auto_stop_enabled` false. Rest timer: `rest_timer_auto_start`
-false, `rest_timer_seconds` 60 (long), `rest_timer_vibrate` false, `rest_timer_sound` false, `rest_timer_volume` 0.5
+false, `rest_timer_seconds` 180 (long), `rest_timer_vibrate` false, `rest_timer_sound` false, `rest_timer_volume` 0.5
 (float), `rest_timer_show_hint` true. Home: `home_screen_skip_empty_dates` false, `home_screen_confirm_exit` false.
 Calendar: `calendar_category_dots_visible` true, `calendar_detail_visible` false, `calendar_navigation_bar_visible` true,
 `calendar_category_filter_match_all` false, `calendar_history_category_dots_visible` true,
@@ -674,9 +685,7 @@ and `..._time_period` (1). Estimated 1RM: `estimated_1rm_max_reps_to_include` (i
 `plate_calculator_show_plate_view` true. Export and backup: see 13. General: `app_theme` (Light default, Dark),
 `unit_system` (Metric default or Imperial), `first_day_of_week` (Monday, Sunday or Saturday; default the device locale's
 first day if it is one of those, else Monday), `weight_increment` (0.25, 0.5, 1.0, 1.25, 2.0, 2.5, 5.0, 10.0; default 2.5
-metric or 5.0 imperial). Home screen: `home_screen_set_limit_type_id` (0 first, 1 last; default 0),
-`home_screen_set_limit_value` (1..10, default 5), `home_screen_category_visibility` (0 none default, 1 name, 2 name and
-colour). Navigation: `navigation_item_id` (long), `exercise_list_show_details_type` 0.
+metric or 5.0 imperial). Navigation: `navigation_item_id` (long), `exercise_list_show_details_type` 0.
 
 First-run and info flags. Default true, switched off once shown: `exercise_list_initial_log`, `calendar_initial_load`,
 `calendar_list_view_initial_load`, `training_log_initial_load` (the welcome dialog), `measurement_list_initial_load`. Default false, switched on once shown: `weight_and_reps_graph_info_shown`,
@@ -693,8 +702,7 @@ cm, Imperial gives lbs and in. "Your selections can be changed from the Settings
   Home Screen Settings, Track Personal Records, Mark Sets Complete, Auto-Select Next Set, Keep Screen On. Changing the
   theme restarts Home on today. Switching unit system converts nothing (weights are stored in kg). Turning Track
   Personal Records on offers to calculate records now.
-- **Home Screen Settings:** Exercise Set Limit (first or last 1..10 sets per exercise; the rest shows as "N more"),
-  Exercise Category (none, name, name and colour), Skip Empty Dates (asks to restart), Confirm Exit.
+- **Home Screen Settings:** Skip Empty Dates (asks to restart), Confirm Exit.
 - **Data:** Backup, Restore, Automatic Backup, Spreadsheet Export, Calculate Personal Records, Delete Workout History.
   **Other:** Rate, Help, Feedback (email), Change Log, Show Tutorials Again, Privacy Policy, About.
 - **Delete Workout History:** choose all or a date range, and all or specific exercises; confirmation needs a ticked

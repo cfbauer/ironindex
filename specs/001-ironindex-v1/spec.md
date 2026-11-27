@@ -34,6 +34,10 @@ corrected (Constitution, Principle IV).
 ### Session 2026-11-26
 
 - Q: How does the user reach the app's main screens? → A: A bottom navigation bar with Today, Calendar and Settings in the first release, and Progress and Body added when they ship. There is no navigation drawer. Routines open from Home's overflow menu, and the bar is hidden while logging an exercise
+- Q: How are category colours shown in each theme? → A: Each category's colour is adjusted per theme for display (same hue, lighter in dark mode, darker in light mode) until it reaches 3:1 contrast
+- Q: Should exercise selection have a Recent section? → A: No; training is usually programmed weekly, so a recent list would add little
+- Q: What is the default rest timer duration? → A: 180 seconds
+- Q: What does each exercise on Home show? → A: Its name and every set; no category, no set count and no "+N more" limit
 - Q: How does the user move between the day's exercises while logging? → A: A slim workout bar at the bottom of the logging screen shows only the exercise position (no date); tapping it opens a bottom sheet with the date, the day's exercises, Add exercise and Go to day view
 
 ## User Scenarios & Testing *(mandatory)*
@@ -62,7 +66,9 @@ comments, reorder, close and reopen the app, and confirm everything is shown exa
 5. **Given** a set with a comment, **When** the set is deleted, **Then** its comment is deleted too.
 6. **Given** any date, **When** the user pages left or right on Home, **Then** they move one day (or, with "skip empty
    dates" on, to the next date that has data).
-7. **Given** the user is logging the second of five exercises, **When** they tap the workout bar, **Then** a sheet
+7. **Given** an exercise with eight sets on a day, **When** Home shows that day, **Then** all eight sets are listed
+   under the exercise name, with no category, set count or "more" link.
+8. **Given** the user is logging the second of five exercises, **When** they tap the workout bar, **Then** a sheet
    opens showing the date and the day's five exercises; tapping another exercise switches to it, and *Go to day view*
    returns to Home on that date.
 
@@ -359,6 +365,8 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **FR-022**: Changing an exercise's type or weight unit on an exercise with history MUST follow the confirm-and-convert
   rules in Detail §5.
 - **FR-023**: Users MUST be able to create, edit, colour, reorder and delete categories.
+- **FR-023a**: Category colours MUST be shown with a per-theme display colour that keeps the hue and reaches at least
+  3:1 contrast against the surfaces it appears on, for seeded and custom categories alike (Detail §5).
 - **FR-024**: Exercise and category lists MUST sort alphabetically without regard to letter case.
 
 **Records, timers and tools (Detail §4.5–4.7, §11, §12)**

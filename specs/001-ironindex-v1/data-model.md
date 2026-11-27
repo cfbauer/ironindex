@@ -27,7 +27,7 @@ including those for features that ship after the first release.
 |---|---|---|
 | name | TEXT NOT NULL | Trimmed, non-empty, unique by displayed name (exact match) |
 | builtin_key | TEXT NULL | Seeded rows only |
-| colour | INTEGER NOT NULL | One of the 20-colour palette for new categories |
+| colour | INTEGER NOT NULL | One of the 20-colour palette for new categories. Stored as picked; the display colour per theme is derived at render time (Detail §5) |
 | sort_order | INTEGER NOT NULL DEFAULT 0 | New = MAX + 1. Manual reorder rewrites 0..n-1 |
 
 ### exercise
