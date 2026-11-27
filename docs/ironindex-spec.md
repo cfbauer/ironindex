@@ -51,6 +51,10 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What is the default rest timer duration? → A: 180 seconds (`rest_timer_seconds`)
 - Q: What does each exercise on Home show? → A: Its name and every set, nothing else: no category, no set count and no "+N more" limit. The set-limit and category-visibility settings are removed
 
+### Session 2026-11-27
+
+- Q: When does the move confirmation offer to move the workout comment and time? → A: Only when the source day has one and the move takes every set off the source date. A partial move leaves the comment and time on the source date, so the checkboxes are not shown
+
 ---
 
 ## 1. Product summary
@@ -405,8 +409,8 @@ Plate calculator: section 11.
   it as the target date's sole comment, replacing any comment already on the target date. Copying workout time replaces
   any time already on the target date.
 - **Move workout:** choose sets; rows keep their ids and get the new date; PRs recomputed. The confirmation shows a
-  workout-comment checkbox and a workout-time checkbox only when the source day has one; both start ticked and are not
-  remembered. Moving a comment or time replaces any existing comment or time on the target date. Metadata moves only
+  workout-comment checkbox and a workout-time checkbox only when the source day has one and the move takes every set
+  off the source date; both start ticked and are not remembered. Moving a comment or time replaces any existing comment or time on the target date. Metadata moves only
   if no sets remain on the source date; if sets remain, the source comment and time stay on the source date.
 - **Set selection dialogs:** copy, move, replace-exercise, routine-apply and share dialogs open with every set ticked;
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the

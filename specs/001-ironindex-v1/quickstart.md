@@ -49,7 +49,7 @@ Run each on a fresh install, on both emulators. The full acceptance scenarios ar
 | 5 | Add a set comment, then delete the set | The comment is gone too (no orphan) |
 | 6 | Reorder exercises with *Move up* in TalkBack, then restart | The order is kept |
 | 7 | Create a routine day with predefined sets (one heavier than any logged set) and apply it, then open the exercise and tap Save | Pending sets are created, none marked PR, and set totals don't count them. Save logs the first pending set without adding a row, and the fields move to the second |
-| 8 | Copy yesterday's workout to today, then move a workout to another date | Copy: pending sets, options respected. Move: sets keep their ids, and the comment and time move with them |
+| 8 | Copy yesterday's workout to today. Then move only some of another day's sets to a new date, and move all of a third day's sets | Copy: pending sets, options respected. Partial move: sets keep their ids, and the comment and time stay on the source date. Full move: sets keep their ids, and the comment and time move with them |
 | 9 | Start the rest timer and leave the app | The notification counts down and alerts at zero. A second start while running is ignored |
 | 10 | Save a backup and inspect it with `sqlite3 file.ironindex 'PRAGMA user_version; SELECT * FROM settings;'` | Version 1, one settings row. The save dialog showed the personal-data notice |
 | 11 | Uninstall, reinstall, restore the backup | All data and settings are back, PRs are recalculated, and the app restarts |

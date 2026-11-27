@@ -1,0 +1,535 @@
+---
+
+description: "Task list for IronIndex v1"
+---
+
+# Tasks: IronIndex v1
+
+**Input**: Design documents from `specs/001-ironindex-v1/`: [plan.md](plan.md), [spec.md](spec.md),
+[research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md).
+Exact behaviour is in [`docs/ironindex-spec.md`](../../docs/ironindex-spec.md) (cited as "Detail §n") and
+[`docs/seed-data.md`](../../docs/seed-data.md). Visual design is in `docs/design/IronIndex-png/` and the Claude Design
+canvas (tokens page).
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/ (all present).
+
+**Tests**: Included. The constitution requires test-first business logic (PR detection, estimated 1RM, plate
+calculator, unit conversion, migrations, backup restore), a migration test per schema change, and accessibility and
+performance gates. Test tasks marked "write first" MUST fail before the implementation task that follows them.
+
+**Organization**: Tasks are grouped by user story. Release 1 is Phases 1–9 plus the release-gate tasks in Phase 14.
+Phases 10–13 (Stories 8–11) ship in later updates on the same schema.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on an incomplete task)
+- **[Story]**: the user story the task belongs to (US1–US11)
+- Every task names the file it creates or changes
+
+## Path Conventions
+
+Kotlin Multiplatform layout from plan.md:
+
+| Short name | Path |
+|---|---|
+| shared main | `shared/src/commonMain/kotlin/app/ironindex/core/` |
+| shared tests | `shared/src/commonTest/kotlin/app/ironindex/core/` |
+| schema | `shared/src/commonMain/sqldelight/app/ironindex/db/` |
+| android main | `androidApp/src/main/kotlin/app/ironindex/android/` |
+| android tests | `androidApp/src/androidTest/kotlin/app/ironindex/android/` |
+
+Task descriptions use the full paths.
+
+## Cross-cutting rules for every UI task
+
+- Every icon-only control has a content description. Every target is at least 48 dp (FR-095, FR-097).
+- Every drag-to-reorder list also offers Move up / Move down actions (FR-096).
+- All text is in `androidApp/src/main/res/values/strings.xml`. Layouts reflow at 200% font scale with no clipping
+  (FR-097). Colour is never the only signal (FR-099).
+- Colours, type, shapes and spacing come only from the theme tokens (task "Compose theme" in Phase 2).
+- Entry points for features not in the current release are hidden, not disabled (spec Assumptions).
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Gradle project, modules, tooling and CI.
+
+- [ ] T001 Create the Gradle multi-module project with modules `shared`, `androidApp`, `benchmark` and `tools:refdata` in settings.gradle.kts and the root build.gradle.kts
+- [ ] T002 Pin all dependency versions from research.md (Kotlin 2.x, Compose BOM and Material 3, Navigation Compose, SQLDelight 2.x, kotlinx-coroutines, kotlinx-datetime, DataStore Preferences, Koin, WorkManager, Ktor client, Identity Services, sqlite-jdbc, Macrobenchmark, Accessibility Test Framework, detekt) in gradle/libs.versions.toml
+- [ ] T003 Configure the `shared` module in shared/build.gradle.kts: targets `androidTarget` and `jvm`, SQLDelight database `IronIndexDb` (package `app.ironindex.db`, `verifyMigrations = true`, schema output directory), and no Android dependencies in `commonMain` (contracts/platform-interfaces.md, Rules)
+- [ ] T004 Configure the Android app in androidApp/build.gradle.kts: application id `app.ironindex` (placeholder, research R13), minSdk 29, compile and target SDK at the latest stable level, Compose enabled, dependency on `:shared`
+- [ ] T005 [P] Add detekt configuration in config/detekt/detekt.yml and Android lint configuration (warnings as errors for accessibility and hard-coded text) in androidApp/lint.xml
+- [ ] T006 [P] Add the pull-request CI workflow from research R12 (`:shared:jvmTest`, `:shared:verifySqlDelightMigration`, lint, detekt, instrumented tests on API 29 and latest-API emulators) in .github/workflows/ci.yml
+- [ ] T007 [P] Add the nightly and pre-release Macrobenchmark workflow in .github/workflows/benchmark.yml
+- [ ] T008 [P] Add Gradle and Android build outputs (`build/`, `.gradle/`, `local.properties`, `*.iml`, `.idea/`) to .gitignore
+- [ ] T009 [P] Create androidApp/src/main/AndroidManifest.xml with `MainActivity`, the `POST_NOTIFICATIONS` and foreground-service permissions, and the foreground-service type for the rest timer chosen in research R8
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: Schema version 1 with every table, seeding, preferences, platform interfaces, theme, navigation shell
+and shared UI components.
+
+**⚠️ CRITICAL**: No user story work can begin until this phase is complete.
+
+### Schema (all 18 tables, data-model.md)
+
+- [ ] T010 [P] Write shared/src/commonMain/sqldelight/app/ironindex/db/Category.sq: table, CRUD and ordering queries; constraints per data-model.md Category.name, Category.builtin_key, Category.colour, Category.sort_order
+- [ ] T011 [P] Write shared/src/commonMain/sqldelight/app/ironindex/db/Exercise.sq: table with **FK ↓ Category**, CRUD, search and favourite queries; constraints per data-model.md exercise.name, exercise.category_id, exercise.exercise_type_id, exercise.weight_increment, exercise.default_graph_id, exercise.default_rest_time, exercise.weight_unit_id, exercise.is_favourite
+- [ ] T012 [P] Write shared/src/commonMain/sqldelight/app/ironindex/db/TrainingLog.sq: table with indexes `(date)`, `(exercise_id, date)`, `(exercise_id, is_personal_record)` and day, exercise-history and counted-set queries; constraints per data-model.md training_log.exercise_id, training_log.date, training_log.metric_weight, training_log.reps, training_log.unit, training_log.distance, training_log.duration_seconds, training_log.routine_section_exercise_set_id, training_log.timer_auto_start, training_log.is_personal_record, training_log.is_complete, training_log.is_pending_update
+- [ ] T013 [P] Write shared/src/commonMain/sqldelight/app/ironindex/db/Comment.sq, WorkoutComment.sq and WorkoutTime.sq with index `(owner_type_id, owner_id)` and upsert-by-date queries; constraints per data-model.md Comment.date, Comment.owner_type_id, Comment.owner_id, Comment.comment, WorkoutComment.date, WorkoutComment.comment, WorkoutTime.workout_date, WorkoutTime.start_date_time, WorkoutTime.end_date_time
+- [ ] T014 [P] Write shared/src/commonMain/sqldelight/app/ironindex/db/Routine.sq covering Routine, RoutineSection, RoutineSectionExercise and RoutineSectionExerciseSet with their cascades and the unique `(routine_section_id, exercise_id)`; constraints per data-model.md Routine.name, Routine.notes, RoutineSection.routine_id, RoutineSection.name, RoutineSection.sort_order, RoutineSectionExercise.routine_section_id, RoutineSectionExercise.exercise_id, RoutineSectionExercise.sort_order, RoutineSectionExercise.populate_sets_type, RoutineSectionExerciseSet.routine_section_exercise_id, RoutineSectionExerciseSet.metric_weight, RoutineSectionExerciseSet.reps, RoutineSectionExerciseSet.sort_order, RoutineSectionExerciseSet.distance, RoutineSectionExerciseSet.duration_seconds, RoutineSectionExerciseSet.unit
+- [ ] T015 [P] Write the later-release tables so schema version 1 is complete: shared/src/commonMain/sqldelight/app/ironindex/db/Goal.sq, Measurement.sq (Measurement, MeasurementRecord, MeasurementUnit with **FK ✕**), Plate.sq, Barbell.sq, ExerciseGraphFavourite.sq and RepMaxGridFavourite.sq; constraints per data-model.md Goal.type_id, Goal.exercise_id, Goal.start_date, Goal.target_date, Goal.sort_order, MeasurementUnit.type, MeasurementUnit.long_name, MeasurementUnit.short_name, Measurement.name, Measurement.unit_id, Measurement.goal_type, Measurement.goal_value, Measurement.custom, Measurement.enabled, Measurement.sort_order, MeasurementRecord.measurement_id, MeasurementRecord.date, MeasurementRecord.time, MeasurementRecord.value, MeasurementRecord.comment, Plate.weight, Plate.unit, Plate.count, Plate.enabled, Plate.colour, Plate.width_ratio, Plate.height_ratio, Barbell.weight, Barbell.unit, Barbell.exercise_id, ExerciseGraphFavourite.group_id, ExerciseGraphFavourite.exercise_id, ExerciseGraphFavourite.graph_type_id, ExerciseGraphFavourite.sort_order, ExerciseGraphFavourite.is_default, ExerciseGraphFavourite.time_period, ExerciseGraphFavourite.custom_start_date, ExerciseGraphFavourite.custom_end_date, RepMaxGridFavourite.exercise_ids, RepMaxGridFavourite.rep_counts, RepMaxGridFavourite.is_default, RepMaxGridFavourite.sort_order
+- [ ] T016 Implement the database factory in shared/src/commonMain/kotlin/app/ironindex/core/db/DatabaseFactory.kt: `PRAGMA foreign_keys = ON` on every connection, WAL mode, `user_version` from the SQLDelight schema version (Detail §3.5), plus drivers in shared/src/androidMain/kotlin/app/ironindex/core/db/AndroidDriver.kt and shared/src/jvmTest/kotlin/app/ironindex/core/db/TestDriver.kt (sqlite-jdbc, in-memory)
+- [ ] T017 Implement the transaction helper used by every multi-row write (Constitution II) in shared/src/commonMain/kotlin/app/ironindex/core/db/Transactions.kt
+- [ ] T018 [P] Write the atomicity harness in shared/src/commonTest/kotlin/app/ironindex/core/db/AtomicityHarness.kt: a test-only fault hook in the transaction helper that throws after the Nth statement, and a row-for-row snapshot comparison of every table; include a test that a forced failure inside the helper leaves the database unchanged (SC-007)
+- [ ] T019 [P] Implement the enumerations from Detail §3.3 (ten exercise types with their fields, distance units, populate types, graph types, goal types) in shared/src/commonMain/kotlin/app/ironindex/core/model/Enums.kt
+
+### Seed data and integrity tooling
+
+- [ ] T020 [P] Write first: seed test in shared/src/commonTest/kotlin/app/ironindex/core/db/SeedTest.kt asserting 11 categories with their colours (Abs #F1C40F), 102 exercises with category, type and `builtin_key`, 15 measurements, 6 measurement units, plates and bars exactly as docs/seed-data.md
+- [ ] T021 Implement seeding at version-1 creation only (never in migrations, data-model.md Migration policy) in shared/src/commonMain/kotlin/app/ironindex/core/db/Seed.kt
+- [ ] T022 [P] Implement the orphan audit (polymorphic comments, default-bar sentinel, comma-joined grid favourites, research R3) as a test utility in shared/src/commonTest/kotlin/app/ironindex/core/db/OrphanAudit.kt
+- [ ] T023 [P] Set up the migration harness: export the version-1 schema, create shared/src/jvmTest/resources/fixtures/v1.db, and add shared/src/jvmTest/kotlin/app/ironindex/core/db/MigrationTest.kt that opens each fixture with the current code (Constitution, migration test per schema change)
+
+### Preferences, units and formatting
+
+- [ ] T024 Implement the typed preference registry with every key and default from Detail §14 (including `rest_timer_seconds` 180) in shared/src/commonMain/kotlin/app/ironindex/core/prefs/PrefKeys.kt, the DataStore-backed store in shared/src/commonMain/kotlin/app/ironindex/core/prefs/PreferenceStore.kt, and its file location in shared/src/androidMain/kotlin/app/ironindex/core/prefs/DataStoreLocation.kt
+- [ ] T025 [P] Write first: unit conversion tests (kg↔lbs with 2.20462 and 0.45359…, distance units, 2-decimal storage, locale decimal parsing so `62,5` reads 62.5) in shared/src/commonTest/kotlin/app/ironindex/core/domain/units/UnitConversionTest.kt
+- [ ] T026 Implement unit conversion and locale number parsing in shared/src/commonMain/kotlin/app/ironindex/core/domain/units/Units.kt
+- [ ] T027 [P] Write first: date title tests (Today, Yesterday, Tomorrow, `EEEE, MMMM d` with the year when not this year) in shared/src/commonTest/kotlin/app/ironindex/core/format/DateTitleTest.kt, then implement shared/src/commonMain/kotlin/app/ironindex/core/format/DateTitle.kt
+
+### Platform interfaces
+
+- [ ] T028 Declare every interface in contracts/platform-interfaces.md (Clock, NameResolver, NumberFormatter, TimerHost, WorkoutTimerNotifier, BackupScheduler, FileGateway, DatabaseFiles, GoogleAuthorizer, DriveStore, AppRestarter, PermissionGate) in shared/src/commonMain/kotlin/app/ironindex/core/platform/PlatformInterfaces.kt
+- [ ] T029 [P] Add a fake for each platform interface in shared/src/commonTest/kotlin/app/ironindex/core/platform/Fakes.kt
+- [ ] T030 [P] Implement `Clock`, `NumberFormatter` and `NameResolver` for Android in androidApp/src/main/kotlin/app/ironindex/android/platform/BasicPlatform.kt, with `builtin_*_<key>` strings for all 11 categories, 102 exercises and 15 measurements in androidApp/src/main/res/values/strings.xml
+- [ ] T031 Wire dependency injection: shared modules in shared/src/commonMain/kotlin/app/ironindex/core/di/CoreModule.kt and Android modules in androidApp/src/main/kotlin/app/ironindex/android/di/AppModule.kt
+
+### Theme, shell and shared components
+
+- [ ] T032 Transcribe the Claude Design tokens page (all Material 3 colour roles for dark and light, IronIndex tokens, type scale and numeral styles, shapes, spacing, elevation, icon list, motion) into docs/design/tokens.md, so the values are versioned in the repo
+- [ ] T033 Implement the Compose theme from docs/design/tokens.md in androidApp/src/main/kotlin/app/ironindex/android/ui/theme/ (Color.kt, Type.kt with Roboto Flex numeral styles, Shape.kt, IronTokens.kt, Theme.kt). Light theme uses Volt only as a fill: override components that draw `primary` as text or lines (text buttons, focus ring, switch, radio, slider, text field focus, date and time pickers) to `onSurface`
+- [ ] T034 [P] Write first: category display colour tests (keep hue, mix toward white in dark or black in light in 2% steps until 3:1 against `surfaceContainerHighest`; colours that pass are unchanged; Detail §5) in shared/src/commonTest/kotlin/app/ironindex/core/domain/colour/DisplayColourTest.kt, then implement shared/src/commonMain/kotlin/app/ironindex/core/domain/colour/DisplayColour.kt
+- [ ] T035 Implement the app shell in androidApp/src/main/kotlin/app/ironindex/android/MainActivity.kt and androidApp/src/main/kotlin/app/ironindex/android/ui/AppNavHost.kt: bottom navigation bar with Today, Calendar and Settings on top-level screens only, hidden on detail screens (FR-010a, Detail §4.1)
+- [ ] T036 [P] Implement release gating (Progress, Body, Graph tab, Stats, calculators, Drive backup hidden in release 1) in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
+- [ ] T037 [P] Implement the accessible reorderable list (drag handle plus Move up / Move down custom accessibility actions, FR-096) in androidApp/src/main/kotlin/app/ironindex/android/ui/components/ReorderableList.kt
+- [ ] T038 [P] Implement the number stepper (− / + by increment, locale input, restacks below the number at large font scale) in androidApp/src/main/kotlin/app/ironindex/android/ui/components/NumberStepper.kt
+- [ ] T039 [P] Implement the set row (number, weight, reps or distance and time, PR trophy plus "PR" label, comment button, optional complete checkbox, planned styling) in androidApp/src/main/kotlin/app/ironindex/android/ui/components/SetRow.kt
+- [ ] T040 [P] Implement the set selection dialog (all ticked, exercise heading toggles its sets, select all, Cancel / Edit / action; Detail §7) in androidApp/src/main/kotlin/app/ironindex/android/ui/components/SetSelectionDialog.kt
+- [ ] T041 [P] Implement shared dialogs (confirm, confirm with required checkbox, discard changes) in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt
+- [ ] T042 [P] Add the instrumented accessibility check helper that runs Accessibility Test Framework checks on a composable (SC-010) in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/AccessibilityChecks.kt
+
+**Checkpoint**: the app launches to an empty shell with seeded data; all foundational tests pass.
+
+---
+
+## Phase 3: User Story 1 - Log today's workout (Priority: P1) 🎯 MVP
+
+**Goal**: Page through days, pick an exercise, log, edit, delete, comment, reorder and share sets, with prefill from
+the last real session.
+
+**Independent Test**: On a fresh install, choose a unit system, log three exercises with several sets each, edit one
+set, delete one, add comments, reorder, restart, and confirm everything shows exactly as entered (spec US1).
+
+### Tests for User Story 1 (write first) ⚠️
+
+- [ ] T043 [P] [US1] Write the set lifecycle tests in shared/src/commonTest/kotlin/app/ironindex/core/domain/logging/SetLifecycleTest.kt: all-zero form refused; save target order (sole placeholder, then first pending by lowest id, then insert) per data-model.md training_log "Save target"; Update clears `is_pending_update`; prefill rules including pending prefill (Detail §4.2, FR-042)
+- [ ] T044 [P] [US1] Write the ordering tests in shared/src/commonTest/kotlin/app/ironindex/core/domain/logging/OrderingTest.kt: exercise reorder rewrites the day's rows with new ids and re-points comments per data-model.md Comment.owner_id; set reorder keeps the id sequence (Detail §4.3)
+- [ ] T045 [P] [US1] Write the comment and cascade tests in shared/src/commonTest/kotlin/app/ironindex/core/data/CommentRepositoryTest.kt: one comment per set, deleting a set deletes its comment, workout comment is one row per date per data-model.md WorkoutComment.date; run the orphan audit after each delete
+- [ ] T046 [P] [US1] Write the counted-set and day-summary tests (pending and all-zero rows excluded, FR-061) in shared/src/commonTest/kotlin/app/ironindex/core/domain/logging/DaySummaryTest.kt
+- [ ] T047 [P] [US1] Write the replace-exercise tests (fields the new type lacks are zeroed, PR flags cleared; Detail §14.1) in shared/src/commonTest/kotlin/app/ironindex/core/domain/logging/ReplaceExerciseTest.kt
+- [ ] T048 [P] [US1] Write golden share-text tests, one per option combination with a fixed locale and clock (contracts/share-text.md), in shared/src/commonTest/kotlin/app/ironindex/core/export/ShareTextTest.kt
+
+### Implementation for User Story 1
+
+- [ ] T049 [P] [US1] Implement the training log repository (day sets, exercise history, insert, update, delete in one transaction with comment cleanup) in shared/src/commonMain/kotlin/app/ironindex/core/data/TrainingLogRepository.kt; field rules per data-model.md training_log.metric_weight, training_log.unit, training_log.is_pending_update
+- [ ] T050 [P] [US1] Implement the comment repository (set comments, workout comment upsert per date) in shared/src/commonMain/kotlin/app/ironindex/core/data/CommentRepository.kt; rules per data-model.md Comment.comment, WorkoutComment.date
+- [ ] T051 [US1] Implement the set lifecycle (validation, prefill, save target, select / update / delete, `timer_auto_start` handling) in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/SetLifecycle.kt
+- [ ] T052 [US1] Implement exercise and set ordering in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/Ordering.kt
+- [ ] T053 [P] [US1] Implement the day summary (exercise count, counted sets, total weight) in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/DaySummary.kt
+- [ ] T054 [P] [US1] Implement day-summary actions (delete exercises from the day, replace exercise) in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/ReplaceExercise.kt
+- [ ] T055 [P] [US1] Implement the share-text formatter per contracts/share-text.md in shared/src/commonMain/kotlin/app/ironindex/core/export/ShareTextFormatter.kt
+- [ ] T056 [US1] Implement the welcome dialog (unit system required before OK; also sets built-in measurement units; FR-101, Detail §10) in androidApp/src/main/kotlin/app/ironindex/android/ui/welcome/WelcomeDialog.kt
+- [ ] T057 [US1] Implement Home in androidApp/src/main/kotlin/app/ironindex/android/ui/home/HomeScreen.kt and HomeViewModel.kt: 1000-page day pager with optional skip-empty-dates, date title that returns to today, previous / next arrows (long press jumps 7 days), summary row, one card per exercise showing its name and every set (no category, count or "+N more"), the whole card opens the exercise, Add exercise button, empty-day Start New Workout
+- [ ] T058 [US1] Implement Home selection mode (long press, Delete, Replace exercise, Select all, reorder by drag or Move up / down) in androidApp/src/main/kotlin/app/ironindex/android/ui/home/HomeSelectionMode.kt
+- [ ] T059 [US1] Implement Home's ⋮ day menu (Add, Workout comment, Share, plus slots that US4, US6 and US7 fill) and the workout comment dialog in androidApp/src/main/kotlin/app/ironindex/android/ui/home/DayMenu.kt and androidApp/src/main/kotlin/app/ironindex/android/ui/home/WorkoutCommentDialog.kt
+- [ ] T060 [US1] Implement the share workout dialog (set selection, Options, share sheet) in androidApp/src/main/kotlin/app/ironindex/android/ui/home/ShareWorkoutDialog.kt
+- [ ] T061 [US1] Implement the basic exercise picker (A–Z list, category chips, last-performed detail line, tap opens the training screen for the viewed date) in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt
+- [ ] T062 [US1] Implement the training screen shell (app bar with notes and rest-timer slots, Track and History tabs, no ⋮ in release 1) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrainingScreen.kt and TrainingViewModel.kt
+- [ ] T063 [US1] Implement the Track tab in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrackTab.kt: fields by exercise type, unit shown as a label only, steppers by the exercise increment, Save / Clear swapping to Update / Delete when a set is selected, set list with comment buttons, drag and Move up / down, scroll to the saved row, toast
+- [ ] T064 [US1] Implement Mark Sets Complete and Auto-Select Next Set on the Track tab (checkbox per row, completed / pending counts, Next Exercise prompt; FR-015, Detail §4.2) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/CompletionFlow.kt
+- [ ] T065 [US1] Implement the set comment dialog (read-only for an existing comment, edit, delete with confirm; Detail §4.4) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/SetCommentDialog.kt
+- [ ] T066 [US1] Implement the workout bar and sheet (bar shows `Workout · n of m` with no date; sheet shows the date, the day's exercises with set counts, tap to switch, Add exercise, Go to day view; FR-010b) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/WorkoutSheet.kt
+- [ ] T067 [US1] Implement the History tab (all sets newest first, sticky date headers, day statistics dialog, set detail dialog with volume or speed and pace, Edit sets, Copy sets, Edit set, Copy set creating pending sets on the viewed date; Detail §5) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt
+- [ ] T068 [US1] Implement the Settings screen with the General section (theme, unit system, week start, default weight increment, Home Screen Settings, Mark Sets Complete, Auto-Select Next Set, Keep Screen On; Detail §14.1) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt
+- [ ] T069 [P] [US1] Write the Compose UI tests for acceptance scenarios 1–8 of User Story 1 with accessibility checks in androidApp/src/androidTest/kotlin/app/ironindex/android/home/LogWorkoutTest.kt
+
+**Checkpoint**: User Story 1 works on its own and is the MVP.
+
+---
+
+## Phase 4: User Story 2 - Manage exercises and categories (Priority: P1)
+
+**Goal**: Search, favourite, create, edit and delete exercises and categories, with safe type and unit changes.
+
+**Independent Test**: On a fresh install, confirm the seeded lists, create a custom exercise, log a set, change its
+weight unit with each option, change its type, and delete it; history is converted, zeroed or removed as described
+(spec US2).
+
+### Tests for User Story 2 (write first) ⚠️
+
+- [ ] T070 [P] [US2] Write the exercise repository tests (unique trimmed name per data-model.md exercise.name, rename clears `builtin_key`, delete cascades to sets, comments, routine entries, goals, graph favourites and bars, and removes the id from grid favourites per data-model.md RepMaxGridFavourite.exercise_ids; orphan audit after each) in shared/src/commonTest/kotlin/app/ironindex/core/data/ExerciseRepositoryTest.kt
+- [ ] T071 [P] [US2] Write the exercise type change tests (zeroes fields the new type lacks in training_log and RoutineSectionExerciseSet, deletes invalid goals and graph favourites; Detail §5) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/TypeChangeTest.kt
+- [ ] T072 [P] [US2] Write the weight unit change tests (Convert Existing Values vs Just Change Unit across training_log, RoutineSectionExerciseSet and Goal; per data-model.md exercise.weight_unit_id) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/WeightUnitChangeTest.kt
+- [ ] T073 [P] [US2] Write the category repository tests (unique name per data-model.md Category.name, `sort_order` rules per data-model.md Category.sort_order, delete cascade in one transaction, orphan audit) in shared/src/commonTest/kotlin/app/ironindex/core/data/CategoryRepositoryTest.kt
+- [ ] T074 [P] [US2] Write the search tests (every word must appear, any order, case-insensitive, scoped to a category when inside one) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/ExerciseSearchTest.kt
+
+### Implementation for User Story 2
+
+- [ ] T075 [P] [US2] Implement the exercise repository in shared/src/commonMain/kotlin/app/ironindex/core/data/ExerciseRepository.kt
+- [ ] T076 [P] [US2] Implement the category repository in shared/src/commonMain/kotlin/app/ironindex/core/data/CategoryRepository.kt
+- [ ] T077 [P] [US2] Implement exercise search with match ranges for bolding in shared/src/commonMain/kotlin/app/ironindex/core/domain/exercises/ExerciseSearch.kt
+- [ ] T078 [US2] Implement the type change and weight unit change operations in shared/src/commonMain/kotlin/app/ironindex/core/domain/exercises/TypeChange.kt and WeightUnitChange.kt
+- [ ] T079 [US2] Extend the exercise list in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt: search with bold matches, Favourites chip only once a favourite exists, row menu (Edit, Delete, Favourite / Unfavourite, History), New exercise, no-results state offering to create
+- [ ] T080 [US2] Implement the add / edit exercise screen (New Exercise / Update Exercise, Save and New, discard prompt, type and unit confirm dialogs with an example) in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseEditScreen.kt; validation per data-model.md exercise.name, exercise.exercise_type_id, exercise.weight_unit_id
+- [ ] T081 [US2] Implement exercise delete with workout count and required checkbox (Detail §5) in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/DeleteExerciseDialog.kt
+- [ ] T082 [US2] Implement the categories screen (alphabetical or manual order, reorder, Colours toggle, edit and delete with counts and required checkbox) in androidApp/src/main/kotlin/app/ironindex/android/ui/categories/CategoryListScreen.kt
+- [ ] T083 [US2] Implement the category edit dialog with the 20-colour picker shown in display colours, near-duplicate hint, default to the first unused colour per data-model.md Category.colour, in androidApp/src/main/kotlin/app/ironindex/android/ui/categories/CategoryEditDialog.kt
+- [ ] T084 [US2] Implement the exercise notes dialog (notes, weight increment, default rest time per data-model.md exercise.default_rest_time; default graph hidden until Update A; Detail §4.7) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/ExerciseNotesDialog.kt
+- [ ] T085 [P] [US2] Write the Compose UI tests for User Story 2 acceptance scenarios 1–5 in androidApp/src/androidTest/kotlin/app/ironindex/android/exercises/ManageExercisesTest.kt
+
+**Checkpoint**: User Stories 1 and 2 both work independently.
+
+---
+
+## Phase 5: User Story 3 - See personal records and estimated 1RM (Priority: P1)
+
+**Goal**: Correct PR flags after every save, update, delete, move and restore, and estimated 1RM values.
+
+**Independent Test**: Log a known sequence of sets, delete and move some, and compare PR flags and estimated 1RM with
+hand-calculated results (spec US3).
+
+### Tests for User Story 3 (write first) ⚠️
+
+- [ ] T086 [P] [US3] Write the PR detection tests (eligibility including `is_pending_update = 0` per data-model.md training_log "PR-eligible set", greater weight at 2 decimals, tie goes to the earlier set, a new PR clears dominated flags; Detail §12) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/PersonalRecordsTest.kt
+- [ ] T087 [P] [US3] Write the recompute tests against a reference data set with expected flags (SC-005), including after delete and move, in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/RecomputeTest.kt and shared/src/commonTest/resources/records/reference.csv
+- [ ] T088 [P] [US3] Write the estimated 1RM tests (Brzycki for reps ≤ 10, Epley above, 0 for non-positive input, inverse weight-for-reps, rep table 1–15 in 0.5 steps, `estimated_1rm_max_reps_to_include` cap) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/EstimatedOneRepMaxTest.kt
+
+### Implementation for User Story 3
+
+- [ ] T089 [P] [US3] Implement PR detection in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/PersonalRecords.kt
+- [ ] T090 [P] [US3] Implement PR recompute per exercise and for all exercises in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/Recompute.kt
+- [ ] T091 [P] [US3] Implement estimated 1RM and the rep table in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/EstimatedOneRepMax.kt
+- [ ] T092 [US3] Call PR detection on save and update, and recompute after deleting a PR set, inside the same transaction, in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/SetLifecycle.kt
+- [ ] T093 [US3] Add estimated 1RM to the History tab's set detail and Best est. 1RM to day statistics in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt
+- [ ] T094 [US3] Implement Settings › Track Personal Records (turning on offers to calculate) and the Calculate Personal Records screen (Tap To Calculate, progress, Records Calculated) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/RecalculateRecordsScreen.kt
+- [ ] T095 [P] [US3] Write the Compose UI test for User Story 3 scenarios 1–3 (PR row shows trophy and "PR" label) in androidApp/src/androidTest/kotlin/app/ironindex/android/records/PersonalRecordsUiTest.kt
+
+**Checkpoint**: User Stories 1–3 work; PR flags are correct.
+
+---
+
+## Phase 6: User Story 4 - Browse history, copy and move workouts (Priority: P2)
+
+**Goal**: Month calendar and list, filters, read-only workout detail, copy and move between dates, delete history.
+
+**Independent Test**: Log workouts on several dates, filter the calendar, copy one day to today and move another to a
+new date; sets, comments and times end where expected and PRs are recalculated (spec US4).
+
+### Tests for User Story 4 (write first) ⚠️
+
+- [ ] T096 [P] [US4] Write the copy workout tests (rows appended as pending with `timer_auto_start = 1`, PR cleared then recomputed, optional set comments, workout comment replacing the target's per data-model.md WorkoutComment.date, workout time replacing per data-model.md WorkoutTime.workout_date; Detail §7) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/CopyWorkoutTest.kt
+- [ ] T097 [P] [US4] Write the move workout tests (ids kept, new date, PR recompute; a partial move leaves the workout comment and time on the source date; a full move carries them and replaces any on the target per data-model.md WorkoutComment.date and WorkoutTime.workout_date; Detail §7) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/MoveWorkoutTest.kt
+- [ ] T098 [P] [US4] Write the delete history tests (all or date range × all or selected exercises; comment and time removed only under the FR-052 rule; orphan audit) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/DeleteHistoryTest.kt
+- [ ] T099 [P] [US4] Write the calendar query tests (category match any / all, exercise filter with exactly / at least / at most / any on the same row, dots for every category on a matching day, workout count rules; Detail §7.1) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/CalendarQueryTest.kt
+
+### Implementation for User Story 4
+
+- [ ] T100 [P] [US4] Implement copy workout in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/CopyWorkout.kt
+- [ ] T101 [P] [US4] Implement move workout in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/MoveWorkout.kt
+- [ ] T102 [P] [US4] Implement delete history in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/DeleteHistory.kt
+- [ ] T103 [P] [US4] Implement calendar queries and filters in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/CalendarQueries.kt
+- [ ] T104 [US4] Implement the month view (endless months, weekday columns from `first_day_of_week`, bold today, filled selected day, category dots in display colours or an outline ring when dots are off, previous / next workout pill with `N workouts`, optional workout panel, Today action) in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarScreen.kt and CalendarViewModel.kt
+- [ ] T105 [US4] Implement the list view with its Category dots, Category names and Show sets toggles in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarListView.kt
+- [ ] T106 [US4] Implement the filter sheet (modal bottom sheet, categories with match any / all, exercise criteria, Reset, active state shown by more than colour) in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/FilterSheet.kt
+- [ ] T107 [US4] Implement workout detail (swipe between dates with events, comment and time at the top, sets grouped by exercise, OK / Go to / Select by mode) in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt
+- [ ] T108 [US4] Implement the calendar picking modes (copy to, copy from, move to, select) with the notice line and the copy and move confirmations (remembered copy options; the move confirmation shows the comment and time checkboxes only when the source day has one and every set is being moved; Detail §7) in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarModes.kt
+- [ ] T109 [US4] Add Copy to Home's ⋮ menu (Copy this workout, Move this workout, Copy previous workout) and wire the empty-day Copy Previous Workout button in androidApp/src/main/kotlin/app/ironindex/android/ui/home/DayMenu.kt
+- [ ] T110 [US4] Implement Settings › Delete Workout History (range, exercises, required checkbox, offer PR recalculation) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/DeleteHistoryScreen.kt
+- [ ] T111 [P] [US4] Write the Compose UI tests for User Story 4 scenarios 1–4 in androidApp/src/androidTest/kotlin/app/ironindex/android/calendar/HistoryTest.kt
+
+**Checkpoint**: User Stories 1–4 work independently.
+
+---
+
+## Phase 7: User Story 5 - Protect data with local backup, restore and export (Priority: P2)
+
+**Goal**: Save or share a full backup, restore safely, and export workouts as CSV.
+
+**Independent Test**: Log varied data, back it up, wipe the app, restore, and confirm every record and setting is back;
+export to CSV and open it in a spreadsheet (spec US5).
+
+### Tests for User Story 5 (write first) ⚠️
+
+- [ ] T112 [P] [US5] Write the backup round-trip test (every row and every preference equal after restore onto a fresh database; SC-004) in shared/src/commonTest/kotlin/app/ironindex/core/backup/BackupRoundTripTest.kt
+- [ ] T113 [P] [US5] Write the restore validation tests from contracts/backup-file.md (not SQLite, missing core tables, newer version refused with live bytes unchanged, older version migrated in a copy, migration failure leaves live data and deletes the copy) in shared/src/commonTest/kotlin/app/ironindex/core/backup/RestoreValidationTest.kt
+- [ ] T114 [P] [US5] Write the settings snapshot tests (built only in the copy, unknown keys ignored, missing keys reset to defaults, first-run flags off, no `android_metadata` in the copy) in shared/src/commonTest/kotlin/app/ironindex/core/backup/SettingsSnapshotTest.kt
+- [ ] T115 [P] [US5] Write the CSV export tests from contracts/csv-export.md (quoting of `,` `"` and line breaks, `de-DE` still writes `62.5`, constant column count, Comment column only when enabled) in shared/src/commonTest/kotlin/app/ironindex/core/export/CsvExportTest.kt
+
+### Implementation for User Story 5
+
+- [ ] T116 [P] [US5] Implement backup creation (WAL checkpoint, copy with writes blocked, `settings` table built in the copy, `android_metadata` excluded, file naming) in shared/src/commonMain/kotlin/app/ironindex/core/backup/BackupCreator.kt and shared/src/commonMain/kotlin/app/ironindex/core/backup/SettingsSnapshot.kt
+- [ ] T117 [US5] Implement restore (validate, refuse newer, migrate older in a temporary copy, swap, restore preferences, recompute PRs, restart; data-model.md Restore states). Make it crash-safe: swap the database by atomic file rename, and write a recovery marker before the swap so that on the next launch an interrupted restore either finishes (preferences, PR recompute) or rolls back to the old database (SC-007) in shared/src/commonMain/kotlin/app/ironindex/core/backup/RestoreService.kt
+- [ ] T118 [P] [US5] Implement the workout CSV exporter in shared/src/commonMain/kotlin/app/ironindex/core/export/CsvExporter.kt
+- [ ] T119 [P] [US5] Implement `FileGateway`, `DatabaseFiles` and `AppRestarter` for Android (FileProvider share URIs, Storage Access Framework save and open, private export folder emptied first) in androidApp/src/main/kotlin/app/ironindex/android/platform/FilesPlatform.kt and androidApp/src/main/res/xml/file_paths.xml
+- [ ] T120 [US5] Implement Settings › Backup (Save and Share, both showing the personal-data notice; FR-080) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/BackupScreen.kt
+- [ ] T121 [US5] Implement Settings › Restore (pick file, confirm, clear error messages, restart) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/RestoreFlow.kt
+- [ ] T122 [US5] Implement Settings › Spreadsheet Export (workout data, include comments and timestamp options) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/ExportScreen.kt
+- [ ] T123 [P] [US5] Write the instrumented test for User Story 5 scenarios 1–4, including a newer-version file refused, in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/BackupRestoreTest.kt
+
+**Checkpoint**: User Stories 1–5 work; data can be protected.
+
+---
+
+## Phase 8: User Story 6 - Train from routines (Priority: P2)
+
+**Goal**: Build routines of days and exercises, apply a day or one exercise, and log against the pending sets.
+
+**Independent Test**: Create a routine with one day holding one exercise of each populate type, apply it, and confirm
+the pending sets created match the rules (spec US6).
+
+### Tests for User Story 6 (write first) ⚠️
+
+- [ ] T124 [P] [US6] Write the apply-routine tests (predefined sets fill empty values from the latest log of the same routine set; distance unit fallback; copy previous workout copies the latest day or one empty row; none creates nothing; rows inserted pending per data-model.md training_log.is_pending_update; predefined with no sets refused; LOG ALL on an empty day refused; Detail §6) in shared/src/commonTest/kotlin/app/ironindex/core/domain/routines/ApplyRoutineTest.kt
+- [ ] T125 [P] [US6] Write the routine repository tests (unique name per data-model.md Routine.name, deep copy, cascades, `sort_order` rules, one exercise per section per data-model.md RoutineSectionExercise.populate_sets_type and the unique pair, Move Day refused when the target has the exercise, Add from workout) in shared/src/commonTest/kotlin/app/ironindex/core/data/RoutineRepositoryTest.kt
+
+### Implementation for User Story 6
+
+- [ ] T126 [P] [US6] Implement the routine repository in shared/src/commonMain/kotlin/app/ironindex/core/data/RoutineRepository.kt
+- [ ] T127 [P] [US6] Implement apply routine (pending rows, PR recompute, workout-timer automation hook, first exercise to open) in shared/src/commonMain/kotlin/app/ironindex/core/domain/routines/ApplyRoutine.kt
+- [ ] T128 [US6] Implement the routine list (empty state, New routine, row menu Edit / Copy / Delete / Move up / Move down) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt
+- [ ] T129 [US6] Implement the routine screen view mode (days with Log all, exercise subtitles `N sets` / `Copy previous sets` / none, tap to apply one exercise, History menu, Notes and Edit actions) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineScreen.kt
+- [ ] T130 [US6] Implement edit mode (Add day, day menu with Add From Workout / Edit Day / Delete Day, drag and Move up / down, remove, routine name and notes) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt
+- [ ] T131 [US6] Implement Edit sets (populate type choice, planned sets with stacked weight and reps steppers, add / edit / reorder / delete, Move to another day) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/EditSetsScreen.kt
+- [ ] T132 [US6] Wire applying through the set selection dialog, Routines in Home's ⋮ menu, and the exercise list's routine drop-down (Detail §5, `navigation_item_id`) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/ApplyRoutineFlow.kt
+- [ ] T133 [P] [US6] Write the Compose UI tests for User Story 6 scenarios 1–5 in androidApp/src/androidTest/kotlin/app/ironindex/android/routines/RoutinesTest.kt
+
+**Checkpoint**: User Stories 1–6 work independently.
+
+---
+
+## Phase 9: User Story 7 - Time rests and workouts (Priority: P2)
+
+**Goal**: A rest timer that keeps counting in the background and alerts at zero, and a workout timer that can start
+and stop automatically.
+
+**Independent Test**: Start a rest timer, leave the app, and confirm the notification counts down and alerts at zero;
+turn on workout-timer auto-start and auto-stop, log a session, and confirm the duration is saved (spec US7).
+
+### Tests for User Story 7 (write first) ⚠️
+
+- [ ] T134 [P] [US7] Write the rest timer state machine tests (1–3600 s, a second start is ignored, default from the exercise per data-model.md exercise.default_rest_time else `rest_timer_seconds` 180, last manual duration becomes the global default, cancel makes no sound) in shared/src/commonTest/kotlin/app/ironindex/core/domain/timers/RestTimerTest.kt
+- [ ] T135 [P] [US7] Write the workout timer tests (auto-start conditions, auto-stop needs Mark Sets Complete, stop upserts the date's row per data-model.md WorkoutTime.workout_date, Cancel Timer saves nothing; Detail §4.6) in shared/src/commonTest/kotlin/app/ironindex/core/domain/timers/WorkoutTimerTest.kt
+
+### Implementation for User Story 7
+
+- [ ] T136 [P] [US7] Implement the rest timer state machine in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/RestTimer.kt
+- [ ] T137 [P] [US7] Implement the workout timer state machine and WorkoutTime persistence in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/WorkoutTimer.kt
+- [ ] T138 [US7] Implement `TimerHost` as a foreground service (countdown notification on a silent channel, Cancel action, tap opens the exercise, vibration pattern and beep at `rest_timer_volume`) in androidApp/src/main/kotlin/app/ironindex/android/service/RestTimerService.kt
+- [ ] T139 [P] [US7] Implement `WorkoutTimerNotifier` (chronometer notification opening the workout time dialog) and `PermissionGate` in androidApp/src/main/kotlin/app/ironindex/android/service/WorkoutTimerNotifier.kt and androidApp/src/main/kotlin/app/ironindex/android/platform/PermissionGateAndroid.kt
+- [ ] T140 [US7] Implement the rest timer dialog (seconds with − / + by 10, Start, Cancel, banner when notifications are off) and the app-bar countdown in androidApp/src/main/kotlin/app/ironindex/android/ui/training/RestTimerDialog.kt
+- [ ] T141 [US7] Implement the workout time dialog (start and end pickers, duration, Start / Stop Timer, Delete, Save; overflow Settings with auto start / stop and the Mark Sets Complete banner, Cancel Timer) and add it to Home's ⋮ menu in androidApp/src/main/kotlin/app/ironindex/android/ui/home/WorkoutTimeDialog.kt
+- [ ] T142 [US7] Start the rest timer after a save when `rest_timer_auto_start` is on, and run workout-timer auto-start after saves, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrainingViewModel.kt
+- [ ] T143 [US7] Add the rest timer settings (auto start, vibrate, sound, volume) to androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt
+- [ ] T144 [P] [US7] Write the instrumented test for User Story 7 scenarios 1–3, including background countdown, in androidApp/src/androidTest/kotlin/app/ironindex/android/timers/TimersTest.kt
+
+**Checkpoint**: Release 1 stories (1–7) are complete. Run the Phase 14 release gates before shipping.
+
+---
+
+## Phase 10: User Story 8 - Analyse progress and set goals (Priority: P3, Update A)
+
+**Goal**: Graphs, breakdown, rep-max grid, statistics and goals.
+
+**Independent Test**: With a known data set, open each analysis tab and goal type and compare values with
+hand-calculated totals, maxima and percentages (spec US8).
+
+### Tests for User Story 8 (write first) ⚠️
+
+- [ ] T145 [P] [US8] Write the aggregation tests (counted sets, volume, per-workout and week / month / year buckets with empty buckets as 0, `first_day_of_week`; Detail §8) in shared/src/commonTest/kotlin/app/ironindex/core/domain/stats/AggregatesTest.kt
+- [ ] T146 [P] [US8] Write the exercise graph tests (best set per day, Max Weight for Reps series, Personal Records graph carrying earlier records in, speed and pace units, y-axis rule from Detail §8.1) in shared/src/commonTest/kotlin/app/ironindex/core/domain/stats/ExerciseGraphTest.kt
+- [ ] T147 [P] [US8] Write the rep-max grid tests (exact PRs, carry-down from higher rep counts, `_ _` above the highest, filters) in shared/src/commonTest/kotlin/app/ironindex/core/domain/stats/RepMaxGridTest.kt
+- [ ] T148 [P] [US8] Write the goal tests (validation per data-model.md Goal.type_id, target ≥ start, progress truncated to 0–100, exercise change limited by type; Detail §9) in shared/src/commonTest/kotlin/app/ironindex/core/domain/goals/GoalsTest.kt
+
+### Implementation for User Story 8
+
+- [ ] T149 [P] [US8] Implement aggregates and breakdown in shared/src/commonMain/kotlin/app/ironindex/core/domain/stats/Aggregates.kt
+- [ ] T150 [P] [US8] Implement exercise graph series in shared/src/commonMain/kotlin/app/ironindex/core/domain/stats/ExerciseGraph.kt
+- [ ] T151 [P] [US8] Implement the rep-max grid and its favourites per data-model.md RepMaxGridFavourite.exercise_ids in shared/src/commonMain/kotlin/app/ironindex/core/domain/stats/RepMaxGrid.kt
+- [ ] T152 [P] [US8] Implement goals in shared/src/commonMain/kotlin/app/ironindex/core/domain/goals/Goals.kt
+- [ ] T153 [US8] Implement the Canvas graph component (points, trend line, goal line, up to 10 series with dash patterns, tap detail panel, TalkBack summary; research R7) in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/LineGraph.kt
+- [ ] T154 [US8] Implement the Progress screen with Workouts, Breakdown, Exercises, Goals and Records tabs, periods, custom range, full screen and graph favourites per data-model.md ExerciseGraphFavourite.time_period in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ProgressScreen.kt
+- [ ] T155 [US8] Implement the training screen Graph tab and the ⋮ Stats screen (Records, Stats, Goals) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/GraphTab.kt and androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ExerciseStatsScreen.kt
+- [ ] T156 [US8] Implement share graph as PNG with optional details header (Detail §8) in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/GraphShare.kt
+- [ ] T157 [US8] Turn on the Progress navigation item, Graph tab and Stats menu for Update A in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
+- [ ] T158 [P] [US8] Add a Macrobenchmark for graphs, breakdown and rep-max grid under 1.5 s (SC-003) in benchmark/src/main/kotlin/app/ironindex/benchmark/AnalysisBenchmark.kt
+
+**Checkpoint**: Update A is complete.
+
+---
+
+## Phase 11: User Story 9 - Track body measurements (Priority: P3, Update B)
+
+**Goal**: Record body measurements with goals, coloured changes, history and a graph.
+
+**Independent Test**: Enable a few measurements, add records over several dates, set goals, and confirm colours,
+history, graph and unit conversion (spec US9).
+
+- [ ] T159 [P] [US9] Write first: measurement tests (good / bad / neutral by goal type, Specific compares the previous value, unit change with Convert rescales records and `goal_value`, unit in use can't be deleted per data-model.md Measurement.unit_id, record value per data-model.md MeasurementRecord.value) in shared/src/commonTest/kotlin/app/ironindex/core/domain/body/MeasurementsTest.kt
+- [ ] T160 [P] [US9] Implement the measurement repository and rules in shared/src/commonMain/kotlin/app/ironindex/core/data/MeasurementRepository.kt
+- [ ] T161 [P] [US9] Implement the body tracker CSV export per contracts/csv-export.md in shared/src/commonMain/kotlin/app/ironindex/core/export/CsvExporter.kt
+- [ ] T162 [US9] Implement the Body screen (enable, reorder, create and delete measurements and custom units, records with comments, change shown with ▲ / ▼, sign and colour, graph) in androidApp/src/main/kotlin/app/ironindex/android/ui/body/BodyScreen.kt
+- [ ] T163 [US9] Show measurement records on Home's day view when enabled (FR-073) in androidApp/src/main/kotlin/app/ironindex/android/ui/home/HomeScreen.kt
+- [ ] T164 [US9] Turn on the Body navigation item and body tracker export for Update B in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
+
+**Checkpoint**: Update B is complete.
+
+---
+
+## Phase 12: User Story 10 - Calculate plates and working weights (Priority: P3, Update C)
+
+**Goal**: Plate calculator, set calculator, 1RM calculator, and plate and bar management.
+
+**Independent Test**: With default and custom plate sets, enter loadable and unloadable targets and confirm the
+loading and messages (spec US10).
+
+- [ ] T165 [P] [US10] Write first: plate search tests (heaviest loadable at or below the target with a message, tie goes to heavier plates first, target at or below the bar is an error, per-exercise bar falls back to the default per data-model.md Barbell.exercise_id; Detail §11) in shared/src/commonTest/kotlin/app/ironindex/core/domain/plates/PlateSearchTest.kt
+- [ ] T166 [P] [US10] Write first: set calculator tests (percentage, rounding intervals, halves round up, Add To Workout fills a placeholder; Detail §4.7) in shared/src/commonTest/kotlin/app/ironindex/core/domain/plates/SetCalculatorTest.kt
+- [ ] T167 [P] [US10] Implement plate search in shared/src/commonMain/kotlin/app/ironindex/core/domain/plates/PlateSearch.kt
+- [ ] T168 [P] [US10] Implement the set calculator in shared/src/commonMain/kotlin/app/ironindex/core/domain/plates/SetCalculator.kt
+- [ ] T169 [US10] Implement the plate calculator, set calculator and 1RM calculator screens in androidApp/src/main/kotlin/app/ironindex/android/ui/plates/CalculatorsScreen.kt
+- [ ] T170 [US10] Implement plate and bar management per unit with validation per data-model.md Plate.weight, Plate.count, Plate.width_ratio, Plate.height_ratio, Barbell.weight in androidApp/src/main/kotlin/app/ironindex/android/ui/plates/PlatesAndBarsScreen.kt
+- [ ] T171 [US10] Turn on the calculators menu for Update C in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
+
+**Checkpoint**: Update C is complete.
+
+---
+
+## Phase 13: User Story 11 - Automatic backup to Google Drive (Priority: P3, Update D)
+
+**Goal**: Automatic backups to the Drive app-data folder, keeping the five newest, with failure reporting.
+
+**Independent Test**: Enable automatic backup, make changes, wait for the job and confirm a backup appears; make six
+backups and confirm five remain; restore one onto a fresh install (spec US11).
+
+- [ ] T172 [P] [US11] Write first: scheduling and retention tests from contracts/drive-backup.md (one enqueue per hour, unique replacing work, Backup Now refused within 10 minutes, trim to the newest 4 before upload, no upload when trimming fails, error types; six or more uploads in a row against the fake `DriveStore` leave exactly five files; the first database write schedules a backup whose earliest run, with the 2 h initial delay and the one-enqueue-per-hour limit, is within 4 hours (SC-008)) in shared/src/commonTest/kotlin/app/ironindex/core/backup/DriveBackupTest.kt
+- [ ] T173 [P] [US11] Implement the Drive backup orchestration in shared/src/commonMain/kotlin/app/ironindex/core/backup/DriveBackup.kt
+- [ ] T174 [P] [US11] Implement `GoogleAuthorizer` with the Identity Services Authorization API (only the `drive.file` and `drive.appdata` scopes) in androidApp/src/main/kotlin/app/ironindex/android/drive/GoogleAuthorizerAndroid.kt
+- [ ] T175 [P] [US11] Implement `DriveStore` with Ktor against Drive REST v3 (`files.list`, multipart `files.create`, `files.get?alt=media`, `files.delete` in `appDataFolder`) in androidApp/src/main/kotlin/app/ironindex/android/drive/DriveStoreKtor.kt
+- [ ] T176 [US11] Implement `BackupScheduler` and the worker (network required, 2 h initial delay, exponential backoff from 10 min, 5 attempts) in androidApp/src/main/kotlin/app/ironindex/android/work/AutoBackupWorker.kt
+- [ ] T177 [US11] Implement Settings › Automatic Backup (enable only after authorisation, Retry / Cancel on failure, Backup Now, list, download, delete, restore, disable keeps uploads) and the Home failure banner in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/AutoBackupScreen.kt
+- [ ] T178 [US11] Turn on automatic backup for Update D in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
+- [ ] T179 [US11] Check on a real device with a network that the first backup appears on Drive within 4 hours of the first change and that no more than five backups remain after repeated changes (SC-008), and record the result in specs/001-ironindex-v1/checklists/update-d.md
+
+**Checkpoint**: Update D is complete.
+
+---
+
+## Phase 14: Polish & Release Gates
+
+**Purpose**: Performance and accessibility gates for release 1, and release readiness.
+
+- [ ] T180 [P] Implement the reference history generator (10 years, about 100,000 sets, written as a `.ironindex` backup) in tools/refdata/src/main/kotlin/app/ironindex/refdata/Main.kt
+- [ ] T181 Implement Macrobenchmarks for cold start under 2 s (SC-002), day switch / exercise open / set save under 300 ms (SC-003a), and backup and restore under 15 s (SC-003b) in benchmark/src/main/kotlin/app/ironindex/benchmark/Release1Benchmarks.kt
+- [ ] T182 [P] Generate a baseline profile for Home and the training screen in benchmark/src/main/kotlin/app/ironindex/benchmark/BaselineProfileGenerator.kt
+- [ ] T183 Fix any query or composition hot spot the benchmarks expose (indexes per research R4) in shared/src/commonMain/sqldelight/app/ironindex/db/TrainingLog.sq
+- [ ] T184 [P] Add 200% font-scale screenshot tests for Home, the training screen, Calendar, Routines and Settings in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/LargeTextTest.kt
+- [ ] T185 [P] Add the end-to-end TalkBack-style tests (semantics-only navigation) for User Stories 1, 2 and 5 (SC-010) in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/ScreenReaderJourneyTest.kt
+- [ ] T186 [P] Add the airplane-mode check for logging, history, routines and timers (SC-006) in androidApp/src/androidTest/kotlin/app/ironindex/android/OfflineTest.kt
+- [ ] T187 [P] Audit for hard-coded strings and locale formatting (FR-005) and fix them in androidApp/src/main/res/values/strings.xml
+- [ ] T188 [P] Write the privacy policy page linked from Settings › Other in docs/privacy-policy.md
+- [ ] T189 Confirm the final application id with the owner before the first store upload (research R13) in androidApp/build.gradle.kts
+- [ ] T190 [P] Write the atomicity tests with the harness for every multi-step operation (copy, move, exercise reorder, set reorder, replace exercise, delete set, delete exercise, delete category, delete history, exercise type and unit change, apply routine, copy routine, restore): a forced failure partway through leaves every table row-identical (SC-007) in shared/src/commonTest/kotlin/app/ironindex/core/db/AtomicityTest.kt
+- [ ] T191 Write the instrumented process-kill tests: kill the app at each step of restore (after validation, after the swap, after preferences) and during backup creation, relaunch, and assert the app holds either the complete old data or the complete restored data with matching preferences, never a mix, and that no partial backup file is left (SC-007) in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/ProcessKillTest.kt
+- [ ] T192 Run every quickstart.md scenario on both emulators and the benchmarks on the reference phone, and record results in specs/001-ironindex-v1/checklists/release-1.md
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: no dependencies.
+- **Foundational (Phase 2)**: depends on Setup. Blocks every user story.
+- **Release 1 stories (Phases 3–9)**: depend on Foundational.
+- **Release gates (Phase 14)**: depend on Phases 3–9. The refdata generator can start any time after Phase 2.
+- **Later updates (Phases 10–13)**: depend on release 1 being shipped. Each update is independent of the others.
+
+### User Story Dependencies
+
+- **US1 (P1)**: after Phase 2. No story dependencies. This is the MVP.
+- **US2 (P1)**: after Phase 2. Extends US1's exercise list screen (same file), so finish US1's list task first.
+- **US3 (P1)**: after Phase 2. Its UI tasks extend US1's set lifecycle and History tab, so they follow US1.
+- **US4 (P2)**: after Phase 2. Uses PR recompute from US3 for copy and move. Its Home menu task extends US1's menu.
+- **US5 (P2)**: after Phase 2. Restore calls PR recompute from US3.
+- **US6 (P2)**: after Phase 2. Add From Workout uses US4's calendar select mode. Apply calls PR recompute from US3.
+- **US7 (P2)**: after Phase 2. Its save hooks extend US1's training view model.
+- **US8–US11 (P3)**: after release 1. US8 needs US3. US9 extends US5's CSV exporter. US11 needs US5's backup creator.
+
+### Within Each User Story
+
+- Tests marked "write first" fail before their implementation tasks.
+- Repositories and domain logic before view models, view models before screens.
+- A story's UI test task comes last.
+
+### Parallel Opportunities
+
+- Phase 1: every [P] task after the module setup.
+- Phase 2: the six `.sq` schema tasks, enums, seed test, orphan audit, units, date titles, fakes and UI components.
+- Inside each story, all "write first" tests run in parallel, then the [P] shared-module implementations.
+- With more than one developer, US2, US3, US5 and US7 can run alongside US1 once Phase 2 is done, keeping to the
+  same-file notes above.
+
+---
+
+## Parallel Example: User Story 1
+
+```bash
+# All US1 tests first, together:
+Task: "Write the set lifecycle tests in shared/src/commonTest/kotlin/app/ironindex/core/domain/logging/SetLifecycleTest.kt"
+Task: "Write the ordering tests in shared/src/commonTest/kotlin/app/ironindex/core/domain/logging/OrderingTest.kt"
+Task: "Write the comment and cascade tests in shared/src/commonTest/kotlin/app/ironindex/core/data/CommentRepositoryTest.kt"
+Task: "Write the counted-set and day-summary tests in shared/src/commonTest/kotlin/app/ironindex/core/domain/logging/DaySummaryTest.kt"
+Task: "Write golden share-text tests in shared/src/commonTest/kotlin/app/ironindex/core/export/ShareTextTest.kt"
+
+# Then the independent shared-module pieces together:
+Task: "Implement the training log repository in shared/src/commonMain/kotlin/app/ironindex/core/data/TrainingLogRepository.kt"
+Task: "Implement the comment repository in shared/src/commonMain/kotlin/app/ironindex/core/data/CommentRepository.kt"
+Task: "Implement the share-text formatter in shared/src/commonMain/kotlin/app/ironindex/core/export/ShareTextFormatter.kt"
+```
+
+---
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+1. Complete Phase 1 (Setup) and Phase 2 (Foundational).
+2. Complete Phase 3 (User Story 1).
+3. **Stop and validate**: run User Story 1's independent test on both emulators.
+4. Use it in the gym before going further.
+
+### Release 1
+
+1. Add US2 and US3 (the rest of P1), validating each on its own.
+2. Add US4, US5, US6 and US7 (P2).
+3. Run Phase 14: benchmarks on the reference phone, accessibility checks, quickstart scenarios 1–16.
+4. Confirm the application id and ship.
+
+### Later Updates
+
+Ship US8 (Update A), US9 (Update B), US10 (Update C) and US11 (Update D) in any order the owner chooses. Each turns on
+its own entry points in `ReleaseFeatures.kt` and needs no schema change.
