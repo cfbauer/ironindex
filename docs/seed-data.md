@@ -16,9 +16,9 @@ The schema is in [`ironindex-spec.md`](ironindex-spec.md) (section 3).
   `is_favourite` 0.
 - Exercise type ids: 0 = Weight and reps, 1 = Distance and time, 2 = Weight and distance, 7 = Reps, 9 = Time.
 - **Built-in key.** Every seeded exercise and category gets a `builtin_key`: its English name in lower snake case
-  (`Barbell Flat Bench Press` → `barbell_flat_bench_press`, `EZ Bar Curl` → `ez_bar_curl`). While the key
-  is set, the app shows the translated name for that key in the device language, falling back to the stored English
-  `name`. When the user renames the row, the key is cleared and their name is shown from then on.
+  (`Barbell Flat Bench Press` → `barbell_flat_bench_press`, `EZ Bar Curl` → `ez_bar_curl`). v1 shows the
+  stored English `name`; the key stays stable so a later release can show a translated name, falling back to `name`.
+  When the user renames an exercise or category, the key is cleared and their name is shown from then on.
 - **No later additions.** Migrations MUST NOT add, rename or remove built-in exercises or categories. The list is fixed
   at the moment a database is created, so users never see exercises appear unexpectedly.
 
@@ -238,25 +238,25 @@ alpha FF. All seeded colours come from the same 20-colour palette that user-crea
 
 ### Measurements
 
-| Id | Name | Enabled | Unit (metric / imperial) |
-|---|---|---|---|
-| 1 | Bodyweight | yes | kg / lbs |
-| 2 | Body Fat | yes | % |
-| 3 | Neck | no | cm / in |
-| 4 | Shoulders | no | cm / in |
-| 5 | Chest | no | cm / in |
-| 6 | Waist | no | cm / in |
-| 7 | Hips | no | cm / in |
-| 8 | Upper Arm (Right) | no | cm / in |
-| 9 | Upper Arm (Left) | no | cm / in |
-| 10 | Forearm (Right) | no | cm / in |
-| 11 | Forearm (Left) | no | cm / in |
-| 12 | Thigh (Right) | no | cm / in |
-| 13 | Thigh (Left) | no | cm / in |
-| 14 | Calf (Right) | no | cm / in |
-| 15 | Calf (Left) | no | cm / in |
+| Id | Name | Key | Enabled | Unit (metric / imperial) |
+|---|---|---|---|---|
+| 1 | Bodyweight | `bodyweight` | yes | kg / lbs |
+| 2 | Body Fat | `body_fat` | yes | % |
+| 3 | Neck | `neck` | no | cm / in |
+| 4 | Shoulders | `shoulders` | no | cm / in |
+| 5 | Chest | `chest` | no | cm / in |
+| 6 | Waist | `waist` | no | cm / in |
+| 7 | Hips | `hips` | no | cm / in |
+| 8 | Upper Arm (Right) | `upper_arm_right` | no | cm / in |
+| 9 | Upper Arm (Left) | `upper_arm_left` | no | cm / in |
+| 10 | Forearm (Right) | `forearm_right` | no | cm / in |
+| 11 | Forearm (Left) | `forearm_left` | no | cm / in |
+| 12 | Thigh (Right) | `thigh_right` | no | cm / in |
+| 13 | Thigh (Left) | `thigh_left` | no | cm / in |
+| 14 | Calf (Right) | `calf_right` | no | cm / in |
+| 15 | Calf (Left) | `calf_left` | no | cm / in |
 
-All built-in (`custom` 0), goal None, `sort_order` 0. Units are seeded metric (kg, cm). The unit system picked in the
+All built-in (`custom` 0), goal None, `sort_order` 0. Each gets a `builtin_key` (the Key column), its English name in lower snake case, kept for future translation. Built-in measurements can't be renamed, so the key is never cleared. Units are seeded metric (kg, cm). The unit system picked in the
 first-launch welcome dialog sets them: Imperial switches Bodyweight to lbs and the girths to in. After that they change only
 per measurement (`ironindex-spec.md` section 10).
 

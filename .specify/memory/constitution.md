@@ -10,8 +10,7 @@ Rationale: users own their training history, and the app must keep working with 
 
 ### II. Data Integrity
 
-The local SQLite database is the single source of truth. Every multi-row or destructive operation (delete,
-move, reorder, copy, restore) MUST run in one transaction. Deleting an owner MUST delete its dependent rows, so no orphaned rows remain. Schema changes MUST be versioned migrations tracked by an integer schema version
+The local SQLite database is the single source of truth. Every multi-row or destructive operation (delete, move, reorder, copy, restore) MUST run in one transaction. Deleting an owner MUST delete its dependent rows, so no orphaned rows remain. Schema changes MUST be versioned migrations tracked by an integer schema version
 (`PRAGMA user_version`), applied in order, with no skipped versions.
 
 Rationale: a training log is long-lived data, and silent corruption is unrecoverable for the user.
@@ -37,8 +36,7 @@ Rationale: the spec is detailed enough to rebuild the app from, and drift betwee
   business rules stay platform-neutral.
 - Storage is local SQLite. Settings live in a separate preference store (backup carries a `settings` snapshot).
 - The language and UI toolkit are chosen in the implementation plan, not in this constitution.
-- v1 is English only. All user-facing text MUST live in string resources, and dates and numbers MUST use
-  locale formatting.
+- v1 is English only. All user-facing interface text MUST live in string resources, except seeded names, which are data, not interface text. Dates and numbers MUST use locale formatting.
 
 ## Testing & Quality Gates
 
@@ -69,4 +67,4 @@ This constitution supersedes other practices for this project. Chris Bauer is th
 materially expanding guidance, PATCH for wording and clarifications. A change that affects behaviour MUST include its spec update (Principle IV). Plans and reviews MUST check compliance with this constitution, and
 any deviation MUST be recorded with a justification.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27
+**Version**: 1.1.1 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-27

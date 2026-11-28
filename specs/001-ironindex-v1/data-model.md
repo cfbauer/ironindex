@@ -110,10 +110,10 @@ existing time on the target date. Delete Workout History removes it under the FR
 | Table | Columns | Keys and rules |
 |---|---|---|
 | MeasurementUnit | type 0–4, long_name, short_name | Seeded 1–6 (`kg`, `lbs`, `cm`, `in`, `%`, none) |
-| Measurement | name, unit_id, goal_type 0–3, goal_value REAL, custom, enabled, sort_order | **FK ✕ MeasurementUnit**: deleting a unit in use is refused |
+| Measurement | name, builtin_key TEXT NULL (seeded rows only; never cleared, because built-ins can't be renamed), unit_id, goal_type 0–3, goal_value REAL, custom, enabled, sort_order | **FK ✕ MeasurementUnit**: deleting a unit in use is refused |
 | MeasurementRecord | measurement_id, date, time, value REAL > 0, comment NULL | **FK ↓ Measurement**. Index `(measurement_id, date)` |
 
-Built-in measurements (`custom = 0`) can't be renamed, and their name is shown translated. A unit change with
+Built-in measurements (`custom = 0`) can't be renamed. v1 shows the stored English name; `builtin_key` is kept for future translation (FR-020b). A unit change with
 *Convert* rescales both the records and `goal_value` (Detail §10).
 
 ### Plate / Barbell

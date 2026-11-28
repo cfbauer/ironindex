@@ -145,12 +145,15 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
 
 ## R11. Built-in names and locale
 
-- **Decision**: seeded exercises and categories store `builtin_key`. The UI resolves the display name from Android
-  string resources named `builtin_exercise_<key>` and `builtin_category_<key>`, falling back to `name`. The shared core
-  receives display names through a `NameResolver` interface, so sorting, search, uniqueness and CSV use the displayed
-  name. Number parsing in `domain/units` accepts the locale's decimal separator and always formats `.` in storage and
-  exports.
-- **Rationale**: this implements the 2026-11-24 clarification without storing translated text in the database.
+- **Decision**: seeded exercises, categories and measurements store a stable `builtin_key`. In v1 (English only,
+  FR-020b) the display name is the stored English `name`. The shared core still gets display names through a
+  `NameResolver` interface, whose v1 implementation returns the stored name, so sorting, search, uniqueness and CSV
+  already go through one place. A later translation release can resolve the key from string resources
+  (`builtin_exercise_<key>`, `builtin_category_<key>`, `builtin_measurement_<key>`) with the stored name as the
+  fallback, without changing callers. Number parsing in `domain/units` accepts the locale's decimal separator and
+  always formats `.` in storage and exports.
+- **Rationale**: v1 needs no translated text at all, and the key plus the resolver keep translation a later,
+  code-local change. Seeded names are data, not interface text (Constitution, Technology & Platform Constraints).
 
 ## R12. Quality tooling and CI
 

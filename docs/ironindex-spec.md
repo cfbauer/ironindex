@@ -55,6 +55,10 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 
 - Q: When does the move confirmation offer to move the workout comment and time? → A: Only when the source day has one and the move takes every set off the source date. A partial move leaves the comment and time on the source date, so the checkboxes are not shown
 
+### Session 2026-11-28
+
+- Q: Should the exercise list keep its routine drop-down (All exercises, each routine, Create new routine)? → A: No. Routines are reached only from Home's ⋮ menu › Routines; the exercise list always shows all exercises, and the `navigation_item_id` preference is removed
+
 ---
 
 ## 1. Product summary
@@ -109,7 +113,7 @@ available to every user.
 | `RoutineSectionExercise` | routine_section_id, exercise_id, sort_order, populate_sets_type | |
 | `RoutineSectionExerciseSet` | routine_section_exercise_id, metric_weight, reps, sort_order, distance, duration_seconds, unit | Predefined sets |
 | `Goal` | type_id, exercise_id, metric_weight, reps, unit, target_date, sort_order, distance, duration_seconds, start_date | |
-| `Measurement` | name, unit_id, goal_type, goal_value, custom, enabled, sort_order | 15 seeded |
+| `Measurement` | name, builtin_key, unit_id, goal_type, goal_value, custom, enabled, sort_order | 15 seeded, each with a `builtin_key` |
 | `MeasurementRecord` | measurement_id, date, time, value, comment | |
 | `MeasurementUnit` | type, long_name, short_name | 6 seeded |
 | `Plate` | weight, unit, count, enabled, colour, width_ratio, height_ratio | |
@@ -324,8 +328,6 @@ Plate calculator: section 11.
 - The same list is reused as a picker: the row and category menus exist only on the All Exercises screen and the
   routine section exercise picker; every other picker (replace, comparison, calendar filter, add from workout)
   shows plain rows that only select.
-- Exercise list navigation: an action-bar drop-down with *All exercises*, each routine and *Create new routine*; the
-  last selection is stored in `navigation_item_id`.
 - **Exercise Overview:** tabs History, Graph, Records (only for weight and reps types), Stats, Goals. History tab: all
   sets, newest date first, under date headers (`EEEE, MMMM d`, with the year when not the current year); tapping a date
   shows per-date statistics filtered by exercise type, tapping a set shows Estimated 1RM and Total Volume (weight and
@@ -670,7 +672,7 @@ with a forced sign-in.
 Settings → Spreadsheet Export: *Save Export* or *Share Export*, Workout Data or Body Tracker Data, *Include timestamp in
 file name* (`export_include_timestamp`, false), *Include comments in export* (`export_include_comments`, false).
 
-Delimiter `,`, LF rows, no trailing newline, no BOM, header row unquoted, numbers rounded to 2 decimals, dates
+UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,`, LF rows, no trailing newline, header row unquoted, numbers rounded to 2 decimals, dates
 `yyyy-MM-dd`. Comment cells are quoted (quotes doubled, newlines → space, empty → `""`); every other text cell (exercise and category names, units) is quoted the same way; numeric and date
   cells are not.
 
@@ -697,7 +699,7 @@ and `..._time_period` (1). Estimated 1RM: `estimated_1rm_max_reps_to_include` (i
 `plate_calculator_show_plate_view` true. Export and backup: see 13. General: `app_theme` (Light default, Dark),
 `unit_system` (Metric default or Imperial), `first_day_of_week` (Monday, Sunday or Saturday; default the device locale's
 first day if it is one of those, else Monday), `weight_increment` (0.25, 0.5, 1.0, 1.25, 2.0, 2.5, 5.0, 10.0; default 2.5
-metric or 5.0 imperial). Navigation: `navigation_item_id` (long), `exercise_list_show_details_type` 0.
+metric or 5.0 imperial). Exercise list: `exercise_list_show_details_type` 0.
 
 First-run and info flags. Default true, switched off once shown: `exercise_list_initial_log`, `calendar_initial_load`,
 `calendar_list_view_initial_load`, `training_log_initial_load` (the welcome dialog), `measurement_list_initial_load`. Default false, switched on once shown: `weight_and_reps_graph_info_shown`,

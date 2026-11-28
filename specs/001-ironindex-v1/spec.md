@@ -41,6 +41,10 @@ corrected (Constitution, Principle IV).
 - Q: What does each exercise on Home show? → A: Its name and every set; no category, no set count and no "+N more" limit
 - Q: How does the user move between the day's exercises while logging? → A: A slim workout bar at the bottom of the logging screen shows only the exercise position (no date); tapping it opens a bottom sheet with the date, the day's exercises, Add exercise and Go to day view
 
+### Session 2026-11-28
+
+- Q: Should the exercise list keep its routine drop-down? → A: No; routines are reached only from Home's overflow menu
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)
@@ -150,7 +154,7 @@ to a new date. Confirm sets, comments and times end up where expected and PRs ar
 ### User Story 5 - Protect data with local backup, restore and export (Priority: P2)
 
 The user saves a full backup file to a place they choose or shares it, restores from a backup file, and exports
-workouts or body measurements as a spreadsheet file.
+workouts as a spreadsheet file. Exporting body measurements arrives with the body tracker (User Story 9).
 
 **Why this priority**: Data lives only on the device. Losing a phone must not mean losing years of training history.
 
@@ -342,7 +346,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **FR-010a**: The top-level screens MUST show a bottom navigation bar with the released destinations: Today, Calendar
   and Settings in the first release, with Progress and Body added when they ship. Every destination MUST have an icon
   and a visible label. The bar MUST be hidden on the logging screen. Routines MUST be reachable from Home's overflow
-  menu (Detail §4.1).
+  menu, and only from there (Detail §4.1).
 - **FR-010b**: The logging screen MUST show a slim workout bar at the bottom with the current exercise's position among
   the day's exercises and no date. Tapping it MUST open a sheet showing the date being logged, the day's exercises
   (tap to switch), *Add exercise* and *Go to day view* (Detail §4.1).

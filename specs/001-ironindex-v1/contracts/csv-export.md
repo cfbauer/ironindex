@@ -6,13 +6,13 @@ The exact formats are in Detail §13.4. This contract states the rules the forma
 
 | Rule | Value |
 |---|---|
-| Encoding | UTF-8, no BOM |
+| Encoding | UTF-8 with a BOM (`EF BB BF`) as the first three bytes, so Excel detects UTF-8 when the file is opened directly. The BOM is not part of the first header name |
 | Delimiter / rows | `,` / LF, no trailing newline |
 | Header | First row, unquoted |
 | Text cells | Always quoted with `"`, internal quotes doubled, newlines replaced with a space, and an empty value written as `""`. This covers names and comments |
 | Numbers | Rounded to 2 decimals, `.` as the decimal separator whatever the locale, unquoted. Unused numeric fields are empty |
 | Dates / times | `yyyy-MM-dd` / `H:MM:SS` (durations) or `HH:mm:ss` (measurement times) |
-| Names | The displayed name: translated built-in name, or the user's own |
+| Names | The displayed name: the stored English name of a built-in row in v1, or the user's own |
 | File names | `IronIndex_Export[_ts].csv`, `IronIndex_BodyTracker_Export[_ts].csv`, with `_ts` when `export_include_timestamp` is on |
 
 ## Workout data
@@ -34,3 +34,4 @@ The exact formats are in Detail §13.4. This contract states the rules the forma
 - A name containing `,`, `"` and a line break round-trips through a standard CSV parser into the right column.
 - A comma-decimal locale (for example `de-DE`) still exports `62.5`, not `62,5`.
 - Empty optional fields keep the column count constant on every row.
+- The file starts with exactly one UTF-8 BOM, and a BOM-aware CSV parser reads the first header as `Date`.

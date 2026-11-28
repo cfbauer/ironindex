@@ -8,7 +8,7 @@ indicative; the names and responsibilities are the contract.
 | Interface | Responsibility | Android implementation |
 |---|---|---|
 | `Clock` | Current instant, local date and time zone | `kotlinx.datetime.Clock.System` |
-| `NameResolver` | Display name for a `builtin_key` (exercise, category, measurement), falling back to the stored name | String resources `builtin_*_<key>` |
+| `NameResolver` | Display name for a seeded row (exercise, category, measurement). In v1 this is the stored English `name`; a later release may resolve the `builtin_key` instead, falling back to the stored name | v1: returns the stored name (no resources). Later: string resources `builtin_*_<key>` |
 | `NumberFormatter` | Locale-aware parsing (accepts the locale's decimal separator) and display formatting | `java.text.NumberFormat` / `DecimalFormatSymbols` |
 | `TimerHost` | Start, stop and update the rest-timer foreground presence; the alert (sound at a volume, vibration pattern) | `RestTimerService`, `MediaPlayer`, `Vibrator` |
 | `WorkoutTimerNotifier` | Show or clear the ongoing workout chronometer notification | `NotificationManagerCompat` |
