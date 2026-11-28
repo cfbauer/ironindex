@@ -172,3 +172,7 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
 
 - **Decision**: the package and application id is a placeholder, `app.ironindex`, until the owner confirms the final id
   before the first store upload. The id can't change after publishing, so this is a release task, not a build blocker.
+  The product name "IronIndex" is itself a working title the owner has not committed to. No build is uploaded to
+  Google Play on any track, including internal testing, and no Drive OAuth client is registered, until the name and id
+  are final. The Kotlin package (`app.ironindex.*`, set by the Gradle `namespace`) is internal and does not need to
+  change if the name does. Debug builds use `applicationIdSuffix = ".debug"` so they install beside release builds.
