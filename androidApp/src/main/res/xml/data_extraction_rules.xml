@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ cloud backup and device-to-device transfer (Detail §2, research R14).
+  Include only:
+    - the SQLite database, with its -wal and -shm files (database domain)
+    - the DataStore preferences (files/datastore/)
+  Listing includes means everything else is excluded, including the private IronIndex/ share and export folder in
+  the cache dir (which Android never backs up anyway).
+  Keep in sync with backup_rules.xml (Android 10 and 11).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="." />
+        <include domain="file" path="datastore/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="." />
+        <include domain="file" path="datastore/" />
+    </device-transfer>
+</data-extraction-rules>

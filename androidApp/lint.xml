@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Android lint gate (Constitution: lint must pass before merge). Applies to androidApp and, through
+     checkDependencies, to shared. -->
+<lint>
+    <!-- Hard-coded text: all interface text lives in string resources (FR-005, Constitution). -->
+    <issue id="HardcodedText" severity="error" />
+    <issue id="SetTextI18n" severity="error" />
+
+    <!-- Accessibility category (FR-095 to FR-099, SC-010). -->
+    <issue id="ContentDescription" severity="error" />
+    <issue id="AccessibilityFocus" severity="error" />
+    <issue id="AccessibilityScrollActions" severity="error" />
+    <issue id="AccessibilityWindowStateChangedEvent" severity="error" />
+    <issue id="ClickableViewAccessibility" severity="error" />
+    <issue id="GetContentDescriptionOverride" severity="error" />
+    <issue id="KeyboardInaccessibleWidget" severity="error" />
+    <issue id="LabelFor" severity="error" />
+</lint>

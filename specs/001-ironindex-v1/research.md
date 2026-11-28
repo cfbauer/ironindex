@@ -176,3 +176,23 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
   Google Play on any track, including internal testing, and no Drive OAuth client is registered, until the name and id
   are final. The Kotlin package (`app.ironindex.*`, set by the Gradle `namespace`) is internal and does not need to
   change if the name does. Debug builds use `applicationIdSuffix = ".debug"` so they install beside release builds.
+
+## R14. Android cloud backup and device transfer
+
+- **Decision**: take part in Android cloud backup and device-to-device transfer, using `fullBackupContent` (Android
+  10–11) and `dataExtractionRules` (Android 12+) rule files with the same content:
+  - **Included:** the database domain (the SQLite file with its `-wal` and `-shm` files) and `files/datastore/` (the
+    DataStore preferences). Backing up both keeps data and settings consistent after a restore.
+  - **Excluded:** everything else, including the private `IronIndex/` export and share folder, which lives in the cache
+    directory (research R9).
+- **Rationale**: the user controls both features in system settings, which Constitution 1.1.2 (Principle I) counts as
+  a user-enabled backup. Phone upgrades then keep the training history with no extra steps. An OS restore runs at
+  install, before first launch, and Android refuses by default to restore data from a newer app version, so the app
+  only ever upgrades a restored database through its normal migrations.
+- **Constraints**:
+  - The database must stay in the default databases directory, and DataStore files under `files/datastore/`, or
+    the rules miss them.
+  - Android cloud backup allows 25 MB per app. Above that, backups stop without an error the user sees. Check the
+    reference history's database size (T180) against this limit.
+  - The privacy policy (T188) says that app data is included in Android backup and can be turned off in system
+    settings.

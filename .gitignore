@@ -1,3 +1,17 @@
 .DS_Store
 docs/design/*.zip
 .claude/skills/
+
+# Gradle and Android build outputs (T008)
+build/
+.gradle/
+.kotlin/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.hprof
