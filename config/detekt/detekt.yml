@@ -1,0 +1,37 @@
+# detekt configuration. Builds on detekt's default config (buildUponDefaultConfig = true in build.gradle.kts), so
+# only the differences are listed here. Each change says why.
+
+config:
+  validation: true
+
+naming:
+  FunctionNaming:
+    # Composable functions are PascalCase by Compose convention.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    # Compose theme tokens and colours are PascalCase constants (e.g. `Volt`).
+    constantPattern: '[A-Z][A-Za-z0-9]*'
+
+complexity:
+  LongParameterList:
+    # Composables take a modifier, state and several callbacks by design.
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # Theme token files are tables of literal colours, sizes and durations.
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotated: ['Preview']
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/androidHostTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/*.kts'
+      - '**/ui/theme/**'
+  UnusedPrivateMember:
+    # @Preview functions are used by the IDE, not by code.
+    ignoreAnnotated: ['Preview']

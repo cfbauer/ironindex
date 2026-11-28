@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Rest timer and backup notifications. Requested at first use on Android 13+ (research R8, Detail §4.5). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Rest timer foreground service (research R8, Detail §2). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <!-- Rest timer finish vibration (Detail §4.5, rest_timer_vibrate). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+      Android cloud backup and device-to-device transfer are on. The user controls them in system settings, which
+      Constitution I (1.1.2) counts as a user-enabled backup. Only the database and the DataStore preferences are
+      included, so they always restore together; the private IronIndex/ share folder (in the cache dir) and
+      everything else are excluded (Detail §2, research R14).
+      fullBackupContent applies to Android 10 and 11; dataExtractionRules to Android 12 and later. Keep the two
+      rule files in sync.
+    -->
+    <application
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!-- Lets Macrobenchmark and baseline-profile generation profile release-like builds. -->
+        <profileable android:shell="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Rest timer (T138). Type mediaPlayback because the service plays the finish sound (research R8, Detail §2).
+          Open check: if Play review rejects mediaPlayback for a countdown, switch to specialUse with a declared
+          justification; behaviour does not change. The class is added by T138.
+        -->
+        <service
+            android:name=".service.RestTimerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="MissingClass" />
+    </application>
+</manifest>

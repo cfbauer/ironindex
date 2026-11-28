@@ -4,7 +4,9 @@
 
 ### I. Offline-First, Local Data
 
-IronIndex is a single-user app with no account and no server of its own. All user data MUST live on the device. The only way data leaves the device is a backup or export that the user enabled or started, such as Google Drive backup, local backup, or CSV export. The app MUST NOT include advertising or billing SDKs, and every feature MUST be available to every user (no paid tier). Analytics and crash reporting are not prohibited. If either is added, it MUST be disclosed in the privacy policy and this constitution MUST be amended in the same change.
+IronIndex is a single-user app with no account and no server of its own. All user data MUST live on the device. The only way data leaves the device is a backup or export that the user enabled or started, such as Google Drive backup, local backup, or CSV export. OS-provided backup and device transfer that the user controls through system settings count as user-enabled backups.
+
+The app MUST NOT include advertising or billing SDKs, and every feature MUST be available to every user (no paid tier). Analytics and crash reporting are not prohibited. If either is added, it MUST be disclosed in the privacy policy and this constitution MUST be amended in the same change.
 
 Rationale: users own their training history, and the app must keep working with no connection.
 
@@ -67,4 +69,4 @@ This constitution supersedes other practices for this project. Chris Bauer is th
 materially expanding guidance, PATCH for wording and clarifications. A change that affects behaviour MUST include its spec update (Principle IV). Plans and reviews MUST check compliance with this constitution, and
 any deviation MUST be recorded with a justification.
 
-**Version**: 1.1.1 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-27
+**Version**: 1.1.2 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-28

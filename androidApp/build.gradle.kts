@@ -1,0 +1,143 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    // AGP 9 compiles Kotlin itself (built-in Kotlin), so org.jetbrains.kotlin.android is not applied.
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+}
+
+android {
+    namespace = "app.ironindex.android"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        // Placeholder until the owner confirms the final product name and id (research R13, T189).
+        // Do not upload any build to Google Play while this is the id.
+        applicationId = "app.ironindex"
+        minSdk = 29
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        debug {
+            // Installs beside the release build; the launcher label comes from src/debug/res/values/strings.xml.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // Release-like build that Macrobenchmark can install and profile (benchmark module, SC-002 to SC-003b).
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            isDebuggable = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    lint {
+        lintConfig = file("lint.xml")
+        abortOnError = true
+        checkDependencies = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+dependencies {
+    implementation(project(":shared"))
+
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.material3)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.profileinstaller)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.datetime)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
+
+    debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.compose.ui.test.junit4.accessibility)
+    androidTestImplementation(libs.accessibility.test.framework)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.espresso.core)
+}
+
+// FR-003, Constitution I: no advertising or billing SDK may ship. Fails the build if one is on the release
+// runtime classpath, directly or transitively. Run in CI as `:androidApp:checkForbiddenDependencies`.
+val forbiddenDependencies = listOf(
+    "com.android.billingclient:",
+    "com.google.android.gms:play-services-ads",
+    "com.google.firebase:firebase-ads",
+    "com.google.ads.",
+    "com.facebook.android:audience-network-sdk",
+    "com.applovin:",
+    "com.unity3d.ads:",
+    "com.ironsource.",
+    "com.chartboost:",
+    "com.vungle:",
+    "com.inmobi.",
+    "com.mbridge.",
+    "com.bytedance.sdk:",
+    "com.revenuecat.purchases:",
+    "com.adcolony:",
+    "com.startapp:",
+)
+
+tasks.register("checkForbiddenDependencies") {
+    group = "verification"
+    description = "Fails if an advertising or billing SDK is on the release runtime classpath (FR-003)."
+    val rootComponent = configurations.named("releaseRuntimeClasspath")
+        .flatMap { it.incoming.resolutionResult.rootComponent }
+    val forbidden = forbiddenDependencies
+    doLast {
+        val seen = mutableSetOf<String>()
+        val pending = ArrayDeque(listOf(rootComponent.get()))
+        while (pending.isNotEmpty()) {
+            pending.removeFirst().dependencies
+                .filterIsInstance<org.gradle.api.artifacts.result.ResolvedDependencyResult>()
+                .map { it.selected }
+                .forEach { component ->
+                    val id = component.moduleVersion?.let { "${it.group}:${it.name}" } ?: return@forEach
+                    if (seen.add(id)) pending.addLast(component)
+                }
+        }
+        val offenders = seen.filter { id -> forbidden.any { id.startsWith(it) } }.sorted()
+        check(offenders.isEmpty()) {
+            "Advertising or billing SDKs are not allowed (FR-003, Constitution I): ${offenders.joinToString()}"
+        }
+        logger.lifecycle("checkForbiddenDependencies: ${seen.size} modules checked, none forbidden.")
+    }
+}

@@ -58,6 +58,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 ### Session 2026-11-28
 
 - Q: Should the exercise list keep its routine drop-down (All exercises, each routine, Create new routine)? → A: No. Routines are reached only from Home's ⋮ menu › Routines; the exercise list always shows all exercises, and the `navigation_item_id` preference is removed
+- Q: Should the app take part in Android cloud backup and device-to-device transfer? → A: Yes. The user controls both in system settings (Constitution 1.1.2, Principle I). Only the database and the preference store are included, so they always restore together; the private `IronIndex/` export and share folder is excluded (2)
 
 ---
 
@@ -93,6 +94,12 @@ available to every user.
   formatting, and `unit_system` is stored as a language-independent value, so translations can be added without code changes.
 - Files to export or share are written to a private `IronIndex/` folder and handed to other apps through a file
   provider. The folder is emptied before each new export or share, so only the latest file stays.
+- **Android backup and device transfer:** the app takes part in Android cloud backup and device-to-device transfer,
+  which the user controls in system settings. Only the database (with its WAL files) and the preference store are
+  included, so they always restore together. The private `IronIndex/` export and share folder lives in the cache
+  directory and is excluded, like every other file. An OS restore happens at install, before first launch; the app
+  then opens the restored database through the normal migrations. This is separate from the app's own backup and
+  restore (13).
 - Outbound links (opened in the browser or store): privacy policy, help, release notes, the app's store page, feedback
   by email.
 

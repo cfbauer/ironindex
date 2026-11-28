@@ -5,7 +5,7 @@ A run guide that proves the first release (User Stories 1–7) works end to end.
 
 ## Prerequisites
 
-- JDK 17
+- JDK 17 or later (CI uses 17; Android Studio's bundled JDK works locally). Builds target JVM 17 bytecode
 - Android Studio (latest stable) with the Android SDK at the compile/target level in `gradle/libs.versions.toml`
 - Two emulators: **API 29** (oldest supported) and the **latest API** (FR-004)
 - For the performance gates, the reference phone: a mid-range Android phone about 4 years old, with USB debugging on
@@ -58,12 +58,13 @@ Run each on a fresh install, on both emulators. The full acceptance scenarios ar
 | 14 | Switch the device to German and type `62,5` kg | Saved as 62.5 kg. CSV still writes `62.5` |
 | 15 | Set system font size to the maximum (200%) | No clipped or overlapping text on Home, the training screen or Settings |
 | 16 | Turn on airplane mode and repeat scenarios 3–9 | Everything works (SC-006) |
+| 17 | Log sets, change a setting and export a CSV. Select the local transport (`adb shell bmgr transport com.android.localtransport/.LocalTransport`; wait a minute after boot if it is not listed yet), run `adb shell bmgr backupnow <package>`, then uninstall and reinstall | Restore happens during the reinstall. Sets and the changed setting are back, and the `IronIndex/` export folder is empty (research R14). The app must have been opened once since install, or Android skips it as stopped and the backup is silently empty |
 
 ## Done for the first release
 
 All of the following:
 - The automated checks above pass.
-- Scenarios 1–16 pass on both emulators.
+- Scenarios 1–17 pass on both emulators.
 - The benchmarks pass on the reference phone.
 - Unreleased features (analysis, goals, body tracker screens, plate calculator, Drive backup) are not reachable from
   any menu.

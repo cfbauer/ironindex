@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 10 and 11 Auto Backup (Detail §2, research R14). Same content as data_extraction_rules.xml:
+  only the database (with -wal and -shm) and the DataStore preferences (files/datastore/). The private IronIndex/
+  share and export folder in the cache dir is excluded. Keep the two files in sync.
+-->
+<full-backup-content>
+    <include domain="database" path="." />
+    <include domain="file" path="datastore/" />
+</full-backup-content>

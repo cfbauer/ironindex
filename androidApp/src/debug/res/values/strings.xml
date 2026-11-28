@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Distinct launcher label so debug and release builds are easy to tell apart side by side (T004). -->
+    <string name="app_name">IronIndex Debug</string>
+</resources>
