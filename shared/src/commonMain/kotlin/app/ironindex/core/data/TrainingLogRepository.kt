@@ -47,6 +47,16 @@ class TrainingLogRepository(
         database.workoutTimeQueries.datesWithTime().asFlow().mapToList(Dispatchers.IO),
     ) { sets, comments, times -> (sets + comments + times).map(LocalDate::parse).toSet() }
 
+    /** One exercise's sets on [date], kept current: the Track tab. */
+    fun observeExerciseDay(exerciseId: Long, date: LocalDate): Flow<List<LoggedSet>> =
+        queries.selectExerciseDay(exerciseId, date.toString()).asFlow().mapToList(Dispatchers.IO)
+            .map { rows -> rows.map { it.toModel() } }
+
+    /** One exercise's history, newest date first, kept current: the History tab. */
+    fun observeExerciseHistory(exerciseId: Long): Flow<List<LoggedSet>> =
+        queries.selectExerciseHistory(exerciseId).asFlow().mapToList(Dispatchers.IO)
+            .map { rows -> rows.map { it.toModel() } }
+
     fun exerciseDaySets(exerciseId: Long, date: LocalDate): List<LoggedSet> =
         queries.selectExerciseDay(exerciseId, date.toString()).executeAsList().map { it.toModel() }
 

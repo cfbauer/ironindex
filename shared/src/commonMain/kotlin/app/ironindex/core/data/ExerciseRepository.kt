@@ -22,6 +22,9 @@ data class ExerciseInfo(
     val weightUnit: WeightUnitChoice,
     val isFavourite: Boolean,
     val lastUsed: LocalDate?,
+    /** The exercise's own weight step in its display unit, or null for the default (Detail §4.2). */
+    val weightIncrement: Double? = null,
+    val notes: String? = null,
 )
 
 /** Read side of exercises for the picker, Home and the training screen. Editing arrives with User Story 2. */
@@ -48,5 +51,7 @@ class ExerciseRepository(private val database: IronIndexDb) {
         weightUnit = WeightUnitChoice.fromId(weight_unit_id),
         isFavourite = is_favourite,
         lastUsed = lastUsed,
+        weightIncrement = weight_increment,
+        notes = notes,
     )
 }

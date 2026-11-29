@@ -86,6 +86,25 @@ class SetLifecycle(
         }
     }
 
+    /**
+     * Copy set / Copy sets on the History tab (Detail §5): each set's values become a planned (pending) set of the
+     * same exercise on [targetDate], the date being logged, in the given order. Pending sets start the rest timer
+     * when logged (`timer_auto_start`), are never PRs and aren't counted until logged (Detail §4.2).
+     */
+    fun copyAsPending(setIds: List<Long>, targetDate: LocalDate) {
+        transactions.write {
+            setIds.mapNotNull(repository::setById).forEach { set ->
+                repository.insert(
+                    exerciseId = set.exerciseId,
+                    date = targetDate,
+                    values = set.values,
+                    isPending = true,
+                    timerAutoStart = true,
+                )
+            }
+        }
+    }
+
     /** Deletes a set and its comment, then recomputes the exercise's records. False if it was already gone. */
     fun delete(setId: Long): Boolean = transactions.write {
         val deleted = repository.delete(setId)
