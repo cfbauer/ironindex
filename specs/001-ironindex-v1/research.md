@@ -184,7 +184,8 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
   - **Included:** the database domain (the SQLite file with its `-wal` and `-shm` files) and `files/datastore/` (the
     DataStore preferences). Backing up both keeps data and settings consistent after a restore.
   - **Excluded:** everything else, including the private `IronIndex/` export and share folder, which lives in the cache
-    directory (research R9).
+    directory (research R9), and the workout timer's running state, which lives in its own DataStore file in
+    `noBackupFilesDir` (Android never backs that folder up), so a running timer never appears on another install.
 - **Rationale**: the user controls both features in system settings, which Constitution 1.1.2 (Principle I) counts as
   a user-enabled backup. Phone upgrades then keep the training history with no extra steps. An OS restore runs at
   install, before first launch, and Android refuses by default to restore data from a newer app version, so the app

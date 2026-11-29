@@ -1,0 +1,105 @@
+-- training_log: one row per set (data-model.md, Detail §3.1, §4.2, §4.3).
+-- Within a date, an exercise's position is the minimum _id of its sets, and sets are ordered by _id.
+CREATE TABLE training_log (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    exercise_id INTEGER NOT NULL REFERENCES exercise(_id) ON DELETE CASCADE,
+    date TEXT NOT NULL CHECK (date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    metric_weight REAL NOT NULL DEFAULT 0 CHECK (metric_weight >= 0),
+    reps INTEGER AS kotlin.Int NOT NULL DEFAULT 0 CHECK (reps >= 0),
+    unit INTEGER AS kotlin.Int NOT NULL DEFAULT 2 CHECK (unit BETWEEN 2 AND 5),
+    distance REAL NOT NULL DEFAULT 0 CHECK (distance >= 0),
+    duration_seconds INTEGER NOT NULL DEFAULT 0 CHECK (duration_seconds >= 0),
+    routine_section_exercise_set_id INTEGER REFERENCES RoutineSectionExerciseSet(_id) ON DELETE SET NULL,
+    timer_auto_start INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0 CHECK (timer_auto_start IN (0, 1)),
+    is_personal_record INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0 CHECK (is_personal_record IN (0, 1)),
+    is_complete INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0 CHECK (is_complete IN (0, 1)),
+    is_pending_update INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0 CHECK (is_pending_update IN (0, 1))
+);
+
+-- Hot paths at 100,000 sets (research R4).
+CREATE INDEX training_log_date ON training_log(date);
+CREATE INDEX training_log_exercise_date ON training_log(exercise_id, date);
+CREATE INDEX training_log_exercise_pr ON training_log(exercise_id, is_personal_record);
+CREATE INDEX training_log_routine_set ON training_log(routine_section_exercise_set_id);
+
+insert:
+INSERT INTO training_log (
+    exercise_id, date, metric_weight, reps, unit, distance, duration_seconds,
+    routine_section_exercise_set_id, timer_auto_start, is_personal_record, is_complete, is_pending_update
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectById:
+SELECT * FROM training_log WHERE _id = ?;
+
+-- Every set on a date, exercises in position order (minimum _id), sets by _id (Detail §4.3).
+selectDay:
+SELECT training_log.*
+FROM training_log
+JOIN (
+    SELECT exercise_id AS pos_exercise_id, min(_id) AS position
+    FROM training_log
+    WHERE date = :date
+    GROUP BY exercise_id
+) ON pos_exercise_id = training_log.exercise_id
+WHERE training_log.date = :date
+ORDER BY position, training_log._id;
+
+-- One exercise's sets on a date, in order.
+selectExerciseDay:
+SELECT * FROM training_log WHERE exercise_id = ? AND date = ? ORDER BY _id;
+
+-- One exercise's history, newest date first, sets in order within a date.
+selectExerciseHistory:
+SELECT * FROM training_log WHERE exercise_id = ? ORDER BY date DESC, _id;
+
+-- Counted sets: not all-zero and not pending (spec FR-061).
+countCountedSetsOnDate:
+SELECT count(*) FROM training_log
+WHERE date = ?
+  AND is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0);
+
+selectCountedSetsOnDate:
+SELECT * FROM training_log
+WHERE date = ?
+  AND is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
+ORDER BY _id;
+
+datesWithSets:
+SELECT DISTINCT date FROM training_log ORDER BY date;
+
+countByExercise:
+SELECT count(*) FROM training_log WHERE exercise_id = ?;
+
+countWorkoutsByExercise:
+SELECT count(DISTINCT date) FROM training_log WHERE exercise_id = ?;
+
+updateValues:
+UPDATE training_log
+SET metric_weight = :metricWeight,
+    reps = :reps,
+    unit = :unit,
+    distance = :distance,
+    duration_seconds = :durationSeconds,
+    is_pending_update = 0
+WHERE _id = :id;
+
+updatePersonalRecord:
+UPDATE training_log SET is_personal_record = :isPersonalRecord WHERE _id = :id;
+
+updateComplete:
+UPDATE training_log SET is_complete = :isComplete WHERE _id = :id;
+
+-- Moving sets keeps their ids (Detail §4.3).
+updateDate:
+UPDATE training_log SET date = :date WHERE _id = :id;
+
+deleteById:
+DELETE FROM training_log WHERE _id = ?;
+
+deleteExerciseOnDate:
+DELETE FROM training_log WHERE exercise_id = ? AND date = ?;

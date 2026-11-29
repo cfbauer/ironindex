@@ -9,10 +9,16 @@ naming:
     # Composable functions are PascalCase by Compose convention.
     ignoreAnnotated: ['Composable']
   TopLevelPropertyNaming:
-    # Compose theme tokens and colours are PascalCase constants (e.g. `Volt`).
-    constantPattern: '[A-Z][A-Za-z0-9]*'
+    # Compose theme tokens and colours are PascalCase constants (e.g. `Volt`); other constants are UPPER_SNAKE.
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
 
 complexity:
+  LongMethod:
+    # A composable's length is mostly layout; it is split by readability, not line count.
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    # Conditional modifiers in composables (PR, planned, selected...) count as branches.
+    ignoreAnnotated: ['Composable']
   LongParameterList:
     # Composables take a modifier, state and several callbacks by design.
     ignoreDefaultParameters: true
@@ -23,6 +29,8 @@ style:
     # Theme token files are tables of literal colours, sizes and durations.
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
+    # Enum ids are the stored values from Detail §3.3.
+    ignoreEnums: true
     ignoreAnnotated: ['Preview']
     excludes:
       - '**/test/**'

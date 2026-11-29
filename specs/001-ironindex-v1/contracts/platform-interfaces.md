@@ -22,8 +22,9 @@ indicative; the names and responsibilities are the contract.
 
 ## Rules
 
-- `commonMain` must not import `android.*` or `androidx.*` (enforced by the module setup: `commonMain` has no Android
-  dependencies).
+- `commonMain` must not import `android.*` or Android-only `androidx.*` libraries (enforced by the module setup:
+  `commonMain` has no Android dependencies). Multiplatform AndroidX libraries are allowed; DataStore Preferences is the
+  one in use (research R5).
 - Every interface has a fake in `commonTest`, so domain tests never need a device.
 - The timer state machines and backup and restore orchestration live in `commonMain` and call these interfaces. Only
   the effects are platform code.

@@ -1,0 +1,51 @@
+-- Category (data-model.md, Detail §3.1, §5). Names are unique by an app check on the displayed name, not by the
+-- schema (seed-data.md: the schema does not prevent duplicates).
+CREATE TABLE Category (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL CHECK (name = trim(name) AND name <> ''),
+    builtin_key TEXT,
+    colour INTEGER AS kotlin.Int NOT NULL,
+    sort_order INTEGER AS kotlin.Int NOT NULL DEFAULT 0
+);
+
+insert:
+INSERT INTO Category (name, builtin_key, colour, sort_order)
+VALUES (?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectById:
+SELECT * FROM Category WHERE _id = ?;
+
+-- Alphabetical (default) order, case-insensitive (Detail §5).
+selectAllAlphabetical:
+SELECT * FROM Category ORDER BY name COLLATE NOCASE, _id;
+
+-- Manual order (category_sort_order = MANUAL).
+selectAllManual:
+SELECT * FROM Category ORDER BY sort_order, _id;
+
+countAll:
+SELECT count(*) FROM Category;
+
+nextSortOrder:
+SELECT coalesce(max(sort_order), 0) + 1 FROM Category;
+
+-- Renaming a row clears its built-in key (Detail §3.4).
+rename:
+UPDATE Category
+SET name = :name,
+    builtin_key = CASE WHEN name = :name THEN builtin_key ELSE NULL END
+WHERE _id = :id;
+
+updateColour:
+UPDATE Category SET colour = :colour WHERE _id = :id;
+
+updateSortOrder:
+UPDATE Category SET sort_order = :sortOrder WHERE _id = :id;
+
+-- Deleting a category cascades to its exercises and their rows (FK ↓). App-level references (set comments, bars,
+-- rep-max grid favourites) are cleaned up by the repository in the same transaction (research R3).
+deleteById:
+DELETE FROM Category WHERE _id = ?;

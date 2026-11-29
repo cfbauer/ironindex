@@ -1,0 +1,129 @@
+package app.ironindex.core.platform
+
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
+
+// Platform-specific effects behind interfaces (contracts/platform-interfaces.md, Constitution: Technology & Platform
+// Constraints). Android implements them in androidApp/.../platform; iOS will implement the same set. Signatures are
+// indicative: names and responsibilities are the contract. Every interface has a fake in commonTest.
+
+/** Current instant, local date and time zone. Domain code never reads the system clock directly (research R6). */
+interface Clock {
+    fun now(): Instant
+    fun timeZone(): TimeZone
+    fun today(): LocalDate = now().toLocalDateTime(timeZone()).date
+}
+
+/**
+ * Display name for a seeded row. In v1 this is the stored English `name`; a later release may resolve `builtinKey`
+ * to a translation, falling back to the stored name (FR-020b, research R11). User rows have no key.
+ */
+interface NameResolver {
+    fun categoryName(name: String, builtinKey: String?): String
+    fun exerciseName(name: String, builtinKey: String?): String
+    fun measurementName(name: String, builtinKey: String?): String
+}
+
+/** Locale-aware number entry and display (FR-092). Storage and exports never use this: they always use `.`. */
+interface NumberFormatter {
+    /** The locale's decimal separator, accepted on entry alongside `.`. */
+    val decimalSeparator: Char
+
+    /** A non-negative decimal as typed, or null when it isn't one. */
+    fun parse(text: String): Double?
+
+    /** Display text in the locale's format, with at most [maxDecimals] decimals and no trailing zeros. */
+    fun format(value: Double, maxDecimals: Int = 2): String
+}
+
+/** Rest-timer presence while it runs, and the finish alert (Detail §4.5, research R8). */
+interface TimerHost {
+    /** Starts the foreground countdown for [exerciseId]; tapping the notification opens that exercise. */
+    fun start(exerciseId: Long, totalSeconds: Int)
+    fun update(remainingSeconds: Int)
+    fun stop()
+
+    /** Finish alert: beep at [volume] (0..1) when [sound], vibration pattern 0/1500/1000/1500 ms when [vibrate]. */
+    fun alert(sound: Boolean, volume: Float, vibrate: Boolean)
+}
+
+/** Ongoing workout chronometer notification (Detail §4.6). */
+interface WorkoutTimerNotifier {
+    fun show(startEpochMillis: Long)
+    fun clear()
+}
+
+/** Automatic Drive backup scheduling: unique, network-constrained, replaces pending work (Detail §13.3). */
+interface BackupScheduler {
+    fun enqueue()
+    fun cancel()
+}
+
+/** A file the app wrote to its private export folder. */
+data class ExportFile(val path: String, val name: String, val mimeType: String)
+
+/** Files that leave or enter the app (research R9). */
+interface FileGateway {
+    /** Empties the private export folder, then writes [bytes] there as [name]. Only the newest file is kept. */
+    suspend fun writeExport(name: String, mimeType: String, bytes: ByteArray): ExportFile
+
+    /** A URI other apps can read, for the share sheet. */
+    fun shareUri(file: ExportFile): String
+
+    /** Contents of a document the user picked (restore). */
+    suspend fun readDocument(uri: String): ByteArray
+
+    /** Writes [file] to a document the user picked (save backup, save export). */
+    suspend fun saveDocument(uri: String, file: ExportFile)
+}
+
+/** The live database file, for backup and restore (Detail §13, contracts/backup-file.md). */
+interface DatabaseFiles {
+    val databasePath: String
+
+    /** `PRAGMA wal_checkpoint(TRUNCATE)`, so the file is self-contained. */
+    fun checkpoint()
+    fun close()
+    fun reopen()
+
+    /** Atomically replaces the live database file with [replacementPath] (rename, then WAL/SHM removed). */
+    fun swap(replacementPath: String)
+}
+
+/** Outcome of asking for Drive access. */
+sealed interface Authorization {
+    data class Granted(val email: String?) : Authorization
+    data object Cancelled : Authorization
+    data class Failed(val message: String) : Authorization
+}
+
+/** Google authorisation for the `drive.file` and `drive.appdata` scopes plus the email (research R10). */
+interface GoogleAuthorizer {
+    suspend fun authorize(forceAccountChooser: Boolean): Authorization
+    suspend fun accountEmail(): String?
+    suspend fun signOut()
+}
+
+/** A backup in the Drive app-data folder. */
+data class DriveFile(val id: String, val name: String, val createdEpochMillis: Long, val sizeBytes: Long)
+
+/** Drive REST v3 in the `appDataFolder` space (contracts/drive-backup.md). */
+interface DriveStore {
+    suspend fun list(): List<DriveFile>
+    suspend fun upload(name: String, localPath: String): DriveFile
+    suspend fun download(id: String, localPath: String)
+    suspend fun delete(id: String)
+}
+
+/** Restarts the app after a restore or a theme change (Detail §13.2, §14.1). */
+interface AppRestarter {
+    fun restart()
+}
+
+/** Notification permission state, and the way to fix it (Detail §4.5). */
+interface PermissionGate {
+    fun notificationsAllowed(): Boolean
+    fun openNotificationSettings()
+}

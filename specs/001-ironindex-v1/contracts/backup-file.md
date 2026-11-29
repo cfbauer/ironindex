@@ -11,7 +11,7 @@ behaviour is defined in Detail §13.1–13.2; this contract adds the guarantees 
 | Extension / MIME | `.ironindex` / `application/octet-stream` |
 | Schema version | `PRAGMA user_version` of the file. It equals the app's schema version at backup time |
 | Contents | Every table in [data-model.md](../data-model.md), plus a `settings` table with exactly one row |
-| `settings` table | One `TEXT`/`INTEGER`/`REAL` column per preference key in the Detail §14 registry. A key the app doesn't know is ignored on restore. A key missing from the file is reset to that key's defined default, never inherited from live app settings |
+| `settings` table | One `TEXT`/`INTEGER`/`REAL` column per preference key in the Detail §14 registry (not the workout timer's running state, Detail §4.6). A key the app doesn't know is ignored on restore. A key missing from the file is reset to that key's defined default, never inherited from live app settings |
 | Journal | Self-contained: written after `PRAGMA wal_checkpoint(TRUNCATE)`, with no `-wal`/`-shm` side files |
 | Names | Manual: `IronIndex_Backup[_yyyy_MM_dd_HH_mm_ss].ironindex`. Automatic: `IronIndex_Automatic_Backup_<ts>.ironindex` |
 
@@ -34,6 +34,7 @@ behaviour is defined in Detail §13.1–13.2; this contract adds the guarantees 
 After the swap:
 - Preferences present in `settings` are restored exactly. Missing preferences use their defined defaults. Live
   preferences are not consulted or preserved. Unknown keys are ignored. First-run tutorial flags are turned off.
+- A running workout timer is stopped without saving a `WorkoutTime` row. Its state is never in the file.
 - PRs are recomputed, and the app restarts.
 
 ## Compatibility tests

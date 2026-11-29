@@ -1,0 +1,19 @@
+-- Plate (data-model.md, Detail §3.1, §11). Ships with the plate calculator update; seeded at creation.
+CREATE TABLE Plate (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    weight REAL NOT NULL CHECK (weight BETWEEN 0.1 AND 100),
+    unit INTEGER AS kotlin.Int NOT NULL CHECK (unit IN (0, 1)),
+    count INTEGER AS kotlin.Int NOT NULL CHECK (count > 0 AND count % 2 = 0),
+    enabled INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+    colour INTEGER AS kotlin.Int NOT NULL,
+    width_ratio REAL NOT NULL CHECK (width_ratio BETWEEN 0.1 AND 2),
+    height_ratio REAL NOT NULL CHECK (height_ratio BETWEEN 0.1 AND 1),
+    UNIQUE (weight, unit)
+);
+
+insert:
+INSERT INTO Plate (weight, unit, count, enabled, colour, width_ratio, height_ratio)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+selectForUnit:
+SELECT * FROM Plate WHERE unit = ? ORDER BY weight DESC;

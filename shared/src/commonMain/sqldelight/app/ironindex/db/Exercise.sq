@@ -1,0 +1,88 @@
+-- exercise (data-model.md, Detail §3.1, §5).
+CREATE TABLE exercise (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL CHECK (name = trim(name) AND name <> ''),
+    builtin_key TEXT,
+    category_id INTEGER NOT NULL REFERENCES Category(_id) ON DELETE CASCADE,
+    exercise_type_id INTEGER AS kotlin.Int NOT NULL CHECK (exercise_type_id BETWEEN 0 AND 9),
+    notes TEXT,
+    weight_increment REAL CHECK (weight_increment IS NULL OR weight_increment > 0),
+    default_graph_id INTEGER AS kotlin.Int CHECK (default_graph_id IS NULL OR default_graph_id BETWEEN 0 AND 13),
+    default_rest_time INTEGER AS kotlin.Int CHECK (default_rest_time IS NULL OR default_rest_time BETWEEN 1 AND 3600),
+    weight_unit_id INTEGER AS kotlin.Int NOT NULL DEFAULT 0 CHECK (weight_unit_id IN (0, 1, 2)),
+    is_favourite INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0 CHECK (is_favourite IN (0, 1))
+);
+
+CREATE INDEX exercise_category ON exercise(category_id);
+
+-- Seeding writes only these four columns; every other column takes its default (seed-data.md).
+insertSeed:
+INSERT INTO exercise (name, builtin_key, category_id, exercise_type_id)
+VALUES (?, ?, ?, ?);
+
+insert:
+INSERT INTO exercise (name, category_id, exercise_type_id, notes, weight_unit_id)
+VALUES (?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectById:
+SELECT * FROM exercise WHERE _id = ?;
+
+selectByBuiltinKey:
+SELECT * FROM exercise WHERE builtin_key = ?;
+
+-- Exercise list: alphabetical, case-insensitive (Detail §5).
+selectAll:
+SELECT * FROM exercise ORDER BY name COLLATE NOCASE, _id;
+
+selectByCategory:
+SELECT * FROM exercise WHERE category_id = ? ORDER BY name COLLATE NOCASE, _id;
+
+selectFavourites:
+SELECT * FROM exercise WHERE is_favourite = 1 ORDER BY name COLLATE NOCASE, _id;
+
+countFavourites:
+SELECT count(*) FROM exercise WHERE is_favourite = 1;
+
+countAll:
+SELECT count(*) FROM exercise;
+
+countByCategory:
+SELECT count(*) FROM exercise WHERE category_id = ?;
+
+-- Search candidates by the first word; the repository applies the every-word rule to the displayed name (Detail §5).
+searchByName:
+SELECT * FROM exercise WHERE name LIKE '%' || :word || '%' ORDER BY name COLLATE NOCASE, _id;
+
+-- Renaming a row clears its built-in key (Detail §3.4).
+updateDetails:
+UPDATE exercise
+SET name = :name,
+    builtin_key = CASE WHEN name = :name THEN builtin_key ELSE NULL END,
+    category_id = :categoryId,
+    exercise_type_id = :exerciseTypeId,
+    notes = :notes,
+    weight_unit_id = :weightUnitId
+WHERE _id = :id;
+
+updateNotes:
+UPDATE exercise SET notes = :notes WHERE _id = :id;
+
+updateWeightIncrement:
+UPDATE exercise SET weight_increment = :weightIncrement WHERE _id = :id;
+
+updateDefaultGraph:
+UPDATE exercise SET default_graph_id = :defaultGraphId WHERE _id = :id;
+
+updateDefaultRestTime:
+UPDATE exercise SET default_rest_time = :defaultRestTime WHERE _id = :id;
+
+updateFavourite:
+UPDATE exercise SET is_favourite = :isFavourite WHERE _id = :id;
+
+-- Cascades to training_log, routine entries, goals and graph favourites (FK ↓). Set comments, bars and rep-max grid
+-- favourites are cleaned up by the repository in the same transaction (research R3).
+deleteById:
+DELETE FROM exercise WHERE _id = ?;

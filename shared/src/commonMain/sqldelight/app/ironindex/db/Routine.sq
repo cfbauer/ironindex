@@ -1,0 +1,110 @@
+-- Routine → RoutineSection (a routine "day") → RoutineSectionExercise → RoutineSectionExerciseSet
+-- (data-model.md, Detail §3.1, §6). Each level cascades to the next (FK ↓). Routine names are unique by an app check.
+CREATE TABLE Routine (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL CHECK (name = trim(name) AND name <> ''),
+    notes TEXT
+);
+
+CREATE TABLE RoutineSection (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    routine_id INTEGER NOT NULL REFERENCES Routine(_id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    sort_order INTEGER AS kotlin.Int NOT NULL DEFAULT 0
+);
+
+CREATE INDEX routine_section_routine ON RoutineSection(routine_id);
+
+CREATE TABLE RoutineSectionExercise (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    routine_section_id INTEGER NOT NULL REFERENCES RoutineSection(_id) ON DELETE CASCADE,
+    exercise_id INTEGER NOT NULL REFERENCES exercise(_id) ON DELETE CASCADE,
+    sort_order INTEGER AS kotlin.Int NOT NULL DEFAULT 0,
+    populate_sets_type INTEGER AS kotlin.Int NOT NULL DEFAULT 0 CHECK (populate_sets_type BETWEEN 0 AND 2),
+    UNIQUE (routine_section_id, exercise_id)
+);
+
+CREATE INDEX routine_section_exercise_exercise ON RoutineSectionExercise(exercise_id);
+
+CREATE TABLE RoutineSectionExerciseSet (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    routine_section_exercise_id INTEGER NOT NULL REFERENCES RoutineSectionExercise(_id) ON DELETE CASCADE,
+    metric_weight REAL NOT NULL DEFAULT 0 CHECK (metric_weight >= 0),
+    reps INTEGER AS kotlin.Int NOT NULL DEFAULT 0 CHECK (reps >= 0),
+    sort_order INTEGER AS kotlin.Int NOT NULL DEFAULT 0,
+    distance REAL NOT NULL DEFAULT 0 CHECK (distance >= 0),
+    duration_seconds INTEGER NOT NULL DEFAULT 0 CHECK (duration_seconds >= 0),
+    unit INTEGER AS kotlin.Int NOT NULL DEFAULT 2 CHECK (unit BETWEEN 2 AND 5)
+);
+
+CREATE INDEX routine_set_parent ON RoutineSectionExerciseSet(routine_section_exercise_id);
+
+-- Routine
+insertRoutine:
+INSERT INTO Routine (name, notes) VALUES (?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectRoutines:
+SELECT * FROM Routine ORDER BY name COLLATE NOCASE, _id;
+
+selectRoutineById:
+SELECT * FROM Routine WHERE _id = ?;
+
+updateRoutine:
+UPDATE Routine SET name = :name, notes = :notes WHERE _id = :id;
+
+deleteRoutine:
+DELETE FROM Routine WHERE _id = ?;
+
+-- RoutineSection
+insertSection:
+INSERT INTO RoutineSection (routine_id, name, sort_order) VALUES (?, ?, ?);
+
+selectSections:
+SELECT * FROM RoutineSection WHERE routine_id = ? ORDER BY sort_order, _id;
+
+updateSection:
+UPDATE RoutineSection SET name = :name, sort_order = :sortOrder WHERE _id = :id;
+
+deleteSection:
+DELETE FROM RoutineSection WHERE _id = ?;
+
+-- RoutineSectionExercise
+insertSectionExercise:
+INSERT INTO RoutineSectionExercise (routine_section_id, exercise_id, sort_order, populate_sets_type)
+VALUES (?, ?, ?, ?);
+
+selectSectionExercises:
+SELECT * FROM RoutineSectionExercise WHERE routine_section_id = ? ORDER BY sort_order, _id;
+
+updateSectionExercise:
+UPDATE RoutineSectionExercise
+SET sort_order = :sortOrder, populate_sets_type = :populateSetsType
+WHERE _id = :id;
+
+deleteSectionExercise:
+DELETE FROM RoutineSectionExercise WHERE _id = ?;
+
+-- RoutineSectionExerciseSet
+insertSet:
+INSERT INTO RoutineSectionExerciseSet (
+    routine_section_exercise_id, metric_weight, reps, sort_order, distance, duration_seconds, unit
+) VALUES (?, ?, ?, ?, ?, ?, ?);
+
+selectSets:
+SELECT * FROM RoutineSectionExerciseSet WHERE routine_section_exercise_id = ? ORDER BY sort_order, _id;
+
+updateSet:
+UPDATE RoutineSectionExerciseSet
+SET metric_weight = :metricWeight,
+    reps = :reps,
+    sort_order = :sortOrder,
+    distance = :distance,
+    duration_seconds = :durationSeconds,
+    unit = :unit
+WHERE _id = :id;
+
+deleteSet:
+DELETE FROM RoutineSectionExerciseSet WHERE _id = ?;

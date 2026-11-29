@@ -1,0 +1,59 @@
+-- Body tracker: MeasurementUnit, Measurement, MeasurementRecord (data-model.md, Detail §3.1, §10). Ships with the
+-- body tracker update; the tables are in schema version 1 and seeded at creation (seed-data.md).
+CREATE TABLE MeasurementUnit (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type INTEGER AS kotlin.Int NOT NULL CHECK (type BETWEEN 0 AND 4),
+    long_name TEXT NOT NULL,
+    short_name TEXT NOT NULL
+);
+
+-- Deleting a unit that a measurement uses is refused (FK ✕).
+CREATE TABLE Measurement (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL CHECK (name = trim(name) AND name <> ''),
+    builtin_key TEXT,
+    unit_id INTEGER NOT NULL REFERENCES MeasurementUnit(_id) ON DELETE RESTRICT,
+    goal_type INTEGER AS kotlin.Int NOT NULL DEFAULT 0 CHECK (goal_type BETWEEN 0 AND 3),
+    goal_value REAL NOT NULL DEFAULT 0,
+    custom INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1 CHECK (custom IN (0, 1)),
+    enabled INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+    sort_order INTEGER AS kotlin.Int NOT NULL DEFAULT 0
+);
+
+CREATE INDEX measurement_unit ON Measurement(unit_id);
+
+CREATE TABLE MeasurementRecord (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    measurement_id INTEGER NOT NULL REFERENCES Measurement(_id) ON DELETE CASCADE,
+    date TEXT NOT NULL CHECK (date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    time TEXT NOT NULL,
+    value REAL NOT NULL CHECK (value > 0),
+    comment TEXT
+);
+
+CREATE INDEX measurement_record_measurement_date ON MeasurementRecord(measurement_id, date);
+
+insertUnit:
+INSERT INTO MeasurementUnit (type, long_name, short_name) VALUES (?, ?, ?);
+
+selectUnits:
+SELECT * FROM MeasurementUnit ORDER BY _id;
+
+insertSeedMeasurement:
+INSERT INTO Measurement (name, builtin_key, unit_id, goal_type, goal_value, custom, enabled, sort_order)
+VALUES (?, ?, ?, 0, 0, 0, ?, 0);
+
+selectMeasurements:
+SELECT * FROM Measurement ORDER BY sort_order, _id;
+
+selectMeasurementByBuiltinKey:
+SELECT * FROM Measurement WHERE builtin_key = ?;
+
+updateMeasurementUnit:
+UPDATE Measurement SET unit_id = :unitId WHERE _id = :id;
+
+insertRecord:
+INSERT INTO MeasurementRecord (measurement_id, date, time, value, comment) VALUES (?, ?, ?, ?, ?);
+
+selectRecords:
+SELECT * FROM MeasurementRecord WHERE measurement_id = ? ORDER BY date DESC, time DESC, _id DESC;

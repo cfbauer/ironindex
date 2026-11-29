@@ -1,0 +1,28 @@
+-- Goal (data-model.md, Detail §3.1, §9). Ships with the analysis update; the table is in schema version 1.
+-- "Every displayed field > 0" depends on the goal type, so it is checked by the app, not the schema.
+CREATE TABLE Goal (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type_id INTEGER AS kotlin.Int NOT NULL CHECK (type_id BETWEEN 0 AND 14),
+    exercise_id INTEGER NOT NULL REFERENCES exercise(_id) ON DELETE CASCADE,
+    metric_weight REAL NOT NULL DEFAULT 0 CHECK (metric_weight >= 0),
+    reps INTEGER AS kotlin.Int NOT NULL DEFAULT 0 CHECK (reps >= 0),
+    unit INTEGER AS kotlin.Int NOT NULL DEFAULT 2 CHECK (unit BETWEEN 2 AND 5),
+    target_date TEXT,
+    sort_order INTEGER AS kotlin.Int NOT NULL DEFAULT 0,
+    distance REAL NOT NULL DEFAULT 0 CHECK (distance >= 0),
+    duration_seconds INTEGER NOT NULL DEFAULT 0 CHECK (duration_seconds >= 0),
+    start_date TEXT,
+    CHECK (start_date IS NULL OR target_date IS NULL OR target_date >= start_date)
+);
+
+CREATE INDEX goal_exercise ON Goal(exercise_id);
+
+insert:
+INSERT INTO Goal (type_id, exercise_id, metric_weight, reps, unit, target_date, sort_order, distance, duration_seconds, start_date)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectForExercise:
+SELECT * FROM Goal WHERE exercise_id = ? ORDER BY sort_order, _id;
+
+deleteById:
+DELETE FROM Goal WHERE _id = ?;

@@ -1,0 +1,133 @@
+package app.ironindex.android.ui.components
+
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.zIndex
+import app.ironindex.android.R
+import app.ironindex.android.ui.theme.IronTheme
+
+/**
+ * A list the user can reorder by dragging a handle or with *Move up* / *Move down* (FR-096).
+ *
+ * - Each row carries Move up and Move down as custom accessibility actions, so TalkBack and Switch Access users can
+ *   reorder without dragging. The first row has no Move up and the last no Move down.
+ * - Dragging starts on the handle only, so the rest of the row stays free for taps and scrolling.
+ * - [onMove] is called with (from, to) each time the dragged row passes a neighbour; the caller reorders its list.
+ *   Persisting the order (for example on Save) is the caller's job.
+ *
+ * [itemContent] receives the handle to place in the row; it is 48 dp and has no content description of its own,
+ * because the row's actions describe the reorder.
+ */
+@Composable
+fun <T> ReorderableList(
+    items: List<T>,
+    key: (T) -> Any,
+    onMove: (from: Int, to: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(),
+    itemContent: @Composable (item: T, index: Int, handle: @Composable () -> Unit) -> Unit,
+) {
+    val currentOnMove by rememberUpdatedState(onMove)
+    val currentItems by rememberUpdatedState(items)
+    var draggedKey by remember { mutableStateOf<Any?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val moveUp = stringResource(R.string.a11y_move_up)
+    val moveDown = stringResource(R.string.a11y_move_down)
+
+    fun draggedIndex(): Int = currentItems.indexOfFirst { key(it) == draggedKey }
+
+    /** The row the dragged row's centre is now over, as (from, to), or null if it hasn't reached a neighbour. */
+    fun dropTarget(): Pair<Int, androidx.compose.foundation.lazy.LazyListItemInfo>? {
+        val from = draggedIndex()
+        val visible = state.layoutInfo.visibleItemsInfo
+        val dragged = visible.firstOrNull { it.index == from } ?: return null
+        val draggedCentre = dragged.offset + dragOffset + dragged.size / 2f
+        return visible.firstOrNull { other ->
+            other.index != from && draggedCentre > other.offset && draggedCentre < other.offset + other.size
+        }?.let { from to it }
+    }
+
+    fun onDrag(delta: Float) {
+        dragOffset += delta
+        dropTarget()?.let { (from, target) ->
+            // The row is about to move by the target's height; keep it under the finger.
+            dragOffset += if (target.index > from) -target.size.toFloat() else target.size.toFloat()
+            currentOnMove(from, target.index)
+        }
+    }
+
+    LazyColumn(modifier = modifier, state = state, contentPadding = contentPadding) {
+        itemsIndexed(items, key = { _, item -> key(item) }) { index, item ->
+            val itemKey = key(item)
+            val isDragged = itemKey == draggedKey
+            val actions = buildList {
+                if (index > 0) {
+                    add(CustomAccessibilityAction(moveUp) { currentOnMove(index, index - 1); true })
+                }
+                if (index < items.lastIndex) {
+                    add(CustomAccessibilityAction(moveDown) { currentOnMove(index, index + 1); true })
+                }
+            }
+            val rowModifier = Modifier
+                .zIndex(if (isDragged) 1f else 0f)
+                .graphicsLayer { translationY = if (isDragged) dragOffset else 0f }
+                .semantics { customActions = actions }
+                .then(if (isDragged) Modifier else Modifier.animateItem())
+
+            androidx.compose.foundation.layout.Box(rowModifier) {
+                itemContent(item, index) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_drag_indicator),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .size(IronTheme.spacing.touchTarget)
+                            .pointerInput(itemKey) {
+                                detectDragGestures(
+                                    onDragStart = {
+                                        draggedKey = itemKey
+                                        dragOffset = 0f
+                                    },
+                                    onDragEnd = {
+                                        draggedKey = null
+                                        dragOffset = 0f
+                                    },
+                                    onDragCancel = {
+                                        draggedKey = null
+                                        dragOffset = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        onDrag(amount.y)
+                                    },
+                                )
+                            },
+                    )
+                }
+            }
+        }
+    }
+}

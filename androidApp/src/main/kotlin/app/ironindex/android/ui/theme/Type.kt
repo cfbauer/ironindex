@@ -1,0 +1,102 @@
+package app.ironindex.android.ui.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import app.ironindex.android.R
+
+// Type scale (docs/design/tokens.md, "Type"). Everything is Roboto Flex, a variable font bundled in res/font so the
+// app works offline. Each style sets its own weight and width axes. Sizes are sp, so they follow the system font
+// scale; nothing shrinks below its size.
+
+private const val NORMAL_WIDTH = 100f
+private const val TABULAR_FIGURES = "tnum"
+
+private fun robotoFlex(weight: Int, width: Float = NORMAL_WIDTH): FontFamily = FontFamily(
+    Font(
+        resId = R.font.roboto_flex,
+        weight = FontWeight(weight),
+        variationSettings = FontVariation.Settings(
+            FontVariation.weight(weight),
+            FontVariation.width(width),
+        ),
+    ),
+)
+
+private fun style(
+    weight: Int,
+    size: Int,
+    line: Int,
+    tracking: Float,
+    width: Float = NORMAL_WIDTH,
+    tabular: Boolean = false,
+): TextStyle = TextStyle(
+    fontFamily = robotoFlex(weight, width),
+    fontWeight = FontWeight(weight),
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = if (tracking == 0f) TextUnit.Unspecified else tracking.sp,
+    fontFeatureSettings = if (tabular) TABULAR_FIGURES else null,
+)
+
+internal val IronTypography = Typography(
+    displayLarge = style(weight = 400, size = 57, line = 64, tracking = -0.25f),
+    displayMedium = style(weight = 400, size = 45, line = 52, tracking = 0f),
+    displaySmall = style(weight = 400, size = 36, line = 44, tracking = 0f),
+    headlineLarge = style(weight = 400, size = 32, line = 40, tracking = 0f),
+    headlineMedium = style(weight = 400, size = 28, line = 36, tracking = 0f),
+    headlineSmall = style(weight = 600, size = 24, line = 32, tracking = 0f),
+    titleLarge = style(weight = 600, size = 22, line = 28, tracking = 0f),
+    titleMedium = style(weight = 650, size = 17, line = 24, tracking = 0.15f),
+    titleSmall = style(weight = 600, size = 14, line = 20, tracking = 0.1f),
+    bodyLarge = style(weight = 400, size = 16, line = 24, tracking = 0.5f),
+    bodyMedium = style(weight = 400, size = 14, line = 20, tracking = 0.25f),
+    bodySmall = style(weight = 400, size = 13, line = 18, tracking = 0.25f),
+    labelLarge = style(weight = 700, size = 16, line = 20, tracking = 0.6f),
+    labelMedium = style(weight = 700, size = 12, line = 16, tracking = 0.6f),
+    labelSmall = style(weight = 600, size = 11, line = 16, tracking = 0.5f),
+)
+
+/** IronIndex numeral styles: condensed, heavy, tabular figures (tokens.md, num.*). */
+@Immutable
+data class IronNumerals(
+    /** Weight / reps / distance field in the stepper. */
+    val stepper: TextStyle,
+    /** Weight and reps in logging set rows. */
+    val setRow: TextStyle,
+    /** Weight and reps in Home set rows (18 sp). */
+    val setRowHome: TextStyle,
+    /** "kg", "reps" suffix. */
+    val unit: TextStyle,
+    /** Home summary row. */
+    val summary: TextStyle,
+    /** App-bar rest countdown. */
+    val timer: TextStyle,
+    /** Rest-timer dialog countdown (48 sp, width 62). */
+    val timerDialog: TextStyle,
+    /** Graph detail panel value (later release). */
+    val graphReadout: TextStyle,
+    /** SAVE button label (labelLarge at weight 800). */
+    val saveLabel: TextStyle,
+)
+
+internal val IronNumeralStyles = IronNumerals(
+    stepper = style(weight = 800, size = 44, line = 52, tracking = 0f, width = 62f, tabular = true),
+    setRow = style(weight = 750, size = 19, line = 24, tracking = 0f, width = 80f, tabular = true),
+    setRowHome = style(weight = 750, size = 18, line = 24, tracking = 0f, width = 80f, tabular = true),
+    unit = style(weight = 400, size = 12, line = 16, tracking = 0f),
+    summary = style(weight = 800, size = 26, line = 30, tracking = 0f, width = 62f, tabular = true),
+    timer = style(weight = 800, size = 15, line = 20, tracking = 0f, tabular = true),
+    timerDialog = style(weight = 800, size = 48, line = 56, tracking = 0f, width = 62f, tabular = true),
+    graphReadout = style(weight = 800, size = 32, line = 36, tracking = 0f, width = 62f, tabular = true),
+    saveLabel = style(weight = 800, size = 16, line = 20, tracking = 0.6f),
+)
+
+internal val LocalIronNumerals = staticCompositionLocalOf { IronNumeralStyles }

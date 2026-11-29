@@ -1,0 +1,22 @@
+-- Rep-max grid favourite (data-model.md, Detail §3.1, §8). exercise_ids and rep_counts are comma-joined, so they
+-- cannot be foreign keys: deleting an exercise removes its id from every list in the same transaction, and a
+-- favourite left with no exercises is deleted (research R3).
+CREATE TABLE RepMaxGridFavourite (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    exercise_ids TEXT NOT NULL,
+    rep_counts TEXT NOT NULL,
+    is_default INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
+    sort_order INTEGER AS kotlin.Int NOT NULL DEFAULT 0
+);
+
+insert:
+INSERT INTO RepMaxGridFavourite (exercise_ids, rep_counts, is_default, sort_order) VALUES (?, ?, ?, ?);
+
+selectAll:
+SELECT * FROM RepMaxGridFavourite ORDER BY sort_order, _id;
+
+updateExerciseIds:
+UPDATE RepMaxGridFavourite SET exercise_ids = :exerciseIds WHERE _id = :id;
+
+deleteById:
+DELETE FROM RepMaxGridFavourite WHERE _id = ?;
