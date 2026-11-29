@@ -4,6 +4,10 @@ import app.cash.sqldelight.db.SqlDriver
 import app.ironindex.android.platform.LocaleNumberFormatter
 import app.ironindex.android.platform.StoredNameResolver
 import app.ironindex.android.platform.SystemClock
+import app.ironindex.android.ui.CurrentDay
+import app.ironindex.android.ui.exercises.ExerciseListViewModel
+import app.ironindex.android.ui.home.HomeViewModel
+import app.ironindex.android.ui.welcome.WelcomeViewModel
 import app.ironindex.core.db.createAndroidDriver
 import app.ironindex.core.di.DataStores
 import app.ironindex.core.platform.Clock
@@ -12,6 +16,7 @@ import app.ironindex.core.platform.NumberFormatter
 import app.ironindex.core.prefs.createPreferenceDataStore
 import app.ironindex.core.prefs.createWorkoutTimerDataStore
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 /**
@@ -25,4 +30,9 @@ val appModule = module {
     single<Clock> { SystemClock() }
     single<NameResolver> { StoredNameResolver() }
     single<NumberFormatter> { LocaleNumberFormatter() }
+    single { CurrentDay(get()) }
+
+    viewModel { WelcomeViewModel(get(), get()) }
+    viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { ExerciseListViewModel(get(), get(), get(), get(), get()) }
 }

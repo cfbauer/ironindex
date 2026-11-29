@@ -1,7 +1,16 @@
 package app.ironindex.core.di
 
+import app.ironindex.core.data.CategoryRepository
+import app.ironindex.core.data.CommentRepository
+import app.ironindex.core.data.ExerciseRepository
+import app.ironindex.core.data.TrainingLogRepository
+import app.ironindex.core.data.WorkoutTimeRepository
 import app.ironindex.core.db.DatabaseFactory
 import app.ironindex.core.db.Transactions
+import app.ironindex.core.domain.logging.DayActions
+import app.ironindex.core.domain.logging.Ordering
+import app.ironindex.core.domain.logging.SetLifecycle
+import app.ironindex.core.domain.records.PersonalRecordHook
 import app.ironindex.core.prefs.PreferenceStore
 import app.ironindex.core.prefs.WorkoutTimerStore
 import org.koin.dsl.module
@@ -9,11 +18,23 @@ import org.koin.dsl.module
 /**
  * Shared-core dependencies. The platform module must provide an `app.cash.sqldelight.db.SqlDriver` (configured as
  * [DatabaseFactory] requires), two `DataStore<Preferences>` qualified by [DataStores], and the platform interfaces in
- * `app.ironindex.core.platform`.
+ * `app.ironindex.core.platform` (at least `Clock`).
  */
 val coreModule = module {
     single { DatabaseFactory.open(get()) }
     single { Transactions(get()) }
     single { PreferenceStore(get(DataStores.SETTINGS)) }
     single { WorkoutTimerStore(get(DataStores.WORKOUT_TIMER)) }
+
+    // Personal-record tracking arrives with User Story 3; until then nothing is recomputed.
+    single<PersonalRecordHook> { PersonalRecordHook.None }
+
+    single { TrainingLogRepository(get(), get()) }
+    single { CommentRepository(get(), get(), get()) }
+    single { ExerciseRepository(get()) }
+    single { CategoryRepository(get()) }
+    single { WorkoutTimeRepository(get()) }
+    single { SetLifecycle(get(), get(), get()) }
+    single { Ordering(get(), get(), get()) }
+    single { DayActions(get(), get(), get()) }
 }

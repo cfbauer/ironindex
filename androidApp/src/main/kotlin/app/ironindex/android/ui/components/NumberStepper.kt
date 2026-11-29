@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -33,7 +36,7 @@ import app.ironindex.core.platform.NumberFormatter
 /**
  * A number with − and + buttons: weight, reps or distance on the training screen (Detail §4.2).
  *
- * - The field accepts the locale's decimal separator (FR-092); [text] is what the user typed, unparsed.
+ * - The field accepts the locale's decimal separator (FR-092); [state] holds what the user typed, unparsed.
  * - − and + step by [increment] from the parsed value (or 0), never below 0, rounded to two decimals.
  * - At ≥ 150 % font scale the buttons restack below the number so nothing clips (FR-097, tokens.md).
  *
@@ -41,8 +44,7 @@ import app.ironindex.core.platform.NumberFormatter
  */
 @Composable
 fun NumberStepper(
-    text: String,
-    onTextChange: (String) -> Unit,
+    state: TextFieldState,
     label: String,
     unit: String?,
     increment: Double,
@@ -51,9 +53,9 @@ fun NumberStepper(
     decimal: Boolean = true,
 ) {
     fun step(direction: Int) {
-        val current = formatter.parse(text) ?: 0.0
+        val current = formatter.parse(state.text.toString()) ?: 0.0
         val next = Units.roundForStorage((current + direction * increment).coerceAtLeast(0.0))
-        onTextChange(formatter.format(next, maxDecimals = if (decimal) 2 else 0))
+        state.setTextAndPlaceCursorAtEnd(formatter.format(next, maxDecimals = if (decimal) 2 else 0))
     }
 
     val decrease = stringResource(R.string.stepper_decrease, label)
@@ -63,7 +65,7 @@ fun NumberStepper(
     val minus: @Composable () -> Unit = { StepButton(R.drawable.ic_remove, decrease) { step(-1) } }
     val plus: @Composable () -> Unit = { StepButton(R.drawable.ic_add, increase) { step(1) } }
     val field: @Composable (Modifier) -> Unit = { fieldModifier ->
-        StepperField(text, onTextChange, label, unit, decimal, fieldModifier)
+        StepperField(state, label, unit, decimal, fieldModifier)
     }
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -93,8 +95,7 @@ fun NumberStepper(
 
 @Composable
 private fun StepperField(
-    text: String,
-    onTextChange: (String) -> Unit,
+    state: TextFieldState,
     label: String,
     unit: String?,
     decimal: Boolean,
@@ -106,9 +107,8 @@ private fun StepperField(
     )
     Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
         BasicTextField(
-            value = text,
-            onValueChange = onTextChange,
-            singleLine = true,
+            state = state,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = numberStyle,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
             keyboardOptions = KeyboardOptions(

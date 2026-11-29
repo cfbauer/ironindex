@@ -1,10 +1,16 @@
 package app.ironindex.core.data
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
 import app.ironindex.core.db.Transactions
 import app.ironindex.core.format.Timestamps
 import app.ironindex.core.model.CommentOwnerType
 import app.ironindex.core.platform.Clock
 import app.ironindex.db.IronIndexDb
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 
@@ -50,6 +56,11 @@ class CommentRepository(
     /** Set id to comment, for every commented set on [date]: drives the filled comment icons. */
     fun setCommentsOnDate(date: LocalDate): Map<Long, String> =
         comments.selectSetCommentsOnDate(date.toString()).executeAsList().associate { it.owner_id to it.comment }
+
+    /** [setCommentsOnDate], re-emitted whenever comments change. */
+    fun observeSetCommentsOnDate(date: LocalDate): Flow<Map<Long, String>> =
+        comments.selectSetCommentsOnDate(date.toString()).asFlow().mapToList(Dispatchers.IO)
+            .map { rows -> rows.associate { it.owner_id to it.comment } }
 
     fun workoutComment(date: LocalDate): String? =
         workoutComments.selectForDate(date.toString()).executeAsOneOrNull()?.comment
