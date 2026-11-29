@@ -32,8 +32,16 @@ class FakeNameResolver : NameResolver {
 class FakeNumberFormatter(override val decimalSeparator: Char = '.') : NumberFormatter {
     override fun parse(text: String): Double? = Units.parseDecimal(text, decimalSeparator)
 
-    override fun format(value: Double, maxDecimals: Int): String =
-        Units.formatForStorage(value).replace('.', decimalSeparator)
+    override fun format(value: Double, maxDecimals: Int, minDecimals: Int): String {
+        val plain = Units.formatForStorage(value)
+        val decimals = plain.substringAfter('.', "").length
+        val padded = when {
+            decimals >= minDecimals -> plain
+            decimals == 0 -> plain + "." + "0".repeat(minDecimals)
+            else -> plain + "0".repeat(minDecimals - decimals)
+        }
+        return padded.replace('.', decimalSeparator)
+    }
 }
 
 class FakeTimerHost : TimerHost {

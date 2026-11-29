@@ -88,6 +88,56 @@ SET metric_weight = :metricWeight,
     is_pending_update = 0
 WHERE _id = :id;
 
+-- Update clears timer_auto_start when mark_sets_complete is off (Detail §4.2).
+clearTimerAutoStart:
+UPDATE training_log SET timer_auto_start = 0 WHERE _id = :id;
+
+-- Prefill source: the first non-zero, non-pending set (lowest _id) on the exercise's most recent date that has one
+-- (Detail §4.2). Placeholders and pending (planned) sets are not real values.
+selectFirstRealSetOfLatestDay:
+SELECT * FROM training_log
+WHERE exercise_id = :exerciseId
+  AND is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
+  AND date = (
+      SELECT max(date) FROM training_log
+      WHERE exercise_id = :exerciseId
+        AND is_pending_update = 0
+        AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
+  )
+ORDER BY _id
+LIMIT 1;
+
+-- Set reorder keeps the id sequence and moves each set's content to its new slot (Detail §4.3).
+overwriteContent:
+UPDATE training_log
+SET metric_weight = :metricWeight,
+    reps = :reps,
+    unit = :unit,
+    distance = :distance,
+    duration_seconds = :durationSeconds,
+    routine_section_exercise_set_id = :routineSetId,
+    timer_auto_start = :timerAutoStart,
+    is_personal_record = :isPersonalRecord,
+    is_complete = :isComplete,
+    is_pending_update = :isPendingUpdate
+WHERE _id = :id;
+
+-- Replace exercise: the set keeps its id, takes the new exercise, loses the fields the new type lacks and its PR
+-- flag (Detail §14.1).
+replaceExercise:
+UPDATE training_log
+SET exercise_id = :exerciseId,
+    metric_weight = :metricWeight,
+    reps = :reps,
+    distance = :distance,
+    duration_seconds = :durationSeconds,
+    is_personal_record = 0
+WHERE _id = :id;
+
+deleteDay:
+DELETE FROM training_log WHERE date = ?;
+
 updatePersonalRecord:
 UPDATE training_log SET is_personal_record = :isPersonalRecord WHERE _id = :id;
 

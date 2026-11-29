@@ -49,7 +49,7 @@ including those for features that ship after the first release.
 |---|---|---|
 | exercise_id | INTEGER NOT NULL | **FK ↓ exercise** |
 | date | TEXT NOT NULL | `yyyy-MM-dd` |
-| metric_weight | REAL NOT NULL DEFAULT 0 | kg, 2 decimals |
+| metric_weight | REAL NOT NULL DEFAULT 0 | kg. Typed in kg: 2 decimals. Typed in lbs: the exact conversion, unrounded, so it reads back as typed (US1 scenario 3). Displays and exports round to 2 decimals |
 | reps | INTEGER NOT NULL DEFAULT 0 | |
 | unit | INTEGER NOT NULL DEFAULT 2 | Distance unit 2–5. **Never 0**: the migration rewrites 0 to 2 (metres) |
 | distance | REAL NOT NULL DEFAULT 0 | |

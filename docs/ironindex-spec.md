@@ -60,7 +60,13 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Should the exercise list keep its routine drop-down (All exercises, each routine, Create new routine)? → A: No. Routines are reached only from Home's ⋮ menu › Routines; the exercise list always shows all exercises, and the `navigation_item_id` preference is removed
 - Q: Should the app take part in Android cloud backup and device-to-device transfer? → A: Yes. The user controls both in system settings (Constitution 1.1.2, Principle I). Only the database and the preference store are included, so they always restore together; the private `IronIndex/` export and share folder is excluded (2)
 - Q: What is the default for *Include timestamp in file name* when saving a backup (`backup_include_timestamp`)? → A: Off, the same as the spreadsheet export's checkbox (14)
+
+### Session 2026-11-29
+
 - Q: Does a backup or restore carry a running workout timer? → A: No. The running state (`workout_date`, `start_millis`) is device state kept outside every backup, including Android backup; finished workout times are `WorkoutTime` rows and are backed up. A restore stops a running timer as *Cancel Timer* does, saving no `WorkoutTime` row (4.6, 13.2)
+- Q: Which past sets can prefill the Track tab? → A: Only real ones: not all-zero and not pending. A planned set on an earlier date is not something the user lifted (4.2)
+- Q: Is a weight typed in pounds rounded to 2 decimals in kilograms? → A: No. It is stored as the exact conversion so it reads back as typed (US1 scenario 3); displays and exports round to 2 decimals (3.2)
+- Q: What exactly does Share Workout print? → A: As in contracts/share-text.md: only counted sets (placeholders and planned sets are left out, as is an exercise with none); set comments are shown with the Workout Comments option; totals are one line, `Volume: …, Sets: …, Reps: …`; a running timer shows `<start> -` (4.7)
 
 ---
 
@@ -134,7 +140,8 @@ available to every user.
 
 - **Weight** `metric_weight`: always **kilograms** (stored as a real number). Pounds are display only:
   lbs = kg × 2.20462, kg = lbs ÷ 2.20462. Each exercise chooses its display unit via `weight_unit_id`
-  (0 default = the app-wide unit, 1 metric, 2 imperial). Rounding is 2 decimals.
+  (0 default = the app-wide unit, 1 metric, 2 imperial). Displays and exports round to 2 decimals. A weight typed in
+  lbs is stored as its exact kg conversion, not rounded, so it reads back as typed.
 - **Distance** `distance`: stored in the unit named by `training_log.unit` (2 metres, 3 kilometres, 4 feet,
   5 miles); aggregations convert to metres. Ratios to metres: 1, 1000, 0.3048, 1609.344. Unit 0 (unset) is not allowed: a distance field
   always carries a unit (default: the last unit used for the exercise, else metres), and migration rewrites existing unit 0
@@ -225,7 +232,7 @@ chain of migrations, one per version step, applied on app upgrade and on restore
   is > 0. Weight typed in lbs is converted to kg. Failing validation writes nothing. The weight − and + buttons step by
   the exercise's weight increment (or the default); reps step by 1.
 - **Prefill.** Opening an exercise that has history fills the fields from the first set (lowest `_id`) on its most
-  recent date that has any non-zero value; all-zero placeholder rows are ignored. When the day's list grows, the fields
+  recent date that has any non-zero value; all-zero placeholder rows and planned (pending) sets are ignored. When the day's list grows, the fields
   take the newest set's values; if that row is an all-zero placeholder, or the day was empty on first load, they take
   the first set of the most recent day with real values. A day that already has sets is never prefilled from older
   history. When the exercise has pending sets on the day, the fields instead take the values of the first pending set

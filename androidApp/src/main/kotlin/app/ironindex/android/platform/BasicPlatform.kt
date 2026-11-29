@@ -38,9 +38,9 @@ class LocaleNumberFormatter(
 
     override fun parse(text: String): Double? = Units.parseDecimal(text, decimalSeparator)
 
-    override fun format(value: Double, maxDecimals: Int): String =
+    override fun format(value: Double, maxDecimals: Int, minDecimals: Int): String =
         DecimalFormat.getInstance(localeProvider()).apply {
-            minimumFractionDigits = 0
+            minimumFractionDigits = minDecimals
             maximumFractionDigits = maxDecimals
             isGroupingUsed = false
         }.format(value)
