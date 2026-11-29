@@ -59,6 +59,8 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 
 - Q: Should the exercise list keep its routine drop-down (All exercises, each routine, Create new routine)? → A: No. Routines are reached only from Home's ⋮ menu › Routines; the exercise list always shows all exercises, and the `navigation_item_id` preference is removed
 - Q: Should the app take part in Android cloud backup and device-to-device transfer? → A: Yes. The user controls both in system settings (Constitution 1.1.2, Principle I). Only the database and the preference store are included, so they always restore together; the private `IronIndex/` export and share folder is excluded (2)
+- Q: What is the default for *Include timestamp in file name* when saving a backup (`backup_include_timestamp`)? → A: Off, the same as the spreadsheet export's checkbox (14)
+- Q: Does a backup or restore carry a running workout timer? → A: No. The running state (`workout_date`, `start_millis`) is device state kept outside every backup, including Android backup; finished workout times are `WorkoutTime` rows and are backed up. A restore stops a running timer as *Cancel Timer* does, saving no `WorkoutTime` row (4.6, 13.2)
 
 ---
 
@@ -283,16 +285,10 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
 
 ### 4.6 Workout timer
 
-State in private preferences (`workout_date`, `start_millis`); on stop it is saved as a `WorkoutTime` row. Auto-start
-(`workout_time_auto_start_enabled`) fires after saving when the date is today, no timer is running, no `WorkoutTime`
-exists for the date, and the saved sets are exactly the counted sets of the day. Auto-stop
-(`workout_time_auto_stop_enabled`, needs `mark_sets_complete`) fires when every counted set is complete. A silent
-notification shows a chronometer; its action opens the workout time dialog.
-
-The dialog shows start and end times (pickers), the duration when both are set, Start Timer or Stop Timer, and Close,
-Delete and Save. Saving inserts a `WorkoutTime` row for the date or updates the existing row, so each date has at most
-one workout time. Delete removes that date's row. Its overflow has *Settings* (the Auto Start and Auto Stop toggles, saved when tapped; a banner warns when
-Auto Stop is on but Mark Sets Complete is off) and *Cancel Timer*. *Delete*, visible only when a time exists for the
+State in private preferences (`workout_date`, `start_millis`), kept outside every backup: neither the backup file nor
+Android backup carries a running timer. On stop it is saved as a `WorkoutTime` row. Auto-start (`workout_time_auto_start_enabled`) fires after saving when the date is today, no timer is running, no `WorkoutTime` exists for the date, and the saved sets are exactly the counted sets of the day. Auto-stop (`workout_time_auto_stop_enabled`, needs `mark_sets_complete`) fires when every counted set is complete. A silent
+notification shows a chronometer; its action opens the workout time dialog. 
+The dialog shows start and end times (pickers), the duration when both are set, Start Timer or Stop Timer, and Close, Delete and Save. Saving inserts a `WorkoutTime` row for the date or updates the existing row, so each date has at most one workout time. Delete removes that date's row. Its overflow has *Settings* (the Auto Start and Auto Stop toggles, saved when tapped; a banner warns when Auto Stop is on but Mark Sets Complete is off) and *Cancel Timer*. *Delete*, visible only when a time exists for the
 date, removes that date's single `WorkoutTime` row after a confirmation.
 
 ### 4.7 Calculators and tools on the training screen
@@ -301,21 +297,11 @@ Plate calculator: section 11.
 
 - **Set calculator:** weight (prefilled from the Track tab) × percentage / 100, optionally rounded to the nearest
   multiple of an interval (0.25, 0.5, 1, 1.25, 2, 2.5, 5, 10; default 2.5 metric, 5 imperial; halves round up). The last
-  percentage, rounding on/off and interval are remembered. *Select Max* fills the weight from a personal record (weight
-  and reps types only); *Select Percentage* lists 100% down to 5% in steps of 5 with rounded weights; *Add To Workout*
-  opens a small set editor and writes the set on the current date: it fills an existing all-zero placeholder row for the
+  percentage, rounding on/off and interval are remembered. *Select Max* fills the weight from a personal record (weight and reps types only); *Select Percentage* lists 100% down to 5% in steps of 5 with rounded weights; *Add To Workout* opens a small set editor and writes the set on the current date: it fills an existing all-zero placeholder row for the
   exercise if there is one, otherwise inserts a row that is not marked complete.
-- **1RM calculator:** weight and reps in, a 1..15 rep table out (weights rounded down to 0.5 in the exercise unit, plus
-  % of 1RM). Opened from the training screen or the Records tab; the reps cap setting does not apply here.
-- **Exercise notes dialog:** opens read-only (Edit, Close); edit mode covers notes, weight increment (list or custom),
-  default graph and default rest time (max 3600 s), saved in one update. Saving pins the shown increment to the
-  exercise even if it was only the global default.
-- **Share Workout:** select sets (all ticked at start), then share plain text: a title with the date, optional workout
-  lines (time, body weight, totals, workout comment), then per exercise `** Name **`, optional totals and one line per
-  set (`- 100.0 kg x 5 reps`, `[PR]`, `[comment]`; unit strings `kg`/`lbs`). The workout time range reads
-  `<start> - <end>` in the device's 12 or 24 hour pattern (with ` MMM d` on an end date that differs); durations print
-  as `1h 05m 09s`. Options (all off by default), reached through the dialog's *Options* button: Personal Records,
-  Workout Comments, Workout Time, Body Weight; Total Workout Volume, Sets, Reps; Total Exercise Volume, Sets,
+- **1RM calculator:** weight and reps in, a 1..15 rep table out (weights rounded down to 0.5 in the exercise unit, plus % of 1RM). Opened from the training screen or the Records tab; the reps cap setting does not apply here.
+- **Exercise notes dialog:** opens read-only (Edit, Close); edit mode covers notes, weight increment (list or custom), default graph and default rest time (max 3600 s), saved in one update. Saving pins the shown increment to the exercise even if it was only the global default.
+- **Share Workout:** select sets (all ticked at start), then share plain text: a title with the date, optional workout lines (time, body weight, totals, workout comment), then per exercise `** Name **`, optional totals and one line per set (`- 100.0 kg x 5 reps`, `[PR]`, `[comment]`; unit strings `kg`/`lbs`). The workout time range reads `<start> - <end>` in the device's 12 or 24 hour pattern (with ` MMM d` on an end date that differs); durations print as `1h 05m 09s`. Options (all off by default), reached through the dialog's *Options* button: Personal Records, Workout Comments, Workout Time, Body Weight; Total Workout Volume, Sets, Reps; Total Exercise Volume, Sets,
   Reps.
 
 ## 5. Exercises and categories
@@ -646,7 +632,8 @@ Validate the file opens and has `Category`, `exercise` and `training_log`; read 
 version higher than the app's is refused with a message saying the backup comes from a newer IronIndex and nothing is
 changed; a lower version is migrated up to the current version (in a temporary copy, so a failed migration leaves the live
 database untouched) before it replaces the live database. Then: close the live database, remove WAL/SHM, copy the file over the database, reopen it, copy the `settings` row back into
-preferences, recompute personal records and restart the app.
+preferences, stop a running workout timer (as *Cancel Timer*: no `WorkoutTime` row is saved), recompute personal
+records and restart the app.
 
 ### 13.3 Automatic backup to Google Drive
 
@@ -703,7 +690,8 @@ Calendar: `calendar_category_dots_visible` true, `calendar_detail_visible` false
 `workout_graph_settings_graph_type` and `..._time_period` (int, unset), `analysis_breakdown_settings_breakdown_type` (0)
 and `..._time_period` (1). Estimated 1RM: `estimated_1rm_max_reps_to_include` (int, 0),
 `estimated_1rm_max_apply_to_graph` false. Body: `measurement_tracker_show_in_workout_log` false. Plates:
-`plate_calculator_show_plate_view` true. Export and backup: see 13. General: `app_theme` (Light default, Dark),
+`plate_calculator_show_plate_view` true. Export and backup: `backup_include_timestamp` false, `export_include_timestamp`
+false, `export_include_comments` false (13.1, 13.4); automatic backup keys in 13.3. General: `app_theme` (Light default, Dark),
 `unit_system` (Metric default or Imperial), `first_day_of_week` (Monday, Sunday or Saturday; default the device locale's
 first day if it is one of those, else Monday), `weight_increment` (0.25, 0.5, 1.0, 1.25, 2.0, 2.5, 5.0, 10.0; default 2.5
 metric or 5.0 imperial). Exercise list: `exercise_list_show_details_type` 0.

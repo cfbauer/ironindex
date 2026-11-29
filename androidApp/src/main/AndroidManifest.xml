@@ -21,6 +21,7 @@
       rule files in sync.
     -->
     <application
+        android:name=".IronIndexApplication"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"

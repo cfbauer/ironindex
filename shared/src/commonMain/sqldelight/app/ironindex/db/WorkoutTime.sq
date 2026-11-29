@@ -1,0 +1,22 @@
+-- Workout time: exactly one row per date (data-model.md, Detail §4.6).
+-- The UNIQUE constraint on workout_date is what makes the upsert below replace instead of duplicate.
+CREATE TABLE WorkoutTime (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workout_date TEXT NOT NULL UNIQUE CHECK (workout_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    start_date_time TEXT,
+    end_date_time TEXT
+);
+
+selectForDate:
+SELECT * FROM WorkoutTime WHERE workout_date = ?;
+
+-- Upsert by date (SQLite 3.22 on Android 10: INSERT OR REPLACE on UNIQUE(workout_date), see WorkoutComment.sq).
+upsert:
+INSERT OR REPLACE INTO WorkoutTime (workout_date, start_date_time, end_date_time)
+VALUES (?, ?, ?);
+
+deleteForDate:
+DELETE FROM WorkoutTime WHERE workout_date = ?;
+
+datesWithTime:
+SELECT workout_date FROM WorkoutTime ORDER BY workout_date;

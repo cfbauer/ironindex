@@ -1,0 +1,37 @@
+-- Set comment (data-model.md, Detail §4.4). owner_id is polymorphic (owner_type_id 1 = training_log set), so it
+-- cannot be a foreign key: deleting a set deletes its comment in the same transaction (research R3).
+CREATE TABLE Comment (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL,
+    owner_type_id INTEGER AS kotlin.Int NOT NULL CHECK (owner_type_id = 1),
+    owner_id INTEGER NOT NULL,
+    comment TEXT NOT NULL CHECK (trim(comment) <> '')
+);
+
+CREATE INDEX comment_owner ON Comment(owner_type_id, owner_id);
+
+insert:
+INSERT INTO Comment (date, owner_type_id, owner_id, comment)
+VALUES (?, ?, ?, ?);
+
+selectForOwner:
+SELECT * FROM Comment WHERE owner_type_id = ? AND owner_id = ?;
+
+updateText:
+UPDATE Comment SET comment = :comment, date = :date WHERE _id = :id;
+
+-- Exercise reorder re-inserts a day's sets with new ids, so their comments are re-pointed (Detail §4.3).
+repoint:
+UPDATE Comment SET owner_id = :newOwnerId WHERE owner_type_id = :ownerTypeId AND owner_id = :oldOwnerId;
+
+deleteForOwner:
+DELETE FROM Comment WHERE owner_type_id = ? AND owner_id = ?;
+
+deleteById:
+DELETE FROM Comment WHERE _id = ?;
+
+-- App-level cascade for deletes that remove sets in bulk (exercise, category, history).
+deleteOrphanedSetComments:
+DELETE FROM Comment
+WHERE owner_type_id = 1
+  AND owner_id NOT IN (SELECT _id FROM training_log);

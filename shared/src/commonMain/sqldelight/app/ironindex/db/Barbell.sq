@@ -1,0 +1,25 @@
+-- Barbell (data-model.md, Detail §3.1, §11). exercise_id 0 is the default-bar sentinel, so it cannot be a foreign
+-- key: deleting an exercise deletes its bars in the same transaction (research R3). One row per (exercise, unit).
+CREATE TABLE Barbell (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    weight REAL NOT NULL CHECK (weight BETWEEN 0 AND 1000),
+    unit INTEGER AS kotlin.Int NOT NULL CHECK (unit IN (0, 1)),
+    exercise_id INTEGER NOT NULL CHECK (exercise_id >= 0),
+    UNIQUE (exercise_id, unit)
+);
+
+insert:
+INSERT INTO Barbell (weight, unit, exercise_id) VALUES (?, ?, ?);
+
+selectForExercise:
+SELECT * FROM Barbell WHERE exercise_id = ? AND unit = ?;
+
+selectAll:
+SELECT * FROM Barbell ORDER BY exercise_id, unit;
+
+deleteForExercise:
+DELETE FROM Barbell WHERE exercise_id = ? AND exercise_id <> 0;
+
+-- App-level cascade for bulk deletes (category delete).
+deleteOrphaned:
+DELETE FROM Barbell WHERE exercise_id <> 0 AND exercise_id NOT IN (SELECT _id FROM exercise);

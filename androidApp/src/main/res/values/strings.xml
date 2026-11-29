@@ -2,4 +2,41 @@
 <resources>
     <!-- "IronIndex" is a working title (research R13, T189). -->
     <string name="app_name">IronIndex</string>
+
+    <!-- Navigation bar (Detail §4.1) -->
+    <string name="nav_today">Today</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_body">Body</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common actions -->
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Reorderable lists: accessibility actions (FR-096) -->
+    <string name="a11y_move_up">Move up</string>
+    <string name="a11y_move_down">Move down</string>
+
+    <!-- Number stepper; %1$s is the field name, for example "Weight" -->
+    <string name="stepper_decrease">Decrease %1$s</string>
+    <string name="stepper_increase">Increase %1$s</string>
+
+    <!-- Set row (Detail §4.2) -->
+    <string name="set_row_number">Set %1$d</string>
+    <string name="set_row_pr">PR</string>
+    <string name="set_row_pr_description">personal record</string>
+    <string name="set_row_planned">PLANNED</string>
+    <string name="set_row_planned_description">planned</string>
+    <string name="set_row_complete_description">complete</string>
+    <string name="set_comment_add">Add set comment</string>
+    <string name="set_comment_edit">Edit set comment</string>
+    <string name="set_complete">Mark set complete</string>
+
+    <!-- Set selection dialog (Detail §7) -->
+    <string name="select_all">Select all</string>
+
+    <!-- Unsaved changes -->
+    <string name="discard_changes_title">Discard changes?</string>
+    <string name="discard_changes_keep_editing">Keep editing</string>
+    <string name="discard_changes_discard">Discard</string>
 </resources>

@@ -1,0 +1,22 @@
+-- Workout comment: exactly one row per date (data-model.md, Detail §4.4).
+-- The UNIQUE constraint on date is what makes the upsert below replace instead of duplicate.
+CREATE TABLE WorkoutComment (
+    _id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL UNIQUE CHECK (date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    comment TEXT NOT NULL CHECK (trim(comment) <> '')
+);
+
+selectForDate:
+SELECT * FROM WorkoutComment WHERE date = ?;
+
+-- Upsert by date. Android 10 ships SQLite 3.22, which has no ON CONFLICT ... DO UPDATE (3.24), so this relies on
+-- the UNIQUE(date) constraint with INSERT OR REPLACE. The row may get a new _id; nothing references it.
+upsert:
+INSERT OR REPLACE INTO WorkoutComment (date, comment)
+VALUES (?, ?);
+
+deleteForDate:
+DELETE FROM WorkoutComment WHERE date = ?;
+
+datesWithComment:
+SELECT date FROM WorkoutComment ORDER BY date;

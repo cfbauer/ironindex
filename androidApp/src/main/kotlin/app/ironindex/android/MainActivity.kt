@@ -1,18 +1,45 @@
 package app.ironindex.android
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ironindex.android.ui.AppNavHost
+import app.ironindex.android.ui.theme.IronIndexTheme
+import app.ironindex.core.prefs.AppTheme
+import app.ironindex.core.prefs.PrefKeys
+import app.ironindex.core.prefs.PreferenceStore
+import org.koin.android.ext.android.inject
 
-/**
- * Launcher activity. Phase 1 keeps it empty so the project builds and installs; T035 replaces the content with the
- * app shell (bottom navigation and AppNavHost).
- */
+/** The single activity. The theme follows the `app_theme` preference (Light by default), not the system setting. */
 class MainActivity : ComponentActivity() {
+    private val preferences: PreferenceStore by inject()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { }
+        setContent {
+            val theme by preferences.observe(PrefKeys.APP_THEME).collectAsStateWithLifecycle(initialValue = null)
+            // Draw nothing for the few milliseconds until the preference is read, so a dark-theme user never sees a
+            // light frame first.
+            val current = theme ?: return@setContent
+            val dark = current == AppTheme.DARK.name
+            LaunchedEffect(dark) {
+                val bars = if (dark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+            }
+            IronIndexTheme(darkTheme = dark) {
+                AppNavHost()
+            }
+        }
     }
 }

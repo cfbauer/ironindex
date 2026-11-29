@@ -173,7 +173,8 @@ WorkoutComment, WorkoutTime: keyed by date only
 
 ### Workout timer
 `IDLE → RUNNING` (manual start or auto-start rule) → `STOPPED` (manual or auto-stop), which saves a `WorkoutTime` row.
-*Cancel Timer* goes back to `IDLE` without saving.
+*Cancel Timer* goes back to `IDLE` without saving, and so does a restore. The RUNNING state (`workout_date`,
+`start_millis`) is kept in its own store outside every backup (`WorkoutTimerStore`).
 
 ### Rest timer
 `IDLE → RUNNING (1..3600 s) → FINISHED` (alert) or `→ CANCELLED` (no sound). A start while running is ignored, and
@@ -183,7 +184,7 @@ pause is stop followed by restart from the displayed seconds.
 ```text
 SELECTED → VALIDATING → (newer version) REFUSED
                       → (older version) MIGRATING_COPY → (fail) FAILED, live DB untouched
-                      → READY → SWAPPING → PREFS_RESTORED → PRS_RECOMPUTED → RESTARTED
+                      → READY → SWAPPING → PREFS_RESTORED → TIMER_STOPPED → PRS_RECOMPUTED → RESTARTED
 ```
 
 ## Migration policy

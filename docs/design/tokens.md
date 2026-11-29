@@ -1,0 +1,286 @@
+# IronIndex design tokens · release 1
+
+Transcribed from the Claude Design canvas, page *IronIndex tokens*, artboard *Tokens — both themes*
+(`https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP#page-67ffe1bcd65c`, read 2026-11-28). The image
+[`Tokens — both themes.png`](Tokens%20%E2%80%94%20both%20themes.png) is the same board. When the canvas changes,
+update this file in the same change; the Compose theme (`androidApp/.../ui/theme/`) is built only from this file.
+
+- Material 3 role names map 1 : 1 to Compose `ColorScheme`, `Typography` and `Shapes`.
+- Contrast targets: text ≥ 4.5 : 1, marks (icons, outlines, chart lines) ≥ 3 : 1, measured against the surface each
+  token sits on ("vs"). Ratios use the WCAG 2 relative-luminance formula.
+- Light theme uses Volt (`primary`) only as a fill, never as text or lines. Components that draw `primary` as text or
+  lines (text buttons, focus ring, switch, radio, slider, text-field focus, date and time pickers) use `onSurface`
+  in light.
+
+## Colour · Material 3 roles
+
+| Role | Source | Dark | Light | Vs · note |
+|---|---|---|---|---|
+| primary | Volt | `#C5F23A` | `#C5F23A` | vs surface (3 : 1). Dark: fills, text and indicators. Light: fill only, never text |
+| onPrimary | On-Volt ink | `#172000` | `#172000` | vs primary (4.5). Every label, icon and outline on Volt, both themes |
+| primaryContainer | Volt tone | `#2E3A05` | `#E3F7A6` | Rest-timer pill, chips. Pale tint in light, not olive |
+| onPrimaryContainer | Volt tone | `#DDF98A` | `#1F2A00` | vs primaryContainer (4.5) |
+| secondary | Ultraviolet | `#A48BFF` | `#5B3FD6` | vs surfaceContainer (4.5). Set numbers, PR trophy, filled comment, section labels |
+| onSecondary | Ultraviolet | `#1E0B5C` | `#FFFFFF` | vs secondary (4.5) |
+| secondaryContainer | Ultraviolet | `#3A2A85` | `#E9E3FF` | PR row, selected chip |
+| onSecondaryContainer | Ultraviolet | `#E7E0FF` | `#23126B` | vs secondaryContainer (4.5). PR row text and trophy |
+| tertiary | Neutral slate | `#C5CCD8` | `#3E4654` | vs surface (4.5). No third brand hue; neutral emphasis only |
+| onTertiary | Neutral | `#1B1E23` | `#FFFFFF` | vs tertiary (4.5) |
+| tertiaryContainer | Neutral | `#2D323A` | `#DCE0E6` | |
+| onTertiaryContainer | Neutral | `#F1F2F4` | `#121418` | vs tertiaryContainer (4.5) |
+| error | Ember | `#FF7A5C` | `#C23B17` | vs surface (4.5). Delete and errors only |
+| onError | Ember | `#3A0A00` | `#FFFFFF` | vs error (4.5) |
+| errorContainer | Ember | `#5C1A0A` | `#FFDBD1` | |
+| onErrorContainer | Ember | `#FFDBD1` | `#3A0A00` | vs errorContainer (4.5) |
+| background | Neutral | `#0D0E11` | `#EFF1F4` | Same as surface |
+| onBackground | Neutral | `#F1F2F4` | `#121418` | |
+| surface | Neutral | `#0D0E11` | `#EFF1F4` | Screen background |
+| onSurface | Neutral | `#F1F2F4` | `#121418` | Body text; also every text accent in light |
+| surfaceVariant | Neutral | `#2D323A` | `#DCE0E6` | Stepper buttons, search bar |
+| onSurfaceVariant | Neutral | `#A8AEB9` | `#4A505B` | vs surfaceContainerHighest (4.5). Secondary text, inactive icons |
+| surfaceDim | Neutral | `#0D0E11` | `#DCE0E6` | |
+| surfaceBright | Neutral | `#2D323A` | `#F7F8FA` | |
+| surfaceContainerLowest | Neutral | `#08090B` | `#FFFFFF` | Non-standard use: light cards and menus sit here (white) |
+| surfaceContainerLow | Neutral | `#15171B` | `#F7F8FA` | Summary tiles, navigation bar, workout bar |
+| surfaceContainer | Neutral | `#1B1E23` | `#ECEEF1` | Non-standard use: dark cards sit here. Use token `ironCard` |
+| surfaceContainerHigh | Neutral | `#23272E` | `#E6E9EE` | Selected set row, contextual app bar |
+| surfaceContainerHighest | Neutral | `#2D323A` | `#DCE0E6` | Menus (dark), stepper buttons. Category colours are checked against this |
+| outline | Neutral | `#6E7581` | `#737A86` | vs surface (3 : 1). Unticked boxes, planned-set dashes, chip and button borders |
+| outlineVariant | Neutral | `#2D323A` | `#DCE0E6` | Decorative dividers only |
+| inverseSurface | Neutral | `#F1F2F4` | `#2D323A` | Snackbar |
+| inverseOnSurface | Neutral | `#1B1E23` | `#F1F2F4` | |
+| inversePrimary | Volt / ink | `#172000` | `#C5F23A` | vs inverseSurface (4.5). Snackbar action; dark uses on-Volt ink |
+| scrim | Neutral | `#000000` | `#000000` | Alpha 62 % dark, 45 % light |
+| surfaceTint | Neutral | `#0D0E11` | `#EFF1F4` | Equal to surface: turns tonal tint off |
+
+## Colour · IronIndex tokens
+
+App-specific tokens, with the surface each sits on. "Min" is the contrast it must reach; 0 means a fill whose
+contrast is carried by its content.
+
+| Token | Used for | Dark (on) | Light (on) | Min | Note |
+|---|---|---|---|---|---|
+| ironCard | Card background | surfaceContainer `#1B1E23` | surfaceContainerLowest `#FFFFFF` | — | Shape 24 dp, level 0 |
+| wordmark.fill | IRONINDEX badge | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Same lockup both themes |
+| wordmark.ink | IRONINDEX text | `#172000` (`#C5F23A`) | `#172000` (`#C5F23A`) | 4.5 | |
+| onVolt | Anything on a Volt fill | `#172000` (`#C5F23A`) | `#172000` (`#C5F23A`) | 4.5 | Text, icons, check marks, outlines |
+| nav.indicator | Active nav item pill | `#C5F23A` (`#15171B`) | `#C5F23A` (`#F7F8FA`) | 0 | Icon on it is onVolt; label is onSurface weight 700 |
+| tab.indicator | Track / History underline | `#C5F23A` (`#0D0E11`) | `#121418` (`#EFF1F4`) | 3 | Light uses onSurface |
+| row.selectedOutline | Set being edited, 2 dp | `#C5F23A` (`#23272E`) | `#121418` (`#E6E9EE`) | 3 | |
+| uv.text | Set numbers, trophy, "PR" | `#A48BFF` (`#1B1E23`) | `#5B3FD6` (`#FFFFFF`) | 4.5 | |
+| pr.container | PR row fill | `#3A2A85` (`#1B1E23`) | `#E9E3FF` (`#FFFFFF`) | 0 | Never the only signal: trophy + "PR" |
+| pr.text | PR row text and trophy | `#E7E0FF` (`#3A2A85`) | `#23126B` (`#E9E3FF`) | 4.5 | |
+| planned.outline | Dashed planned row, 1.5 dp | `#6E7581` (`#0D0E11`) | `#737A86` (`#EFF1F4`) | 3 | |
+| planned.label | "PLANNED" and muted numbers | `#A8AEB9` (`#0D0E11`) | `#4A505B` (`#EFF1F4`) | 4.5 | |
+| tick.fill | Ticked checkbox | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | |
+| tick.check | Check mark | `#172000` (`#C5F23A`) | `#172000` (`#C5F23A`) | 3 | |
+| tick.outline | Ticked box edge, 1.5 dp | `#C5F23A` (`#0D0E11`) | `#172000` (`#EFF1F4`) | 3 | Light needs the dark edge to reach 3 : 1 |
+| tick.unticked | Empty box, 2 dp | `#6E7581` (`#0D0E11`) | `#737A86` (`#EFF1F4`) | 3 | |
+| comment.empty | Outline bubble | `#A8AEB9` (`#0D0E11`) | `#4A505B` (`#EFF1F4`) | 3 | |
+| comment.filled | Filled bubble | `#A48BFF` (`#0D0E11`) | `#5B3FD6` (`#EFF1F4`) | 3 | Filled shape + label "Edit set comment" |
+| change.good | Body change, good | `#5EDC9A` (`#1B1E23`) | `#187A45` (`#FFFFFF`) | 4.5 | Always with ▲ / ▼ and a sign |
+| change.bad | Body change, bad | `#FF8AB8` (`#1B1E23`) | `#B0245F` (`#FFFFFF`) | 4.5 | Pink, kept apart from Ember |
+| change.neutral | Body change, neutral | `#A8AEB9` (`#1B1E23`) | `#4A505B` (`#FFFFFF`) | 4.5 | |
+| chart.goal | Goal line, dashed 6/4 | `#A48BFF` (`#1B1E23`) | `#5B3FD6` (`#FFFFFF`) | 3 | Labelled "Goal: value" |
+| chart.trend | Trend line, dashed 2/3 | `#A8AEB9` (`#1B1E23`) | `#4A505B` (`#FFFFFF`) | 3 | |
+| chart.grid | Grid lines, 1 dp | `#2D323A` (`#1B1E23`) | `#DCE0E6` (`#FFFFFF`) | 0 | Decorative |
+| chart.axisText | Axis labels | `#A8AEB9` (`#1B1E23`) | `#4A505B` (`#FFFFFF`) | 4.5 | |
+| cal.today | Today number, weight 800 | `#F1F2F4` (`#0D0E11`) | `#121418` (`#EFF1F4`) | 4.5 | Bold + underline bar, not colour |
+| cal.selectedFill | Selected day circle | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Number is onVolt |
+| cal.selectedEdge | Selected circle edge | `#C5F23A` (`#0D0E11`) | `#172000` (`#EFF1F4`) | 3 | |
+| cal.workoutRing | Day with workout, dots off | `#A8AEB9` (`#0D0E11`) | `#4A505B` (`#EFF1F4`) | 3 | 1.5 dp ring |
+| cal.filterActive | Filter action badge | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Filled icon + badge with onVolt edge + "Filtered" chip |
+
+### Chart series (later release)
+
+Lines also differ by dash and end label. Dark is checked against the graph card `#1B1E23`, light against `#FFFFFF`,
+3 : 1 minimum.
+
+| Series | Dark | Light |
+|---|---|---|
+| chart.series1 (first rep count) | `#C5F23A` | `#121418` |
+| chart.series2 | `#A48BFF` | `#5B3FD6` |
+| chart.series3 | `#5FD4E8` | `#00788C` |
+| chart.series4 | `#FF9E6B` | `#B3501A` |
+| chart.series5 | `#FFD54F` | `#3E6B8A` |
+| chart.series6 | `#4DD0A1` | `#187A45` |
+| chart.series7 | `#FF8AB8` | `#B0245F` |
+| chart.series8 | `#8FB3FF` | `#2F5BD3` |
+| chart.series9 | `#E0E0E0` | `#6B4E9B` |
+| chart.series10 | `#D7A86E` | `#7A5230` |
+
+## Category display colours
+
+Rule (Detail §5): keep the hue and mix each channel toward white (dark theme) or black (light theme) in 2 % steps,
+stopping at the first step that reaches 3 : 1 against `surfaceContainerHighest`: `#2D323A` (dark) and `#DCE0E6`
+(light), the surfaces a dot is hardest to see on. Each channel is rounded half up after mixing. Colours that already
+pass are unchanged. On the violet selected chip a dot may fall to about 2.7 : 1; that is accepted because the name is
+always beside it.
+
+| Picked | Seeded category | Dark display | vs `#2D323A` | Light display | vs `#DCE0E6` |
+|---|---|---|---|---|---|
+| `#54B2B6` | Quads | `#54B2B6` | 5.2 : 1 | `#40878A` | 3.1 : 1 |
+| `#2ECC71` | — | `#2ECC71` | 6.1 : 1 | `#208F4F` | 3.1 : 1 |
+| `#3498DB` | — | `#3498DB` | 4.1 : 1 | `#2D83BC` | 3.1 : 1 |
+| `#9B59B6` | — | `#A163BA` | 3.1 : 1 | `#9B59B6` | 3.5 : 1 |
+| `#607D8B` | Cardio | `#63808D` | 3.1 : 1 | `#607D8B` | 3.3 : 1 |
+| `#16A085` | Hamstrings | `#16A085` | 3.9 : 1 | `#138D75` | 3.1 : 1 |
+| `#27AE60` | Triceps | `#27AE60` | 4.5 : 1 | `#208F4F` | 3.1 : 1 |
+| `#2980B9` | Back | `#2D83BA` | 3.1 : 1 | `#2980B9` | 3.2 : 1 |
+| `#8E44AD` | Shoulders | `#A062BA` | 3.0 : 1 | `#8E44AD` | 4.4 : 1 |
+| `#2C3E50` | — | `#707C88` | 3.0 : 1 | `#2C3E50` | 8.3 : 1 |
+| `#F1C40F` | Abs | `#F1C40F` | 7.8 : 1 | `#957A09` | 3.1 : 1 |
+| `#E67E22` | Glutes | `#E67E22` | 4.5 : 1 | `#BD671C` | 3.1 : 1 |
+| `#E74C3C` | — | `#E74C3C` | 3.4 : 1 | `#E24A3B` | 3.0 : 1 |
+| `#8D6E63` | Calves | `#927469` | 3.0 : 1 | `#8D6E63` | 3.5 : 1 |
+| `#BDBDBD` | — | `#BDBDBD` | 6.9 : 1 | `#7D7D7D` | 3.1 : 1 |
+| `#F39C12` | Biceps | `#F39C12` | 5.9 : 1 | `#AF700D` | 3.1 : 1 |
+| `#D35400` | — | `#D35400` | 3.1 : 1 | `#D35400` | 3.1 : 1 |
+| `#C0392B` | Chest | `#CA594D` | 3.1 : 1 | `#C0392B` | 4.1 : 1 |
+| `#5D4037` | — | `#8E7973` | 3.2 : 1 | `#5D4037` | 7.0 : 1 |
+| `#757575` | — | `#7B7B7B` | 3.0 : 1 | `#757575` | 3.5 : 1 |
+
+**Hard to tell apart.** The board also lists palette pairs closer than ΔE 15 (CIE76) after adjustment; pairs under
+ΔE 8 read as the same colour. The category name always sits beside the dot, but the colour picker should warn when
+both colours of such a pair are in use.
+
+## Type · Material 3 scale and IronIndex numerals
+
+All Roboto Flex (variable: weight `wght`, width `wdth`), sizes in sp. Nothing shrinks below its size (no
+auto-shrink). At 200 % font scale numerals scale linearly and the layout reflows: steppers restack, set rows wrap.
+Numeral styles use tabular figures.
+
+| Style | Weight | Width | Size | Line | Tracking | Tabular | Use |
+|---|---|---|---|---|---|---|---|
+| displayLarge | 400 | 100 | 57 | 64 | −0.25 | no | Not used |
+| displayMedium | 400 | 100 | 45 | 52 | 0 | no | Not used |
+| displaySmall | 400 | 100 | 36 | 44 | 0 | no | Empty-state numbers |
+| headlineLarge | 400 | 100 | 32 | 40 | 0 | no | Not used |
+| headlineMedium | 400 | 100 | 28 | 36 | 0 | no | Not used |
+| headlineSmall | 600 | 100 | 24 | 32 | 0 | no | Dialog titles, sheet header |
+| titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title |
+| titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name |
+| titleSmall | 600 | 100 | 14 | 20 | 0.1 | no | Tabs |
+| bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field, list titles |
+| bodyMedium | 400 | 100 | 14 | 20 | 0.25 | no | Body text |
+| bodySmall | 400 | 100 | 13 | 18 | 0.25 | no | Subtitles, last-performed line |
+| labelLarge | 700 | 100 | 16 | 20 | 0.6 | no | Buttons (SAVE uses 800) |
+| labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
+| labelSmall | 600 | 100 | 11 | 16 | 0.5 | no | "PLANNED", "PR", tags |
+| num.stepper | 800 | 62 | 44 | 52 | 0 | yes | Weight / reps / distance field |
+| num.setRow | 750 | 80 | 19 | 24 | 0 | yes | Weight and reps in set rows (Home uses 18) |
+| num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
+| num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
+| num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown (the dialog uses 48 / width 62) |
+| num.graphReadout | 800 | 62 | 32 | 36 | 0 | yes | Graph detail panel value |
+
+Tracking is in sp (Compose `letterSpacing`).
+
+## Shape
+
+Material 3 Expressive shape steps.
+
+| Step | Radius | Components |
+|---|---|---|
+| extraSmall | 4 dp | Not used |
+| small | 8 dp | Chips, wordmark badge, unit picker |
+| medium | 12 dp | Set rows, PR rows, text fields |
+| large | 16 dp | Stepper buttons, menus, FAB, summary tiles |
+| largeIncreased | 20 dp | Small variant frames |
+| ironCard (custom) | 24 dp | Cards. Between largeIncreased and extraLarge; its own token |
+| extraLarge | 28 dp | Dialogs, bottom sheets (top corners), primary buttons at 56 dp |
+| full | 50 % | Buttons, search bar, nav indicator, icon buttons, day circles, rest-timer pill |
+
+## Spacing and size
+
+| Token | Value | Note |
+|---|---|---|
+| Grid unit | 4 dp | Steps 4 · 8 · 12 · 16 · 20 · 24 · 32 |
+| Screen side margin | 16 dp | |
+| Card padding | 12 dp | Set rows inset 8 dp inside the card |
+| Gap between cards | 12 dp | |
+| Gap inside cards | 4 / 8 dp | Rows 2–4, field blocks 8 |
+| Set row (logging) | 52 dp | The whole row is the edit target |
+| Set row (Home) | 34 dp | Visual only; the whole exercise card is the tap target |
+| List row, one line | 56 dp | |
+| List row, two lines | 68 dp | Exercise list, routine rows |
+| App bar | 64 dp | |
+| Tab row | 48 dp | |
+| Navigation bar | 80 dp | |
+| Workout bar | 56 dp | Pinned to the bottom of logging |
+| Primary button | 56 dp | Save, Start New Workout |
+| Secondary button | 48 dp | |
+| Stepper button | 64 × 56 dp | Restacks below the number at ≥ 150 % font scale |
+| Chip | 36 dp visual / 48 dp target | |
+| Touch target | 48 × 48 dp minimum | Small visuals (checkbox 22, dots, chips) get transparent padding to 48 |
+
+## Elevation
+
+Tonal first; shadows only where a surface floats over content.
+
+| Surface | Colour role | Elevation |
+|---|---|---|
+| Cards | ironCard | Level 0, no shadow |
+| Menus | surfaceContainerHighest (dark) / surfaceContainerLowest (light) | Level 2 shadow |
+| Dialogs | surfaceContainer (dark) / surfaceContainerLow (light) | Level 3 shadow over scrim |
+| Bottom sheets | surfaceContainer (dark) / surfaceContainerLow (light) | Level 1 over scrim |
+| FAB | primary (Volt) | Level 3 shadow |
+| Navigation bar | surfaceContainerLow | Level 0 + 1 dp outlineVariant top edge |
+| Workout bar | surfaceContainerLow | Level 0 + 1 dp outlineVariant top edge |
+
+## Icons
+
+Material Symbols Rounded · FILL 0 (1 for active or filled states) · weight 500 · GRAD 0 light, −25 dark · optical
+size 24 · 24 dp (18–20 dp inside rows and menus).
+
+| Symbol | Where |
+|---|---|
+| arrow_back | Back (logging, selection, routines, detail) |
+| chevron_left / chevron_right | Previous / next day, previous / next workout, graph detail |
+| more_vert | Day options, row menus, routine menu |
+| add | Add exercise, New exercise, New routine, Add set, Add day |
+| remove | Stepper minus |
+| search | Search field |
+| close | Clear search, exit selection, remove from routine |
+| sort | Category order |
+| star (fill 0 / 1) | Favourite chip, favourite row |
+| edit | Edit, Edit routine |
+| history | History menu item |
+| delete | Delete |
+| swap_horiz | Replace exercise |
+| drag_indicator | Drag handles |
+| check | Tick, selected |
+| timer | Rest timer |
+| description | Exercise notes, routine notes |
+| chat_bubble (fill 0 / 1) | Set comment empty / filled, workout comment |
+| emoji_events | PR trophy |
+| fitness_center | Today tab, empty day |
+| calendar_month | Calendar tab, Month view |
+| settings | Settings tab |
+| checklist | Routines (Home ⋮) |
+| schedule | Workout time |
+| share | Share |
+| content_copy | Copy |
+| expand_less | Workout bar chevron |
+| filter_list | Calendar filter |
+| view_list | Calendar List view |
+| today | Calendar Today action |
+| arrow_upward / arrow_downward | Move up / Move down |
+| arrow_drop_down | Unit and graph-type pickers |
+| bar_chart | Stats (later) |
+| calculate | Calculators (later) |
+| trending_up | Progress tab (later) |
+| monitor_weight | Body tab (later) |
+| ios_share | Share graph image (later) |
+
+## Motion and states
+
+| Item | Spec |
+|---|---|
+| Scheme | Expressive for spatial motion (sheets, FAB, dialogs); standard for effects (colour, fade) |
+| Day paging (Home, workout detail) | Shared axis X, 300 ms, fastSpatial spring; content keeps its scroll position per day |
+| Open workout / filter sheet | Expressive default spatial spring from the bar; scrim fades with defaultEffects |
+| PR appears | Violet container fades in (fastEffects); trophy scales 0.6 → 1 (fastSpatial). Haptic CONFIRM |
+| Reduced motion | All of the above become 150 ms cross-fades |
+| Pressed / focused / dragged | Material 3 default state layers: 10 % / 10 % / 16 % of the content colour. On Volt fills the layer uses `#172000` |
+| Focus indicator | 3 dp outline, 2 dp offset, full shape. Dark `#C5F23A`, light `#121418` (both ≥ 3 : 1) |
