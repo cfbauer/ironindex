@@ -15,3 +15,6 @@ captures/
 *.apk
 *.aab
 *.hprof
+
+# CI artifacts downloaded for local inspection
+/artifacts/

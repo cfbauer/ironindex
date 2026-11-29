@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -314,8 +313,8 @@ class LogWorkoutTest {
 
     private fun openFromPicker(name: String) {
         rule.onNodeWithText(str(R.string.home_start_new_workout)).performClick()
-        rule.onNode(hasScrollToNodeAction() and hasAnyDescendant(hasText(str(R.string.picker_section_all))))
-            .performScrollToNode(hasText(name))
+        // Match the list by its shape: its header scrolls away (and is disposed) on short screens.
+        rule.onNode(hasScrollToNodeAction() and verticalList()).performScrollToNode(hasText(name))
         rule.onNodeWithText(name).performClick()
         waitFor(hasText(saveLabel()))
     }
@@ -336,6 +335,11 @@ class LogWorkoutTest {
         return SemanticsMatcher("set row $number") { node ->
             node.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it.startsWith(prefix) } == true
         }
+    }
+
+    private fun verticalList(): SemanticsMatcher = SemanticsMatcher("vertical list") { node ->
+        val info = node.config.getOrNull(SemanticsProperties.CollectionInfo)
+        info != null && info.columnCount == 1 && info.rowCount > 1
     }
 
     private fun navigationItem(): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
