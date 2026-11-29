@@ -39,6 +39,12 @@ enum class WeightUnitChoice(val id: Int) {
     }
 }
 
+/** A resolved weight display unit (the app-wide unit, or the exercise's override). Unit strings are `kg`/`lbs`. */
+enum class WeightUnit(val symbol: String) {
+    KG("kg"),
+    LBS("lbs"),
+}
+
 /** Distance unit stored with each distance (`training_log.unit` and others), 2 to 5. Never 0 (Detail §3.2). */
 enum class DistanceUnit(val id: Int, val metres: Double, val symbol: String) {
     METRES(2, 1.0, "m"),

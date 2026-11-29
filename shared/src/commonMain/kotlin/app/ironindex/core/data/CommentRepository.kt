@@ -1,0 +1,68 @@
+package app.ironindex.core.data
+
+import app.ironindex.core.db.Transactions
+import app.ironindex.core.format.Timestamps
+import app.ironindex.core.model.CommentOwnerType
+import app.ironindex.core.platform.Clock
+import app.ironindex.db.IronIndexDb
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
+
+/**
+ * Set comments and workout comments (Detail §4.4, data-model.md Comment and WorkoutComment).
+ *
+ * - One comment per set, stamped `yyyy-MM-dd HH:mm:ss` local time. Saving again updates it. Deleting a set deletes
+ *   its comment (TrainingLogRepository).
+ * - One workout comment per date: saving inserts or replaces that date's row.
+ * - Text is trimmed; empty text is refused (the dialog says so) and nothing is written.
+ */
+class CommentRepository(
+    private val database: IronIndexDb,
+    private val transactions: Transactions,
+    private val clock: Clock,
+) {
+    private val comments get() = database.commentQueries
+    private val workoutComments get() = database.workoutCommentQueries
+
+    fun setComment(setId: Long): String? =
+        comments.selectForOwner(CommentOwnerType.SET, setId).executeAsOneOrNull()?.comment
+
+    /** Returns false, writing nothing, when [text] is blank. */
+    fun saveSetComment(setId: Long, text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return false
+        val stamp = Timestamps.format(clock.now().toLocalDateTime(clock.timeZone()))
+        transactions.write {
+            val existing = comments.selectForOwner(CommentOwnerType.SET, setId).executeAsOneOrNull()
+            if (existing == null) {
+                comments.insert(stamp, CommentOwnerType.SET, setId, trimmed)
+            } else {
+                comments.updateText(comment = trimmed, date = stamp, id = existing._id)
+            }
+        }
+        return true
+    }
+
+    fun deleteSetComment(setId: Long) {
+        comments.deleteForOwner(CommentOwnerType.SET, setId)
+    }
+
+    /** Set id to comment, for every commented set on [date]: drives the filled comment icons. */
+    fun setCommentsOnDate(date: LocalDate): Map<Long, String> =
+        comments.selectSetCommentsOnDate(date.toString()).executeAsList().associate { it.owner_id to it.comment }
+
+    fun workoutComment(date: LocalDate): String? =
+        workoutComments.selectForDate(date.toString()).executeAsOneOrNull()?.comment
+
+    /** Returns false, writing nothing, when [text] is blank. */
+    fun saveWorkoutComment(date: LocalDate, text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return false
+        workoutComments.upsert(date.toString(), trimmed)
+        return true
+    }
+
+    fun deleteWorkoutComment(date: LocalDate) {
+        workoutComments.deleteForDate(date.toString())
+    }
+}

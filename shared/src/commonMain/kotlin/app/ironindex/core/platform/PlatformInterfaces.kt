@@ -34,8 +34,11 @@ interface NumberFormatter {
     /** A non-negative decimal as typed, or null when it isn't one. */
     fun parse(text: String): Double?
 
-    /** Display text in the locale's format, with at most [maxDecimals] decimals and no trailing zeros. */
-    fun format(value: Double, maxDecimals: Int = 2): String
+    /**
+     * Display text in the locale's format with no grouping separators: at least [minDecimals] and at most
+     * [maxDecimals] decimals, trailing zeros beyond [minDecimals] dropped.
+     */
+    fun format(value: Double, maxDecimals: Int = 2, minDecimals: Int = 0): String
 }
 
 /** Rest-timer presence while it runs, and the finish alert (Detail §4.5, research R8). */

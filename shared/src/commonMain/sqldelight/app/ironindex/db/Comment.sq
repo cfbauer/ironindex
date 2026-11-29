@@ -17,6 +17,12 @@ VALUES (?, ?, ?, ?);
 selectForOwner:
 SELECT * FROM Comment WHERE owner_type_id = ? AND owner_id = ?;
 
+-- Set comments for every set on a date, for the comment icons (Detail §4.2).
+selectSetCommentsOnDate:
+SELECT Comment.* FROM Comment
+JOIN training_log ON training_log._id = Comment.owner_id
+WHERE Comment.owner_type_id = 1 AND training_log.date = ?;
+
 updateText:
 UPDATE Comment SET comment = :comment, date = :date WHERE _id = :id;
 
