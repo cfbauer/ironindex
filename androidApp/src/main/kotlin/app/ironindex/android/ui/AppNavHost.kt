@@ -33,7 +33,22 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import app.ironindex.android.R
+import app.ironindex.android.ui.exercises.ExerciseListScreen
+import app.ironindex.android.ui.exercises.PickerMode
+import app.ironindex.android.ui.home.HomeScreen
+import app.ironindex.android.ui.home.ReplacementRequest
+import app.ironindex.android.ui.training.TrainingPlaceholderScreen
+import app.ironindex.android.ui.welcome.WelcomeDialog
+import app.ironindex.android.ui.welcome.WelcomeViewModel
+import app.ironindex.core.prefs.AppTheme
+import app.ironindex.core.prefs.PrefKeys
+import app.ironindex.core.prefs.PreferenceStore
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import app.ironindex.android.ui.theme.IronTheme
 
 /**
@@ -78,13 +93,94 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             startDestination = TopLevelDestination.TODAY.route,
             modifier = Modifier.padding(padding),
         ) {
-            composable(TopLevelDestination.TODAY.route) {
-                PlaceholderScreen(R.string.nav_today, reselections = todayReselections)
+            composable(TopLevelDestination.TODAY.route) { entry ->
+                val handle = entry.savedStateHandle
+                val replaceFrom by handle.getStateFlow<Long?>(REPLACE_FROM, null).collectAsStateWithLifecycle()
+                val replaceWith by handle.getStateFlow<Long?>(REPLACE_WITH, null).collectAsStateWithLifecycle()
+                HomeScreen(
+                    viewModel = koinViewModel(),
+                    todayReselections = todayReselections,
+                    onOpenExercise = { navController.navigate(Routes.training(it)) },
+                    onAddExercise = { navController.navigate(Routes.picker(PickerMode.ADD)) },
+                    onPickReplacement = { from ->
+                        handle[REPLACE_FROM] = from
+                        navController.navigate(Routes.picker(PickerMode.REPLACE))
+                    },
+                    replacement = replaceFrom?.let { from -> replaceWith?.let { to -> ReplacementRequest(from, to) } },
+                    onReplacementHandled = {
+                        handle[REPLACE_FROM] = null
+                        handle[REPLACE_WITH] = null
+                    },
+                )
             }
             composable(TopLevelDestination.CALENDAR.route) { PlaceholderScreen(R.string.nav_calendar) }
             composable(TopLevelDestination.SETTINGS.route) { PlaceholderScreen(R.string.nav_settings) }
+            composable(
+                route = Routes.PICKER,
+                arguments = listOf(navArgument(Routes.MODE) { defaultValue = PickerMode.ADD.name }),
+            ) { entry ->
+                val mode = PickerMode.valueOf(entry.arguments?.getString(Routes.MODE) ?: PickerMode.ADD.name)
+                ExerciseListScreen(
+                    viewModel = koinViewModel(),
+                    mode = mode,
+                    onBack = navController::popBackStack,
+                    onPick = { exerciseId ->
+                        when (mode) {
+                            PickerMode.ADD -> navController.navigate(Routes.training(exerciseId)) {
+                                popUpTo(Routes.PICKER) { inclusive = true }
+                            }
+                            PickerMode.REPLACE -> {
+                                navController.previousBackStackEntry?.savedStateHandle?.set(REPLACE_WITH, exerciseId)
+                                navController.popBackStack()
+                            }
+                        }
+                    },
+                )
+            }
+            composable(
+                route = Routes.TRAINING,
+                arguments = listOf(navArgument(Routes.EXERCISE_ID) { type = NavType.LongType }),
+            ) { entry ->
+                TrainingPlaceholderScreen(
+                    exerciseId = entry.arguments?.getLong(Routes.EXERCISE_ID) ?: 0L,
+                    onBack = navController::popBackStack,
+                )
+            }
         }
     }
+
+    WelcomeGate()
+}
+
+/** Routes below the top-level destinations. */
+private object Routes {
+    const val MODE = "mode"
+    const val EXERCISE_ID = "exerciseId"
+    const val PICKER = "exercises?$MODE={$MODE}"
+    const val TRAINING = "training/{$EXERCISE_ID}"
+
+    fun picker(mode: PickerMode) = "exercises?$MODE=${mode.name}"
+
+    fun training(exerciseId: Long) = "training/$exerciseId"
+}
+
+private const val REPLACE_FROM = "replaceFrom"
+private const val REPLACE_WITH = "replaceWith"
+
+/** Shows the first-launch welcome dialog until it is confirmed (Detail §14, FR-101). */
+@Composable
+private fun WelcomeGate() {
+    val preferences = koinInject<PreferenceStore>()
+    val show by preferences.observe(PrefKeys.TRAINING_LOG_INITIAL_LOAD)
+        .collectAsStateWithLifecycle(initialValue = false)
+    if (!show) return
+    val viewModel = koinViewModel<WelcomeViewModel>()
+    val theme by preferences.observe(PrefKeys.APP_THEME).collectAsStateWithLifecycle(initialValue = AppTheme.LIGHT.name)
+    WelcomeDialog(
+        currentTheme = AppTheme.valueOf(theme),
+        onThemeChange = viewModel::chooseTheme,
+        onConfirm = viewModel::confirm,
+    )
 }
 
 @Composable
@@ -131,10 +227,10 @@ private fun IronNavigationBar(selected: TopLevelDestination, onSelect: (TopLevel
     }
 }
 
-/** Empty top-level screen until its user story builds it (Home: US1, Calendar: US4, Settings: US5). */
+/** Empty top-level screen until its user story builds it (Calendar: US4, Settings: T068). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlaceholderScreen(@StringRes title: Int, @Suppress("UNUSED_PARAMETER") reselections: Int = 0) {
+private fun PlaceholderScreen(@StringRes title: Int) {
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text(stringResource(title)) })
         Box(Modifier.fillMaxSize())

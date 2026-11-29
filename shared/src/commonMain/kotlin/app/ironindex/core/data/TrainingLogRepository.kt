@@ -1,5 +1,7 @@
 package app.ironindex.core.data
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
 import app.ironindex.core.db.Transactions
 import app.ironindex.core.model.CommentOwnerType
 import app.ironindex.core.model.DistanceUnit
@@ -7,6 +9,11 @@ import app.ironindex.core.model.LoggedSet
 import app.ironindex.core.model.SetValues
 import app.ironindex.db.IronIndexDb
 import app.ironindex.db.Training_log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
 /**
@@ -14,6 +21,8 @@ import kotlinx.datetime.LocalDate
  * (converted from pounds by the caller, without rounding, so a weight typed in pounds reads back the same), distance
  * in its own unit, never unit 0. Deletes remove the sets' comments in the same transaction (research R3).
  */
+// One cohesive repository over training_log: reads, observes and writes, all with the same row mapping.
+@Suppress("TooManyFunctions")
 class TrainingLogRepository(
     private val database: IronIndexDb,
     private val transactions: Transactions,
@@ -23,6 +32,20 @@ class TrainingLogRepository(
     /** Every set on [date], exercises in position order (minimum id), sets by id (Detail §4.3). */
     fun daySets(date: LocalDate): List<LoggedSet> =
         queries.selectDay(date.toString()).executeAsList().map { it.toModel() }
+
+    /** [daySets], re-emitted whenever `training_log` changes. */
+    fun observeDay(date: LocalDate): Flow<List<LoggedSet>> =
+        queries.selectDay(date.toString()).asFlow().mapToList(Dispatchers.IO).map { rows -> rows.map { it.toModel() } }
+
+    /**
+     * Dates with data for Home's "skip empty dates" mode (Detail §4.1): training sets, a workout comment or a workout
+     * time. Measurement records join when the body tracker ships.
+     */
+    fun observeDatesWithData(): Flow<Set<LocalDate>> = combine(
+        queries.datesWithSets().asFlow().mapToList(Dispatchers.IO),
+        database.workoutCommentQueries.datesWithComment().asFlow().mapToList(Dispatchers.IO),
+        database.workoutTimeQueries.datesWithTime().asFlow().mapToList(Dispatchers.IO),
+    ) { sets, comments, times -> (sets + comments + times).map(LocalDate::parse).toSet() }
 
     fun exerciseDaySets(exerciseId: Long, date: LocalDate): List<LoggedSet> =
         queries.selectExerciseDay(exerciseId, date.toString()).executeAsList().map { it.toModel() }

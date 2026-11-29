@@ -2,6 +2,8 @@
 <resources>
     <!-- "IronIndex" is a working title (research R13, T189). -->
     <string name="app_name">IronIndex</string>
+    <!-- The wordmark on Home; unlike app_name, the debug build doesn't change it. -->
+    <string name="wordmark" translatable="false">IronIndex</string>
 
     <!-- Navigation bar (Detail §4.1) -->
     <string name="nav_today">Today</string>
@@ -39,4 +41,143 @@
     <string name="discard_changes_title">Discard changes?</string>
     <string name="discard_changes_keep_editing">Keep editing</string>
     <string name="discard_changes_discard">Discard</string>
+
+    <!-- Common actions -->
+    <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_done">Done</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+
+    <!-- Welcome dialog (Detail §14, FR-101) -->
+    <string name="welcome_title">Welcome</string>
+    <string name="welcome_theme">Theme</string>
+    <string name="welcome_theme_light">Light</string>
+    <string name="welcome_theme_dark">Dark</string>
+    <string name="welcome_unit_system">Unit System</string>
+    <string name="welcome_unit_metric">Metric (kg)</string>
+    <string name="welcome_unit_imperial">Imperial (lbs)</string>
+    <string name="welcome_unit_required">Choose a unit system to continue.</string>
+    <string name="welcome_footer">Your selections can be changed from the Settings menu later.</string>
+
+    <!-- Home (Detail §4.1) -->
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="home_title_hint">Tap the title to return to Today</string>
+    <string name="home_date_description">%1$s. Tap to go to today</string>
+    <string name="home_previous_day">Previous day</string>
+    <string name="home_next_day">Next day</string>
+    <string name="home_jump_back">Jump back</string>
+    <string name="home_jump_forward">Jump forward</string>
+    <string name="home_day_options">Day options</string>
+    <string name="home_summary_exercises">Exercises</string>
+    <string name="home_summary_sets">Sets</string>
+    <string name="home_summary_total_weight">Total weight</string>
+    <string name="home_add_exercise">Add exercise</string>
+    <string name="home_nothing_logged">Nothing logged</string>
+    <string name="home_start_new_workout">Start New Workout</string>
+    <string name="home_open_exercise">Open exercise</string>
+    <string name="home_select_exercise">Select</string>
+
+    <!-- Home selection mode (Detail §14.1) -->
+    <string name="selection_exit">Exit selection</string>
+    <string name="selection_replace">Replace exercise</string>
+    <string name="selection_more">More selection actions</string>
+    <string name="selection_hint">Drag a handle, or use Move up / Move down</string>
+    <string name="selection_selected">Selected</string>
+    <string name="selection_drag_handle">Drag to reorder</string>
+    <string name="delete_exercises_title">Delete from this day?</string>
+    <string name="replace_sets_title">Sets to move to %1$s</string>
+    <string name="replace_action">Replace</string>
+
+    <!-- Day menu (Detail §4.1) -->
+    <string name="day_menu_add">Add exercise</string>
+    <string name="day_menu_workout_comment">Workout comment</string>
+    <string name="day_menu_share">Share</string>
+    <string name="day_menu_routines">Routines</string>
+    <string name="day_menu_workout_time">Workout time</string>
+    <string name="day_menu_copy">Copy</string>
+
+    <!-- Workout comment dialog (Detail §4.4) -->
+    <string name="workout_comment_title">Workout comment</string>
+    <string name="workout_comment_hint">Comment</string>
+    <string name="workout_comment_delete_title">Delete this workout comment?</string>
+
+    <!-- Share workout (Detail §4.7, contracts/share-text.md) -->
+    <string name="share_title">Share workout</string>
+    <string name="share_options">Options</string>
+    <string name="share_action">Share</string>
+    <string name="share_options_title">Share options</string>
+    <string name="share_option_personal_records">Personal Records</string>
+    <string name="share_option_workout_comments">Workout Comments</string>
+    <string name="share_option_workout_time">Workout Time</string>
+    <string name="share_option_body_weight">Body Weight</string>
+    <string name="share_option_total_workout_volume">Total Workout Volume</string>
+    <string name="share_option_total_workout_sets">Total Workout Sets</string>
+    <string name="share_option_total_workout_reps">Total Workout Reps</string>
+    <string name="share_option_total_exercise_volume">Total Exercise Volume</string>
+    <string name="share_option_total_exercise_sets">Total Exercise Sets</string>
+    <string name="share_option_total_exercise_reps">Total Exercise Reps</string>
+    <string name="share_text_title">Workout: %1$s</string>
+    <string name="share_text_body_weight">Body weight: %1$s</string>
+    <string name="share_text_volume">Volume: %1$s</string>
+    <string name="share_text_sets">Sets: %1$d</string>
+    <string name="share_text_reps">Reps: %1$d</string>
+    <string name="share_text_pr">PR</string>
+    <string name="share_chooser_title">Share workout</string>
+
+    <!-- Exercise picker (Detail §5) -->
+    <string name="picker_title_add">Add exercise</string>
+    <string name="picker_title_replace">Replace exercise</string>
+    <string name="picker_category_filter">Filter by category</string>
+    <string name="picker_favourites">Favourites</string>
+    <string name="picker_all">All</string>
+    <string name="picker_section_all">ALL EXERCISES · A–Z</string>
+    <string name="picker_section_filtered">%1$s · %2$d</string>
+    <string name="picker_detail">%1$s · %2$s</string>
+    <string name="last_used_never">Never</string>
+
+    <!-- Training screen placeholder until T062 -->
+    <string name="training_placeholder">%1$s on %2$s. Logging sets arrives with the training screen.</string>
+
+    <plurals name="reps">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
+    <!-- The unit word after a reps number in set rows -->
+    <plurals name="reps_unit">
+        <item quantity="one">rep</item>
+        <item quantity="other">reps</item>
+    </plurals>
+    <plurals name="sets_count">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <plurals name="selection_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="delete_exercises_message">
+        <item quantity="one">Every set of the selected exercise on this day will be deleted, with its comments.</item>
+        <item quantity="other">Every set of the %d selected exercises on this day will be deleted, with their comments.</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="weeks_ago">
+        <item quantity="one">%d week ago</item>
+        <item quantity="other">%d weeks ago</item>
+    </plurals>
+    <plurals name="months_ago">
+        <item quantity="one">%d month ago</item>
+        <item quantity="other">%d months ago</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">%d year ago</item>
+        <item quantity="other">%d years ago</item>
+    </plurals>
 </resources>

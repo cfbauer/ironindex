@@ -1,0 +1,26 @@
+package app.ironindex.android.ui.home
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import app.ironindex.android.R
+
+/**
+ * Home's ⋮ actions for the day (Detail §4.1), in menu order. [available] turns each on as its user story ships;
+ * an unavailable action is hidden, never shown disabled (spec Assumptions).
+ */
+enum class DayMenuAction(@StringRes val label: Int, @DrawableRes val icon: Int, val available: Boolean) {
+    ADD(R.string.day_menu_add, R.drawable.ic_add, true),
+
+    /** Apply a routine to the day: User Story 6. */
+    ROUTINES(R.string.day_menu_routines, R.drawable.ic_checklist, false),
+
+    WORKOUT_COMMENT(R.string.day_menu_workout_comment, R.drawable.ic_chat_bubble, true),
+
+    /** Workout time dialog: User Story 7. */
+    WORKOUT_TIME(R.string.day_menu_workout_time, R.drawable.ic_schedule, false),
+
+    SHARE(R.string.day_menu_share, R.drawable.ic_share, true),
+
+    /** Copy / move / copy previous workout: User Story 4. */
+    COPY(R.string.day_menu_copy, R.drawable.ic_content_copy, false),
+}

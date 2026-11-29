@@ -69,6 +69,13 @@ WHERE date = ?
   AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
 ORDER BY _id;
 
+-- Most recent real (non-zero, non-pending) date per exercise: the exercise list's "last used" (Detail §5).
+selectLastUsedDates:
+SELECT exercise_id, max(date) AS last_date FROM training_log
+WHERE is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
+GROUP BY exercise_id;
+
 datesWithSets:
 SELECT DISTINCT date FROM training_log ORDER BY date;
 

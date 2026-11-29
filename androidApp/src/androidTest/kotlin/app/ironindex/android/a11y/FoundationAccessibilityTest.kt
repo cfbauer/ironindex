@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -94,11 +95,10 @@ class FoundationAccessibilityTest {
     @Test
     fun numberStepperRestepsWithTheLocaleSeparator() {
         rule.setAccessibleContent {
-            var text by remember { mutableStateOf("62,5") }
+            val state = rememberTextFieldState("62,5")
             Surface {
                 NumberStepper(
-                    text = text,
-                    onTextChange = { text = it },
+                    state = state,
                     label = "Weight",
                     unit = "kg",
                     increment = 2.5,
