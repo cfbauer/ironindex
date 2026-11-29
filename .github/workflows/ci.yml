@@ -113,7 +113,7 @@ jobs:
           # until the job times out. Nothing needs saving here (-no-snapshot-save), so stop it outright once the tests
           # finish, keeping the test result as the step's result. The action's own `emu kill` then finds no emulator
           # and logs that without failing.
-          script: ./gradlew :androidApp:connectedDebugAndroidTest; status=$?; pkill -9 -f qemu-system || true; exit $status
+          script: ./gradlew :androidApp:connectedDebugAndroidTest; status=$?; pkill -9 -f '[q]emu-system' || true; exit $status
 
       - name: Upload test reports
         if: always()
