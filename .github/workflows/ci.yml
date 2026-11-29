@@ -100,7 +100,7 @@ jobs:
           script: echo "Generated AVD snapshot."
 
       - name: Run instrumented tests
-        timeout-minutes: 30
+        timeout-minutes: 20
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
@@ -109,11 +109,14 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          # The emulator can hang on shutdown after `adb emu kill` (stuck at "removeAll"), which keeps the step running
-          # until the job times out. Nothing needs saving here (-no-snapshot-save), so stop it outright once the tests
-          # finish, keeping the test result as the step's result. The action's own `emu kill` then finds no emulator
-          # and logs that without failing.
-          script: ./gradlew :androidApp:connectedDebugAndroidTest; status=$?; pkill -9 -f '[q]emu-system' || true; exit $status
+          # The emulator (or adb talking to it) can hang on shutdown after the action's `adb emu kill`, keeping the
+          # step running until it times out. Nothing needs saving here (-no-snapshot-save), so once the tests finish:
+          # - stop every process started from the SDK's emulator/ folder (launcher, qemu, helpers); the [s] stops the
+          #   pattern matching this shell's own command line, and the action's path (android-emulator-runner) never
+          #   contains "sdk/emulator/";
+          # - stop the adb server, so the action's `emu kill` fails fast on "no device" (it catches that and goes on);
+          # - exit with the tests' own result.
+          script: ./gradlew :androidApp:connectedDebugAndroidTest; status=$?; pkill -9 -f '[s]dk/emulator/' || true; "$ANDROID_HOME/platform-tools/adb" kill-server || true; exit $status
 
       - name: Upload test reports
         if: always()
