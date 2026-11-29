@@ -44,6 +44,7 @@ jobs:
         run: ./gradlew :tools:refdata:run
 
       - name: Run benchmarks
+        timeout-minutes: 60
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: "37.0"
@@ -55,7 +56,8 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: ./gradlew :benchmark:connectedBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+          # Stop the emulator outright afterwards; it can hang on shutdown (see ci.yml).
+          script: ./gradlew :benchmark:connectedBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR; status=$?; pkill -9 -f qemu-system || true; exit $status
 
       - name: Upload benchmark results
         if: always()

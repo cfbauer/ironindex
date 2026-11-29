@@ -88,6 +88,7 @@ jobs:
 
       - name: Create AVD and snapshot
         if: steps.avd-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
@@ -99,6 +100,7 @@ jobs:
           script: echo "Generated AVD snapshot."
 
       - name: Run instrumented tests
+        timeout-minutes: 30
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
@@ -107,7 +109,11 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: ./gradlew :androidApp:connectedDebugAndroidTest
+          # The emulator can hang on shutdown after `adb emu kill` (stuck at "removeAll"), which keeps the step running
+          # until the job times out. Nothing needs saving here (-no-snapshot-save), so stop it outright once the tests
+          # finish, keeping the test result as the step's result. The action's own `emu kill` then finds no emulator
+          # and logs that without failing.
+          script: ./gradlew :androidApp:connectedDebugAndroidTest; status=$?; pkill -9 -f qemu-system || true; exit $status
 
       - name: Upload test reports
         if: always()
