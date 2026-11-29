@@ -1,0 +1,368 @@
+package app.ironindex.android.home
+
+import androidx.activity.ComponentActivity
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.cash.sqldelight.db.SqlDriver
+import app.ironindex.android.R
+import app.ironindex.android.a11y.setAccessibleContent
+import app.ironindex.android.ui.AppNavHost
+import app.ironindex.android.ui.CurrentDay
+import app.ironindex.android.ui.format.formatLongDate
+import app.ironindex.core.data.CommentRepository
+import app.ironindex.core.data.TrainingLogRepository
+import app.ironindex.core.domain.units.Units
+import app.ironindex.core.model.SetValues
+import app.ironindex.core.prefs.PrefKeys
+import app.ironindex.core.prefs.PreferenceStore
+import app.ironindex.core.prefs.UnitSystem
+import app.ironindex.db.IronIndexDb
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
+
+/**
+ * User Story 1 acceptance scenarios 1–8 and SC-001 through the real app: Home, the picker, the training screen and
+ * Settings on the app's own database, with the accessibility checks on for every interaction (SC-010). Each test
+ * empties the workout log and resets the logging settings first, so it runs against the debug app's data.
+ */
+@RunWith(AndroidJUnit4::class)
+class LogWorkoutTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val koin = GlobalContext.get()
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val log: TrainingLogRepository = koin.get()
+    private val comments: CommentRepository = koin.get()
+    private val preferences: PreferenceStore = koin.get()
+    private val currentDay: CurrentDay = koin.get()
+    private val today: LocalDate = currentDay.today()
+
+    @Before
+    fun reset() = runBlocking {
+        koin.get<IronIndexDb>() // Creates and seeds the database on a fresh install.
+        val driver = koin.get<SqlDriver>()
+        listOf("Comment", "WorkoutComment", "WorkoutTime", "training_log").forEach { table ->
+            driver.execute(null, "DELETE FROM $table", 0)
+        }
+        preferences.set(PrefKeys.TRAINING_LOG_INITIAL_LOAD, false)
+        preferences.set(PrefKeys.UNIT_SYSTEM, UnitSystem.METRIC.name)
+        preferences.set(PrefKeys.WEIGHT_INCREMENT, null)
+        preferences.set(PrefKeys.MARK_SETS_COMPLETE, false)
+        preferences.set(PrefKeys.AUTO_SELECT_NEXT_SET, false)
+        preferences.set(PrefKeys.HOME_SCREEN_SKIP_EMPTY_DATES, false)
+        preferences.set(PrefKeys.HOME_SCREEN_CONFIRM_EXIT, false)
+        currentDay.goToToday()
+    }
+
+    /** Scenario 1: an empty day prefills from the first set of the most recent day with real values. */
+    @Test
+    fun opensWithLastRealSessionPrefilled() {
+        seed(BENCH, today.minus(DatePeriod(days = 7)), 80.0 to 5, 85.0 to 3)
+        seed(BENCH, today.minus(DatePeriod(days = 3)), 0.0 to 0)
+        launch()
+        openFromPicker(BENCH_NAME)
+
+        waitFor(hasContentDescription(weightLabel("kg")) and hasText("80"))
+        rule.onNode(hasContentDescription(str(R.string.field_reps)) and hasText("5")).assertExists()
+    }
+
+    /** SC-001: with history, opening the exercise and tapping Save logs a copy of last session's first set. */
+    @Test
+    fun logsLastSessionAgainWithSave() {
+        seed(BENCH, today.minus(DatePeriod(days = 7)), 80.0 to 5, 85.0 to 3)
+        launch()
+        openFromPicker(BENCH_NAME) // Tap 1 is choosing the exercise.
+        waitFor(hasContentDescription(weightLabel("kg")) and hasText("80"))
+
+        rule.onNodeWithText(saveLabel()).performClick() // Tap 2.
+
+        rule.waitUntil(TIMEOUT) { log.daySets(today).isNotEmpty() }
+        val saved = log.daySets(today).single()
+        assertEquals(BENCH, saved.exerciseId)
+        assertEquals(80.0, saved.values.metricWeight, 0.0)
+        assertEquals(5, saved.values.reps)
+        waitFor(setRow(1))
+    }
+
+    /** Scenario 2: Save with every shown field at 0 records nothing. */
+    @Test
+    fun allZeroSetIsNotRecorded() {
+        launch()
+        openFromPicker(BENCH_NAME)
+        rule.onNodeWithContentDescription(weightLabel("kg")).performTextReplacement("0")
+        rule.onNodeWithContentDescription(str(R.string.field_reps)).performTextReplacement("0")
+
+        rule.onNodeWithText(saveLabel()).performClick()
+        rule.waitForIdle()
+
+        assertTrue(log.daySets(today).isEmpty())
+        rule.onNodeWithText(str(R.string.track_empty)).assertExists()
+    }
+
+    /** Scenario 3: a weight typed in pounds reads back in pounds with the same value. */
+    @Test
+    fun poundsReadBackAsTyped() {
+        runBlocking { preferences.set(PrefKeys.UNIT_SYSTEM, UnitSystem.IMPERIAL.name) }
+        launch()
+        openFromPicker(BENCH_NAME)
+        rule.onNodeWithContentDescription(weightLabel("lbs")).performTextReplacement("102.5")
+        rule.onNodeWithContentDescription(str(R.string.field_reps)).performTextReplacement("8")
+        rule.onNodeWithText(saveLabel()).performClick()
+
+        rule.waitUntil(TIMEOUT) { log.daySets(today).isNotEmpty() }
+        assertEquals(Units.lbsToKg(102.5), log.daySets(today).single().values.metricWeight, 1e-9)
+
+        rule.onNodeWithText(str(R.string.track_clear).uppercase()).performClick()
+        rule.onNode(setRow(1)).performClick()
+        waitFor(hasContentDescription(weightLabel("lbs")) and hasText("102.5"))
+        rule.onNode(setRow(1)).assert(hasContentDescription("102.5 lbs", substring = true))
+    }
+
+    /** Scenario 4: reordering exercises on Home is stored, so it survives a restart. */
+    @Test
+    fun exerciseOrderIsKept() {
+        seed(BENCH, today, 80.0 to 5)
+        seed(SQUAT, today, 100.0 to 5)
+        launch()
+
+        rule.onNodeWithText(BENCH_NAME).performTouchInput { longClick() }
+        rule.onNodeWithContentDescription(str(R.string.selection_more)).performClick()
+        rule.onNodeWithText(str(R.string.a11y_move_down)).performClick()
+        rule.onNodeWithContentDescription(str(R.string.selection_exit)).performClick()
+
+        rule.waitUntil(TIMEOUT) { dayOrder(today) == listOf(SQUAT, BENCH) }
+        rule.waitForIdle()
+        val squatTop = rule.onNodeWithText(SQUAT_NAME).getBoundsInRoot().top
+        val benchTop = rule.onNodeWithText(BENCH_NAME).getBoundsInRoot().top
+        assertTrue("Squat is listed first", squatTop < benchTop)
+    }
+
+    /** Scenario 5: deleting a set deletes its comment. Also covers adding a set comment (Detail §4.4). */
+    @Test
+    fun deletingSetDeletesItsComment() {
+        val setId = seed(BENCH, today, 80.0 to 5).single()
+        launch()
+        rule.onNodeWithText(BENCH_NAME).performClick()
+
+        rule.onNodeWithContentDescription(str(R.string.set_comment_add)).performClick()
+        rule.onNodeWithText(str(R.string.workout_comment_hint)).performTextInput("Felt heavy")
+        rule.onNodeWithText(str(R.string.action_save)).performClick()
+        rule.waitUntil(TIMEOUT) { comments.setComment(setId) == "Felt heavy" }
+
+        rule.onNode(setRow(1)).performClick()
+        rule.onNodeWithText(str(R.string.track_delete).uppercase()).performClick()
+        rule.onNodeWithText(str(R.string.track_delete)).performClick()
+
+        rule.waitUntil(TIMEOUT) { log.daySets(today).isEmpty() }
+        assertNull(comments.setComment(setId))
+    }
+
+    /** Scenario 6: paging moves one day, or with Skip Empty Dates (set in Settings) to the next date with data. */
+    @Test
+    fun pagingMovesOneDayOrSkipsToData() {
+        seed(BENCH, today.minus(DatePeriod(days = 3)), 80.0 to 5)
+        launch()
+
+        rule.onRoot().performTouchInput { swipeRight() }
+        waitFor(hasText(str(R.string.yesterday)))
+        // The pager keeps its neighbour composed at zero width, so look for the visible copy.
+        val emptyDay = rule.onAllNodesWithText(str(R.string.home_nothing_logged)).fetchSemanticsNodes()
+        assertTrue("Yesterday is empty", emptyDay.any { it.boundsInRoot.width > 0f })
+        rule.onRoot().performTouchInput { swipeLeft() }
+        waitFor(hasText(str(R.string.today)) and !navigationItem())
+
+        rule.onNode(hasText(str(R.string.nav_settings)) and navigationItem()).performClick()
+        rule.onNodeWithText(str(R.string.settings_home)).performClick()
+        rule.onNodeWithText(str(R.string.settings_skip_empty)).performClick()
+        rule.onNodeWithText(str(R.string.settings_restart)).performClick()
+        rule.onNode(hasText(str(R.string.settings_skip_empty)) and isToggleable()).assertIsOn()
+        rule.onNodeWithContentDescription(str(R.string.action_back)).performClick()
+        rule.onNode(hasText(str(R.string.nav_today)) and navigationItem()).performClick()
+
+        rule.onRoot().performTouchInput { swipeRight() }
+        waitFor(hasText(BENCH_NAME))
+    }
+
+    /** Scenario 7: Home lists all eight sets under the exercise name, with no category, set count or "more" link. */
+    @Test
+    fun homeListsEverySet() {
+        seed(BENCH, today, *Array(EIGHT) { 60.0 + it * 2.5 to 5 })
+        launch()
+
+        waitFor(setRow(EIGHT))
+        (1..EIGHT).forEach { rule.onNode(setRow(it)).assertExists() }
+        rule.onNode(setRow(EIGHT + 1)).assertDoesNotExist()
+        rule.onAllNodesWithText(BENCH_CATEGORY).assertCountEquals(0)
+        rule.onAllNodesWithText(plural(R.plurals.sets_count, EIGHT)).assertCountEquals(0)
+        rule.onAllNodesWithText("more", substring = true, ignoreCase = true).assertCountEquals(0)
+    }
+
+    /** Scenario 8: the workout bar's sheet shows the date and the day's exercises; it switches and returns Home. */
+    @Test
+    fun workoutSheetSwitchesExerciseAndReturnsToDay() {
+        val yesterday = today.minus(DatePeriod(days = 1))
+        listOf(PUSHDOWN, BENCH, DUMBBELL_BENCH, SQUAT, DEADLIFT).forEach { seed(it, yesterday, 20.0 to 10) }
+        currentDay.set(yesterday)
+        launch(darkTheme = true)
+
+        rule.onNodeWithText(BENCH_NAME).performClick()
+        rule.onNodeWithContentDescription(str(R.string.workout_bar_description, 2, 5)).performClick()
+        rule.onAllNodesWithText(str(R.string.yesterday)).assertCountEquals(1)
+        listOf(PUSHDOWN_NAME, DUMBBELL_BENCH_NAME, SQUAT_NAME, DEADLIFT_NAME).forEach {
+            rule.onNodeWithText(it).assertExists()
+        }
+
+        rule.onNodeWithText(SQUAT_NAME).performClick()
+        waitFor(hasContentDescription(str(R.string.workout_bar_description, 4, 5)))
+        rule.onNodeWithText(SQUAT_NAME).assertExists()
+
+        rule.onNodeWithContentDescription(str(R.string.workout_bar_description, 4, 5)).performClick()
+        rule.onNodeWithText(str(R.string.workout_sheet_day_view)).performClick()
+        waitFor(hasText(str(R.string.yesterday)))
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).assertExists()
+        assertEquals(yesterday, currentDay.date.value)
+    }
+
+    /** FR-015: with Mark Sets Complete on, finishing an exercise offers the next unfinished one. */
+    @Test
+    fun completingExerciseOffersNextOne() {
+        runBlocking { preferences.set(PrefKeys.MARK_SETS_COMPLETE, true) }
+        seed(BENCH, today, 80.0 to 5)
+        seed(SQUAT, today, 100.0 to 5)
+        launch()
+        rule.onNodeWithText(BENCH_NAME).performClick()
+
+        rule.onNodeWithContentDescription(str(R.string.set_complete)).performClick()
+
+        waitFor(hasText(str(R.string.next_exercise_title)))
+        rule.onNode(hasText(SQUAT_NAME) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
+            .assertIsSelected()
+        rule.onNodeWithText(str(R.string.next_exercise_go)).performClick()
+        waitFor(hasContentDescription(str(R.string.workout_bar_description, 2, 2)))
+        rule.onNodeWithText(SQUAT_NAME).assertExists()
+    }
+
+    /** Detail §5: History shows the day under a date header; Copy sets adds them as planned sets on today. */
+    @Test
+    fun historyCopiesSetsAsPlanned() {
+        val lastWeek = today.minus(DatePeriod(days = 7))
+        seed(BENCH, lastWeek, 80.0 to 5, 85.0 to 3)
+        launch()
+        openFromPicker(BENCH_NAME)
+        rule.onNodeWithText(str(R.string.training_tab_history)).performClick()
+
+        val locale = context.resources.configuration.locales[0]
+        val date = formatLongDate(lastWeek, includeYear = lastWeek.year != today.year, locale)
+        rule.onNodeWithContentDescription(
+            str(R.string.history_day_description, date, plural(R.plurals.sets_count, 2)),
+        ).assertExists()
+        rule.onNode(setRow(1)).performClick()
+        rule.onNodeWithText(str(R.string.stat_volume)).assertExists()
+        rule.onNodeWithText(str(R.string.action_close)).performClick()
+
+        rule.onNodeWithContentDescription(str(R.string.history_day_options, date)).performClick()
+        rule.onNodeWithText(str(R.string.history_copy_sets)).performClick()
+
+        rule.waitUntil(TIMEOUT) { log.daySets(today).size == 2 }
+        assertTrue(log.daySets(today).all { it.isPending && it.exerciseId == BENCH })
+    }
+
+    private fun launch(darkTheme: Boolean = false) {
+        rule.setAccessibleContent(darkTheme = darkTheme) { AppNavHost() }
+        rule.waitForIdle()
+    }
+
+    private fun openFromPicker(name: String) {
+        rule.onNodeWithText(str(R.string.home_start_new_workout)).performClick()
+        rule.onNode(hasScrollToNodeAction() and hasAnyDescendant(hasText(str(R.string.picker_section_all))))
+            .performScrollToNode(hasText(name))
+        rule.onNodeWithText(name).performClick()
+        waitFor(hasText(saveLabel()))
+    }
+
+    private fun seed(exerciseId: Long, date: LocalDate, vararg sets: Pair<Double, Int>): List<Long> =
+        sets.map { (kg, reps) -> log.insert(exerciseId, date, SetValues(kg, reps)) }
+
+    private fun dayOrder(date: LocalDate): List<Long> =
+        log.daySets(date).sortedBy { it.id }.map { it.exerciseId }.distinct()
+
+    private fun waitFor(matcher: SemanticsMatcher) {
+        rule.waitUntil(TIMEOUT) { rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** A set row, by its spoken label: "Set 3, 80 kg, 5 reps". */
+    private fun setRow(number: Int): SemanticsMatcher {
+        val prefix = str(R.string.set_row_number, number) + ","
+        return SemanticsMatcher("set row $number") { node ->
+            node.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it.startsWith(prefix) } == true
+        }
+    }
+
+    private fun navigationItem(): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+
+    private fun weightLabel(unit: String) = "${str(R.string.field_weight)} ($unit)"
+
+    private fun saveLabel() = str(R.string.track_save).uppercase()
+
+    private fun str(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
+
+    private fun plural(@PluralsRes id: Int, count: Int): String = context.resources.getQuantityString(id, count, count)
+
+    private companion object {
+        const val TIMEOUT = 5_000L
+        const val EIGHT = 8
+
+        // Seeded exercises (docs/seed-data.md).
+        const val PUSHDOWN = 21L
+        const val BENCH = 37L
+        const val DUMBBELL_BENCH = 38L
+        const val SQUAT = 65L
+        const val DEADLIFT = 48L
+        const val PUSHDOWN_NAME = "Cable Rope Pushdown"
+        const val BENCH_NAME = "Barbell Flat Bench Press"
+        const val DUMBBELL_BENCH_NAME = "Dumbbell Flat Bench Press"
+        const val SQUAT_NAME = "Barbell Squat"
+        const val DEADLIFT_NAME = "Barbell Deadlift"
+        const val BENCH_CATEGORY = "Chest"
+    }
+}

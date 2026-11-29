@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- "IronIndex" is a working title (research R13, T189). -->
     <string name="app_name">IronIndex</string>
     <!-- The wordmark on Home; unlike app_name, the debug build doesn't change it. -->
@@ -140,8 +140,6 @@
     <string name="picker_detail">%1$s · %2$s</string>
     <string name="last_used_never">Never</string>
 
-    <!-- Training screen placeholder until T062 -->
-    <string name="training_placeholder">%1$s on %2$s. Logging sets arrives with the training screen.</string>
 
     <plurals name="reps">
         <item quantity="one">%d rep</item>
@@ -180,4 +178,116 @@
         <item quantity="one">%d year ago</item>
         <item quantity="other">%d years ago</item>
     </plurals>
+    <!-- Training screen (Detail §4.1, §4.2) -->
+    <string name="training_tab_track">Track</string>
+    <string name="training_tab_history">History</string>
+    <string name="training_back_to_day">Back to day</string>
+    <string name="field_weight">Weight</string>
+    <string name="field_reps">Reps</string>
+    <string name="field_distance">Distance</string>
+    <string name="field_time">Time</string>
+    <string name="field_hours">Hours</string>
+    <string name="field_minutes">Minutes</string>
+    <string name="field_seconds">Seconds</string>
+    <string name="field_distance_unit">Distance unit, %1$s</string>
+    <string name="track_save">Save</string>
+    <string name="track_clear">Clear</string>
+    <string name="track_update">Update</string>
+    <string name="track_delete">Delete</string>
+    <string name="track_saved">Saved</string>
+    <string name="track_updated">Updated</string>
+    <string name="track_refused">Enter a value above 0 first</string>
+    <string name="track_delete_title">Delete this set?</string>
+    <string name="track_delete_message">Its comment is deleted too.</string>
+    <string name="track_empty">No sets yet. Enter values and tap Save.</string>
+    <!-- Quantity follows the total, the second number. -->
+    <plurals name="track_counts_complete">
+        <item quantity="one">%1$d of %2$d complete</item>
+        <item quantity="other">%1$d of %2$d complete</item>
+    </plurals>
+    <plurals name="track_counts_planned">
+        <item quantity="one">%1$d planned</item>
+        <item quantity="other">%1$d planned</item>
+    </plurals>
+
+    <!-- Next exercise prompt (FR-015) -->
+    <string name="next_exercise_title">Next exercise</string>
+    <string name="next_exercise_message">This exercise is done. Go to:</string>
+    <string name="next_exercise_go">Go</string>
+
+    <!-- Set comment dialog (Detail §4.4) -->
+    <!-- The number is the set's position label ("Set 3"), not a count. -->
+    <string name="set_comment_title" tools:ignore="PluralsCandidate">Set %1$d comment</string>
+    <string name="set_comment_delete_title">Delete this comment?</string>
+
+    <!-- Workout bar and sheet (FR-010b) -->
+    <string name="workout_bar">Workout</string>
+    <string name="workout_bar_position">· %1$d of %2$d</string>
+    <string name="workout_bar_description">Workout, exercise %1$d of %2$d, open</string>
+    <string name="workout_sheet_current">Current exercise</string>
+    <string name="workout_sheet_add">Add exercise</string>
+    <string name="workout_sheet_day_view">Go to day view</string>
+
+    <!-- History tab (Detail §5) -->
+    <string name="history_empty_title">No history yet</string>
+    <string name="history_empty_message">Sets you log for %1$s appear here, newest first.</string>
+    <string name="history_go_to_track">Go to Track</string>
+    <string name="history_day_description">%1$s, %2$s. Show day statistics</string>
+    <string name="history_day_options">Options for %1$s</string>
+    <string name="history_edit_sets">Edit sets</string>
+    <string name="history_copy_sets">Copy sets</string>
+    <string name="history_edit_set">Edit set</string>
+    <string name="history_copy_set">Copy set</string>
+    <string name="history_day_totals">%1$s · day totals</string>
+    <string name="history_copy_note">Copy adds these as planned sets on the day being logged.</string>
+    <string name="history_copied">Copied to %1$s</string>
+    <string name="history_set_title">Set %1$d · %2$s</string>
+    <string name="history_set_record">personal record</string>
+    <string name="stat_sets">Sets</string>
+    <string name="stat_reps">Reps</string>
+    <string name="stat_volume">Volume</string>
+    <string name="stat_max_weight">Max weight</string>
+    <string name="stat_max_reps">Max reps</string>
+    <string name="stat_distance">Distance</string>
+    <string name="stat_time">Time</string>
+    <string name="stat_speed">Speed</string>
+    <string name="stat_pace">Pace</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_mph">mph</string>
+    <string name="unit_min_per_km">min/km</string>
+    <string name="unit_min_per_mi">min/mi</string>
+
+    <!-- Settings (Detail §14.1) -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_restart">Home returns to today after a theme change.</string>
+    <string name="settings_unit_system">Unit System</string>
+    <string name="settings_unit_metric">Metric (kg)</string>
+    <string name="settings_unit_imperial">Imperial (lbs)</string>
+    <string name="settings_week_start">Calendar Week Start</string>
+    <string name="settings_week_monday">Monday</string>
+    <string name="settings_week_sunday">Sunday</string>
+    <string name="settings_week_saturday">Saturday</string>
+    <string name="settings_weight_increment">Default Weight Increment</string>
+    <string name="settings_weight_increment_value">%1$s %2$s</string>
+    <string name="settings_weight_increment_note">Used by exercises without their own increment.</string>
+    <string name="settings_home">Home Screen Settings</string>
+    <string name="settings_home_summary">Skip empty dates, confirm exit</string>
+    <string name="settings_skip_empty">Skip Empty Dates</string>
+    <string name="settings_skip_empty_summary">Page only through dates with data</string>
+    <string name="settings_skip_empty_restart">Home restarts on today to apply this.</string>
+    <string name="settings_restart">Restart</string>
+    <string name="settings_confirm_exit">Confirm Exit</string>
+    <string name="settings_confirm_exit_summary">Ask before leaving the app from Home</string>
+    <string name="settings_mark_complete">Mark Sets Complete</string>
+    <string name="settings_mark_complete_summary">A checkbox on each set, and completed counts</string>
+    <string name="settings_auto_select">Auto-Select Next Set</string>
+    <string name="settings_auto_select_summary">Select the first planned set for logging</string>
+    <string name="settings_keep_screen_on">Keep Screen On</string>
+    <string name="settings_keep_screen_on_summary">While logging an exercise</string>
+    <string name="exit_title">Leave the app?</string>
+    <string name="exit_confirm">Leave</string>
 </resources>

@@ -1,0 +1,327 @@
+package app.ironindex.android.ui.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ironindex.android.R
+import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.format.currentLocale
+import app.ironindex.android.ui.theme.IronComponentColors
+import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.core.prefs.AppTheme
+import app.ironindex.core.prefs.PrefKeys
+import app.ironindex.core.prefs.UnitSystem
+import java.time.temporal.WeekFields
+
+/** Which choice dialog is open. */
+private enum class SettingsChoice { THEME, UNIT_SYSTEM, WEEK_START, INCREMENT }
+
+private const val MONDAY = 1
+private const val SATURDAY = 6
+private const val SUNDAY = 7
+
+/**
+ * Settings > General (Detail §14.1). Track Personal Records joins this section with User Story 3; Data and Other
+ * arrive with their stories.
+ */
+@Suppress("LongMethod")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(viewModel: SettingsViewModel, onOpenHomeSettings: () -> Unit) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    var choice by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
+    val localeFirstDay = WeekFields.of(currentLocale()).firstDayOfWeek.value
+    val weekStart = settings.firstDayOfWeek ?: PrefKeys.firstDayOfWeekFor(localeFirstDay)
+    val weightSymbol = if (settings.unitSystem == UnitSystem.IMPERIAL) "lbs" else "kg"
+
+    val themes = listOf(
+        AppTheme.LIGHT to stringResource(R.string.settings_theme_light),
+        AppTheme.DARK to stringResource(R.string.settings_theme_dark),
+    )
+    val units = listOf(
+        UnitSystem.METRIC to stringResource(R.string.settings_unit_metric),
+        UnitSystem.IMPERIAL to stringResource(R.string.settings_unit_imperial),
+    )
+    val weekDays = listOf(
+        MONDAY to stringResource(R.string.settings_week_monday),
+        SUNDAY to stringResource(R.string.settings_week_sunday),
+        SATURDAY to stringResource(R.string.settings_week_saturday),
+    )
+    val increments = PrefKeys.WEIGHT_INCREMENTS.map { value ->
+        val number = viewModel.numbers.format(value, 2)
+        value to stringResource(R.string.settings_weight_increment_value, number, weightSymbol)
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(title = { Text(stringResource(R.string.settings_title)) })
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+            SectionHeader(stringResource(R.string.settings_general))
+            ValueRow(
+                title = stringResource(R.string.settings_theme),
+                value = themes.label(settings.theme),
+                onClick = { choice = SettingsChoice.THEME },
+            )
+            ValueRow(
+                title = stringResource(R.string.settings_unit_system),
+                value = units.label(settings.unitSystem),
+                onClick = { choice = SettingsChoice.UNIT_SYSTEM },
+            )
+            ValueRow(
+                title = stringResource(R.string.settings_week_start),
+                value = weekDays.label(weekStart),
+                onClick = { choice = SettingsChoice.WEEK_START },
+            )
+            ValueRow(
+                title = stringResource(R.string.settings_weight_increment),
+                value = increments.label(settings.effectiveIncrement),
+                onClick = { choice = SettingsChoice.INCREMENT },
+            )
+            ValueRow(
+                title = stringResource(R.string.settings_home),
+                value = stringResource(R.string.settings_home_summary),
+                onClick = onOpenHomeSettings,
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_mark_complete),
+                summary = stringResource(R.string.settings_mark_complete_summary),
+                checked = settings.markSetsComplete,
+                onChange = viewModel::setMarkSetsComplete,
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_auto_select),
+                summary = stringResource(R.string.settings_auto_select_summary),
+                checked = settings.autoSelectNextSet,
+                onChange = viewModel::setAutoSelectNextSet,
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_keep_screen_on),
+                summary = stringResource(R.string.settings_keep_screen_on_summary),
+                checked = settings.keepScreenOn,
+                onChange = viewModel::setKeepScreenOn,
+            )
+        }
+    }
+
+    val dismiss = { choice = null }
+    when (choice) {
+        SettingsChoice.THEME -> ChoiceDialog(
+            title = stringResource(R.string.settings_theme),
+            note = stringResource(R.string.settings_theme_restart),
+            options = themes,
+            selected = settings.theme,
+            onSelect = viewModel::setTheme,
+            onDismiss = dismiss,
+        )
+        SettingsChoice.UNIT_SYSTEM -> ChoiceDialog(
+            title = stringResource(R.string.settings_unit_system),
+            options = units,
+            selected = settings.unitSystem,
+            onSelect = viewModel::setUnitSystem,
+            onDismiss = dismiss,
+        )
+        SettingsChoice.WEEK_START -> ChoiceDialog(
+            title = stringResource(R.string.settings_week_start),
+            options = weekDays,
+            selected = weekStart,
+            onSelect = viewModel::setFirstDayOfWeek,
+            onDismiss = dismiss,
+        )
+        SettingsChoice.INCREMENT -> ChoiceDialog(
+            title = stringResource(R.string.settings_weight_increment),
+            note = stringResource(R.string.settings_weight_increment_note),
+            options = increments,
+            selected = settings.effectiveIncrement,
+            onSelect = viewModel::setWeightIncrement,
+            onDismiss = dismiss,
+        )
+        null -> Unit
+    }
+}
+
+/** Home Screen Settings (Detail §14.1): Skip Empty Dates asks before Home restarts on today; Confirm Exit. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreenSettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    var confirmSkip by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(
+            title = { Text(stringResource(R.string.settings_home)) },
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
+                }
+            },
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_skip_empty),
+            summary = stringResource(R.string.settings_skip_empty_summary),
+            checked = settings.skipEmptyDates,
+            onChange = { confirmSkip = it },
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_confirm_exit),
+            summary = stringResource(R.string.settings_confirm_exit_summary),
+            checked = settings.confirmExit,
+            onChange = viewModel::setConfirmExit,
+        )
+    }
+    confirmSkip?.let { skip ->
+        ConfirmDialog(
+            title = stringResource(R.string.settings_skip_empty),
+            message = stringResource(R.string.settings_skip_empty_restart),
+            confirmLabel = stringResource(R.string.settings_restart),
+            onConfirm = {
+                viewModel.setSkipEmptyDates(skip)
+                confirmSkip = null
+            },
+            onDismiss = { confirmSkip = null },
+        )
+    }
+}
+
+private fun <T> List<Pair<T, String>>.label(value: T): String = firstOrNull { it.first == value }?.second.orEmpty()
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        color = IronTheme.colors.uvText,
+        modifier = Modifier
+            .padding(horizontal = IronTheme.spacing.screenMargin)
+            .padding(top = 16.dp, bottom = 8.dp)
+            .semantics { heading() },
+    )
+}
+
+@Composable
+private fun ValueRow(title: String, value: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = IronTheme.spacing.listRowTwoLines)
+            .clickable(onClick = onClick)
+            .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 10.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, summary: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = IronTheme.spacing.listRowTwoLines)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 10.dp),
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null, colors = IronComponentColors.switch())
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun <T> ChoiceDialog(
+    title: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit,
+    note: String? = null,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
+                options.forEach { (value, label) ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = IronTheme.spacing.touchTarget)
+                            .selectable(
+                                selected = value == selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    if (value != selected) onSelect(value)
+                                    onDismiss()
+                                },
+                            ),
+                    ) {
+                        RadioButton(
+                            selected = value == selected,
+                            onClick = null,
+                            colors = IronComponentColors.radioButton(),
+                        )
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 12.dp),
+                        )
+                    }
+                }
+                if (note != null) {
+                    Text(
+                        note,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}

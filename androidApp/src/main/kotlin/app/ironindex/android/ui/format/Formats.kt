@@ -1,6 +1,5 @@
 package app.ironindex.android.ui.format
 
-import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
@@ -18,9 +17,7 @@ import app.ironindex.core.model.WeightUnitChoice
 import app.ironindex.core.platform.NumberFormatter
 import app.ironindex.core.prefs.UnitSystem
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
 import java.text.NumberFormat
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 // Locale formatting shared by the screens (FR-005): words from string resources, dates and numbers from the locale.
@@ -80,16 +77,6 @@ fun dayTitle(date: LocalDate, today: LocalDate): DayTitleText {
         DateTitle.Tomorrow -> DayTitleText(stringResource(R.string.tomorrow), full, full, isRelative = true)
         is DateTitle.Date -> DayTitleText(full, stringResource(R.string.home_title_hint), full, isRelative = false)
     }
-}
-
-/** `EEEE, MMMM d` in the locale's order, with the year when asked (Detail §4.1). */
-@Composable
-@ReadOnlyComposable
-fun longDate(date: LocalDate, includeYear: Boolean): String {
-    val locale = currentLocale()
-    val skeleton = if (includeYear) "EEEEMMMMdy" else "EEEEMMMMd"
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
-        .format(date.toJavaLocalDate())
 }
 
 /** "Last used" in the exercise list (Detail §5). */

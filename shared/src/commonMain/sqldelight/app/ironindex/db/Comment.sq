@@ -23,6 +23,12 @@ SELECT Comment.* FROM Comment
 JOIN training_log ON training_log._id = Comment.owner_id
 WHERE Comment.owner_type_id = 1 AND training_log.date = ?;
 
+-- Set comments for every set of one exercise, for the History tab.
+selectSetCommentsForExercise:
+SELECT Comment.* FROM Comment
+JOIN training_log ON training_log._id = Comment.owner_id
+WHERE Comment.owner_type_id = 1 AND training_log.exercise_id = ?;
+
 updateText:
 UPDATE Comment SET comment = :comment, date = :date WHERE _id = :id;
 

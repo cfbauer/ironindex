@@ -7,6 +7,8 @@ import app.ironindex.android.platform.SystemClock
 import app.ironindex.android.ui.CurrentDay
 import app.ironindex.android.ui.exercises.ExerciseListViewModel
 import app.ironindex.android.ui.home.HomeViewModel
+import app.ironindex.android.ui.settings.SettingsViewModel
+import app.ironindex.android.ui.training.TrainingViewModel
 import app.ironindex.android.ui.welcome.WelcomeViewModel
 import app.ironindex.core.db.createAndroidDriver
 import app.ironindex.core.di.DataStores
@@ -35,4 +37,8 @@ val appModule = module {
     viewModel { WelcomeViewModel(get(), get()) }
     viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { ExerciseListViewModel(get(), get(), get(), get(), get()) }
+    viewModel { (exerciseId: Long) ->
+        TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get())
+    }
+    viewModel { SettingsViewModel(get(), get(), get()) }
 }

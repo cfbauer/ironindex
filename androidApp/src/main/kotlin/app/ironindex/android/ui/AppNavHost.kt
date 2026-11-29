@@ -1,5 +1,7 @@
 package app.ironindex.android.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +22,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -41,7 +45,11 @@ import app.ironindex.android.ui.exercises.ExerciseListScreen
 import app.ironindex.android.ui.exercises.PickerMode
 import app.ironindex.android.ui.home.HomeScreen
 import app.ironindex.android.ui.home.ReplacementRequest
-import app.ironindex.android.ui.training.TrainingPlaceholderScreen
+import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.settings.HomeScreenSettingsScreen
+import app.ironindex.android.ui.settings.SettingsScreen
+import app.ironindex.android.ui.settings.SettingsViewModel
+import app.ironindex.android.ui.training.TrainingScreen
 import app.ironindex.android.ui.welcome.WelcomeDialog
 import app.ironindex.android.ui.welcome.WelcomeViewModel
 import app.ironindex.core.prefs.AppTheme
@@ -49,6 +57,7 @@ import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.PreferenceStore
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import app.ironindex.android.ui.theme.IronTheme
 
 /**
@@ -97,6 +106,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 val handle = entry.savedStateHandle
                 val replaceFrom by handle.getStateFlow<Long?>(REPLACE_FROM, null).collectAsStateWithLifecycle()
                 val replaceWith by handle.getStateFlow<Long?>(REPLACE_WITH, null).collectAsStateWithLifecycle()
+                // Composed before Home so Home's own back handlers (selection mode) take precedence.
+                ConfirmExitGate()
                 HomeScreen(
                     viewModel = koinViewModel(),
                     todayReselections = todayReselections,
@@ -114,7 +125,18 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(TopLevelDestination.CALENDAR.route) { PlaceholderScreen(R.string.nav_calendar) }
-            composable(TopLevelDestination.SETTINGS.route) { PlaceholderScreen(R.string.nav_settings) }
+            composable(TopLevelDestination.SETTINGS.route) {
+                SettingsScreen(
+                    viewModel = koinViewModel<SettingsViewModel>(),
+                    onOpenHomeSettings = { navController.navigate(Routes.HOME_SETTINGS) },
+                )
+            }
+            composable(Routes.HOME_SETTINGS) {
+                HomeScreenSettingsScreen(
+                    viewModel = koinViewModel<SettingsViewModel>(),
+                    onBack = navController::popBackStack,
+                )
+            }
             composable(
                 route = Routes.PICKER,
                 arguments = listOf(navArgument(Routes.MODE) { defaultValue = PickerMode.ADD.name }),
@@ -126,8 +148,13 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     onBack = navController::popBackStack,
                     onPick = { exerciseId ->
                         when (mode) {
-                            PickerMode.ADD -> navController.navigate(Routes.training(exerciseId)) {
-                                popUpTo(Routes.PICKER) { inclusive = true }
+                            // Added from the workout sheet, the new exercise replaces the training screen beneath.
+                            PickerMode.ADD -> {
+                                val previous = navController.previousBackStackEntry?.destination?.route
+                                val fromTraining = previous == Routes.TRAINING
+                                navController.navigate(Routes.training(exerciseId)) {
+                                    popUpTo(if (fromTraining) Routes.TRAINING else Routes.PICKER) { inclusive = true }
+                                }
                             }
                             PickerMode.REPLACE -> {
                                 navController.previousBackStackEntry?.savedStateHandle?.set(REPLACE_WITH, exerciseId)
@@ -141,9 +168,17 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 route = Routes.TRAINING,
                 arguments = listOf(navArgument(Routes.EXERCISE_ID) { type = NavType.LongType }),
             ) { entry ->
-                TrainingPlaceholderScreen(
-                    exerciseId = entry.arguments?.getLong(Routes.EXERCISE_ID) ?: 0L,
+                val exerciseId = entry.arguments?.getLong(Routes.EXERCISE_ID) ?: 0L
+                TrainingScreen(
+                    viewModel = koinViewModel { parametersOf(exerciseId) },
                     onBack = navController::popBackStack,
+                    onSwitchExercise = { id ->
+                        navController.navigate(Routes.training(id)) {
+                            popUpTo(Routes.TRAINING) { inclusive = true }
+                        }
+                    },
+                    onAddExercise = { navController.navigate(Routes.picker(PickerMode.ADD)) },
+                    onGoToDayView = { navController.popBackStack(TopLevelDestination.TODAY.route, inclusive = false) },
                 )
             }
         }
@@ -158,6 +193,7 @@ private object Routes {
     const val EXERCISE_ID = "exerciseId"
     const val PICKER = "exercises?$MODE={$MODE}"
     const val TRAINING = "training/{$EXERCISE_ID}"
+    const val HOME_SETTINGS = "settings/home"
 
     fun picker(mode: PickerMode) = "exercises?$MODE=${mode.name}"
 
@@ -166,6 +202,29 @@ private object Routes {
 
 private const val REPLACE_FROM = "replaceFrom"
 private const val REPLACE_WITH = "replaceWith"
+
+/** With Confirm Exit on, Back on Home asks before leaving the app (Detail §14.1). */
+@Composable
+private fun ConfirmExitGate() {
+    val preferences = koinInject<PreferenceStore>()
+    val confirmExit by preferences.observe(PrefKeys.HOME_SCREEN_CONFIRM_EXIT)
+        .collectAsStateWithLifecycle(initialValue = false)
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val activity = LocalActivity.current
+    BackHandler(enabled = confirmExit) { asking = true }
+    if (asking) {
+        ConfirmDialog(
+            title = stringResource(R.string.exit_title),
+            message = null,
+            confirmLabel = stringResource(R.string.exit_confirm),
+            onConfirm = {
+                asking = false
+                activity?.finish()
+            },
+            onDismiss = { asking = false },
+        )
+    }
+}
 
 /** Shows the first-launch welcome dialog until it is confirmed (Detail §14, FR-101). */
 @Composable
@@ -227,7 +286,7 @@ private fun IronNavigationBar(selected: TopLevelDestination, onSelect: (TopLevel
     }
 }
 
-/** Empty top-level screen until its user story builds it (Calendar: US4, Settings: T068). */
+/** Empty top-level screen until its user story builds it (Calendar: US4). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlaceholderScreen(@StringRes title: Int) {

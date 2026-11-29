@@ -38,7 +38,7 @@ import app.ironindex.android.ui.theme.IronTheme
  *   Persisting the order (for example on Save) is the caller's job.
  *
  * [itemContent] receives the handle to place in the row; it is 48 dp and has no content description of its own,
- * because the row's actions describe the reorder.
+ * because the row's actions describe the reorder. An optional [header] scrolls with the list above the rows.
  */
 @Composable
 fun <T> ReorderableList(
@@ -48,6 +48,7 @@ fun <T> ReorderableList(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(),
+    header: (@Composable () -> Unit)? = null,
     itemContent: @Composable (item: T, index: Int, handle: @Composable () -> Unit) -> Unit,
 ) {
     val currentOnMove by rememberUpdatedState(onMove)
@@ -57,16 +58,20 @@ fun <T> ReorderableList(
     val moveUp = stringResource(R.string.a11y_move_up)
     val moveDown = stringResource(R.string.a11y_move_down)
 
+    // Lazy-list indexes include the header row, item indexes don't.
+    val offset = if (header != null) 1 else 0
+
     fun draggedIndex(): Int = currentItems.indexOfFirst { key(it) == draggedKey }
 
     /** The row the dragged row's centre is now over, as (from, to), or null if it hasn't reached a neighbour. */
     fun dropTarget(): Pair<Int, androidx.compose.foundation.lazy.LazyListItemInfo>? {
         val from = draggedIndex()
         val visible = state.layoutInfo.visibleItemsInfo
-        val dragged = visible.firstOrNull { it.index == from } ?: return null
+        val dragged = visible.firstOrNull { it.index == from + offset } ?: return null
         val draggedCentre = dragged.offset + dragOffset + dragged.size / 2f
         return visible.firstOrNull { other ->
-            other.index != from && draggedCentre > other.offset && draggedCentre < other.offset + other.size
+            other.index >= offset && other.index != from + offset &&
+                draggedCentre > other.offset && draggedCentre < other.offset + other.size
         }?.let { from to it }
     }
 
@@ -74,12 +79,14 @@ fun <T> ReorderableList(
         dragOffset += delta
         dropTarget()?.let { (from, target) ->
             // The row is about to move by the target's height; keep it under the finger.
-            dragOffset += if (target.index > from) -target.size.toFloat() else target.size.toFloat()
-            currentOnMove(from, target.index)
+            val to = target.index - offset
+            dragOffset += if (to > from) -target.size.toFloat() else target.size.toFloat()
+            currentOnMove(from, to)
         }
     }
 
     LazyColumn(modifier = modifier, state = state, contentPadding = contentPadding) {
+        if (header != null) item(key = HEADER_KEY) { header() }
         itemsIndexed(items, key = { _, item -> key(item) }) { index, item ->
             val itemKey = key(item)
             val isDragged = itemKey == draggedKey
@@ -131,3 +138,5 @@ fun <T> ReorderableList(
         }
     }
 }
+
+private const val HEADER_KEY = "reorderable-list-header"

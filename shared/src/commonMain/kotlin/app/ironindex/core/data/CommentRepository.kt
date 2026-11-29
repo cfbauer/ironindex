@@ -62,6 +62,11 @@ class CommentRepository(
         comments.selectSetCommentsOnDate(date.toString()).asFlow().mapToList(Dispatchers.IO)
             .map { rows -> rows.associate { it.owner_id to it.comment } }
 
+    /** Set id to comment for every commented set of one exercise, kept current: the History tab. */
+    fun observeSetCommentsForExercise(exerciseId: Long): Flow<Map<Long, String>> =
+        comments.selectSetCommentsForExercise(exerciseId).asFlow().mapToList(Dispatchers.IO)
+            .map { rows -> rows.associate { it.owner_id to it.comment } }
+
     fun workoutComment(date: LocalDate): String? =
         workoutComments.selectForDate(date.toString()).executeAsOneOrNull()?.comment
 
