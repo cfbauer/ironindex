@@ -22,6 +22,10 @@ enum class ExerciseType(val id: Int, val fields: Set<SetField>) {
     val hasDistance: Boolean get() = SetField.DISTANCE in fields
     val hasTime: Boolean get() = SetField.TIME in fields
 
+    fun supports(goal: GoalType): Boolean = fields.containsAll(goal.requires)
+
+    fun supports(graph: GraphType): Boolean = fields.containsAll(graph.requires)
+
     companion object {
         fun fromId(id: Int): ExerciseType = entries.firstOrNull { it.id == id } ?: unknown("exercise_type_id", id)
     }
@@ -83,22 +87,25 @@ enum class PopulateSetsType(val id: Int) {
     }
 }
 
-/** `graph_type_id` (Detail §3.3, §8). */
-enum class GraphType(val id: Int) {
-    ESTIMATED_1RM(0),
-    MAX_WEIGHT(1),
-    VOLUME(2),
-    TOTAL_REPS(3),
-    MAX_REPS(4),
-    MAX_DISTANCE(5),
-    MAX_TIME(6),
-    MAX_SPEED(7),
-    TOTAL_DISTANCE(8),
-    TOTAL_TIME(9),
-    WEIGHT_AND_REPS(10),
-    PERSONAL_RECORDS(11),
-    MAX_PACE(12),
-    MAX_VOLUME(13),
+/**
+ * `graph_type_id` (Detail §3.3, §8). [requires] is what the exercise's type must have for the graph to apply: a type
+ * change removes graph favourites and default graphs its new type no longer supports (Detail §5).
+ */
+enum class GraphType(val id: Int, val requires: Set<SetField>) {
+    ESTIMATED_1RM(0, setOf(SetField.WEIGHT, SetField.REPS)),
+    MAX_WEIGHT(1, setOf(SetField.WEIGHT)),
+    VOLUME(2, setOf(SetField.WEIGHT, SetField.REPS)),
+    TOTAL_REPS(3, setOf(SetField.REPS)),
+    MAX_REPS(4, setOf(SetField.REPS)),
+    MAX_DISTANCE(5, setOf(SetField.DISTANCE)),
+    MAX_TIME(6, setOf(SetField.TIME)),
+    MAX_SPEED(7, setOf(SetField.DISTANCE, SetField.TIME)),
+    TOTAL_DISTANCE(8, setOf(SetField.DISTANCE)),
+    TOTAL_TIME(9, setOf(SetField.TIME)),
+    WEIGHT_AND_REPS(10, setOf(SetField.WEIGHT, SetField.REPS)),
+    PERSONAL_RECORDS(11, setOf(SetField.WEIGHT, SetField.REPS)),
+    MAX_PACE(12, setOf(SetField.DISTANCE, SetField.TIME)),
+    MAX_VOLUME(13, setOf(SetField.WEIGHT, SetField.REPS)),
     ;
 
     companion object {
@@ -106,23 +113,26 @@ enum class GraphType(val id: Int) {
     }
 }
 
-/** `Goal.type_id` (Detail §3.3, §9). */
-enum class GoalType(val id: Int) {
-    MAX_WEIGHT(0),
-    MAX_REPS(1),
-    TOTAL_VOLUME(2),
-    TOTAL_REPS(3),
-    MAX_DISTANCE(4),
-    MAX_DURATION(5),
-    TOTAL_DISTANCE(6),
-    TOTAL_DURATION(7),
-    MAX_WEIGHT_AND_REPS(8),
-    ESTIMATED_1RM(9),
-    MAX_VOLUME(10),
-    MAX_WORKOUT_VOLUME(11),
-    MAX_WORKOUT_REPS(12),
-    MAX_WORKOUT_DISTANCE(13),
-    MAX_WORKOUT_DURATION(14),
+/**
+ * `Goal.type_id` (Detail §3.3, §9). [requires] is "the fields the exercise must have" (Max Volume asks for a weight
+ * but needs weight and reps); a type change deletes goals its new type doesn't support (Detail §5).
+ */
+enum class GoalType(val id: Int, val requires: Set<SetField>) {
+    MAX_WEIGHT(0, setOf(SetField.WEIGHT)),
+    MAX_REPS(1, setOf(SetField.REPS)),
+    TOTAL_VOLUME(2, setOf(SetField.WEIGHT, SetField.REPS)),
+    TOTAL_REPS(3, setOf(SetField.REPS)),
+    MAX_DISTANCE(4, setOf(SetField.DISTANCE)),
+    MAX_DURATION(5, setOf(SetField.TIME)),
+    TOTAL_DISTANCE(6, setOf(SetField.DISTANCE)),
+    TOTAL_DURATION(7, setOf(SetField.TIME)),
+    MAX_WEIGHT_AND_REPS(8, setOf(SetField.WEIGHT, SetField.REPS)),
+    ESTIMATED_1RM(9, setOf(SetField.WEIGHT, SetField.REPS)),
+    MAX_VOLUME(10, setOf(SetField.WEIGHT, SetField.REPS)),
+    MAX_WORKOUT_VOLUME(11, setOf(SetField.WEIGHT, SetField.REPS)),
+    MAX_WORKOUT_REPS(12, setOf(SetField.REPS)),
+    MAX_WORKOUT_DISTANCE(13, setOf(SetField.DISTANCE)),
+    MAX_WORKOUT_DURATION(14, setOf(SetField.TIME)),
     ;
 
     companion object {

@@ -40,6 +40,9 @@ SELECT * FROM exercise ORDER BY name COLLATE NOCASE, _id;
 selectByCategory:
 SELECT * FROM exercise WHERE category_id = ? ORDER BY name COLLATE NOCASE, _id;
 
+selectIdsByCategory:
+SELECT _id FROM exercise WHERE category_id = ?;
+
 selectFavourites:
 SELECT * FROM exercise WHERE is_favourite = 1 ORDER BY name COLLATE NOCASE, _id;
 
@@ -56,16 +59,21 @@ SELECT count(*) FROM exercise WHERE category_id = ?;
 searchByName:
 SELECT * FROM exercise WHERE name LIKE '%' || :word || '%' ORDER BY name COLLATE NOCASE, _id;
 
--- Renaming a row clears its built-in key (Detail §3.4).
-updateDetails:
+-- Renaming a row clears its built-in key (Detail §3.4). The type and the weight unit change through their own
+-- operations, because both rewrite logged data (Detail §5).
+updateBasics:
 UPDATE exercise
 SET name = :name,
     builtin_key = CASE WHEN name = :name THEN builtin_key ELSE NULL END,
     category_id = :categoryId,
-    exercise_type_id = :exerciseTypeId,
-    notes = :notes,
-    weight_unit_id = :weightUnitId
+    notes = :notes
 WHERE _id = :id;
+
+updateType:
+UPDATE exercise SET exercise_type_id = :exerciseTypeId WHERE _id = :id;
+
+updateWeightUnit:
+UPDATE exercise SET weight_unit_id = :weightUnitId WHERE _id = :id;
 
 updateNotes:
 UPDATE exercise SET notes = :notes WHERE _id = :id;

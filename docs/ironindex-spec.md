@@ -313,18 +313,23 @@ Plate calculator: section 11.
 
 ## 5. Exercises and categories
 
-- **Exercise list:** alphabetical by name, case-insensitive (exercise and category lists). Filters: category id, or Favourites
-  (`is_favourite = 1`), or all. Search splits the text on whitespace and requires every word to appear in the name (any
-  order, case-insensitive); matches are bolded. Subtitle = category name (Favourites view only) and an optional detail
+- **Exercise list:** alphabetical by displayed name, case-insensitive for every letter, not only A–Z (exercise and
+  category lists). Filters: category id, or Favourites (`is_favourite = 1`), or all. Search splits the text on
+  whitespace and requires every word to appear in the name (any order, case-insensitive; a word may match inside a
+  longer word); results keep the list's order. Every occurrence of every word is bolded, with overlapping or touching
+  matches joined into one bold run. Subtitle = category name (Favourites view only) and an optional detail
   from the `exercise_list_show_details_type` preference (0 none, 1 workout count, 2 last used, 3 both; two independent
   menu toggles; parts joined with " • "). Last used is *Never* or a relative date (Today, Yesterday, N days, weeks of 7
   days, months of 30 days, years of 365 days, all "ago"). The *Favourites* pseudo-category (id -1) appears at the top of
   the category list only while at least one exercise is a favourite.
 - Item actions: tap opens the training screen for that exercise; the overflow menu has Edit, Delete,
   Favourite/Unfavourite and History (opens Exercise Overview). Un-favouriting asks for confirmation only inside the
-  Favourites view. Delete confirms; when the exercise has logged workouts the dialog adds the workout count and requires
-  a ticked checkbox. Search from the category list searches all exercises; inside a category it is scoped to that
-  category. Creating an exercise preselects the category being shown.
+  Favourites view. Delete confirms, and the dialog lists what the delete also removes, naming only the parts that
+  apply: workouts (dates with sets), routines it is in, goals and graph favourites (for example "This deletes 23
+  workouts and 2 goals, and removes it from 1 routine."). When any of those counts is above 0 it also requires a
+  ticked "cannot be undone" checkbox; with none, it is a plain confirmation. Set comments, bars and rep-max grid
+  favourite entries go too but are not counted. Search from the category list searches all exercises; inside a
+  category it is scoped to that category. Creating an exercise preselects the category being shown.
 - The same list is reused as a picker: the row and category menus exist only on the All Exercises screen and the
   routine section exercise picker; every other picker (replace, comparison, calendar filter, add from workout)
   shows plain rows that only select.
@@ -340,19 +345,27 @@ Plate calculator: section 11.
   (adding only) saves and resets name and notes, keeping category, type and unit. Leaving with unsaved changes asks to
   keep editing or discard.
 - Editing an exercise with logged sets: changing the **type** asks *Edit Exercise Type* (only when the exercise has at
-  least one logged set), then zeroes the fields the new type no longer has in `training_log` and
-  `RoutineSectionExerciseSet`, deletes goals that are invalid for the new type and graph favourites that are invalid.
-  Changing the **weight unit** (only when the new type has weight and some logged set has weight > 0) asks *Change
-  Weight Unit* with an example from the latest logged weight ("X will become Y"): *Convert Existing Values* (stored kg
-  unchanged) or *Just Change Unit* (keep the displayed number: multiply stored kg by 2.20462 when switching to Kg, by
-  0.45359… when switching to Lbs, in `training_log`, `RoutineSectionExerciseSet` and `Goal`); one must be picked.
+  least one logged set), then, in one transaction, zeroes the fields the new type no longer has in `training_log` and
+  `RoutineSectionExerciseSet`, deletes the goals whose type the new type doesn't support (§9) and the graph favourites
+  that are invalid, clears the exercise's default graph if the new type doesn't support it (§8.1), and recalculates
+  the exercise's personal records (§12). A graph favourite is invalid when the new type doesn't support its graph
+  type, or when it compares the exercise with exercises of another type (comparisons need one type, §8); the whole
+  favourite is deleted. Rows whose fields are all zeroed stay, as placeholders.
+  Changing the **weight unit** asks *Change Weight Unit* only when the new type has weight, the displayed unit
+  actually changes (Default follows the app's unit system, so Default → Metric under a metric system is no change),
+  and some logged set has weight > 0. The example uses the latest logged weight above 0 (latest date, then the last
+  set logged): "X will become Y". *Convert Existing Values* leaves stored kg unchanged. *Just Change Unit* keeps the
+  displayed number: it multiplies stored kg by 2.20462 when switching to Kg, keeping two decimals, or by 0.45359…
+  when switching to Lbs, keeping the exact value as typed pounds are stored, in `training_log`,
+  `RoutineSectionExerciseSet` and `Goal`. One must be picked.
 - Delete exercise removes its training log rows (and their set comments), routine entries (and their predefined sets), goals, graph favourites and bars. Deleting any owner removes its dependent rows; none are left orphaned.
 - Separate small updates: notes, weight increment, default graph, default rest time, favourite.
 - **Categories:** `Category(name, colour ARGB int, sort_order)`. Eleven seeded categories. Add exists only on the
   add/edit-exercise screen; edit and delete come from the category row menu. Name: trimmed, non-empty, unique by exact
   match. Colour: pick from a fixed 20-colour grid (#54B2B6 #2ECC71 #3498DB #9B59B6 #607D8B #16A085 #27AE60 #2980B9
   #8E44AD #2C3E50 #F1C40F #E67E22 #E74C3C #8D6E63 #BDBDBD #F39C12 #D35400 #C0392B #5D4037 #757575); a colour already
-  used by another category is only a hint, not an error; a new category defaults to the first unused palette colour.
+  used by another category is only a hint, not an error; a new category defaults to the first unused palette colour
+  (the first palette colour when all are used).
   **Display colour:** the stored colour is never shown as is. Each theme derives a display colour from it: keep the
   hue and mix toward white (dark theme) or black (light theme) in small steps until the colour reaches 3:1 contrast
   against `surfaceContainerHighest` in both themes (the surface a dot is hardest to see on: the lightest dark surface,
@@ -364,8 +377,11 @@ Plate calculator: section 11.
   New `sort_order` = MAX + 1 (the first user category gets 1). List sort mode is the `category_sort_order` preference:
   alphabetical (default) or manual (`sort_order, _id`); Reorder Save in manual mode rewrites `sort_order` 0..n-1, in
   alphabetical mode only the preference changes. The *Colours* toggle (`category_show_colours`, default off) only shows
-  colour circles on this list. *Favourites* is a pseudo-row. Delete confirmation lists the exercise and workout counts
-  and requires a ticked checkbox when the category has exercises.
+  colour circles on this list. *Favourites* is a pseudo-row. Delete confirmation lists what the delete removes, naming
+  only the parts that apply: its exercises, their workouts (dates with sets), the routines they are in, goals and
+  graph favourites (for example "This deletes 4 exercises, 31 workouts and 1 goal, and removes them from 2
+  routines."). When the category has exercises it also requires a ticked "cannot be undone" checkbox; an empty
+  category gets a plain confirmation.
 - **Category delete:** in one transaction deletes the training logs (with their set comments), routine entries, goals, graph
   favourites and bars of every exercise in the category, then the exercises, then the category.
 
@@ -524,6 +540,10 @@ bar and tab strip and makes the window full screen (swiping still works); Back l
 - **Exercise graph type labels** (id: label): 0 Estimated 1RM, 1 Max Weight, 2 Workout Volume, 3 Workout Reps, 4 Max
   Reps, 5 Max Distance, 6 Max Time, 7 Max Speed, 8 Workout Distance, 9 Workout Time, 10 Max Weight for Reps, 11 Personal
   Records, 12 Max Pace, 13 Max Volume.
+- **Fields an exercise needs for each graph type** (a graph applies to an exercise type that has all of them):
+  weight and reps for 0, 2, 10, 11 and 13; weight for 1; reps for 3 and 4; distance for 5 and 8; time for 6 and 9;
+  distance and time for 7 and 12. Personal Records (11) stays weight and reps only; single-field records (§12) have
+  no graph of their own.
 - **Graph y axis:** from all points and the goal value (a goal below the data lowers the minimum, above raises the
   maximum): minimum 0 when *Y-Axis From 0* is on, otherwise `floor(max(0, min - 2.5% of min))`; maximum
   `ceil(max + 2.5% of max)`; horizontal grid lines only; legend only for several series; x labels `d MMM`, or
@@ -542,7 +562,8 @@ single-set maxima and best-workout values break ties by the earliest date. Estim
 the earliest (lower id) is shown, and dates whose best value is 0 are not plotted.
 
 - 15 goal types, each with "fields to enter" and "fields the exercise must have" (e.g. Max volume asks for a weight but
-  needs weight and reps). Validation: every displayed field > 0; start and target dates optional, target not before
+  needs weight and reps). Fields the exercise must have, by goal type id: weight and reps for 2, 8, 9, 10 and 11;
+  weight for 0; reps for 1, 3 and 12; distance for 4, 6 and 13; time for 5, 7 and 14. Validation: every displayed field > 0; start and target dates optional, target not before
   start (equal is allowed). New goal `sort_order` = max + 1 per exercise. The goal's exercise can be changed on edit only to an exercise whose type supports the goal type.
 - Progress is computed on demand: best set (by weight, reps, volume, estimated 1RM, distance, duration) or best workout
   day or totals over the goal's inclusive date range; percentage = clamp(current ÷ target × 100, 0, 100), truncated. No
@@ -599,15 +620,28 @@ the earliest (lower id) is shown, and dates whose best value is 0 are not plotte
 
 ## 12. Personal records and estimated 1RM
 
-- Eligible: exercise type WEIGHT_AND_REPS, weight > 0, reps > 0, `is_pending_update = 0`, preference
-  `track_personal_records` (true). Pending sets are ignored both as candidates and as the existing sets a candidate is
-  compared against, in detection and in recompute. A pending set is evaluated when it is logged.
-- Stored flag `is_personal_record`. A set is a PR if no existing set has reps ≥ its reps, or its weight (2 decimals) is
-  greater than the best such set's weight, or the weights tie and its reps are ≥ and it is earlier (date, then lower id).
-  A new PR clears older PR flags of the same exercise with weight ≤ and reps ≤ the new set.
-- Recompute (Settings → Calculate Personal Records, and after deletes, moves and restores): sort by reps asc, weight
-  desc, date, id; first row per rep count; then walk reps descending keeping only strictly heavier (2 decimals). The
-  recalculation screen shows *Tap To Calculate*, progress, then *Records Calculated*.
+- Eligible: preference `track_personal_records` (true), `is_pending_update = 0`, and an exercise type that has
+  records: WEIGHT_AND_REPS (weight > 0 and reps > 0), or one of the single-field types WEIGHT, REPS, DISTANCE and TIME
+  (that field > 0). The other two-field types (distance and time, weight and distance, weight and time, reps and
+  distance, reps and time) have no personal records; their bests are in Stats, graphs and goals. Pending sets are
+  ignored both as candidates and as the existing sets a candidate is compared against, in detection and in recompute.
+  A pending set is evaluated when it is logged.
+- Stored flag `is_personal_record`, one rule per kind of type.
+- **Weight and reps** (the best weight at each rep count): a set is a PR if no existing set has reps ≥ its reps, or
+  its weight (2 decimals) is greater than the best such set's weight, or the weights tie and its reps are ≥ and it is
+  earlier (date, then lower id). A new PR clears older PR flags of the same exercise with weight ≤ and reps ≤ the new
+  set.
+- **Single-field types** (one record per exercise, the best ever): heaviest weight (kg, 2 decimals), most reps,
+  longest distance (compared in metres to 2 decimals, so sets in different units compare), or longest time (seconds).
+  A set is a PR if its value is greater than the current record's, or equal and it is earlier (date, then lower id). A
+  new PR clears the previous flag, so at most one set per exercise is flagged.
+- Recompute (Settings → Calculate Personal Records, and after deletes, moves, restores and exercise type changes):
+  weight and reps sort by reps asc, weight desc, date, id; first row per rep count; then walk reps descending keeping
+  only strictly heavier (2 decimals). Single-field types flag the set with the highest value, the earliest (date, then
+  lower id) among ties. The recalculation screen shows *Tap To Calculate*, progress, then *Records Calculated*.
+- Where records show: every flagged set gets the trophy and *PR* label on set rows (Home, Track, History) and
+  "personal record" in the History set detail. The Records tab, the Personal Records graph, the personal-record
+  history dialog and estimated 1RM are weight and reps only.
 - **Estimated 1RM** (kg): reps ≤ 10 → `w / (1.0278 − 0.0278·reps)` (Brzycki); reps > 10 → `w · (1 + reps/30)` (Epley);
   0 if w ≤ 0 or reps ≤ 0. Weight for reps from a 1RM is the inverse. Rep table 1..15 in 0.5 steps with percent of 1RM.
   Preferences: `estimated_1rm_max_reps_to_include` (0 = no cap; recommended 10–15) and

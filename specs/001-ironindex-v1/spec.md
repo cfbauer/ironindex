@@ -45,6 +45,24 @@ corrected (Constitution, Principle IV).
 
 - Q: Should the exercise list keep its routine drop-down? → A: No; routines are reached only from Home's overflow menu
 
+### Session 2026-11-29
+
+- Q: Do personal records need weight and reps? → A: No; weight-and-reps exercises keep the best weight at each rep
+  count, and the single-field types (weight, reps, distance, time) get one record each, the best value ever. Other
+  two-field types have no records (Detail §12)
+- Q: Which goal and graph types does each exercise type support? → A: The ones whose required fields the type has,
+  listed in Detail §8.1 and §9; a type change uses them to delete goals and graph favourites and to clear the default
+  graph
+- Q: Which graph favourites does a type change remove? → A: Those whose graph type the new type doesn't support, and
+  those that compare the exercise with exercises of another type; the whole favourite goes (Detail §5)
+- Q: How are weights rounded by *Just Change Unit*? → A: To kg, two decimals; to lbs, the exact value, as typed pounds
+  are stored (Detail §5)
+- Q: When does *Change Weight Unit* ask? → A: Only when the new type has weight, the displayed unit changes with
+  Default resolved against the app's unit system, and a logged set has weight > 0 (Detail §5)
+- Q: What does the delete confirmation for an exercise or category say? → A: It lists what else the delete removes
+  (exercises, workouts, routines, goals, graph favourites; only the counts above 0) and needs a ticked checkbox when
+  anything beyond the row itself would go (Detail §5)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)
@@ -108,8 +126,9 @@ described.
 
 ### User Story 3 - See personal records and estimated 1RM (Priority: P1)
 
-As the user logs weight-and-reps sets, the app marks personal records (the best weight at each rep count) and shows
-estimated one-rep maxes. Records stay correct after edits, deletes, moves and restores.
+As the user logs sets, the app marks personal records and shows estimated one-rep maxes. For weight-and-reps
+exercises a record is the best weight at each rep count; for exercises that record a single field (weight, reps,
+distance or time) it is the best value ever. Records stay correct after edits, deletes, moves and restores.
 
 **Why this priority**: Progress tracking is the main motivation for logging. Wrong PRs destroy trust in the app.
 
@@ -123,6 +142,8 @@ flags and estimated 1RM values against hand-calculated results.
    loses its flag.
 3. **Given** a PR set, **When** it is deleted, **Then** records for that exercise are recalculated.
 4. **Given** 100 kg × 5, **When** estimated 1RM is shown, **Then** it uses the formula in Detail §12 for the rep range.
+5. **Given** a time-only exercise whose longest set is 90 s, **When** the user logs 95 s, **Then** the new set is a PR
+   and the 90 s set loses its flag; logging another 95 s set later does not make it a PR.
 
 ---
 
@@ -381,8 +402,9 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 
 **Records, timers and tools (Detail §4.5–4.7, §11, §12)**
 
-- **FR-030**: The app MUST detect, store and recalculate personal records using the rules in Detail §12, and MUST
-  recalculate after deletes, moves and restores. Pending sets MUST NOT be personal records and MUST be ignored when
+- **FR-030**: The app MUST detect, store and recalculate personal records using the rules in Detail §12, for
+  weight-and-reps exercises and the single-field types (weight, reps, distance, time), and MUST recalculate after
+  deletes, moves, restores and exercise type changes. Pending sets MUST NOT be personal records and MUST be ignored when
   records are detected or recalculated.
 - **FR-031**: The app MUST compute estimated 1RM with the formulas and rep table in Detail §12.
 - **FR-032**: Users MUST be able to run a rest timer that keeps counting while the app is in the background and alerts

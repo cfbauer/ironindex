@@ -26,3 +26,6 @@ SELECT * FROM Goal WHERE exercise_id = ? ORDER BY sort_order, _id;
 
 deleteById:
 DELETE FROM Goal WHERE _id = ?;
+
+updateWeight:
+UPDATE Goal SET metric_weight = :metricWeight WHERE _id = :id;

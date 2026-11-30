@@ -47,3 +47,18 @@ deleteOrphanedSetComments:
 DELETE FROM Comment
 WHERE owner_type_id = 1
   AND owner_id NOT IN (SELECT _id FROM training_log);
+
+-- App-level cascade before deleting an exercise or a category (research R3).
+deleteSetCommentsForExercise:
+DELETE FROM Comment
+WHERE owner_type_id = 1
+  AND owner_id IN (SELECT _id FROM training_log WHERE exercise_id = :exerciseId);
+
+deleteSetCommentsForCategory:
+DELETE FROM Comment
+WHERE owner_type_id = 1
+  AND owner_id IN (
+    SELECT training_log._id FROM training_log
+    JOIN exercise ON exercise._id = training_log.exercise_id
+    WHERE exercise.category_id = :categoryId
+  );

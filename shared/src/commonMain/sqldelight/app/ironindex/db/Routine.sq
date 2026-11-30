@@ -108,3 +108,20 @@ WHERE _id = :id;
 
 deleteSet:
 DELETE FROM RoutineSectionExerciseSet WHERE _id = ?;
+
+-- Type change: zero the fields the new type lacks in predefined sets (Detail §5).
+zeroSetFieldsForExercise:
+UPDATE RoutineSectionExerciseSet
+SET metric_weight = CASE WHEN :keepWeight THEN metric_weight ELSE 0 END,
+    reps = CASE WHEN :keepReps THEN reps ELSE 0 END,
+    distance = CASE WHEN :keepDistance THEN distance ELSE 0 END,
+    duration_seconds = CASE WHEN :keepTime THEN duration_seconds ELSE 0 END
+WHERE routine_section_exercise_id IN (SELECT _id FROM RoutineSectionExercise WHERE exercise_id = :exerciseId);
+
+selectSetWeightsForExercise:
+SELECT RoutineSectionExerciseSet._id, RoutineSectionExerciseSet.metric_weight FROM RoutineSectionExerciseSet
+JOIN RoutineSectionExercise ON RoutineSectionExercise._id = RoutineSectionExerciseSet.routine_section_exercise_id
+WHERE RoutineSectionExercise.exercise_id = ? AND RoutineSectionExerciseSet.metric_weight > 0;
+
+updateSetWeight:
+UPDATE RoutineSectionExerciseSet SET metric_weight = :metricWeight WHERE _id = :id;

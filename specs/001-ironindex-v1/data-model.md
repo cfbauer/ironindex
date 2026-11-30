@@ -64,7 +64,8 @@ including those for features that ship after the first release.
 - **Order**: within a date, an exercise's position is the minimum `_id` of its sets, and sets are ordered by `_id`
   (Detail §4.3).
 - **Counted set**: not all-zero, and `is_pending_update = 0` (spec FR-061).
-- **PR-eligible set**: `is_pending_update = 0`, in addition to the Detail §12 rules (spec FR-030).
+- **PR-eligible set**: `is_pending_update = 0`, and an exercise type with records (weight and reps, or the
+  single-field types weight, reps, distance and time), in addition to the Detail §12 rules (spec FR-030).
 - **Save target**: with no set selected, Save updates the sole all-zero placeholder, else the first pending set
   (lowest `_id`), else inserts (Detail §4.2, spec FR-042). Pending sets are never deleted automatically.
 - **Indexes**: `(date)`, `(exercise_id, date)`, `(exercise_id, is_personal_record)`.

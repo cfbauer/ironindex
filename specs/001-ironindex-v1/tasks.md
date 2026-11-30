@@ -181,22 +181,22 @@ weight unit with each option, change its type, and delete it; history is convert
 
 ### Tests for User Story 2 (write first) ⚠️
 
-- [ ] T070 [P] [US2] Write the exercise repository tests (unique trimmed name per data-model.md exercise.name, rename clears `builtin_key`, list order is alphabetical ignoring letter case (FR-024), delete cascades to sets, comments, routine entries, goals, graph favourites and bars, and removes the id from grid favourites per data-model.md RepMaxGridFavourite.exercise_ids; orphan audit after each) in shared/src/commonTest/kotlin/app/ironindex/core/data/ExerciseRepositoryTest.kt
-- [ ] T071 [P] [US2] Write the exercise type change tests (zeroes fields the new type lacks in training_log and RoutineSectionExerciseSet, deletes invalid goals and graph favourites; Detail §5) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/TypeChangeTest.kt
-- [ ] T072 [P] [US2] Write the weight unit change tests (Convert Existing Values vs Just Change Unit across training_log, RoutineSectionExerciseSet and Goal; per data-model.md exercise.weight_unit_id) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/WeightUnitChangeTest.kt
-- [ ] T073 [P] [US2] Write the category repository tests (unique name per data-model.md Category.name, `sort_order` rules per data-model.md Category.sort_order, alphabetical mode ignores letter case (FR-024), delete cascade in one transaction, orphan audit) in shared/src/commonTest/kotlin/app/ironindex/core/data/CategoryRepositoryTest.kt
-- [ ] T074 [P] [US2] Write the search tests (every word must appear, any order, case-insensitive, scoped to a category when inside one) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/ExerciseSearchTest.kt
+- [X] T070 [P] [US2] Write the exercise repository tests (unique trimmed name per data-model.md exercise.name, rename clears `builtin_key`, list order is alphabetical ignoring letter case (FR-024), delete cascades to sets, comments, routine entries, goals, graph favourites and bars, and removes the id from grid favourites per data-model.md RepMaxGridFavourite.exercise_ids; orphan audit after each) in shared/src/commonTest/kotlin/app/ironindex/core/data/ExerciseRepositoryTest.kt
+- [X] T071 [P] [US2] Write the exercise type change tests (zeroes fields the new type lacks in training_log and RoutineSectionExerciseSet, deletes invalid goals and graph favourites; Detail §5) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/TypeChangeTest.kt
+- [X] T072 [P] [US2] Write the weight unit change tests (Convert Existing Values vs Just Change Unit across training_log, RoutineSectionExerciseSet and Goal; per data-model.md exercise.weight_unit_id) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/WeightUnitChangeTest.kt
+- [X] T073 [P] [US2] Write the category repository tests (unique name per data-model.md Category.name, `sort_order` rules per data-model.md Category.sort_order, alphabetical mode ignores letter case (FR-024), delete cascade in one transaction, orphan audit) in shared/src/commonTest/kotlin/app/ironindex/core/data/CategoryRepositoryTest.kt
+- [X] T074 [P] [US2] Write the search tests (every word must appear, any order, case-insensitive, scoped to a category when inside one) in shared/src/commonTest/kotlin/app/ironindex/core/domain/exercises/ExerciseSearchTest.kt
 
 ### Implementation for User Story 2
 
-- [ ] T075 [P] [US2] Implement the exercise repository in shared/src/commonMain/kotlin/app/ironindex/core/data/ExerciseRepository.kt
-- [ ] T076 [P] [US2] Implement the category repository in shared/src/commonMain/kotlin/app/ironindex/core/data/CategoryRepository.kt
-- [ ] T077 [P] [US2] Implement exercise search with match ranges for bolding in shared/src/commonMain/kotlin/app/ironindex/core/domain/exercises/ExerciseSearch.kt
-- [ ] T078 [US2] Implement the type change and weight unit change operations in shared/src/commonMain/kotlin/app/ironindex/core/domain/exercises/TypeChange.kt and WeightUnitChange.kt
+- [X] T075 [P] [US2] Implement the exercise repository in shared/src/commonMain/kotlin/app/ironindex/core/data/ExerciseRepository.kt
+- [X] T076 [P] [US2] Implement the category repository in shared/src/commonMain/kotlin/app/ironindex/core/data/CategoryRepository.kt
+- [X] T077 [P] [US2] Implement exercise search with match ranges for bolding in shared/src/commonMain/kotlin/app/ironindex/core/domain/exercises/ExerciseSearch.kt
+- [X] T078 [US2] Implement the type change and weight unit change operations in shared/src/commonMain/kotlin/app/ironindex/core/domain/exercises/TypeChange.kt and WeightUnitChange.kt
 - [ ] T079 [US2] Extend the exercise list in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt: search with bold matches, Favourites chip only once a favourite exists, row menu (Edit, Delete, Favourite / Unfavourite, History), New exercise, no-results state offering to create
 - [ ] T080 [US2] Implement the add / edit exercise screen (New Exercise / Update Exercise, Save and New, discard prompt, type and unit confirm dialogs with an example) in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseEditScreen.kt; validation per data-model.md exercise.name, exercise.exercise_type_id, exercise.weight_unit_id
-- [ ] T081 [US2] Implement exercise delete with workout count and required checkbox (Detail §5) in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/DeleteExerciseDialog.kt
-- [ ] T082 [US2] Implement the categories screen (alphabetical or manual order, reorder, Colours toggle, edit and delete with counts and required checkbox) in androidApp/src/main/kotlin/app/ironindex/android/ui/categories/CategoryListScreen.kt
+- [ ] T081 [US2] Implement exercise delete listing what else it removes (workouts, routines, goals, graph favourites; only the counts above 0) with a required checkbox whenever any count is above 0 (Detail §5) in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/DeleteExerciseDialog.kt
+- [ ] T082 [US2] Implement the categories screen (alphabetical or manual order, reorder, Colours toggle, edit, and delete listing what it removes (exercises, workouts, routines, goals, graph favourites; only the counts above 0) with a required checkbox when the category has exercises; Detail §5) in androidApp/src/main/kotlin/app/ironindex/android/ui/categories/CategoryListScreen.kt
 - [ ] T083 [US2] Implement the category edit dialog with the 20-colour picker shown in display colours, near-duplicate hint, default to the first unused colour per data-model.md Category.colour, in androidApp/src/main/kotlin/app/ironindex/android/ui/categories/CategoryEditDialog.kt
 - [ ] T084 [US2] Implement the exercise notes dialog (notes, weight increment, default rest time per data-model.md exercise.default_rest_time; default graph hidden until Update A; Detail §4.7) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/ExerciseNotesDialog.kt
 - [ ] T085 [P] [US2] Write the Compose UI tests for User Story 2 acceptance scenarios 1–5 in androidApp/src/androidTest/kotlin/app/ironindex/android/exercises/ManageExercisesTest.kt
@@ -214,8 +214,8 @@ hand-calculated results (spec US3).
 
 ### Tests for User Story 3 (write first) ⚠️
 
-- [ ] T086 [P] [US3] Write the PR detection tests (eligibility including `is_pending_update = 0` per data-model.md training_log "PR-eligible set", greater weight at 2 decimals, tie goes to the earlier set, a new PR clears dominated flags; Detail §12) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/PersonalRecordsTest.kt
-- [ ] T087 [P] [US3] Write the recompute tests against a reference data set with expected flags (SC-005), including after delete and move, in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/RecomputeTest.kt and shared/src/commonTest/resources/records/reference.csv
+- [ ] T086 [P] [US3] Write the PR detection tests (eligibility including `is_pending_update = 0` and the exercise types with records per data-model.md training_log "PR-eligible set", greater weight at 2 decimals, tie goes to the earlier set, a new PR clears dominated flags; single-field types: best value ever, distance compared in metres, at most one flag per exercise; no records for the other two-field types; Detail §12) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/PersonalRecordsTest.kt
+- [ ] T087 [P] [US3] Write the recompute tests against a reference data set with expected flags (SC-005) covering weight-and-reps and each single-field type, including after delete, move and an exercise type change, in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/RecomputeTest.kt and shared/src/commonTest/resources/records/reference.csv
 - [ ] T088 [P] [US3] Write the estimated 1RM tests (Brzycki for reps ≤ 10, Epley above, 0 for non-positive input, inverse weight-for-reps, rep table 1–15 in 0.5 steps, `estimated_1rm_max_reps_to_include` cap) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/EstimatedOneRepMaxTest.kt
 
 ### Implementation for User Story 3
@@ -226,7 +226,7 @@ hand-calculated results (spec US3).
 - [ ] T092 [US3] Call PR detection on save and update, and recompute after deleting a PR set, inside the same transaction, in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/SetLifecycle.kt
 - [ ] T093 [US3] Add estimated 1RM to the History tab's set detail and Best est. 1RM to day statistics in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt
 - [ ] T094 [US3] Implement Settings › Track Personal Records (turning on offers to calculate) and the Calculate Personal Records screen (Tap To Calculate, progress, Records Calculated) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/RecalculateRecordsScreen.kt
-- [ ] T095 [P] [US3] Write the Compose UI test for User Story 3 scenarios 1–3 (PR row shows trophy and "PR" label) in androidApp/src/androidTest/kotlin/app/ironindex/android/records/PersonalRecordsUiTest.kt
+- [ ] T095 [P] [US3] Write the Compose UI test for User Story 3 scenarios 1–3 and 5 (PR row shows trophy and "PR" label) in androidApp/src/androidTest/kotlin/app/ironindex/android/records/PersonalRecordsUiTest.kt
 
 **Checkpoint**: User Stories 1–3 work; PR flags are correct.
 
