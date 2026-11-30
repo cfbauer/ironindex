@@ -103,6 +103,18 @@ class ExerciseRepositoryTest {
     }
 
     @Test
+    fun theNotesDialogSavesEverythingInOneUpdate() {
+        repo.updateNotesDetails(BENCH, " Pause at the chest ", 2.5, 150)
+        val bench = repo.byId(BENCH)!!
+        assertEquals("Pause at the chest", bench.notes)
+        assertEquals(2.5, bench.weightIncrement, "the shown increment is pinned to the exercise")
+        assertEquals(150, bench.defaultRestTime)
+
+        assertFailsWith<IllegalArgumentException> { repo.updateNotesDetails(BENCH, "Changed", 2.5, 4000) }
+        assertEquals("Pause at the chest", repo.byId(BENCH)!!.notes, "a refused value leaves the others unsaved")
+    }
+
+    @Test
     fun smallUpdatesRefuseOutOfRangeValues() {
         assertFailsWith<IllegalArgumentException> { repo.updateWeightIncrement(BENCH, 0.0) }
         assertFailsWith<IllegalArgumentException> { repo.updateDefaultRestTime(BENCH, 0) }
@@ -116,6 +128,22 @@ class ExerciseRepositoryTest {
         f.log(BENCH, DAY, 105.0, 3)
         f.log(BENCH, LATER, 100.0, 5)
         assertEquals(2, repo.workoutCount(BENCH))
+    }
+
+    @Test
+    fun deleteImpactCountsWhatElseGoes() {
+        assertFalse(repo.deleteImpact(BENCH).removesAnything, "a never-used exercise gets a plain confirmation")
+        f.log(BENCH, DAY, 100.0, 5)
+        f.log(BENCH, LATER, 100.0, 5)
+        f.routineSet(BENCH, weight = 100.0, reps = 5)
+        f.goal(BENCH, GoalType.MAX_WEIGHT, weight = 120.0)
+        f.goal(BENCH, GoalType.MAX_REPS, reps = 10)
+        f.graphFavourite(1, GraphType.MAX_WEIGHT, BENCH, SQUAT)
+        assertEquals(DeleteImpact(workouts = 2, routines = 1, goals = 2, graphFavourites = 1), repo.deleteImpact(BENCH))
+
+        val routineOnly = createdId("Cable Fly")
+        f.routineSet(routineOnly, weight = 20.0, reps = 12)
+        assertTrue(repo.deleteImpact(routineOnly).removesAnything, "a routine entry alone needs the checkbox")
     }
 
     @Test

@@ -63,6 +63,10 @@ data class TrainingExercise(
     val type: ExerciseType,
     val weightUnit: WeightUnit,
     val weightIncrement: Double,
+    /** The exercise's own increment, or false when [weightIncrement] is the global default. */
+    val ownIncrement: Boolean = false,
+    val notes: String? = null,
+    val defaultRestTime: Int? = null,
 )
 
 /** One-off things the screen reacts to. */
@@ -82,7 +86,7 @@ sealed interface TrainingEvent {
 class TrainingViewModel(
     private val exerciseId: Long,
     private val currentDay: CurrentDay,
-    exercises: ExerciseRepository,
+    private val exercises: ExerciseRepository,
     private val trainingLog: TrainingLogRepository,
     private val comments: CommentRepository,
     private val lifecycle: SetLifecycle,
@@ -120,6 +124,9 @@ class TrainingViewModel(
                     ?: PrefKeys.defaultWeightIncrement(
                         if (unit == WeightUnit.LBS) UnitSystem.IMPERIAL else UnitSystem.METRIC,
                     ),
+                ownIncrement = info.weightIncrement != null,
+                notes = info.notes,
+                defaultRestTime = info.defaultRestTime,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -161,6 +168,13 @@ class TrainingViewModel(
         viewModelScope.launch {
             exercise.filterNotNull().first()
             date.collect { refill(allowAutoSelect = true) }
+        }
+    }
+
+    /** The exercise notes dialog's save (Detail §4.7). */
+    fun saveNotes(notes: String?, increment: Double, defaultRestTime: Int?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            exercises.updateNotesDetails(exerciseId, notes, increment, defaultRestTime)
         }
     }
 

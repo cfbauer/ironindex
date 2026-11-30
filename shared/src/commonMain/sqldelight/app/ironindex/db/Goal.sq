@@ -29,3 +29,9 @@ DELETE FROM Goal WHERE _id = ?;
 
 updateWeight:
 UPDATE Goal SET metric_weight = :metricWeight WHERE _id = :id;
+
+countForExercise:
+SELECT count(*) FROM Goal WHERE exercise_id = ?;
+
+countForCategory:
+SELECT count(*) FROM Goal WHERE exercise_id IN (SELECT _id FROM exercise WHERE category_id = ?);

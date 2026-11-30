@@ -290,4 +290,121 @@
     <string name="settings_keep_screen_on_summary">While logging an exercise</string>
     <string name="exit_title">Leave the app?</string>
     <string name="exit_confirm">Leave</string>
+
+    <!-- Exercise list (Detail §5) -->
+    <string name="picker_categories">Categories</string>
+    <string name="picker_new_exercise">New exercise</string>
+    <string name="picker_search_hint">Search exercises</string>
+    <string name="picker_search_clear">Clear search</string>
+    <plurals name="picker_matches">
+        <item quantity="one">%1$d MATCH</item>
+        <item quantity="other">%1$d MATCHES</item>
+    </plurals>
+    <string name="picker_no_matches_title">No matches</string>
+    <string name="picker_no_matches_message">Nothing in your exercises matches “%1$s”. Try fewer words, or create it.</string>
+    <string name="picker_create">Create “%1$s”</string>
+    <string name="picker_row_options">Options for %1$s</string>
+    <string name="picker_history">History</string>
+    <string name="picker_favourite">Favourite</string>
+    <string name="picker_unfavourite">Unfavourite</string>
+    <string name="picker_unfavourite_title">Remove from favourites?</string>
+    <string name="picker_favourite_description">Favourite</string>
+
+    <!-- Delete confirmations (Detail §5) -->
+    <string name="delete_exercise_title">Delete %1$s?</string>
+    <string name="delete_category_title">Delete %1$s?</string>
+    <string name="delete_impact_intro">This also deletes:</string>
+    <string name="delete_cannot_be_undone">I understand this can’t be undone</string>
+    <plurals name="delete_impact_exercises">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <plurals name="delete_impact_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <plurals name="delete_impact_routines">
+        <item quantity="one">Its entries in %1$d routine</item>
+        <item quantity="other">Its entries in %1$d routines</item>
+    </plurals>
+    <plurals name="delete_impact_routines_category">
+        <item quantity="one">Their entries in %1$d routine</item>
+        <item quantity="other">Their entries in %1$d routines</item>
+    </plurals>
+    <plurals name="delete_impact_goals">
+        <item quantity="one">%1$d goal</item>
+        <item quantity="other">%1$d goals</item>
+    </plurals>
+    <plurals name="delete_impact_graph_favourites">
+        <item quantity="one">%1$d graph favourite</item>
+        <item quantity="other">%1$d graph favourites</item>
+    </plurals>
+
+    <!-- Add / edit exercise (Detail §5) -->
+    <string name="exercise_new">New Exercise</string>
+    <string name="exercise_update">Update Exercise</string>
+    <string name="exercise_name">Name</string>
+    <string name="exercise_category">Category</string>
+    <string name="exercise_category_required">Choose a category</string>
+    <string name="exercise_add_category">Add category</string>
+    <string name="exercise_type">Type</string>
+    <string name="exercise_weight_unit">Weight unit</string>
+    <string name="exercise_unit_default">Default (%1$s)</string>
+    <string name="exercise_notes">Notes</string>
+    <string name="exercise_save_and_new">Save and New</string>
+    <string name="exercise_saved">Saved</string>
+    <string name="name_problem_empty">Enter a name</string>
+    <string name="name_problem_duplicate">That name is already used</string>
+    <string name="type_weight_and_reps">Weight and reps</string>
+    <string name="type_distance_and_time">Distance and time</string>
+    <string name="type_weight_and_distance">Weight and distance</string>
+    <string name="type_weight_and_time">Weight and time</string>
+    <string name="type_reps_and_distance">Reps and distance</string>
+    <string name="type_reps_and_time">Reps and time</string>
+    <string name="type_weight">Weight</string>
+    <string name="type_reps">Reps</string>
+    <string name="type_distance">Distance</string>
+    <string name="type_time">Time</string>
+    <string name="type_change_title">Edit Exercise Type</string>
+    <string name="type_change_message">Changing from %1$s to %2$s clears the fields %2$s doesn’t have in every logged and routine set, and deletes goals and graph favourites it can’t have.</string>
+    <string name="type_change_example">For example, %1$s will become %2$s.</string>
+    <string name="type_change_confirm">Change type</string>
+    <string name="unit_change_title">Change Weight Unit</string>
+    <string name="unit_change_message">How should the weights you’ve logged change?</string>
+    <string name="unit_change_convert">Convert Existing Values</string>
+    <string name="unit_change_keep">Just Change Unit</string>
+    <string name="unit_change_example">%1$s will become %2$s</string>
+
+    <!-- Categories (Detail §5) -->
+    <string name="categories_title">Categories</string>
+    <string name="categories_reorder">Reorder categories</string>
+    <string name="categories_more">More options</string>
+    <string name="categories_colours">Colours</string>
+    <string name="categories_alphabetical">Alphabetical</string>
+    <string name="categories_manual">Manual</string>
+    <string name="categories_alphabetical_note">Categories are kept in A–Z order. Choose Manual to set your own order.</string>
+    <plurals name="categories_exercise_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="category_new">New category</string>
+    <string name="category_edit">Edit category</string>
+    <string name="category_name">Name</string>
+    <string name="category_colour">Colour</string>
+    <string name="category_colour_option">Colour %1$d of %2$d</string>
+    <string name="category_colour_in_use">%1$s already uses this colour. The name is always shown beside it.</string>
+    <string name="category_colour_close">Hard to tell apart from %1$s. The name is always shown beside it.</string>
+
+    <!-- Exercise notes dialog (Detail §4.7) -->
+    <string name="notes_open">Exercise notes</string>
+    <string name="notes_notes">Notes</string>
+    <string name="notes_none">No notes</string>
+    <string name="notes_weight_increment">Weight increment</string>
+    <string name="notes_increment_default">%1$s (default)</string>
+    <string name="notes_increment_custom">Custom</string>
+    <string name="notes_increment_custom_value">Custom increment (%1$s)</string>
+    <string name="notes_rest_time">Default rest time</string>
+    <string name="notes_rest_none">Not set</string>
+    <string name="notes_rest_seconds">Default rest time (seconds)</string>
+    <string name="notes_rest_hint">1–3600, or blank for none</string>
 </resources>

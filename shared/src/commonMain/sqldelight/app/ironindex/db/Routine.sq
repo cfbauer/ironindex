@@ -125,3 +125,14 @@ WHERE RoutineSectionExercise.exercise_id = ? AND RoutineSectionExerciseSet.metri
 
 updateSetWeight:
 UPDATE RoutineSectionExerciseSet SET metric_weight = :metricWeight WHERE _id = :id;
+
+-- Delete confirmations count the routines an exercise, or a category's exercises, are in (Detail §5).
+countRoutinesWithExercise:
+SELECT count(DISTINCT RoutineSection.routine_id) FROM RoutineSectionExercise
+JOIN RoutineSection ON RoutineSection._id = RoutineSectionExercise.routine_section_id
+WHERE RoutineSectionExercise.exercise_id = ?;
+
+countRoutinesWithCategory:
+SELECT count(DISTINCT RoutineSection.routine_id) FROM RoutineSectionExercise
+JOIN RoutineSection ON RoutineSection._id = RoutineSectionExercise.routine_section_id
+WHERE RoutineSectionExercise.exercise_id IN (SELECT _id FROM exercise WHERE category_id = ?);

@@ -5,6 +5,8 @@ import app.ironindex.android.platform.LocaleNumberFormatter
 import app.ironindex.android.platform.StoredNameResolver
 import app.ironindex.android.platform.SystemClock
 import app.ironindex.android.ui.CurrentDay
+import app.ironindex.android.ui.categories.CategoryListViewModel
+import app.ironindex.android.ui.exercises.ExerciseEditViewModel
 import app.ironindex.android.ui.exercises.ExerciseListViewModel
 import app.ironindex.android.ui.home.HomeViewModel
 import app.ironindex.android.ui.settings.SettingsViewModel
@@ -36,7 +38,11 @@ val appModule = module {
 
     viewModel { WelcomeViewModel(get(), get()) }
     viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { ExerciseListViewModel(get(), get(), get(), get(), get()) }
+    viewModel { ExerciseListViewModel(get(), get(), get(), get()) }
+    viewModel { (id: Long?, categoryId: Long?, name: String?) ->
+        ExerciseEditViewModel(id, categoryId, name, get(), get(), get(), get(), get(), get(), get())
+    }
+    viewModel { CategoryListViewModel(get(), get(), get()) }
     viewModel { (exerciseId: Long) ->
         TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get())
     }

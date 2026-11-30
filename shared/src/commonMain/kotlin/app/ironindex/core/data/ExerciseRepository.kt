@@ -59,7 +59,7 @@ class ExerciseRepository(
         exercises.selectAll().asFlow().mapToList(Dispatchers.IO),
         database.trainingLogQueries.selectLastUsedDates().asFlow().mapToList(Dispatchers.IO),
     ) { all, lastUsed ->
-        val last = lastUsed.mapNotNull { row -> row.last_date?.let { row.exercise_id to LocalDate.parse(it) } }.toMap()
+        val last = lastUsed.associate { row -> row.exercise_id to LocalDate.parse(row.last_date) }
         sorted(all.map { it.toInfo(last[it._id]) })
     }
 
@@ -107,8 +107,26 @@ class ExerciseRepository(
         exercises.updateDefaultRestTime(seconds, id)
     }
 
-    /** Dates with sets, for the delete confirmation (Detail §5). */
+    /**
+     * The exercise notes dialog's save (Detail §4.7): notes, weight increment and default rest time in one update. The
+     * shown increment is pinned to the exercise even when it was only the global default.
+     */
+    fun updateNotesDetails(id: Long, notes: String?, increment: Double, defaultRestTime: Int?) = transactions.write {
+        updateNotes(id, notes)
+        updateWeightIncrement(id, increment)
+        updateDefaultRestTime(id, defaultRestTime)
+    }
+
+    /** Dates with sets. */
     fun workoutCount(id: Long): Long = database.trainingLogQueries.countWorkoutsByExercise(id).executeAsOne()
+
+    /** What deleting the exercise would also remove, for its confirmation (Detail §5). */
+    fun deleteImpact(id: Long): DeleteImpact = DeleteImpact(
+        workouts = workoutCount(id),
+        routines = database.routineQueries.countRoutinesWithExercise(id).executeAsOne(),
+        goals = database.goalQueries.countForExercise(id).executeAsOne(),
+        graphFavourites = database.exerciseGraphFavouriteQueries.countGroupsWithExercise(id).executeAsOne(),
+    )
 
     /**
      * Deletes the exercise and everything that belongs to it in one transaction (Detail §5, FR-090): foreign keys
@@ -147,6 +165,21 @@ class ExerciseRepository(
     private companion object {
         val REST_TIME_RANGE = 1..3600
     }
+}
+
+/**
+ * What a delete would also remove, for its confirmation (Detail §5): the dialog names only the counts above 0, and
+ * needs a ticked checkbox when [removesAnything]. [exercises] is used for categories only. Set comments, bars and
+ * rep-max grid favourite entries go too but are not counted.
+ */
+data class DeleteImpact(
+    val exercises: Long = 0,
+    val workouts: Long = 0,
+    val routines: Long = 0,
+    val goals: Long = 0,
+    val graphFavourites: Long = 0,
+) {
+    val removesAnything: Boolean get() = exercises + workouts + routines + goals + graphFavourites > 0
 }
 
 /** Why a name can't be saved: names are trimmed, non-empty and unique by exact displayed name (data-model.md). */

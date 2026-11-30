@@ -79,12 +79,21 @@ class CategoryRepositoryTest {
     }
 
     @Test
-    fun usageCountsExercisesAndWorkouts() {
+    fun deleteImpactCountsEverythingTheCategoryOwns() {
         f.log(BENCH, DAY, 100.0, 5)
         f.log(DUMBBELL_BENCH, DAY, 40.0, 8)
         f.log(BENCH, LATER, 100.0, 5)
-        assertEquals(CategoryUsage(exercises = 11, workouts = 2), repo.usage(CHEST))
-        assertEquals(CategoryUsage(exercises = 0, workouts = 0), repo.usage(createdId("Empty")))
+        f.routineSet(BENCH, weight = 100.0, reps = 5)
+        f.routineSet(DUMBBELL_BENCH, weight = 40.0, reps = 8)
+        f.goal(BENCH, GoalType.MAX_WEIGHT, weight = 120.0)
+        f.graphFavourite(1, GraphType.MAX_WEIGHT, BENCH, DUMBBELL_BENCH)
+        f.graphFavourite(2, GraphType.MAX_REPS, SQUAT)
+
+        val impact = repo.deleteImpact(CHEST)
+
+        assertEquals(DeleteImpact(exercises = 11, workouts = 2, routines = 2, goals = 1, graphFavourites = 1), impact)
+        assertTrue(impact.removesAnything)
+        assertFalse(repo.deleteImpact(createdId("Empty")).removesAnything)
     }
 
     @Test
