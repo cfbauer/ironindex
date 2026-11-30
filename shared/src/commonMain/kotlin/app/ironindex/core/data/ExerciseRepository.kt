@@ -59,7 +59,7 @@ class ExerciseRepository(
         exercises.selectAll().asFlow().mapToList(Dispatchers.IO),
         database.trainingLogQueries.selectLastUsedDates().asFlow().mapToList(Dispatchers.IO),
     ) { all, lastUsed ->
-        val last = lastUsed.mapNotNull { row -> row.last_date?.let { row.exercise_id to LocalDate.parse(it) } }.toMap()
+        val last = lastUsed.associate { row -> row.exercise_id to LocalDate.parse(row.last_date) }
         sorted(all.map { it.toInfo(last[it._id]) })
     }
 
