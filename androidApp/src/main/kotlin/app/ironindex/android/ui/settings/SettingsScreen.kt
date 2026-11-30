@@ -55,15 +55,20 @@ private const val SATURDAY = 6
 private const val SUNDAY = 7
 
 /**
- * Settings > General (Detail §14.1). Track Personal Records joins this section with User Story 3; Data and Other
- * arrive with their stories.
+ * Settings (Detail §14.1): General, and Data with Calculate Personal Records. Turning Track Personal Records on offers
+ * to calculate records now. Data's other rows and Other arrive with their stories.
  */
 @Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onOpenHomeSettings: () -> Unit) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onOpenHomeSettings: () -> Unit,
+    onCalculateRecords: (startNow: Boolean) -> Unit,
+) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var choice by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
+    var offerCalculate by rememberSaveable { mutableStateOf(false) }
     val localeFirstDay = WeekFields.of(currentLocale()).firstDayOfWeek.value
     val weekStart = settings.firstDayOfWeek ?: PrefKeys.firstDayOfWeekFor(localeFirstDay)
     val weightSymbol = if (settings.unitSystem == UnitSystem.IMPERIAL) "lbs" else "kg"
@@ -116,6 +121,15 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenHomeSettings: () -> Unit)
                 onClick = onOpenHomeSettings,
             )
             SwitchRow(
+                title = stringResource(R.string.settings_track_records),
+                summary = stringResource(R.string.settings_track_records_summary),
+                checked = settings.trackPersonalRecords,
+                onChange = { track ->
+                    viewModel.setTrackPersonalRecords(track)
+                    if (track) offerCalculate = true
+                },
+            )
+            SwitchRow(
                 title = stringResource(R.string.settings_mark_complete),
                 summary = stringResource(R.string.settings_mark_complete_summary),
                 checked = settings.markSetsComplete,
@@ -133,7 +147,26 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenHomeSettings: () -> Unit)
                 checked = settings.keepScreenOn,
                 onChange = viewModel::setKeepScreenOn,
             )
+            SectionHeader(stringResource(R.string.settings_data))
+            ValueRow(
+                title = stringResource(R.string.settings_calculate_records),
+                value = stringResource(R.string.settings_calculate_records_summary),
+                onClick = { onCalculateRecords(false) },
+            )
         }
+    }
+
+    if (offerCalculate) {
+        ConfirmDialog(
+            title = stringResource(R.string.records_offer_title),
+            message = stringResource(R.string.records_offer_message),
+            confirmLabel = stringResource(R.string.records_offer_confirm),
+            onConfirm = {
+                offerCalculate = false
+                onCalculateRecords(true)
+            },
+            onDismiss = { offerCalculate = false },
+        )
     }
 
     val dismiss = { choice = null }

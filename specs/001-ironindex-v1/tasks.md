@@ -214,19 +214,19 @@ hand-calculated results (spec US3).
 
 ### Tests for User Story 3 (write first) ⚠️
 
-- [ ] T086 [P] [US3] Write the PR detection tests (eligibility including `is_pending_update = 0` and the exercise types with records per data-model.md training_log "PR-eligible set", greater weight at 2 decimals, tie goes to the earlier set, a new PR clears dominated flags; single-field types: best value ever, distance compared in metres, at most one flag per exercise; no records for the other two-field types; Detail §12) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/PersonalRecordsTest.kt
-- [ ] T087 [P] [US3] Write the recompute tests against a reference data set with expected flags (SC-005) covering weight-and-reps and each single-field type, including after delete, move and an exercise type change, in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/RecomputeTest.kt and shared/src/commonTest/resources/records/reference.csv
-- [ ] T088 [P] [US3] Write the estimated 1RM tests (Brzycki for reps ≤ 10, Epley above, 0 for non-positive input, inverse weight-for-reps, rep table 1–15 in 0.5 steps, `estimated_1rm_max_reps_to_include` cap) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/EstimatedOneRepMaxTest.kt
+- [X] T086 [P] [US3] Write the PR detection tests (eligibility including `is_pending_update = 0` and the exercise types with records per data-model.md training_log "PR-eligible set", greater weight at 2 decimals, tie goes to the earlier set, a new PR clears dominated flags; single-field types: best value ever, distance compared in metres, at most one flag per exercise; no records for the other two-field types; Detail §12) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/PersonalRecordsTest.kt
+- [X] T087 [P] [US3] Write the recompute tests against a reference data set with expected flags (SC-005) covering weight-and-reps and each single-field type, including after delete, move and an exercise type change, in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/RecomputeTest.kt and shared/src/commonTest/resources/records/reference.csv
+- [X] T088 [P] [US3] Write the estimated 1RM tests (Brzycki for reps ≤ 10, Epley above, 0 for non-positive input, inverse weight-for-reps, rep table 1–15 in 0.5 steps, `estimated_1rm_max_reps_to_include` cap) in shared/src/commonTest/kotlin/app/ironindex/core/domain/records/EstimatedOneRepMaxTest.kt
 
 ### Implementation for User Story 3
 
-- [ ] T089 [P] [US3] Implement PR detection in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/PersonalRecords.kt
-- [ ] T090 [P] [US3] Implement PR recompute per exercise and for all exercises in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/Recompute.kt
-- [ ] T091 [P] [US3] Implement estimated 1RM and the rep table in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/EstimatedOneRepMax.kt
-- [ ] T092 [US3] Call PR detection on save and update, and recompute after deleting a PR set, inside the same transaction, in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/SetLifecycle.kt
-- [ ] T093 [US3] Add estimated 1RM to the History tab's set detail and Best est. 1RM to day statistics in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt
-- [ ] T094 [US3] Implement Settings › Track Personal Records (turning on offers to calculate) and the Calculate Personal Records screen (Tap To Calculate, progress, Records Calculated) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/RecalculateRecordsScreen.kt
-- [ ] T095 [P] [US3] Write the Compose UI test for User Story 3 scenarios 1–3 and 5 (PR row shows trophy and "PR" label) in androidApp/src/androidTest/kotlin/app/ironindex/android/records/PersonalRecordsUiTest.kt
+- [X] T089 [P] [US3] Implement PR detection in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/PersonalRecords.kt
+- [X] T090 [P] [US3] Implement PR recompute per exercise and for all exercises in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/Recompute.kt
+- [X] T091 [P] [US3] Implement estimated 1RM and the rep table in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/EstimatedOneRepMax.kt
+- [X] T092 [US3] Call PR detection on save and update, and recompute after deleting a PR set, inside the same transaction, in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/SetLifecycle.kt
+- [X] T093 [US3] Add estimated 1RM to the History tab's set detail and Best est. 1RM to day statistics in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt
+- [X] T094 [US3] Implement Settings › Track Personal Records (turning on offers to calculate) and the Calculate Personal Records screen (Tap To Calculate, progress, Records Calculated) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/RecalculateRecordsScreen.kt
+- [X] T095 [P] [US3] Write the Compose UI test for User Story 3 scenarios 1–3 and 5 (PR row shows trophy and "PR" label) in androidApp/src/androidTest/kotlin/app/ironindex/android/records/PersonalRecordsUiTest.kt
 
 **Checkpoint**: User Stories 1–3 work; PR flags are correct.
 

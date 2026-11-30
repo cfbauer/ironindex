@@ -105,10 +105,13 @@ class SetLifecycle(
         }
     }
 
-    /** Deletes a set and its comment, then recomputes the exercise's records. False if it was already gone. */
+    /**
+     * Deletes a set and its comment. If it was a personal record, the exercise's records are recomputed in the same
+     * transaction; any other set's removal leaves every flag as it was (Detail §12). False if it was already gone.
+     */
     fun delete(setId: Long): Boolean = transactions.write {
         val deleted = repository.delete(setId)
-        if (deleted != null) records.afterExercisesChanged(setOf(deleted.exerciseId))
+        if (deleted?.isPersonalRecord == true) records.afterExercisesChanged(setOf(deleted.exerciseId))
         deleted != null
     }
 }

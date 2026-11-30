@@ -1,0 +1,46 @@
+# Personal-record reference data set (SC-005, Detail §12). Rows are inserted in this order, so a later row has a higher
+# id. Weight is kg; distance is in its unit (2 m, 3 km, 4 ft, 5 mi); seconds is the duration.
+# pr: the expected flag after logging every row, worked out by hand from Detail §12.
+# pr_after: the expected flag after RecomputeTest's edits (delete b7 and c3; move p3 to 11-05 and s2 to 11-10; change
+# run to Distance and time, treadmill to Distance, sled to Weight). "-" marks a deleted row.
+# Exercises: bench, squat = Weight and reps; carry = Weight; legraise = Reps; run = Distance; plank = Time;
+# treadmill = Distance and time; sled = Weight and distance.
+label,exercise,date,weight,reps,distance,unit,seconds,pending,pr,pr_after
+b1,bench,2026-11-01,100,5,0,2,0,0,0,0
+b2,bench,2026-11-01,100,5,0,2,0,0,0,0
+b3,bench,2026-11-03,105,3,0,2,0,0,1,1
+b4,bench,2026-11-05,102.5,5,0,2,0,0,0,1
+b5,bench,2026-11-05,0,8,0,2,0,0,0,0
+b6,bench,2026-11-08,90,8,0,2,0,0,0,0
+b7,bench,2026-10-28,102.5,5,0,2,0,0,1,-
+b8,bench,2026-11-10,105,2,0,2,0,0,0,0
+b9,bench,2026-11-12,110,1,0,2,0,0,1,1
+b10,bench,2026-11-12,80,12,0,2,0,1,0,0
+b11,bench,2026-11-14,100.004,6,0,2,0,0,1,1
+b12,bench,2026-11-15,100.001,6,0,2,0,0,0,0
+b13,bench,2026-11-16,95,10,0,2,0,0,1,1
+s1,squat,2026-11-02,140,5,0,2,0,0,1,1
+s2,squat,2026-11-09,150,3,0,2,0,0,1,0
+s3,squat,2026-11-09,150,3,0,2,0,0,0,1
+c1,carry,2026-11-02,40,0,0,2,0,0,0,0
+c2,carry,2026-11-04,45,0,0,2,0,0,0,1
+c3,carry,2026-11-01,45,0,0,2,0,0,1,-
+c4,carry,2026-11-06,44.999,0,0,2,0,0,0,0
+c5,carry,2026-11-07,50,0,0,2,0,1,0,0
+l1,legraise,2026-11-01,0,12,0,2,0,0,0,0
+l2,legraise,2026-11-03,0,15,0,2,0,0,1,1
+l3,legraise,2026-11-05,0,15,0,2,0,0,0,0
+l4,legraise,2026-11-06,0,20,0,2,0,1,0,0
+r1,run,2026-11-01,0,0,5,3,0,0,0,0
+r2,run,2026-11-03,0,0,3,5,0,0,0,0
+r3,run,2026-11-05,0,0,5000,2,0,0,0,0
+r4,run,2026-11-07,0,0,3.2,5,0,0,1,0
+r5,run,2026-11-08,0,0,16896,4,0,0,0,0
+p1,plank,2026-11-01,0,0,0,2,60,0,0,0
+p2,plank,2026-11-02,0,0,0,2,90,0,0,0
+p3,plank,2026-11-03,0,0,0,2,95,0,1,0
+p4,plank,2026-11-04,0,0,0,2,95,0,0,1
+t1,treadmill,2026-11-01,0,0,5,3,1800,0,0,0
+t2,treadmill,2026-11-03,0,0,6000,2,2400,0,0,1
+sd1,sled,2026-11-01,100,0,20,2,0,0,0,0
+sd2,sled,2026-11-03,120,0,15,2,0,0,0,1

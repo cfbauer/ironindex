@@ -9,6 +9,7 @@ import app.ironindex.android.ui.categories.CategoryListViewModel
 import app.ironindex.android.ui.exercises.ExerciseEditViewModel
 import app.ironindex.android.ui.exercises.ExerciseListViewModel
 import app.ironindex.android.ui.home.HomeViewModel
+import app.ironindex.android.ui.settings.RecalculateRecordsViewModel
 import app.ironindex.android.ui.settings.SettingsViewModel
 import app.ironindex.android.ui.training.TrainingViewModel
 import app.ironindex.android.ui.welcome.WelcomeViewModel
@@ -47,4 +48,5 @@ val appModule = module {
         TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { SettingsViewModel(get(), get(), get()) }
+    viewModel { RecalculateRecordsViewModel(get()) }
 }

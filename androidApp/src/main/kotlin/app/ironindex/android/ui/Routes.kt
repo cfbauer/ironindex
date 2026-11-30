@@ -34,9 +34,13 @@ internal object Routes {
     const val EXERCISE_EDIT = "exercise/edit?$ID={$ID}&$CATEGORY={$CATEGORY}&$NAME={$NAME}"
     const val CATEGORIES = "categories"
     const val HOME_SETTINGS = "settings/home"
+    const val START = "start"
+    const val CALCULATE_RECORDS = "settings/records?$START={$START}"
 
     /** No id: "not given" for the optional Long arguments. */
     const val NONE = -1L
+
+    fun calculateRecords(startNow: Boolean) = "settings/records?$START=$startNow"
 
     fun picker(mode: PickerMode) = "exercises?$MODE=${mode.name}"
 

@@ -13,10 +13,17 @@ A run guide that proves the first release (User Stories 1–7) works end to end.
 
 ## Build and fast checks
 
+How to set up a machine, run a single test and keep device runs off a personal phone:
+[docs/guides/running-tests.md](../../docs/guides/running-tests.md).
+
+The same checks CI runs ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)):
+
 ```bash
-./gradlew :shared:jvmTest                     # domain, repository, backup and CSV tests (test-first)
-./gradlew :shared:verifySqlDelightMigration   # migrations reproduce the schema
-./gradlew lint detekt                         # lint gate
+./gradlew :shared:jvmTest                         # domain, repository, backup and CSV tests (test-first)
+./gradlew :shared:testAndroidHostTest             # the same shared tests on the Android host target
+./gradlew :shared:verifySqlDelightMigration       # migrations reproduce the schema
+./gradlew :androidApp:lint detekt                 # lint gate
+./gradlew :androidApp:checkForbiddenDependencies  # no network or analytics libraries (offline-first)
 ./gradlew :androidApp:assembleDebug
 ```
 
@@ -25,8 +32,11 @@ PR reference data set (SC-005), and the backup round trip (SC-004).
 
 ## Device checks
 
+Instrumented tests reset the debug app's data on the device they run on. Pin each run to an emulator with
+`ANDROID_SERIAL` (see the guide).
+
 ```bash
-./gradlew :androidApp:connectedDebugAndroidTest     # Compose UI + accessibility checks, on both emulators
+ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest  # Compose UI + accessibility, each emulator
 ./gradlew :tools:refdata:run                        # writes the 10-year / ~100,000-set reference backup
 ./gradlew :benchmark:connectedBenchmarkAndroidTest  # on the reference phone
 ```

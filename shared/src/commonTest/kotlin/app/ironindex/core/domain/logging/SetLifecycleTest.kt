@@ -120,14 +120,22 @@ class SetLifecycleTest {
     // Delete
 
     @Test
-    fun deleteRemovesTheSetAndItsCommentAndRecomputesRecords() {
+    fun deleteRemovesTheSetAndItsComment() {
         val id = f.log(Seeded.BENCH, TODAY, 100.0, 5)
         f.comments.saveSetComment(id, "Paused reps")
         assertTrue(f.lifecycle.delete(id))
         assertTrue(benchToday().isEmpty())
         assertNull(f.comments.setComment(id))
-        assertEquals(listOf(setOf(Seeded.BENCH)), f.records.changed)
+        assertTrue(f.records.changed.isEmpty(), "not a record, so nothing to recompute")
         f.assertNoOrphans()
+    }
+
+    @Test
+    fun deletingAPersonalRecordRecomputesTheExercise() {
+        val id = f.log(Seeded.BENCH, TODAY, 100.0, 5)
+        f.database.trainingLogQueries.updatePersonalRecord(true, id)
+        assertTrue(f.lifecycle.delete(id))
+        assertEquals(listOf(setOf(Seeded.BENCH)), f.records.changed)
     }
 
     // Prefill

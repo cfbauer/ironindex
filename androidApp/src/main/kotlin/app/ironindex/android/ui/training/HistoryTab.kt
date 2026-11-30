@@ -62,9 +62,11 @@ import app.ironindex.android.ui.home.setLabel
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.domain.logging.DayStatistics
+import app.ironindex.core.domain.records.EstimatedOneRepMax
 import app.ironindex.core.domain.units.Speed
 import app.ironindex.core.domain.units.Units
 import app.ironindex.core.model.DistanceUnit
+import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.LoggedSet
 import kotlinx.datetime.LocalDate
 
@@ -256,7 +258,8 @@ private fun DayStatisticsDialog(
     onCopy: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val statistics = DayStatistics.of(sets)
+    val repsCap by viewModel.oneRepMaxRepsCap.collectAsStateWithLifecycle()
+    val statistics = DayStatistics.of(sets, repsCap)
     val type = exercise.type
     val numbers = viewModel.numbers
     val unit = exercise.weightUnit
@@ -270,6 +273,11 @@ private fun DayStatisticsDialog(
         }
         if (type.hasWeight) statistics.maxWeightKg?.let {
             add(Stat(numbers.format(weightIn(it, unit), 2, 1), unit.symbol, stringResource(R.string.stat_max_weight)))
+        }
+        // Estimated 1RM is for weight and reps exercises only (Detail §12).
+        if (type == ExerciseType.WEIGHT_AND_REPS) statistics.bestEstimatedOneRepMaxKg?.let {
+            val best = numbers.format(weightIn(it, unit), 1)
+            add(Stat(best, unit.symbol, stringResource(R.string.stat_best_estimated_1rm)))
         }
         if (type.hasReps) {
             statistics.maxReps?.let { add(Stat(it.toString(), null, stringResource(R.string.stat_max_reps))) }
@@ -311,7 +319,15 @@ private fun SetDetailDialog(
     val values = set.values
     val type = exercise.type
     val unit = exercise.weightUnit
+    val repsCap by viewModel.oneRepMaxRepsCap.collectAsStateWithLifecycle()
     val stats = buildList {
+        if (type == ExerciseType.WEIGHT_AND_REPS) {
+            val estimate = EstimatedOneRepMax.of(values.metricWeight, values.reps, repsCap)
+            if (estimate > 0.0) {
+                val shown = viewModel.numbers.format(weightIn(estimate, unit), 1)
+                add(Stat(shown, unit.symbol, stringResource(R.string.stat_estimated_1rm)))
+            }
+        }
         if (type.hasWeight && type.hasReps) {
             val volume = weightIn(values.metricWeight * values.reps, unit)
             add(Stat(viewModel.numbers.format(volume, 1), unit.symbol, stringResource(R.string.stat_volume)))

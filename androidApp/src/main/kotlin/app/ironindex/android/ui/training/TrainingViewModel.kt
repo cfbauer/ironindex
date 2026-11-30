@@ -107,6 +107,10 @@ class TrainingViewModel(
         TrackSettings(UnitSystem.valueOf(units), mark, auto, keep, increment)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, TrackSettings())
 
+    /** `estimated_1rm_max_reps_to_include`: sets with more reps get no estimated 1RM; 0 is no cap (Detail §12). */
+    val oneRepMaxRepsCap: StateFlow<Int> = preferences.observe(PrefKeys.ESTIMATED_1RM_MAX_REPS_TO_INCLUDE)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, PrefKeys.ESTIMATED_1RM_MAX_REPS_TO_INCLUDE.default)
+
     private val allExercises: StateFlow<Map<Long, ExerciseInfo>> = exercises.observeAll()
         .map { list -> list.associateBy { it.id } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())

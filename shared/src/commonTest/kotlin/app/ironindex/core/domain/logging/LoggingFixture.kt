@@ -23,7 +23,7 @@ object Seeded {
     const val SLED_DRAG = 102L
 }
 
-/** Records personal-record hook calls instead of computing records (US3 adds the real one). */
+/** Records personal-record hook calls instead of computing records; the records tests use the real tracker. */
 class RecordingRecordHook : PersonalRecordHook {
     val saved = mutableListOf<LoggedSet>()
     val changed = mutableListOf<Set<Long>>()

@@ -1,6 +1,7 @@
 package app.ironindex.core.domain.logging
 
 import app.ironindex.core.domain.logging.LoggingFixture.Companion.TODAY
+import app.ironindex.core.domain.records.EstimatedOneRepMax
 import app.ironindex.core.domain.units.Speed
 import app.ironindex.core.model.DistanceUnit
 import kotlin.test.Test
@@ -44,5 +45,33 @@ class DayStatisticsTest {
         assertEquals(0, stats.sets)
         assertNull(stats.maxWeightKg)
         assertNull(stats.bestSpeedMetresPerSecond)
+        assertNull(stats.bestEstimatedOneRepMaxKg)
+    }
+
+    @Test
+    fun bestEstimatedOneRepMaxIsTheDaysHighestCountedSet() {
+        // History design day: 100 × 2 gives the highest estimate. The pending 120 × 1 is not counted.
+        listOf(80.0 to 3, 90.0 to 3, 100.0 to 2, 100.0 to 2).forEach { (w, r) -> f.log(Seeded.BENCH, TODAY, w, r) }
+        f.log(Seeded.BENCH, TODAY, 120.0, 1, pending = true)
+        assertEquals(EstimatedOneRepMax.of(100.0, 2), stats(Seeded.BENCH).bestEstimatedOneRepMaxKg)
+    }
+
+    @Test
+    fun theRepsCapLeavesOutSetsAboveIt() {
+        f.log(Seeded.BENCH, TODAY, 60.0, 20) // estimate 100
+        f.log(Seeded.BENCH, TODAY, 90.0, 3) // estimate 95.3
+        val sets = f.trainingLog.exerciseDaySets(Seeded.BENCH, TODAY)
+        assertEquals(100.0, DayStatistics.of(sets).bestEstimatedOneRepMaxKg!!, 1e-9)
+        val capped = DayStatistics.of(sets, maxRepsToInclude = 10)
+        assertEquals(EstimatedOneRepMax.of(90.0, 3), capped.bestEstimatedOneRepMaxKg)
+        assertNull(DayStatistics.of(sets.take(1), maxRepsToInclude = 10).bestEstimatedOneRepMaxKg)
+    }
+
+    @Test
+    fun noEstimateWithoutBothWeightAndReps() {
+        f.log(Seeded.PLANK, TODAY, seconds = 90)
+        f.log(Seeded.BENCH, TODAY, 0.0, 12)
+        assertNull(stats(Seeded.PLANK).bestEstimatedOneRepMaxKg)
+        assertNull(stats(Seeded.BENCH).bestEstimatedOneRepMaxKg)
     }
 }
