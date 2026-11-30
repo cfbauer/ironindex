@@ -31,3 +31,11 @@ ORDER BY group_id, _id;
 
 deleteGroup:
 DELETE FROM ExerciseGraphFavourite WHERE group_id = ?;
+
+-- A favourite is one group, however many exercises it compares.
+countGroupsWithExercise:
+SELECT count(DISTINCT group_id) FROM ExerciseGraphFavourite WHERE exercise_id = ?;
+
+countGroupsWithCategory:
+SELECT count(DISTINCT group_id) FROM ExerciseGraphFavourite
+WHERE exercise_id IN (SELECT _id FROM exercise WHERE category_id = ?);

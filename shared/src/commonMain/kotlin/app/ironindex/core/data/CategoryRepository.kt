@@ -22,8 +22,6 @@ data class CategoryInfo(
     val colour: Int,
 )
 
-/** What deleting a category would remove, for its confirmation (Detail §5). */
-data class CategoryUsage(val exercises: Long, val workouts: Long)
 
 /**
  * Categories (data-model.md Category, Detail §5). Names are trimmed, non-empty and unique by exact displayed name. The
@@ -81,9 +79,13 @@ class CategoryRepository(
         return CategoryPalette.COLOURS.firstOrNull { it !in used } ?: CategoryPalette.COLOURS.first()
     }
 
-    fun usage(id: Long): CategoryUsage = CategoryUsage(
+    /** What deleting the category would also remove, for its confirmation (Detail §5). */
+    fun deleteImpact(id: Long): DeleteImpact = DeleteImpact(
         exercises = database.exerciseQueries.countByCategory(id).executeAsOne(),
         workouts = database.trainingLogQueries.countWorkoutsByCategory(id).executeAsOne(),
+        routines = database.routineQueries.countRoutinesWithCategory(id).executeAsOne(),
+        goals = database.goalQueries.countForCategory(id).executeAsOne(),
+        graphFavourites = database.exerciseGraphFavouriteQueries.countGroupsWithCategory(id).executeAsOne(),
     )
 
     /**

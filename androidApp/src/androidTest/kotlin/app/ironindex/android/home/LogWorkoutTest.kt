@@ -31,9 +31,9 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.cash.sqldelight.db.SqlDriver
 import app.ironindex.android.R
 import app.ironindex.android.a11y.setAccessibleContent
+import app.ironindex.android.testing.FreshInstall
 import app.ironindex.android.ui.AppNavHost
 import app.ironindex.android.ui.CurrentDay
 import app.ironindex.android.ui.format.formatLongDate
@@ -44,7 +44,6 @@ import app.ironindex.core.model.SetValues
 import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.PreferenceStore
 import app.ironindex.core.prefs.UnitSystem
-import app.ironindex.db.IronIndexDb
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -61,7 +60,7 @@ import org.koin.core.context.GlobalContext
 /**
  * User Story 1 acceptance scenarios 1–8 and SC-001 through the real app: Home, the picker, the training screen and
  * Settings on the app's own database, with the accessibility checks on for every interaction (SC-010). Each test
- * empties the workout log and resets the logging settings first, so it runs against the debug app's data.
+ * resets the debug app's data to a fresh install first.
  */
 @RunWith(AndroidJUnit4::class)
 class LogWorkoutTest {
@@ -77,21 +76,7 @@ class LogWorkoutTest {
     private val today: LocalDate = currentDay.today()
 
     @Before
-    fun reset() = runBlocking {
-        koin.get<IronIndexDb>() // Creates and seeds the database on a fresh install.
-        val driver = koin.get<SqlDriver>()
-        listOf("Comment", "WorkoutComment", "WorkoutTime", "training_log").forEach { table ->
-            driver.execute(null, "DELETE FROM $table", 0)
-        }
-        preferences.set(PrefKeys.TRAINING_LOG_INITIAL_LOAD, false)
-        preferences.set(PrefKeys.UNIT_SYSTEM, UnitSystem.METRIC.name)
-        preferences.set(PrefKeys.WEIGHT_INCREMENT, null)
-        preferences.set(PrefKeys.MARK_SETS_COMPLETE, false)
-        preferences.set(PrefKeys.AUTO_SELECT_NEXT_SET, false)
-        preferences.set(PrefKeys.HOME_SCREEN_SKIP_EMPTY_DATES, false)
-        preferences.set(PrefKeys.HOME_SCREEN_CONFIRM_EXIT, false)
-        currentDay.goToToday()
-    }
+    fun reset() = FreshInstall.reset()
 
     /** Scenario 1: an empty day prefills from the first set of the most recent day with real values. */
     @Test

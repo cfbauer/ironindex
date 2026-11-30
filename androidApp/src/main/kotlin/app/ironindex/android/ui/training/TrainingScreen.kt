@@ -55,15 +55,17 @@ fun TrainingScreen(
     onSwitchExercise: (exerciseId: Long) -> Unit,
     onAddExercise: () -> Unit,
     onGoToDayView: () -> Unit,
-    // The app bar's action slot: exercise notes (T084) and the rest timer (User Story 7) go here.
+    initialTab: TrainingTab = TrainingTab.TRACK,
+    // Further app bar actions after the notes button: the rest timer joins with User Story 7.
     appBarActions: @Composable RowScope.() -> Unit = {},
 ) {
     val exercise by viewModel.exercise.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(TrainingTab.TRACK) }
+    var tab by rememberSaveable { mutableStateOf(initialTab) }
     var savedSetId by remember { mutableStateOf<Long?>(null) }
     var saveCount by remember { mutableIntStateOf(0) }
     var offerNext by remember { mutableStateOf<Long?>(null) }
+    var showNotes by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val savedText = stringResource(R.string.track_saved)
     val updatedText = stringResource(R.string.track_updated)
@@ -106,7 +108,12 @@ fun TrainingScreen(
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.training_back_to_day))
                     }
                 },
-                actions = appBarActions,
+                actions = {
+                    IconButton(onClick = { showNotes = true }) {
+                        Icon(painterResource(R.drawable.ic_description), stringResource(R.string.notes_open))
+                    }
+                    appBarActions()
+                },
             )
         },
         bottomBar = {
@@ -150,6 +157,10 @@ fun TrainingScreen(
             },
             onDismiss = { offerNext = null },
         )
+    }
+    val current = exercise
+    if (showNotes && current != null) {
+        ExerciseNotesDialog(exercise = current, viewModel = viewModel, onDismiss = { showNotes = false })
     }
 }
 

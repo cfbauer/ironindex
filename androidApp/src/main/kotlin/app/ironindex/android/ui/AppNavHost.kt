@@ -38,10 +38,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import app.ironindex.android.R
-import app.ironindex.android.ui.exercises.ExerciseListScreen
 import app.ironindex.android.ui.exercises.PickerMode
 import app.ironindex.android.ui.home.HomeScreen
 import app.ironindex.android.ui.home.ReplacementRequest
@@ -49,7 +46,6 @@ import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.settings.HomeScreenSettingsScreen
 import app.ironindex.android.ui.settings.SettingsScreen
 import app.ironindex.android.ui.settings.SettingsViewModel
-import app.ironindex.android.ui.training.TrainingScreen
 import app.ironindex.android.ui.welcome.WelcomeDialog
 import app.ironindex.android.ui.welcome.WelcomeViewModel
 import app.ironindex.core.prefs.AppTheme
@@ -57,7 +53,6 @@ import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.PreferenceStore
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 import app.ironindex.android.ui.theme.IronTheme
 
 /**
@@ -137,71 +132,12 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     onBack = navController::popBackStack,
                 )
             }
-            composable(
-                route = Routes.PICKER,
-                arguments = listOf(navArgument(Routes.MODE) { defaultValue = PickerMode.ADD.name }),
-            ) { entry ->
-                val mode = PickerMode.valueOf(entry.arguments?.getString(Routes.MODE) ?: PickerMode.ADD.name)
-                ExerciseListScreen(
-                    viewModel = koinViewModel(),
-                    mode = mode,
-                    onBack = navController::popBackStack,
-                    onPick = { exerciseId ->
-                        when (mode) {
-                            // Added from the workout sheet, the new exercise replaces the training screen beneath.
-                            PickerMode.ADD -> {
-                                val previous = navController.previousBackStackEntry?.destination?.route
-                                val fromTraining = previous == Routes.TRAINING
-                                navController.navigate(Routes.training(exerciseId)) {
-                                    popUpTo(if (fromTraining) Routes.TRAINING else Routes.PICKER) { inclusive = true }
-                                }
-                            }
-                            PickerMode.REPLACE -> {
-                                navController.previousBackStackEntry?.savedStateHandle?.set(REPLACE_WITH, exerciseId)
-                                navController.popBackStack()
-                            }
-                        }
-                    },
-                )
-            }
-            composable(
-                route = Routes.TRAINING,
-                arguments = listOf(navArgument(Routes.EXERCISE_ID) { type = NavType.LongType }),
-            ) { entry ->
-                val exerciseId = entry.arguments?.getLong(Routes.EXERCISE_ID) ?: 0L
-                TrainingScreen(
-                    viewModel = koinViewModel { parametersOf(exerciseId) },
-                    onBack = navController::popBackStack,
-                    onSwitchExercise = { id ->
-                        navController.navigate(Routes.training(id)) {
-                            popUpTo(Routes.TRAINING) { inclusive = true }
-                        }
-                    },
-                    onAddExercise = { navController.navigate(Routes.picker(PickerMode.ADD)) },
-                    onGoToDayView = { navController.popBackStack(TopLevelDestination.TODAY.route, inclusive = false) },
-                )
-            }
+            exerciseDestinations(navController)
         }
     }
 
     WelcomeGate()
 }
-
-/** Routes below the top-level destinations. */
-private object Routes {
-    const val MODE = "mode"
-    const val EXERCISE_ID = "exerciseId"
-    const val PICKER = "exercises?$MODE={$MODE}"
-    const val TRAINING = "training/{$EXERCISE_ID}"
-    const val HOME_SETTINGS = "settings/home"
-
-    fun picker(mode: PickerMode) = "exercises?$MODE=${mode.name}"
-
-    fun training(exerciseId: Long) = "training/$exerciseId"
-}
-
-private const val REPLACE_FROM = "replaceFrom"
-private const val REPLACE_WITH = "replaceWith"
 
 /** With Confirm Exit on, Back on Home asks before leaving the app (Detail §14.1). */
 @Composable
