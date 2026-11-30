@@ -224,9 +224,9 @@ hand-calculated results (spec US3).
 - [X] T090 [P] [US3] Implement PR recompute per exercise and for all exercises in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/Recompute.kt
 - [X] T091 [P] [US3] Implement estimated 1RM and the rep table in shared/src/commonMain/kotlin/app/ironindex/core/domain/records/EstimatedOneRepMax.kt
 - [X] T092 [US3] Call PR detection on save and update, and recompute after deleting a PR set, inside the same transaction, in shared/src/commonMain/kotlin/app/ironindex/core/domain/logging/SetLifecycle.kt
-- [ ] T093 [US3] Add estimated 1RM to the History tab's set detail and Best est. 1RM to day statistics in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt
-- [ ] T094 [US3] Implement Settings › Track Personal Records (turning on offers to calculate) and the Calculate Personal Records screen (Tap To Calculate, progress, Records Calculated) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/RecalculateRecordsScreen.kt
-- [ ] T095 [P] [US3] Write the Compose UI test for User Story 3 scenarios 1–3 and 5 (PR row shows trophy and "PR" label) in androidApp/src/androidTest/kotlin/app/ironindex/android/records/PersonalRecordsUiTest.kt
+- [X] T093 [US3] Add estimated 1RM to the History tab's set detail and Best est. 1RM to day statistics in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt
+- [X] T094 [US3] Implement Settings › Track Personal Records (turning on offers to calculate) and the Calculate Personal Records screen (Tap To Calculate, progress, Records Calculated) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/RecalculateRecordsScreen.kt
+- [X] T095 [P] [US3] Write the Compose UI test for User Story 3 scenarios 1–3 and 5 (PR row shows trophy and "PR" label) in androidApp/src/androidTest/kotlin/app/ironindex/android/records/PersonalRecordsUiTest.kt
 
 **Checkpoint**: User Stories 1–3 work; PR flags are correct.
 

@@ -29,11 +29,14 @@ data class GeneralSettings(
     val markSetsComplete: Boolean = false,
     val autoSelectNextSet: Boolean = false,
     val keepScreenOn: Boolean = false,
+    val trackPersonalRecords: Boolean = true,
 ) {
     val effectiveIncrement: Double get() = weightIncrement ?: PrefKeys.defaultWeightIncrement(unitSystem)
 }
 
 /** Reads and writes the General settings (Detail §14.1). */
+// One small setter per setting on the screen.
+@Suppress("TooManyFunctions")
 class SettingsViewModel(
     private val preferences: PreferenceStore,
     private val currentDay: CurrentDay,
@@ -53,13 +56,17 @@ class SettingsViewModel(
         )
     }
 
+    // In the order of the indexes below.
     private val toggles = combine(
-        preferences.observe(PrefKeys.HOME_SCREEN_SKIP_EMPTY_DATES),
-        preferences.observe(PrefKeys.HOME_SCREEN_CONFIRM_EXIT),
-        preferences.observe(PrefKeys.MARK_SETS_COMPLETE),
-        preferences.observe(PrefKeys.AUTO_SELECT_NEXT_SET),
-        preferences.observe(PrefKeys.KEEP_SCREEN_ON),
-    ) { skip, exit, mark, auto, keep -> listOf(skip, exit, mark, auto, keep) }
+        listOf(
+            PrefKeys.HOME_SCREEN_SKIP_EMPTY_DATES,
+            PrefKeys.HOME_SCREEN_CONFIRM_EXIT,
+            PrefKeys.MARK_SETS_COMPLETE,
+            PrefKeys.AUTO_SELECT_NEXT_SET,
+            PrefKeys.KEEP_SCREEN_ON,
+            PrefKeys.TRACK_PERSONAL_RECORDS,
+        ).map(preferences::observe),
+    ) { it.toList() }
 
     val settings: StateFlow<GeneralSettings> = combine(choices, toggles) { general, flags ->
         general.copy(
@@ -68,6 +75,7 @@ class SettingsViewModel(
             markSetsComplete = flags[MARK],
             autoSelectNextSet = flags[AUTO],
             keepScreenOn = flags[KEEP],
+            trackPersonalRecords = flags[TRACK],
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, GeneralSettings())
 
@@ -92,6 +100,9 @@ class SettingsViewModel(
 
     fun setKeepScreenOn(keep: Boolean) = write(PrefKeys.KEEP_SCREEN_ON, keep)
 
+    /** While off, sets aren't checked for records; turning it on offers a full recalculation (Detail §12, §14.1). */
+    fun setTrackPersonalRecords(track: Boolean) = write(PrefKeys.TRACK_PERSONAL_RECORDS, track)
+
     private fun <T> write(key: PrefKey<T>, value: T, then: () -> Unit = {}) {
         viewModelScope.launch {
             preferences.set(key, value)
@@ -105,5 +116,6 @@ class SettingsViewModel(
         const val MARK = 2
         const val AUTO = 3
         const val KEEP = 4
+        const val TRACK = 5
     }
 }

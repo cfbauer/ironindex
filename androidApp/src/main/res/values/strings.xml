@@ -248,6 +248,8 @@
     <string name="stat_volume">Volume</string>
     <string name="stat_max_weight">Max weight</string>
     <string name="stat_max_reps">Max reps</string>
+    <string name="stat_best_estimated_1rm">Best est. 1RM</string>
+    <string name="stat_estimated_1rm">Estimated 1RM</string>
     <string name="stat_distance">Distance</string>
     <string name="stat_time">Time</string>
     <string name="stat_speed">Speed</string>
@@ -288,6 +290,23 @@
     <string name="settings_auto_select_summary">Select the first planned set for logging</string>
     <string name="settings_keep_screen_on">Keep Screen On</string>
     <string name="settings_keep_screen_on_summary">While logging an exercise</string>
+    <string name="settings_track_records">Track Personal Records</string>
+    <string name="settings_track_records_summary">Mark sets that beat your best</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_calculate_records">Calculate Personal Records</string>
+    <string name="settings_calculate_records_summary">Check every logged set for records</string>
+    <string name="records_offer_title">Calculate records now?</string>
+    <string name="records_offer_message">Sets logged while tracking was off haven\'t been checked. Calculating checks every set you\'ve logged.</string>
+    <string name="records_offer_confirm">Calculate</string>
+    <string name="records_intro">Checks every set you\'ve logged and marks your personal records. Your sets don\'t change.</string>
+    <string name="records_tap_to_calculate">Tap To Calculate</string>
+    <string name="records_calculating_start">Calculating…</string>
+    <plurals name="records_calculating">
+        <item quantity="one">Calculating… %1$d of %2$d exercise</item>
+        <item quantity="other">Calculating… %1$d of %2$d exercises</item>
+    </plurals>
+    <string name="records_calculated">Records Calculated</string>
+    <string name="records_calculated_message">Your personal records are up to date.</string>
     <string name="exit_title">Leave the app?</string>
     <string name="exit_confirm">Leave</string>
 

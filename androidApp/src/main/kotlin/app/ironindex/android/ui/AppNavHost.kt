@@ -33,10 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.exercises.PickerMode
@@ -44,6 +46,8 @@ import app.ironindex.android.ui.home.HomeScreen
 import app.ironindex.android.ui.home.ReplacementRequest
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.settings.HomeScreenSettingsScreen
+import app.ironindex.android.ui.settings.RecalculateRecordsScreen
+import app.ironindex.android.ui.settings.RecalculateRecordsViewModel
 import app.ironindex.android.ui.settings.SettingsScreen
 import app.ironindex.android.ui.settings.SettingsViewModel
 import app.ironindex.android.ui.welcome.WelcomeDialog
@@ -124,6 +128,17 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 SettingsScreen(
                     viewModel = koinViewModel<SettingsViewModel>(),
                     onOpenHomeSettings = { navController.navigate(Routes.HOME_SETTINGS) },
+                    onCalculateRecords = { navController.navigate(Routes.calculateRecords(it)) },
+                )
+            }
+            composable(
+                Routes.CALCULATE_RECORDS,
+                arguments = listOf(navArgument(Routes.START) { type = NavType.BoolType; defaultValue = false }),
+            ) { entry ->
+                RecalculateRecordsScreen(
+                    viewModel = koinViewModel<RecalculateRecordsViewModel>(),
+                    startNow = entry.arguments?.getBoolean(Routes.START) == true,
+                    onBack = navController::popBackStack,
                 )
             }
             composable(Routes.HOME_SETTINGS) {

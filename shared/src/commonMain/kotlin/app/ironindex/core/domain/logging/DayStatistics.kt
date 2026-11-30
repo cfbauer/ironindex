@@ -1,5 +1,6 @@
 package app.ironindex.core.domain.logging
 
+import app.ironindex.core.domain.records.EstimatedOneRepMax
 import app.ironindex.core.domain.units.Speed
 import app.ironindex.core.domain.units.Units
 import app.ironindex.core.model.LoggedSet
@@ -7,7 +8,8 @@ import app.ironindex.core.model.LoggedSet
 /**
  * One exercise's totals and bests for one date, as the History tab's day statistics show them (Detail §5, §9).
  * Only counted sets count (FR-061). Distances are in metres, durations in seconds, weights in kilograms; the screen
- * shows the ones the exercise type has.
+ * shows the ones the exercise type has. [bestEstimatedOneRepMaxKg] is the highest estimated 1RM of a set with weight
+ * and reps (Detail §12), leaving out sets above the `estimated_1rm_max_reps_to_include` cap.
  */
 data class DayStatistics(
     val sets: Int,
@@ -18,9 +20,10 @@ data class DayStatistics(
     val distanceMetres: Double,
     val durationSeconds: Long,
     val bestSpeedMetresPerSecond: Double?,
+    val bestEstimatedOneRepMaxKg: Double?,
 ) {
     companion object {
-        fun of(sets: List<LoggedSet>): DayStatistics {
+        fun of(sets: List<LoggedSet>, maxRepsToInclude: Int = 0): DayStatistics {
             val counted = sets.filter { it.isCounted }.map { it.values }
             return DayStatistics(
                 sets = counted.size,
@@ -34,6 +37,10 @@ data class DayStatistics(
                     .mapNotNull {
                         Speed.metresPerSecond(Units.toMetres(it.distance, it.distanceUnit), it.durationSeconds)
                     }
+                    .maxOrNull(),
+                bestEstimatedOneRepMaxKg = counted
+                    .map { EstimatedOneRepMax.of(it.metricWeight, it.reps, maxRepsToInclude) }
+                    .filter { it > 0.0 }
                     .maxOrNull(),
             )
         }
