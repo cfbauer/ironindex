@@ -22,3 +22,12 @@ INSERT INTO ExerciseGraphFavourite (
 
 selectAll:
 SELECT * FROM ExerciseGraphFavourite ORDER BY sort_order, group_id, _id;
+
+-- Every row of every favourite that includes the exercise.
+selectGroupsWithExercise:
+SELECT * FROM ExerciseGraphFavourite
+WHERE group_id IN (SELECT group_id FROM ExerciseGraphFavourite WHERE exercise_id = ?)
+ORDER BY group_id, _id;
+
+deleteGroup:
+DELETE FROM ExerciseGraphFavourite WHERE group_id = ?;

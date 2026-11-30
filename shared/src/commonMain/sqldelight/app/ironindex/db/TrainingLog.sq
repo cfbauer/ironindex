@@ -160,3 +160,29 @@ DELETE FROM training_log WHERE _id = ?;
 
 deleteExerciseOnDate:
 DELETE FROM training_log WHERE exercise_id = ? AND date = ?;
+
+countWorkoutsByCategory:
+SELECT count(DISTINCT date) FROM training_log
+WHERE exercise_id IN (SELECT _id FROM exercise WHERE category_id = ?);
+
+-- Type change: zero the fields the new type lacks (Detail §5).
+zeroFieldsForExercise:
+UPDATE training_log
+SET metric_weight = CASE WHEN :keepWeight THEN metric_weight ELSE 0 END,
+    reps = CASE WHEN :keepReps THEN reps ELSE 0 END,
+    distance = CASE WHEN :keepDistance THEN distance ELSE 0 END,
+    duration_seconds = CASE WHEN :keepTime THEN duration_seconds ELSE 0 END
+WHERE exercise_id = :exerciseId;
+
+-- Weight unit change: the example uses the latest logged weight (Detail §5).
+selectLatestWeight:
+SELECT metric_weight FROM training_log
+WHERE exercise_id = ? AND metric_weight > 0
+ORDER BY date DESC, _id DESC
+LIMIT 1;
+
+selectWeightsForExercise:
+SELECT _id, metric_weight FROM training_log WHERE exercise_id = ? AND metric_weight > 0;
+
+updateWeight:
+UPDATE training_log SET metric_weight = :metricWeight WHERE _id = :id;

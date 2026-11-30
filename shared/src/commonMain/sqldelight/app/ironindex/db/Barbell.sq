@@ -23,3 +23,6 @@ DELETE FROM Barbell WHERE exercise_id = ? AND exercise_id <> 0;
 -- App-level cascade for bulk deletes (category delete).
 deleteOrphaned:
 DELETE FROM Barbell WHERE exercise_id <> 0 AND exercise_id NOT IN (SELECT _id FROM exercise);
+
+deleteForCategory:
+DELETE FROM Barbell WHERE exercise_id IN (SELECT _id FROM exercise WHERE category_id = ?);
