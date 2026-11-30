@@ -13,8 +13,14 @@ import app.ironindex.core.domain.logging.DayActions
 import app.ironindex.core.domain.logging.Ordering
 import app.ironindex.core.domain.logging.SetLifecycle
 import app.ironindex.core.domain.records.PersonalRecordHook
+import app.ironindex.core.domain.records.PersonalRecordTracker
+import app.ironindex.core.domain.records.Recompute
+import app.ironindex.core.domain.records.RecordTracking
 import app.ironindex.core.prefs.PreferenceStore
 import app.ironindex.core.prefs.WorkoutTimerStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.dsl.module
 
 /**
@@ -28,8 +34,14 @@ val coreModule = module {
     single { PreferenceStore(get(DataStores.SETTINGS)) }
     single { WorkoutTimerStore(get(DataStores.WORKOUT_TIMER)) }
 
-    // Personal-record tracking arrives with User Story 3; until then nothing is recomputed.
-    single<PersonalRecordHook> { PersonalRecordHook.None }
+    // Personal records (Detail §12): the preference is followed from its own scope so the tracker can read it inside a
+    // transaction.
+    single { RecordTracking(get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
+    single { Recompute(get(), get()) }
+    single<PersonalRecordHook> {
+        val tracking = get<RecordTracking>()
+        PersonalRecordTracker(get(), get()) { tracking.isOn }
+    }
 
     single { TrainingLogRepository(get(), get()) }
     single { CommentRepository(get(), get(), get()) }
