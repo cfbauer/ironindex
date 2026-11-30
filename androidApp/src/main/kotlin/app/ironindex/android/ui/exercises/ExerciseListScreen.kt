@@ -232,7 +232,7 @@ private fun CategoryChips(state: PickerState, onChoose: (CategoryFilter) -> Unit
     val description = stringResource(R.string.picker_category_filter)
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
         modifier = Modifier.semantics { contentDescription = description },
     ) {
         if (state.hasFavourites) {
