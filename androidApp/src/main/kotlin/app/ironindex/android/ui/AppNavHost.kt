@@ -117,6 +117,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                         handle[REPLACE_FROM] = null
                         handle[REPLACE_WITH] = null
                     },
+                    onOpenCalendarMode = { mode, date -> navController.navigate(CalendarRoutes.pick(mode, date)) },
                 )
             }
             calendarDestinations(navController)

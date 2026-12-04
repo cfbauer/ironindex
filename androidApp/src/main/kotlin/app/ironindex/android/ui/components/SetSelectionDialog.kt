@@ -74,8 +74,9 @@ data class SetSelection(val exercises: List<SelectableExercise>, val selected: S
 /**
  * The set selection dialog shared by copy, move, replace-exercise, routine-apply and share (Detail §7). Buttons:
  * Cancel, an optional middle button ([middleLabel]: Edit, or Options when sharing) and the action ([actionLabel]:
- * Copy, Move, Share, OK). The action is disabled while nothing is ticked.
+ * Copy, Move, Share, OK). The action is disabled while nothing is ticked. [subtitle] goes under the title.
  */
+@Suppress("LongParameterList") // Every argument is a separate part of the dialog.
 @Composable
 fun SetSelectionDialog(
     title: String,
@@ -86,10 +87,23 @@ fun SetSelectionDialog(
     onDismiss: () -> Unit,
     middleLabel: String? = null,
     onMiddle: (() -> Unit)? = null,
+    subtitle: String? = null,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            Column {
+                Text(title)
+                if (subtitle != null) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+        },
         text = {
             LazyColumn(Modifier.heightIn(max = 480.dp)) {
                 item {

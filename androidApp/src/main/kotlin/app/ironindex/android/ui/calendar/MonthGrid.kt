@@ -45,7 +45,9 @@ import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.CategoryInfo
 import app.ironindex.core.domain.colour.DisplayColour
 import app.ironindex.core.domain.history.CalendarDay
+import app.ironindex.core.prefs.PrefKeys
 import java.time.format.TextStyle
+import java.time.temporal.WeekFields
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -236,6 +238,13 @@ private fun dayDescription(date: LocalDate, day: CalendarDay?, trained: List<Cat
         if (isToday) add(stringResource(R.string.calendar_day_today))
     }
     return parts.joinToString(", ")
+}
+
+/** The week's first day: the stored choice (ISO day number), or the locale's when there is none (Detail §14.1). */
+@Composable
+internal fun firstDayOfWeek(stored: Int?): DayOfWeek {
+    val localeFirstDay = WeekFields.of(currentLocale()).firstDayOfWeek.value
+    return DayOfWeek(stored ?: PrefKeys.firstDayOfWeekFor(localeFirstDay))
 }
 
 internal fun weekDays(first: DayOfWeek): List<DayOfWeek> =

@@ -85,6 +85,12 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How is the exercise filter's exercise chosen? → A: From a full-screen search picker with *Any exercise* first and plain rows, so the keyboard never hides the results (5, 7.1)
 - Q: How many category dots can a day show? → A: Six at most, in category order; more don't fit a day cell on a 320 dp screen (7.1)
 - Q: Is the calendar filter saved? → A: Only the match-any / match-all choice (`calendar_category_filter_match_all`). The filter itself lasts until it is cleared or the app is closed (7)
+- Q: How does the Home menu's *Copy* offer its three actions? → A: In a dialog; Copy This Workout and Move This Workout appear only when the day has sets (7)
+- Q: What does the empty day's *Copy Previous Workout* copy? → A: The latest earlier date with counted sets, named on the button ("Tue, Nov 24 · 3 exercises · 15 sets"); it opens that date's set selection dialog straight away. The menu's Copy Previous Workout opens the calendar to pick any date (4.1, 7)
+- Q: Which copy options does the confirmation show? → A: Only those the source has (set comments when a ticked set has one, the workout comment, the workout time); all are still remembered (7)
+- Q: Do copy and move offer planned sets? → A: Yes; the set selection dialog lists every set on the source date (7)
+- Q: What does the picking calendar show, and where does it lead? → A: Only the notice and month grid, as a full screen. Tapping the current date, or an empty date when copying from or selecting, explains itself in a toast. After a copy or move, Home shows the target date with a toast (7)
+- Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; the copy and move dialogs show only Cancel and the action until it is (7, tasks.md T194)
 - Q: At what width must screens pass the 48 dp touch-target check? → A: 360 dp, the narrowest common phone width; the test emulators run at 360×640, 160 dpi. Seven 48 dp day columns can't fit in 320 dp, so on a 320 dp phone the calendar's day cells are about 44 dp wide (2, 7.1)
 
 ---
@@ -227,7 +233,9 @@ chain of migrations, one per version step, applied on app upgrade and on restore
   - Selecting Today while Home is already showing returns Home to today's date.
 - Overflow menu: actions for the day. These are add (exercise list), *Routines* (opens the routine list to apply a
   routine to the day) and comment/copy/share/time workout. Optional exit confirmation.
-- Empty dates show *Start New Workout* and *Copy Previous Workout*. In the day summary, exercises can be selected
+- Empty dates show *Start New Workout* and, when an earlier workout exists, *Copy Previous Workout*. That button names
+  the latest earlier workout (a date with counted sets), for example "Tue, Nov 24 · 3 exercises · 15 sets", and opens
+  its set selection dialog straight away (section 7). In the day summary, exercises can be selected
   (press-and-hold, *Select All*), deleted, replaced, and reordered by dragging or with Move up / Move down (4.3).
   Home is the only place a day's exercises are reordered, replaced or deleted.
 - Tapping an exercise opens the **training screen** for that exercise and the current date. It has three tabs:
@@ -445,11 +453,22 @@ Plate calculator: section 11.
   Previous / next move through the dates the calendar shows. Filters compare only counted sets; weights compare in kg
   and distances in metres, both to 2 decimals, and durations in seconds. A filter passes a date when the category part
   and the exercise part both pass.
-- **Copy Workout** (Home menu) offers Copy This Workout, Move This Workout or Copy Previous Workout, each opening the
-  calendar in the matching mode.
+- **Copy Workout** (Home menu, *Copy*) is a dialog offering Copy This Workout and Move This Workout (only when the day
+  has sets) and Copy Previous Workout, each opening the calendar in the matching mode. Unlike the empty day's button,
+  Copy Previous Workout here lets the user pick any date.
+- **Picking calendar** (copy to, copy from, move to, select): a full screen with a close button, the mode's title, the
+  notice line and the month grid only (no filter, list view or navigation bar), and no bottom navigation bar. Tapping
+  the current date itself toasts *Choose a different date*; in copy-from and select modes, tapping a date with no sets
+  toasts *Nothing logged on this date*. Copy and move then open the set selection dialog ("Copy to Thu, Nov 26", "From
+  Tue, Nov 24 · tap an exercise to tick all its sets"), which offers every set on the source date, planned ones
+  included, then the confirmation. Afterwards Home shows the date the sets went to and toasts *Sets copied to …* or
+  *Sets moved to …*. In select mode a tap opens workout detail in Select mode, and *Select* hands the date back to the
+  screen that opened the calendar.
 - **Copy workout:** choose sets from the source date; new rows are appended to the target date (pending flags, PR
   cleared then recomputed). Confirmation: "Are you sure you want to copy the selected sets to <date>?" with remembered
-  options: set comments (false), workout comment (false), workout time (false). Copying the workout comment inserts
+  options: set comments (false), workout comment (false), workout time (false). Each option is shown only when the
+  source has that item (set comments: when a ticked set has one); with none, it is a plain confirmation, and a hidden
+  option keeps its remembered value. Copying the workout comment inserts
   it as the target date's sole comment, replacing any comment already on the target date. Copying workout time replaces
   any time already on the target date. Copies follow the source day's order (exercise position, then set) whatever
   order the sets were ticked in, come after the target date's existing sets, and are not tied to a routine. Only ticked
@@ -465,6 +484,8 @@ Plate calculator: section 11.
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
   select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a
   discard-changes prompt; Options in the share dialog) and the action (Copy, Move, Share, OK).
+  Open question: what *Edit* edits, and how a copy or move uses the edits, is not yet defined. Until it is, the copy
+  and move dialogs show only Cancel and the action (tasks.md T194).
 - **Delete workout history** (in Settings): all or date-range workouts × all or selected exercises; requires a
   disclaimer checkbox; deletes the matching `training_log` rows (with their set comments). For each
   affected date it also deletes the workout comment and `WorkoutTime` rows when the delete covers all

@@ -195,6 +195,14 @@ SELECT count(*) FROM training_log;
 countOnDate:
 SELECT count(*) FROM training_log WHERE date = ?;
 
+-- Copy Previous Workout (Detail §4.1): the latest date before :date with counted sets (FR-061).
+selectLatestWorkoutDateBefore:
+SELECT MAX(date)
+FROM training_log
+WHERE date < :date
+  AND is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0);
+
 -- Calendar (Detail §7, §7.1): each date with counted sets and the categories trained, between two dates inclusive.
 -- Counted sets only (FR-061): pending and all-zero rows are not workouts.
 selectCalendarCategories:

@@ -502,6 +502,38 @@
     <string name="workout_detail_add_comment">Add workout comment</string>
     <string name="workout_detail_edit_comment">Edit workout comment</string>
     <string name="workout_detail_time">Workout time, %1$s</string>
+
+    <!-- Copy and move (Detail §7) -->
+    <string name="copy_menu_copy_this">Copy this workout</string>
+    <string name="copy_menu_move_this">Move this workout</string>
+    <string name="copy_menu_copy_previous">Copy previous workout</string>
+    <string name="calendar_mode_select_title">Select a workout</string>
+    <string name="calendar_mode_copy_to_notice">Choose a date to copy this workout to</string>
+    <string name="calendar_mode_copy_from_notice">Choose a workout to copy to %1$s</string>
+    <string name="calendar_mode_move_to_notice">Choose a date to move this workout to</string>
+    <string name="calendar_mode_select_notice">Choose a workout</string>
+    <string name="calendar_mode_same_date">Choose a different date</string>
+    <string name="calendar_mode_nothing_logged">Nothing logged on this date</string>
+    <string name="transfer_copy_title">Copy workout</string>
+    <string name="transfer_move_title">Move workout</string>
+    <string name="transfer_copy_to">Copy to %1$s</string>
+    <string name="transfer_move_to">Move to %1$s</string>
+    <string name="transfer_from">From %1$s · tap an exercise to tick all its sets</string>
+    <string name="transfer_copy">Copy</string>
+    <string name="transfer_move">Move</string>
+    <string name="transfer_copy_message">Are you sure you want to copy the selected sets to %1$s?</string>
+    <string name="transfer_move_message">Are you sure you want to move the selected sets to %1$s?</string>
+    <string name="transfer_option_set_comments">Set comments</string>
+    <string name="transfer_option_workout_comment">Workout comment</string>
+    <string name="transfer_option_workout_time">Workout time</string>
+    <string name="transfer_copied">Sets copied to %1$s</string>
+    <string name="transfer_moved">Sets moved to %1$s</string>
+    <string name="home_copy_previous">Copy Previous Workout</string>
+    <string name="home_copy_previous_detail">%1$s · %2$s · %3$s</string>
+    <plurals name="exercises_count">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>
 </resources>

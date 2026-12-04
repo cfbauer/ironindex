@@ -99,6 +99,14 @@ class CalendarQueries(private val database: IronIndexDb) {
     fun nextEventDate(date: LocalDate, filter: CalendarFilter = CalendarFilter()): LocalDate? =
         eventDates(filter).firstOrNull { it > date }
 
+    /**
+     * The latest workout before [date] (a date with counted sets; comment- and time-only dates don't count), or null:
+     * what the empty day's *Copy Previous Workout* copies (Detail §4.1).
+     */
+    fun previousWorkoutDate(date: LocalDate): LocalDate? =
+        database.trainingLogQueries.selectLatestWorkoutDateBefore(date.toString()).executeAsOneOrNull()
+            ?.MAX?.let(LocalDate::parse)
+
     /** Workout dates in the range and the categories trained on each. */
     private fun workoutCategories(start: LocalDate, end: LocalDate): Map<LocalDate, Set<Long>> =
         database.trainingLogQueries.selectCalendarCategories(start.toString(), end.toString()).executeAsList()

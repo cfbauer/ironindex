@@ -34,12 +34,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,7 +53,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.widget.Toast
 import app.ironindex.android.R
+import app.ironindex.android.ui.calendar.CalendarMode
+import app.ironindex.android.ui.calendar.TransferDialogs
+import app.ironindex.android.ui.calendar.TransferRequest
+import app.ironindex.android.ui.calendar.transferredMessage
 import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.format.dayTitle
 import app.ironindex.android.ui.format.setValues
@@ -97,8 +105,11 @@ fun HomeScreen(
     onPickReplacement: (fromExerciseId: Long) -> Unit,
     replacement: ReplacementRequest?,
     onReplacementHandled: () -> Unit,
+    onOpenCalendarMode: (CalendarMode, LocalDate) -> Unit,
 ) {
     val date by viewModel.date.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var transfer by remember { mutableStateOf<TransferRequest?>(null) }
     val skipEmpty by viewModel.skipEmptyDates.collectAsStateWithLifecycle()
     val dataDates by viewModel.datesWithData.collectAsStateWithLifecycle()
     val today = viewModel.today()
@@ -142,6 +153,7 @@ fun HomeScreen(
                     day = currentDay,
                     viewModel = viewModel,
                     onAddExercise = onAddExercise,
+                    onCalendarMode = { mode -> onOpenCalendarMode(mode, date) },
                 )
                 DateBar(
                     date = date,
@@ -170,6 +182,7 @@ fun HomeScreen(
                         onOpenExercise = onOpenExercise,
                         onAddExercise = onAddExercise,
                         onReorder = { order -> viewModel.reorderExercises(pageDate, order) },
+                        onCopyPrevious = { transfer = it },
                     )
                 }
             }
@@ -196,6 +209,16 @@ fun HomeScreen(
             onReplacementHandled()
         },
     )
+    transfer?.let { request ->
+        TransferDialogs(
+            request = request,
+            onDone = {
+                transfer = null
+                Toast.makeText(context, transferredMessage(context, it), Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { transfer = null },
+        )
+    }
 }
 
 @Suppress("LongParameterList")
@@ -218,7 +241,13 @@ private fun jump(
 }
 
 @Composable
-private fun HomeTopBar(date: LocalDate, day: HomeDay?, viewModel: HomeViewModel, onAddExercise: () -> Unit) {
+private fun HomeTopBar(
+    date: LocalDate,
+    day: HomeDay?,
+    viewModel: HomeViewModel,
+    onAddExercise: () -> Unit,
+    onCalendarMode: (CalendarMode) -> Unit,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -227,7 +256,13 @@ private fun HomeTopBar(date: LocalDate, day: HomeDay?, viewModel: HomeViewModel,
             .padding(start = IronTheme.spacing.screenMargin, end = 4.dp),
     ) {
         Wordmark(Modifier.weight(1f))
-        DayMenuButton(date = date, day = day, viewModel = viewModel, onAddExercise = onAddExercise)
+        DayMenuButton(
+            date = date,
+            day = day,
+            viewModel = viewModel,
+            onAddExercise = onAddExercise,
+            onCalendarMode = onCalendarMode,
+        )
     }
 }
 

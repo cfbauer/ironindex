@@ -94,6 +94,18 @@ corrected (Constitution, Principle IV).
   or the app is closed (Detail §7)
 - Q: At what screen width does SC-010's touch-target scan run? → A: 360 dp (the emulators run at 360×640, 160 dpi).
   Seven 48 dp calendar day columns can't fit in 320 dp; on a 320 dp phone they are about 44 dp wide (Detail §7.1)
+- Q: How does Home's *Copy* offer copy, move and copy previous? → A: In a dialog; copy and move this workout appear
+  only when the day has sets (Detail §7)
+- Q: What does the empty day's *Copy Previous Workout* copy? → A: The latest earlier workout, named on the button; it
+  opens that workout's set selection straight away. The menu's version picks any date from the calendar
+  (Detail §4.1, §7)
+- Q: Which copy options does the confirmation show? → A: Only those the source has; all are still remembered
+  (Detail §7)
+- Q: Do copy and move offer planned sets? → A: Yes, every set on the source date (Detail §7)
+- Q: Where does a copy or move leave the user? → A: On Home, showing the date the sets went to, with a toast
+  (Detail §7)
+- Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; copy and move show only Cancel and the
+  action until it is (Detail §7, tasks.md T194)
 
 ## User Scenarios & Testing *(mandatory)*
 
