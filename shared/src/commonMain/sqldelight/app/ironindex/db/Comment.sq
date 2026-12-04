@@ -62,3 +62,7 @@ WHERE owner_type_id = 1
     JOIN exercise ON exercise._id = training_log.exercise_id
     WHERE exercise.category_id = :categoryId
   );
+
+-- Delete Workout History removes the comments of the sets it deletes (research R3).
+deleteSetCommentsForSets:
+DELETE FROM Comment WHERE owner_type_id = 1 AND owner_id IN :setIds;

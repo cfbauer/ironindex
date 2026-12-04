@@ -20,3 +20,9 @@ DELETE FROM WorkoutComment WHERE date = ?;
 
 datesWithComment:
 SELECT date FROM WorkoutComment ORDER BY date;
+
+datesWithCommentBetween:
+SELECT date FROM WorkoutComment WHERE date BETWEEN :start AND :end ORDER BY date;
+
+deleteBetween:
+DELETE FROM WorkoutComment WHERE date BETWEEN :start AND :end;

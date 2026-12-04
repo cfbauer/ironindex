@@ -90,7 +90,8 @@ Delete Workout History removes the row under the FR-052 rule.
 ### WorkoutTime
 `workout_date TEXT NOT NULL UNIQUE`, `start_date_time TEXT NULL`, `end_date_time TEXT NULL` (timestamps). There is
 exactly one row per date. Saving inserts or updates the row for that date. Copying or moving workout time replaces any
-existing time on the target date. Delete Workout History removes it under the FR-052 rule.
+existing time on the target date, and moves `start_date_time` and `end_date_time` by the days between the two dates, so
+the clock times and duration stay the same (Detail §7). Delete Workout History removes it under the FR-052 rule.
 
 ### Routine → RoutineSection → RoutineSectionExercise → RoutineSectionExerciseSet
 | Table | Columns | Keys and rules |

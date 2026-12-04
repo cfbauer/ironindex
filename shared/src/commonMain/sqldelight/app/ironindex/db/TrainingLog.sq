@@ -186,3 +186,40 @@ SELECT _id, metric_weight FROM training_log WHERE exercise_id = ? AND metric_wei
 
 updateWeight:
 UPDATE training_log SET metric_weight = :metricWeight WHERE _id = :id;
+
+countAll:
+SELECT count(*) FROM training_log;
+
+-- Any row at all on a date, pending and all-zero included: move and delete keep a day's comment and time while
+-- sets remain (Detail §7).
+countOnDate:
+SELECT count(*) FROM training_log WHERE date = ?;
+
+-- Calendar (Detail §7, §7.1): each date with counted sets and the categories trained, between two dates inclusive.
+-- Counted sets only (FR-061): pending and all-zero rows are not workouts.
+selectCalendarCategories:
+SELECT training_log.date, exercise.category_id
+FROM training_log
+JOIN exercise ON exercise._id = training_log.exercise_id
+WHERE training_log.date >= :start AND training_log.date <= :end
+  AND training_log.is_pending_update = 0
+  AND (training_log.metric_weight > 0 OR training_log.reps > 0 OR training_log.distance > 0
+       OR training_log.duration_seconds > 0)
+GROUP BY training_log.date, exercise.category_id
+ORDER BY training_log.date;
+
+-- The calendar's exercise filter compares each counted set of one exercise (Detail §7).
+selectCountedSetsForExercise:
+SELECT * FROM training_log
+WHERE exercise_id = ?
+  AND is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
+ORDER BY date, _id;
+
+-- Delete Workout History: the rows in a date range, inclusive (Detail §7, FR-052).
+selectInDateRange:
+SELECT _id, exercise_id, date, is_personal_record FROM training_log
+WHERE date BETWEEN :start AND :end;
+
+deleteByIds:
+DELETE FROM training_log WHERE _id IN :ids;

@@ -68,6 +68,14 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Is a weight typed in pounds rounded to 2 decimals in kilograms? → A: No. It is stored as the exact conversion so it reads back as typed (US1 scenario 3); displays and exports round to 2 decimals (3.2)
 - Q: What exactly does Share Workout print? → A: As in contracts/share-text.md: only counted sets (placeholders and planned sets are left out, as is an exercise with none); set comments are shown with the Workout Comments option; totals are one line, `Volume: …, Sets: …, Reps: …`; a running timer shows `<start> -` (4.7)
 
+### Session 2026-11-30
+
+- Q: Where does a copied or moved workout time land? → A: On the new date with the same clock times and duration; start and end move by the number of days between the dates (7)
+- Q: Does Delete Workout History recompute records itself? → A: Yes, for exercises that lost a PR set, in the same transaction; the app still offers a full recalculation afterwards (7, 12)
+- Q: What does the calendar treat as a workout? → A: A date with counted sets. Planned-only and all-zero-only dates get no dots and aren't counted; comment- or time-only dates show only with no filter and are never counted (7)
+- Q: Does *Show N workouts* use the whole filter? → A: Yes; the navigation bar's *N workouts* uses the category filter only (7.1)
+- Q: Do planned or all-zero sets count as sets that remain after a move or a history delete? → A: Yes; every row on the date counts, so the day's comment and time stay (7)
+
 ---
 
 ## 1. Product summary
@@ -419,17 +427,28 @@ Plate calculator: section 11.
 - Filters (in a filter sheet, a modal bottom sheet opened from the action bar): **category** set with match-any (default) or match-all; **exercise** filter = one exercise
   plus optional weight/reps/distance/duration criteria (exactly / at least / at most / any), ANDed on the same set row. While an exercise filter is active, a matching day still shows the
   dots of all categories that have sets that day.
+- **What the calendar counts as a workout:** a date with counted sets (section 9: not pending, not all-zero). A date
+  with only planned or all-zero sets gets no dots and is not counted. With no filter on, the calendar also shows dates
+  that have only a workout comment or a workout time; a filter hides them, and they are never counted as workouts.
+  Previous / next move through the dates the calendar shows. Filters compare only counted sets; weights compare in kg
+  and distances in metres, both to 2 decimals, and durations in seconds. A filter passes a date when the category part
+  and the exercise part both pass.
 - **Copy Workout** (Home menu) offers Copy This Workout, Move This Workout or Copy Previous Workout, each opening the
   calendar in the matching mode.
 - **Copy workout:** choose sets from the source date; new rows are appended to the target date (pending flags, PR
   cleared then recomputed). Confirmation: "Are you sure you want to copy the selected sets to <date>?" with remembered
   options: set comments (false), workout comment (false), workout time (false). Copying the workout comment inserts
   it as the target date's sole comment, replacing any comment already on the target date. Copying workout time replaces
-  any time already on the target date.
+  any time already on the target date. Copies follow the source day's order (exercise position, then set) whatever
+  order the sets were ticked in, come after the target date's existing sets, and are not tied to a routine. Only ticked
+  sets that are on the source date are copied.
 - **Move workout:** choose sets; rows keep their ids and get the new date; PRs recomputed. The confirmation shows a
   workout-comment checkbox and a workout-time checkbox only when the source day has one and the move takes every set
   off the source date; both start ticked and are not remembered. Moving a comment or time replaces any existing comment or time on the target date. Metadata moves only
-  if no sets remain on the source date; if sets remain, the source comment and time stay on the source date.
+  if no sets remain on the source date; if sets remain, the source comment and time stay on the source date. "No sets
+  remain" counts every row on the date, planned and all-zero ones included. Moving to the same date changes nothing.
+- **Workout time on a new date:** a copied or moved workout time keeps its clock times and duration; its start and end
+  move by the number of days between the two dates (a time crossing midnight still ends the next day).
 - **Set selection dialogs:** copy, move, replace-exercise, routine-apply and share dialogs open with every set ticked;
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
   select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a
@@ -437,7 +456,10 @@ Plate calculator: section 11.
 - **Delete workout history** (in Settings): all or date-range workouts × all or selected exercises; requires a
   disclaimer checkbox; deletes the matching `training_log` rows (with their set comments). For each
   affected date it also deletes the workout comment and `WorkoutTime` rows when the delete covers all
-  exercises or no sets remain on that date; otherwise those stay. Afterwards offers PR recalculation.
+  exercises or no sets remain on that date; otherwise those stay. With every exercise, that is every date in the range,
+  including a date with only a comment or time. Dates are inclusive; "all" means every date. "No sets remain" counts
+  planned and all-zero rows as sets. Exercises that lost a PR set are recomputed in the same transaction (section 12);
+  afterwards the app still offers a full PR recalculation.
 
 ### 7.1 Workout detail, navigation and drawing
 
@@ -455,7 +477,8 @@ Plate calculator: section 11.
 - **Navigation bar** (`calendar_navigation_bar_visible`, default on): previous and next jump to the nearest date with
   events, or toast *No more workouts found*; the text *N workouts* opens a *Workouts* dialog with the history list. N
   counts every date in the whole history that has sets and passes the category filter (comment-, time- or
-  measurement-only dates are not counted).
+  measurement-only dates are not counted). The filter sheet's *Show N workouts* counts the same way with the whole
+  filter, exercise criteria included.
 - **Exercise filter Reset:** the filter dialog's *Reset* button (visible only while a filter is active) clears it,
   unchecks the categories, toasts *Filter removed* and closes. The filter sheet's exercise-filter icon shows add or edit, and
   the category filter shows a tick while a category filter (and no exercise filter) is active.

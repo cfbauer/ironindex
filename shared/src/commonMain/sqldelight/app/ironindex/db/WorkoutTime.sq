@@ -20,3 +20,9 @@ DELETE FROM WorkoutTime WHERE workout_date = ?;
 
 datesWithTime:
 SELECT workout_date FROM WorkoutTime ORDER BY workout_date;
+
+datesWithTimeBetween:
+SELECT workout_date FROM WorkoutTime WHERE workout_date BETWEEN :start AND :end ORDER BY workout_date;
+
+deleteBetween:
+DELETE FROM WorkoutTime WHERE workout_date BETWEEN :start AND :end;

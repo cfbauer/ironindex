@@ -241,17 +241,17 @@ new date; sets, comments and times end where expected and PRs are recalculated (
 
 ### Tests for User Story 4 (write first) ⚠️
 
-- [ ] T096 [P] [US4] Write the copy workout tests (rows appended as pending with `timer_auto_start = 1`, PR cleared then recomputed, optional set comments, workout comment replacing the target's per data-model.md WorkoutComment.date, workout time replacing per data-model.md WorkoutTime.workout_date; Detail §7) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/CopyWorkoutTest.kt
-- [ ] T097 [P] [US4] Write the move workout tests (ids kept, new date, PR recompute; a partial move leaves the workout comment and time on the source date; a full move carries them and replaces any on the target per data-model.md WorkoutComment.date and WorkoutTime.workout_date; Detail §7) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/MoveWorkoutTest.kt
-- [ ] T098 [P] [US4] Write the delete history tests (all or date range × all or selected exercises; comment and time removed only under the FR-052 rule; orphan audit) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/DeleteHistoryTest.kt
-- [ ] T099 [P] [US4] Write the calendar query tests (category match any / all, exercise filter with exactly / at least / at most / any on the same row, dots for every category on a matching day, workout count rules; Detail §7.1) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/CalendarQueryTest.kt
+- [X] T096 [P] [US4] Write the copy workout tests (rows appended as pending with `timer_auto_start = 1`, PR cleared then recomputed, optional set comments, workout comment replacing the target's per data-model.md WorkoutComment.date, workout time replacing per data-model.md WorkoutTime.workout_date; Detail §7) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/CopyWorkoutTest.kt
+- [X] T097 [P] [US4] Write the move workout tests (ids kept, new date, PR recompute; a partial move leaves the workout comment and time on the source date; a full move carries them and replaces any on the target per data-model.md WorkoutComment.date and WorkoutTime.workout_date; Detail §7) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/MoveWorkoutTest.kt
+- [X] T098 [P] [US4] Write the delete history tests (all or date range × all or selected exercises; comment and time removed only under the FR-052 rule; orphan audit) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/DeleteHistoryTest.kt
+- [X] T099 [P] [US4] Write the calendar query tests (category match any / all, exercise filter with exactly / at least / at most / any on the same row, dots for every category on a matching day, workout count rules; Detail §7.1) in shared/src/commonTest/kotlin/app/ironindex/core/domain/history/CalendarQueryTest.kt
 
 ### Implementation for User Story 4
 
-- [ ] T100 [P] [US4] Implement copy workout in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/CopyWorkout.kt
-- [ ] T101 [P] [US4] Implement move workout in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/MoveWorkout.kt
-- [ ] T102 [P] [US4] Implement delete history in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/DeleteHistory.kt
-- [ ] T103 [P] [US4] Implement calendar queries and filters in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/CalendarQueries.kt
+- [X] T100 [P] [US4] Implement copy workout in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/CopyWorkout.kt
+- [X] T101 [P] [US4] Implement move workout in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/MoveWorkout.kt
+- [X] T102 [P] [US4] Implement delete history in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/DeleteHistory.kt
+- [X] T103 [P] [US4] Implement calendar queries and filters in shared/src/commonMain/kotlin/app/ironindex/core/domain/history/CalendarQueries.kt
 - [ ] T104 [US4] Implement the month view (endless months, weekday columns from `first_day_of_week`, bold today, filled selected day, category dots in display colours or an outline ring when dots are off, previous / next workout pill with `N workouts`, optional workout panel, Today action) in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarScreen.kt and CalendarViewModel.kt
 - [ ] T105 [US4] Implement the list view with its Category dots, Category names and Show sets toggles in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarListView.kt
 - [ ] T106 [US4] Implement the filter sheet (modal bottom sheet, categories with match any / all, exercise criteria, Reset, active state shown by more than colour) in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/FilterSheet.kt
