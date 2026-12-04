@@ -2,6 +2,7 @@ package app.ironindex.core.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import app.ironindex.core.db.Transactions
 import app.ironindex.core.format.Timestamps
 import app.ironindex.core.model.CommentOwnerType
@@ -69,6 +70,10 @@ class CommentRepository(
 
     fun workoutComment(date: LocalDate): String? =
         workoutComments.selectForDate(date.toString()).executeAsOneOrNull()?.comment
+
+    /** [workoutComment], re-emitted whenever workout comments change. */
+    fun observeWorkoutComment(date: LocalDate): Flow<String?> =
+        workoutComments.selectForDate(date.toString()).asFlow().mapToOneOrNull(Dispatchers.IO).map { it?.comment }
 
     /** Returns false, writing nothing, when [text] is blank. */
     fun saveWorkoutComment(date: LocalDate, text: String): Boolean {

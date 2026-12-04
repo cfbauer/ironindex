@@ -85,11 +85,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                         if (destination == topLevel) {
                             if (destination == TopLevelDestination.TODAY) todayReselections++
                         } else {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+                            navController.showTopLevel(destination)
                         }
                     },
                 )
@@ -123,7 +119,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     },
                 )
             }
-            composable(TopLevelDestination.CALENDAR.route) { PlaceholderScreen(R.string.nav_calendar) }
+            calendarDestinations(navController)
             composable(TopLevelDestination.SETTINGS.route) {
                 SettingsScreen(
                     viewModel = koinViewModel<SettingsViewModel>(),
@@ -237,12 +233,3 @@ private fun IronNavigationBar(selected: TopLevelDestination, onSelect: (TopLevel
     }
 }
 
-/** Empty top-level screen until its user story builds it (Calendar: US4). */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PlaceholderScreen(@StringRes title: Int) {
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(stringResource(title)) })
-        Box(Modifier.fillMaxSize())
-    }
-}

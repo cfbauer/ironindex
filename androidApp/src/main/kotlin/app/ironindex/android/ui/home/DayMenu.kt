@@ -50,7 +50,13 @@ fun DayMenuButton(date: LocalDate, day: HomeDay?, viewModel: HomeViewModel, onAd
     }
 
     if (commentOpen) {
-        WorkoutCommentDialog(date = date, viewModel = viewModel, onDismiss = { commentOpen = false })
+        WorkoutCommentDialog(
+            date = date,
+            load = { viewModel.workoutComment(date) },
+            onSave = { viewModel.saveWorkoutComment(date, it) },
+            onDelete = { viewModel.deleteWorkoutComment(date) },
+            onDismiss = { commentOpen = false },
+        )
     }
     if (shareOpen && day != null) {
         ShareWorkoutDialog(day = day, viewModel = viewModel, onDismiss = { shareOpen = false })
