@@ -3,7 +3,6 @@ package app.ironindex.core.domain.records
 import app.ironindex.core.domain.units.Units
 import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.LoggedSet
-import kotlin.math.roundToLong
 
 /** A saved set's outcome: whether it is a record, and which flagged sets it beats and so clear. */
 data class Detection(val isRecord: Boolean, val cleared: Set<Long> = emptySet())
@@ -69,18 +68,14 @@ object PersonalRecords {
     internal fun isEarlier(a: LoggedSet, b: LoggedSet): Boolean = a.date < b.date || (a.date == b.date && a.id < b.id)
 
     /** Weight in hundredths of a kg. */
-    internal fun weightKey(set: LoggedSet): Long = hundredths(set.values.metricWeight)
+    internal fun weightKey(set: LoggedSet): Long = Units.hundredths(set.values.metricWeight)
 
     /** The single-field record value: hundredths of a kg, reps, hundredths of a metre, or seconds. */
     internal fun singleFieldKey(set: LoggedSet, type: ExerciseType): Long = when (type) {
         ExerciseType.WEIGHT -> weightKey(set)
         ExerciseType.REPS -> set.values.reps.toLong()
-        ExerciseType.DISTANCE -> hundredths(Units.toMetres(set.values.distance, set.values.distanceUnit))
+        ExerciseType.DISTANCE -> Units.hundredths(Units.toMetres(set.values.distance, set.values.distanceUnit))
         ExerciseType.TIME -> set.values.durationSeconds
         else -> 0
     }
-
-    private fun hundredths(value: Double): Long = (Units.roundForStorage(value) * HUNDRED).roundToLong()
-
-    private const val HUNDRED = 100.0
 }

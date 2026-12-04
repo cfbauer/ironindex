@@ -63,6 +63,20 @@ corrected (Constitution, Principle IV).
   (exercises, workouts, routines, goals, graph favourites; only the counts above 0) and needs a ticked checkbox when
   anything beyond the row itself would go (Detail §5)
 
+### Session 2026-11-30
+
+- Q: Where does a copied or moved workout time land? → A: On the new date, with the same clock times and duration
+  (Detail §7)
+- Q: Does deleting workout history recalculate records? → A: Yes, for exercises that lost a record, in the same
+  transaction; the app still offers a full recalculation (Detail §7)
+- Q: What counts as a workout in the calendar? → A: A date with counted sets. Dates with only planned or all-zero sets
+  get no dots and aren't counted; dates with only a comment or time show only when no filter is on and are never
+  counted (Detail §7)
+- Q: Which filter does a workout count use? → A: The filter sheet's *Show N workouts* uses the whole filter; the
+  navigation bar's *N workouts* uses the category filter only (Detail §7.1)
+- Q: Do planned or all-zero sets count as sets remaining on a date after a move or delete? → A: Yes, so the day's
+  comment and time stay (Detail §7)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)

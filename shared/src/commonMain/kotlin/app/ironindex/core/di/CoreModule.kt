@@ -9,6 +9,10 @@ import app.ironindex.core.db.DatabaseFactory
 import app.ironindex.core.db.Transactions
 import app.ironindex.core.domain.exercises.TypeChange
 import app.ironindex.core.domain.exercises.WeightUnitChange
+import app.ironindex.core.domain.history.CalendarQueries
+import app.ironindex.core.domain.history.CopyWorkout
+import app.ironindex.core.domain.history.DeleteHistory
+import app.ironindex.core.domain.history.MoveWorkout
 import app.ironindex.core.domain.logging.DayActions
 import app.ironindex.core.domain.logging.Ordering
 import app.ironindex.core.domain.logging.SetLifecycle
@@ -53,4 +57,8 @@ val coreModule = module {
     single { DayActions(get(), get(), get()) }
     single { TypeChange(get(), get(), get()) }
     single { WeightUnitChange(get(), get(), get()) }
+    single { CopyWorkout(get(), get(), get()) }
+    single { MoveWorkout(get(), get(), get()) }
+    single { DeleteHistory(get(), get(), get()) }
+    single { CalendarQueries(get()) }
 }

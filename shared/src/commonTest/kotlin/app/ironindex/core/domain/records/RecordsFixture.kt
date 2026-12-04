@@ -3,6 +3,8 @@ package app.ironindex.core.domain.records
 import app.ironindex.core.data.TrainingLogRepository
 import app.ironindex.core.db.AtomicityHarness
 import app.ironindex.core.domain.exercises.TypeChange
+import app.ironindex.core.domain.history.MoveOptions
+import app.ironindex.core.domain.history.MoveWorkout
 import app.ironindex.core.domain.logging.DayActions
 import app.ironindex.core.domain.logging.SaveResult
 import app.ironindex.core.domain.logging.SetLifecycle
@@ -54,13 +56,11 @@ class RecordsFixture {
     fun typeOf(exerciseId: Long): ExerciseType =
         ExerciseType.fromId(database.exerciseQueries.selectById(exerciseId).executeAsOne().exercise_type_id)
 
-    /** Moves a set to [date] keeping its id, then recomputes, as moving workouts does (Detail §7). */
+    val moveWorkout = MoveWorkout(database, transactions, tracker)
+
+    /** Moves one set to [date] with Move workout (Detail §7): it keeps its id and the exercise is recomputed. */
     fun move(setId: Long, date: LocalDate) {
-        transactions.write {
-            val set = trainingLog.setById(setId)!!
-            database.trainingLogQueries.updateDate(date.toString(), setId)
-            tracker.afterExercisesChanged(setOf(set.exerciseId))
-        }
+        moveWorkout.move(trainingLog.setById(setId)!!.date, date, listOf(setId), MoveOptions())
     }
 
     fun flagged(exerciseId: Long): Set<Long> =

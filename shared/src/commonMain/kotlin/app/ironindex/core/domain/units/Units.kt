@@ -37,6 +37,9 @@ object Units {
         return rounded / DECIMALS_SCALE
     }
 
+    /** [value] to 2 decimals as a whole number of hundredths, for exact comparisons (Detail §7, §12). */
+    fun hundredths(value: Double): Long = round(roundForStorage(value) * DECIMALS_SCALE).toLong()
+
     fun toMetres(distance: Double, unit: DistanceUnit): Double = distance * unit.metres
 
     fun convertDistance(distance: Double, from: DistanceUnit, to: DistanceUnit): Double =
