@@ -77,6 +77,22 @@ corrected (Constitution, Principle IV).
 - Q: Do planned or all-zero sets count as sets remaining on a date after a move or delete? → A: Yes, so the day's
   comment and time stay (Detail §7)
 
+### Session 2026-12-04
+
+- Q: Is workout detail a dialog? → A: No, a full screen with back and previous / next arrows; *Go to* takes it off
+  the back stack so the Calendar tab returns to the calendar (Detail §7.1)
+- Q: Can the workout time be edited in workout detail? → A: Not yet; it is read-only until the workout timer
+  (User Story 7) adds editing. Workout and set comments can be edited there (Detail §7.1)
+- Q: Where is *Go to selected date*? → A: A button at the bottom of the workout panel, not in the action bar
+  (Detail §7.1)
+- Q: Where does the navigation bar sit? → A: Below the month grid, never over a day, so every day keeps its whole
+  touch target (Detail §7.1)
+- Q: How is the filter's exercise chosen? → A: From a full-screen search picker, so the keyboard never hides the
+  results (Detail §7.1)
+- Q: How many category dots can a day show? → A: Six at most, in category order (Detail §7.1)
+- Q: Is the calendar filter saved? → A: Only the match-any / match-all choice; the filter lasts until it is cleared
+  or the app is closed (Detail §7)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)

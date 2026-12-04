@@ -26,7 +26,13 @@ import kotlinx.datetime.LocalDate
  * edit mode (Cancel, Save), and editing an existing one adds Delete, which confirms. Empty text can't be saved.
  */
 @Composable
-fun WorkoutCommentDialog(date: LocalDate, viewModel: HomeViewModel, onDismiss: () -> Unit) {
+fun WorkoutCommentDialog(
+    date: LocalDate,
+    load: suspend () -> String?,
+    onSave: (String) -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     var loaded by rememberSaveable(date) { mutableStateOf(false) }
     var existing by rememberSaveable(date) { mutableStateOf<String?>(null) }
     var editing by rememberSaveable(date) { mutableStateOf(false) }
@@ -35,7 +41,7 @@ fun WorkoutCommentDialog(date: LocalDate, viewModel: HomeViewModel, onDismiss: (
 
     LaunchedEffect(date) {
         if (!loaded) {
-            existing = viewModel.workoutComment(date)
+            existing = load()
             text = existing.orEmpty()
             editing = existing == null
             loaded = true
@@ -63,7 +69,7 @@ fun WorkoutCommentDialog(date: LocalDate, viewModel: HomeViewModel, onDismiss: (
             if (editing) {
                 TextButton(
                     onClick = {
-                        viewModel.saveWorkoutComment(date, text)
+                        onSave(text)
                         onDismiss()
                     },
                     enabled = text.isNotBlank(),
@@ -103,7 +109,7 @@ fun WorkoutCommentDialog(date: LocalDate, viewModel: HomeViewModel, onDismiss: (
             confirmLabel = stringResource(R.string.action_delete),
             destructive = true,
             onConfirm = {
-                viewModel.deleteWorkoutComment(date)
+                onDelete()
                 confirmDelete = false
                 onDismiss()
             },

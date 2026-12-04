@@ -19,3 +19,13 @@ fun formatLongDate(date: LocalDate, includeYear: Boolean, locale: Locale): Strin
     return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
         .format(date.toJavaLocalDate())
 }
+
+/** [date] in the locale's order for a [DateFormat] skeleton, such as `EEEEMMMd` for "Thursday, Nov 19". */
+@Composable
+@ReadOnlyComposable
+fun skeletonDate(date: LocalDate, skeleton: String): String = formatSkeleton(date, skeleton, currentLocale())
+
+/** [skeletonDate] outside composition. */
+fun formatSkeleton(date: LocalDate, skeleton: String, locale: Locale): String =
+    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+        .format(date.toJavaLocalDate())

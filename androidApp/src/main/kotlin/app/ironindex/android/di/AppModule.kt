@@ -5,6 +5,10 @@ import app.ironindex.android.platform.LocaleNumberFormatter
 import app.ironindex.android.platform.StoredNameResolver
 import app.ironindex.android.platform.SystemClock
 import app.ironindex.android.ui.CurrentDay
+import app.ironindex.android.ui.calendar.CalendarViewModel
+import app.ironindex.android.ui.calendar.WorkoutDays
+import app.ironindex.android.ui.calendar.WorkoutDetailMode
+import app.ironindex.android.ui.calendar.WorkoutDetailViewModel
 import app.ironindex.android.ui.categories.CategoryListViewModel
 import app.ironindex.android.ui.exercises.ExerciseEditViewModel
 import app.ironindex.android.ui.exercises.ExerciseListViewModel
@@ -20,6 +24,10 @@ import app.ironindex.core.platform.NameResolver
 import app.ironindex.core.platform.NumberFormatter
 import app.ironindex.core.prefs.createPreferenceDataStore
 import app.ironindex.core.prefs.createWorkoutTimerDataStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.datetime.LocalDate
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -36,6 +44,9 @@ val appModule = module {
     single<NameResolver> { StoredNameResolver() }
     single<NumberFormatter> { LocaleNumberFormatter() }
     single { CurrentDay(get()) }
+    single {
+        WorkoutDays(get(), get(), get(), get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    }
 
     viewModel { WelcomeViewModel(get(), get()) }
     viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -49,4 +60,8 @@ val appModule = module {
     }
     viewModel { SettingsViewModel(get(), get(), get()) }
     viewModel { RecalculateRecordsViewModel(get()) }
+    viewModel { CalendarViewModel(get(), get(), get(), get(), get()) }
+    viewModel { (date: LocalDate, mode: WorkoutDetailMode) ->
+        WorkoutDetailViewModel(date, mode, get(), get(), get(), get(), get())
+    }
 }

@@ -1,9 +1,13 @@
 package app.ironindex.core.domain.history
 
+import app.cash.sqldelight.coroutines.asFlow
 import app.ironindex.core.data.toModel
 import app.ironindex.core.domain.units.Units
 import app.ironindex.core.model.LoggedSet
 import app.ironindex.db.IronIndexDb
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.datetime.LocalDate
 import kotlin.math.roundToLong
 
@@ -52,7 +56,19 @@ data class CalendarDay(
  * time; filtered, only workouts that pass the filter. A shown date's dots are every category trained that day, even
  * when a filter picked it for one category or exercise (US4 scenario 3).
  */
+@Suppress("TooManyFunctions") // Five queries the screens use, and the small private helpers behind them.
 class CalendarQueries(private val database: IronIndexDb) {
+    /**
+     * Emits once at once, then whenever anything the calendar draws may have changed: sets, workout comments,
+     * workout times, or an exercise's category.
+     */
+    fun changes(): Flow<Unit> = merge(
+        database.trainingLogQueries.countAll().asFlow(),
+        database.workoutCommentQueries.datesWithComment().asFlow(),
+        database.workoutTimeQueries.datesWithTime().asFlow(),
+        database.exerciseQueries.countAll().asFlow(),
+    ).map { }
+
     /** The dates from [start] to [end] (inclusive) to draw, in date order. */
     fun days(start: LocalDate, end: LocalDate, filter: CalendarFilter = CalendarFilter()): List<CalendarDay> {
         val categories = workoutCategories(start, end)

@@ -426,4 +426,82 @@
     <string name="notes_rest_none">Not set</string>
     <string name="notes_rest_seconds">Default rest time (seconds)</string>
     <string name="notes_rest_hint">1–3600, or blank for none</string>
+
+    <!-- Calendar (Detail §7, §7.1) -->
+    <string name="calendar_today">Today</string>
+    <string name="calendar_today_selected">Today selected</string>
+    <string name="calendar_list_view">List view</string>
+    <string name="calendar_month_view">Month view</string>
+    <string name="calendar_filter">Filter</string>
+    <string name="calendar_filter_on">Filter, on</string>
+    <string name="calendar_more">More options</string>
+    <string name="calendar_workout_panel">Workout Panel</string>
+    <string name="calendar_category_dots">Category Dots</string>
+    <string name="calendar_navigation_bar">Navigation Bar</string>
+    <string name="calendar_category_names">Category Names</string>
+    <string name="calendar_show_sets">Show Sets</string>
+    <string name="calendar_previous_workout">Previous workout</string>
+    <string name="calendar_next_workout">Next workout</string>
+    <plurals name="calendar_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <string name="calendar_no_more">No more workouts found</string>
+    <string name="calendar_workouts_title">Workouts</string>
+    <string name="calendar_go_to_selected">Go to selected date</string>
+    <string name="calendar_empty_title">No workouts yet</string>
+    <string name="calendar_empty_message">Log your first set on Today and the day shows up here.</string>
+    <string name="calendar_go_to_today">Go to Today</string>
+    <string name="calendar_list_no_matches">No workouts match this filter.</string>
+    <string name="calendar_day_today">today</string>
+    <string name="calendar_day_workout_comment">workout comment</string>
+    <string name="calendar_day_workout_time">workout time</string>
+    <string name="calendar_open_day">Open</string>
+    <string name="calendar_filtered">Filtered · %1$s</string>
+    <string name="calendar_filter_clear">Clear filter</string>
+    <string name="calendar_filter_match_all_join">" + "</string>
+    <string name="calendar_criterion">%1$s %2$s %3$s</string>
+
+    <!-- Calendar filter sheet (Detail §7) -->
+    <string name="filter_title">Filter workouts</string>
+    <string name="filter_reset">Reset</string>
+    <string name="filter_removed">Filter removed</string>
+    <string name="filter_categories">Categories</string>
+    <string name="filter_match_any">Match any</string>
+    <string name="filter_match_all">Match all</string>
+    <string name="filter_exercise">Exercise</string>
+    <string name="filter_any_exercise">Any exercise</string>
+    <string name="filter_weight">Weight</string>
+    <string name="filter_reps">Reps</string>
+    <string name="filter_distance">Distance</string>
+    <string name="filter_time">Time</string>
+    <string name="filter_compare_any">any</string>
+    <string name="filter_compare_exactly">exactly</string>
+    <string name="filter_compare_at_least">at least</string>
+    <string name="filter_compare_at_most">at most</string>
+    <string name="filter_symbol_exactly">=</string>
+    <string name="filter_symbol_at_least">≥</string>
+    <string name="filter_symbol_at_most">≤</string>
+    <string name="filter_comparison_description">%1$s comparison</string>
+    <string name="filter_value_description">%1$s value</string>
+    <string name="filter_time_hint">m:ss</string>
+    <string name="filter_criterion_weight">weight</string>
+    <string name="filter_criterion_reps">reps</string>
+    <string name="filter_criterion_distance">distance</string>
+    <string name="filter_criterion_time">time</string>
+    <plurals name="filter_show">
+        <item quantity="one">Show %d workout</item>
+        <item quantity="other">Show %d workouts</item>
+    </plurals>
+
+    <!-- Workout detail (Detail §7.1) -->
+    <string name="workout_detail_previous">Previous date</string>
+    <string name="workout_detail_next">Next date</string>
+    <string name="workout_detail_go_to">Go to</string>
+    <string name="workout_detail_select">Select</string>
+    <string name="workout_detail_add_comment">Add workout comment</string>
+    <string name="workout_detail_edit_comment">Edit workout comment</string>
+    <string name="workout_detail_time">Workout time, %1$s</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
 </resources>

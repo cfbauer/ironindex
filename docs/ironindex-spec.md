@@ -76,6 +76,16 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Does *Show N workouts* use the whole filter? → A: Yes; the navigation bar's *N workouts* uses the category filter only (7.1)
 - Q: Do planned or all-zero sets count as sets that remain after a move or a history delete? → A: Yes; every row on the date counts, so the day's comment and time stay (7)
 
+### Session 2026-12-04
+
+- Q: Is workout detail a dialog? → A: No, a full screen with a back arrow and previous / next arrows in the app bar; *Go to* removes it from the back stack, so returning to the Calendar tab shows the calendar (7.1)
+- Q: Can the workout time be edited in workout detail? → A: Not in release 1's calendar work; it is shown read-only until the workout timer (4.6) adds editing. The workout comment and set comments are editable there (7.1)
+- Q: Where is *Go to selected date*? → A: A button at the bottom of the workout panel, not in the action bar, so it is there exactly when the panel is (7.1)
+- Q: Where does the navigation bar sit? → A: Below the month grid, never over it, so every day keeps its whole touch target (7.1)
+- Q: How is the exercise filter's exercise chosen? → A: From a full-screen search picker with *Any exercise* first and plain rows, so the keyboard never hides the results (5, 7.1)
+- Q: How many category dots can a day show? → A: Six at most, in category order; more don't fit a day cell on a 320 dp screen (7.1)
+- Q: Is the calendar filter saved? → A: Only the match-any / match-all choice (`calendar_category_filter_match_all`). The filter itself lasts until it is cleared or the app is closed (7)
+
 ---
 
 ## 1. Product summary
@@ -426,7 +436,8 @@ Plate calculator: section 11.
   Category dots, Category names and Show sets, each flipping its preference and redrawing at once.
 - Filters (in a filter sheet, a modal bottom sheet opened from the action bar): **category** set with match-any (default) or match-all; **exercise** filter = one exercise
   plus optional weight/reps/distance/duration criteria (exactly / at least / at most / any), ANDed on the same set row. While an exercise filter is active, a matching day still shows the
-  dots of all categories that have sets that day.
+  dots of all categories that have sets that day. Only the match-any / match-all choice is saved
+  (`calendar_category_filter_match_all`); the filter itself lasts until it is cleared or the app is closed.
 - **What the calendar counts as a workout:** a date with counted sets (section 9: not pending, not all-zero). A date
   with only planned or all-zero sets gets no dots and is not counted. With no filter on, the calendar also shows dates
   that have only a workout comment or a workout time; a filter hides them, and they are never counted as workouts.
@@ -463,28 +474,41 @@ Plate calculator: section 11.
 
 ### 7.1 Workout detail, navigation and drawing
 
-- **Workout detail** (read-only view of one day): a dialog titled `EEEE, MMM d yyyy` with a swipeable page per date.
-  Each page shows the workout comment, workout time and measurement strip (tap to edit), then every set grouped under
-  exercise headings (the exercise the view was opened for is in the accent colour; sets with a comment show a comment icon that opens the comment dialog). Buttons by mode: **OK**, **Go to**
-  (opens the home screen on that date) or **Select** (returns the date to the calendar's select mode), each with Cancel
-  where it applies.
+- **Workout detail** (read-only view of one day): a full screen, not a dialog, titled `EEEE, MMM d yyyy`, with a back
+  arrow and previous / next arrows in the app bar and a swipeable page per date. Each page shows the workout time
+  (only when the day has one; read-only until the workout timer, 4.6, adds editing), the workout comment (*Add a
+  comment* when there is none; tap to edit) and the measurement strip, then every set grouped under exercise headings
+  (the exercise the view was opened for is in the accent colour; sets with a comment show a comment icon that opens
+  the comment dialog). Buttons by mode: **OK**, **Go to** (opens the home screen on that date) or **Select** (returns
+  the date to the calendar's select mode), each with Cancel where it applies. *Go to* also takes workout detail off
+  the back stack, so returning to the Calendar tab shows the calendar.
 - **Day tap** by mode: copy from or to the current date, move to the tapped date, select, or (browsing) update the
   workout panel if it is showing (`calendar_detail_visible`, default off) or open the detail view in Go to mode. The
   dates offered to the pager are the dates with events plus the tapped date.
-- **Action bar:** *Today* selects today and shows it (toast *Today selected*); *Go to selected date* opens home on that
-  date and is visible only while the Workout Panel is on and the calendar is browsing; the overflow toggles Workout
-  Panel, Category Dots and Navigation Bar. The Workout Panel sits below the grid in portrait and beside it in landscape.
-- **Navigation bar** (`calendar_navigation_bar_visible`, default on): previous and next jump to the nearest date with
+- **Action bar:** *Today* selects today and shows it (toast *Today selected*); a List / Month toggle; *Filter* (a
+  filled accent circle while a filter is on); the overflow toggles Workout Panel, Category Dots and Navigation Bar (in
+  the list view: Category dots, Category names and Show sets). While a filter is on, a *Filtered · …* chip under the
+  action bar summarises it and has a clear button (toast *Filter removed*).
+- **Workout Panel:** the selected date, then each exercise with counted sets, its category dot and *N sets*. It sits
+  below the grid in portrait and beside it in landscape. Its last line is the *Go to selected date* button, which opens
+  home on that date; it is there exactly while the panel is (not in the action bar).
+- **Navigation bar** (`calendar_navigation_bar_visible`, default on): a pill below the month grid, never over it, so
+  every day keeps its whole touch target. Previous and next jump to the nearest date with
   events, or toast *No more workouts found*; the text *N workouts* opens a *Workouts* dialog with the history list. N
   counts every date in the whole history that has sets and passes the category filter (comment-, time- or
   measurement-only dates are not counted). The filter sheet's *Show N workouts* counts the same way with the whole
   filter, exercise criteria included.
-- **Exercise filter Reset:** the filter dialog's *Reset* button (visible only while a filter is active) clears it,
-  unchecks the categories, toasts *Filter removed* and closes. The filter sheet's exercise-filter icon shows add or edit, and
-  the category filter shows a tick while a category filter (and no exercise filter) is active.
+- **Filter sheet:** category chips (a tick on each chosen one) with a Match any / Match all switch; an *Exercise* field
+  that opens a full-screen search picker (*Any exercise* first, then plain rows), so the keyboard never hides the
+  results; once an exercise is chosen, a comparison and value for each of its fields; and *Show N workouts*, which
+  applies the filter. *Reset* (visible only while a filter is applied) clears it, unchecks the categories, keeps the
+  match mode, toasts *Filter removed* and closes.
 - **Month grid:** `MONTH yyyy` title in capitals; seven weekday columns from `first_day_of_week`; today bold, selected day
   a filled circle; days with events show one dot per category colour under the number (when `calendar_category_dots_visible`
-  is on, default true) or an outline circle around the number (when off).
+  is on, default true) or an outline circle around the number (when off). Today also has a short bar under the number,
+  so it isn't marked by colour alone. Dots follow the category order and stop at six, the most a day cell holds on a
+  320 dp screen; the selected day's filled circle replaces the outline. With no history at all, a card below the grid
+  says so and offers *Go to today*.
 
 ## 8. Analysis
 
