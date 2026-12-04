@@ -91,6 +91,11 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Do copy and move offer planned sets? → A: Yes; the set selection dialog lists every set on the source date (7)
 - Q: What does the picking calendar show, and where does it lead? → A: Only the notice and month grid, as a full screen. Tapping the current date, or an empty date when copying from or selecting, explains itself in a toast. After a copy or move, Home shows the target date with a toast (7)
 - Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; the copy and move dialogs show only Cancel and the action until it is (7, tasks.md T194)
+- Q: What do Delete Workout History's date range fields start on? → A: Today for both From and To; a range that ends before it starts can't be deleted (7)
+- Q: Which exercises can be chosen for a history delete? → A: Only those with logged sets, in a searchable checklist (7)
+- Q: Does the delete screen say what it will remove before deleting? → A: Yes, a live count of sets and dates, plus the comment and time rule that applies; Delete is disabled when nothing would go (7)
+- Q: When does Delete Workout History offer to recalculate records? → A: After a date-range delete that removed a personal record. A delete of every date leaves nothing to recheck for the exercises it covered, and when no record was removed nothing changed (7, 12, 14.1)
+- Q: Why is the calendar filter's *Show N workouts* button pinned, and why does the sheet stop below the top? → A: The criteria can outgrow a short screen; pinning keeps the action in reach. Stopping 48 dp below the status bar keeps the drag handle and the tap-to-close area full touch targets (SC-010) (7.1)
 - Q: At what width must screens pass the 48 dp touch-target check? → A: 360 dp, the narrowest common phone width; the test emulators run at 360×640, 160 dpi. Seven 48 dp day columns can't fit in 320 dp, so on a 320 dp phone the calendar's day cells are about 44 dp wide (2, 7.1)
 
 ---
@@ -493,6 +498,16 @@ Plate calculator: section 11.
   including a date with only a comment or time. Dates are inclusive; "all" means every date. "No sets remain" counts
   planned and all-zero rows as sets. Exercises that lost a PR set are recomputed in the same transaction (section 12);
   afterwards the app still offers a full PR recalculation.
+- **Delete Workout History screen:** a full screen with two radio groups, *All workouts* / *Date range* and *All
+  exercises* / *Chosen exercises*. A date range shows *From* and *To* rows that open a date picker; both start on
+  today, and a range that ends before it starts disables Delete with a message. *Choose exercises* opens a searchable
+  checklist of the exercises that have logged sets (others have nothing to delete) and shows how many are chosen. A
+  live line says what the choices would remove ("Deletes 4 sets on 1 date, with their set comments.", counting
+  planned sets, and counting a comment- or time-only date when every exercise is chosen) or *Nothing to delete.*,
+  with a second line stating the comment and time rule that applies. Delete is enabled only when something would be
+  removed, and asks for confirmation with the required "I understand this can't be undone" box. After a date-range
+  delete that removed a personal record, a dialog offers to calculate every record (opening Calculate Personal
+  Records, already started); after any other delete the app toasts *Deleted N sets* and returns to Settings.
 
 ### 7.1 Workout detail, navigation and drawing
 
@@ -524,7 +539,10 @@ Plate calculator: section 11.
   that opens a full-screen search picker (*Any exercise* first, then plain rows), so the keyboard never hides the
   results; once an exercise is chosen, a comparison and value for each of its fields; and *Show N workouts*, which
   applies the filter. *Reset* (visible only while a filter is applied) clears it, unchecks the categories, keeps the
-  match mode, toasts *Filter removed* and closes.
+  match mode, toasts *Filter removed* and closes. The criteria scroll while *Show N workouts* stays pinned at the
+  bottom of the sheet. On a short screen the sheet expands no higher than a 48 dp strip below the status bar, so its
+  drag handle is never under the status bar and the dimmed area above the sheet (tap to close) is a full touch
+  target.
 - **Month grid:** `MONTH yyyy` title in capitals; seven weekday columns from `first_day_of_week`; today bold, selected day
   a filled circle; days with events show one dot per category colour under the number (when `calendar_category_dots_visible`
   is on, default true) or an outline circle around the number (when off). Today also has a short bar under the number,

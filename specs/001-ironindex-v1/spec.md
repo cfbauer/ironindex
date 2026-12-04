@@ -106,6 +106,16 @@ corrected (Constitution, Principle IV).
   (Detail §7)
 - Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; copy and move show only Cancel and the
   action until it is (Detail §7, tasks.md T194)
+- Q: What do Delete Workout History's dates start on? → A: Today for both From and To; a range ending before it
+  starts can't be deleted (Detail §7)
+- Q: Which exercises can a history delete choose from? → A: Only those with logged sets (Detail §7)
+- Q: Does the delete screen show what it will remove? → A: Yes, a live count of sets and dates; Delete is disabled
+  when nothing would go (Detail §7)
+- Q: When does it offer to recalculate records? → A: After a date-range delete that removed a personal record
+  (Detail §7, §14.1)
+- Q: How does the calendar filter sheet fit a short screen? → A: The criteria scroll, *Show N workouts* stays pinned,
+  and the sheet stops 48 dp below the status bar so its handle and tap-to-close area are full touch targets
+  (Detail §7.1, SC-010)
 
 ## User Scenarios & Testing *(mandatory)*
 

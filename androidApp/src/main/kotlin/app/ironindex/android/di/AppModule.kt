@@ -16,6 +16,7 @@ import app.ironindex.android.ui.categories.CategoryListViewModel
 import app.ironindex.android.ui.exercises.ExerciseEditViewModel
 import app.ironindex.android.ui.exercises.ExerciseListViewModel
 import app.ironindex.android.ui.home.HomeViewModel
+import app.ironindex.android.ui.settings.DeleteHistoryViewModel
 import app.ironindex.android.ui.settings.RecalculateRecordsViewModel
 import app.ironindex.android.ui.settings.SettingsViewModel
 import app.ironindex.android.ui.training.TrainingViewModel
@@ -64,6 +65,7 @@ val appModule = module {
     }
     viewModel { SettingsViewModel(get(), get(), get()) }
     viewModel { RecalculateRecordsViewModel(get()) }
+    viewModel { DeleteHistoryViewModel(get(), get(), get(), get()) }
     viewModel { CalendarViewModel(get(), get(), get(), get(), get()) }
     viewModel { (date: LocalDate, mode: WorkoutDetailMode) ->
         WorkoutDetailViewModel(date, mode, get(), get(), get(), get(), get())

@@ -298,6 +298,41 @@
     <string name="records_offer_title">Calculate records now?</string>
     <string name="records_offer_message">Sets logged while tracking was off haven\'t been checked. Calculating checks every set you\'ve logged.</string>
     <string name="records_offer_confirm">Calculate</string>
+
+    <!-- Delete Workout History (Detail §7, §14.1) -->
+    <string name="delete_history_title">Delete Workout History</string>
+    <string name="delete_history_summary_row">Delete workouts by date and exercise</string>
+    <string name="delete_history_workouts">Workouts</string>
+    <string name="delete_history_all_workouts">All workouts</string>
+    <string name="delete_history_date_range">Date range</string>
+    <string name="delete_history_from">From</string>
+    <string name="delete_history_to">To</string>
+    <string name="delete_history_range_invalid">The range ends before it starts.</string>
+    <string name="delete_history_exercises">Exercises</string>
+    <string name="delete_history_all_exercises">All exercises</string>
+    <string name="delete_history_chosen_exercises">Chosen exercises</string>
+    <string name="delete_history_choose">Choose exercises</string>
+    <plurals name="delete_history_chosen">
+        <item quantity="one">%d chosen</item>
+        <item quantity="other">%d chosen</item>
+    </plurals>
+    <string name="delete_history_no_exercises">No exercise has logged sets yet.</string>
+    <string name="delete_history_nothing">Nothing to delete.</string>
+    <string name="delete_history_summary">Deletes %1$s on %2$s, with their set comments.</string>
+    <plurals name="delete_history_dates">
+        <item quantity="one">%d date</item>
+        <item quantity="other">%d dates</item>
+    </plurals>
+    <string name="delete_history_rule_all">Workout comments and times on these dates are deleted too.</string>
+    <string name="delete_history_rule_chosen">A date\'s workout comment and time are deleted too when no sets remain on it.</string>
+    <string name="delete_history_delete">Delete</string>
+    <string name="delete_history_confirm_title">Delete workout history?</string>
+    <plurals name="delete_history_deleted">
+        <item quantity="one">Deleted %d set</item>
+        <item quantity="other">Deleted %d sets</item>
+    </plurals>
+    <string name="delete_history_recalculate_title">Calculate records now?</string>
+    <string name="delete_history_recalculate_message">%1$s. Some were personal records, and the records of those exercises have been updated. Calculating checks every set you\'ve logged.</string>
     <string name="records_intro">Checks every set you\'ve logged and marks your personal records. Your sets don\'t change.</string>
     <string name="records_tap_to_calculate">Tap To Calculate</string>
     <string name="records_calculating_start">Calculating…</string>

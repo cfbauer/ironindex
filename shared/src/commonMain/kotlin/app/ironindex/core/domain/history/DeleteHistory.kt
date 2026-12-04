@@ -13,6 +13,12 @@ data class DateRange(val start: LocalDate, val end: LocalDate) {
     }
 }
 
+/**
+ * What a history delete would remove: [sets] logged sets (planned ones included), on [dates] dates. A date counts when
+ * it loses a set, or, when the delete covers every exercise, a workout comment or time.
+ */
+data class DeletePreview(val sets: Int, val dates: Int)
+
 /** What a history delete removed. [removedRecords]: at least one deleted set was a personal record. */
 data class DeleteHistoryResult(val deletedSets: Int, val removedRecords: Boolean)
 
@@ -28,6 +34,20 @@ class DeleteHistory(
     private val records: PersonalRecordHook,
 ) {
     private val log get() = database.trainingLogQueries
+
+    /** What [delete] with the same arguments would remove, without removing anything. */
+    fun preview(range: DateRange, exerciseIds: Set<Long>?): DeletePreview {
+        val start = range.start.toString()
+        val end = range.end.toString()
+        val rows = log.selectInDateRange(start, end).executeAsList()
+            .filter { exerciseIds == null || it.exercise_id in exerciseIds }
+        val dates = rows.map { it.date }.toMutableSet()
+        if (exerciseIds == null) {
+            dates += database.workoutCommentQueries.datesWithCommentBetween(start, end).executeAsList()
+            dates += database.workoutTimeQueries.datesWithTimeBetween(start, end).executeAsList()
+        }
+        return DeletePreview(sets = rows.size, dates = dates.size)
+    }
 
     /** [exerciseIds] null is every exercise; an empty set deletes nothing. */
     fun delete(range: DateRange, exerciseIds: Set<Long>?): DeleteHistoryResult = transactions.write {

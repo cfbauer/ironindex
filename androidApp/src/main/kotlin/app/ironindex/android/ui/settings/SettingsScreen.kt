@@ -55,8 +55,8 @@ private const val SATURDAY = 6
 private const val SUNDAY = 7
 
 /**
- * Settings (Detail §14.1): General, and Data with Calculate Personal Records. Turning Track Personal Records on offers
- * to calculate records now. Data's other rows and Other arrive with their stories.
+ * Settings (Detail §14.1): General, and Data with Calculate Personal Records and Delete Workout History. Turning Track
+ * Personal Records on offers to calculate records now. Data's other rows and Other arrive with their stories.
  */
 @Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,6 +65,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onOpenHomeSettings: () -> Unit,
     onCalculateRecords: (startNow: Boolean) -> Unit,
+    onDeleteHistory: () -> Unit,
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var choice by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
@@ -152,6 +153,11 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_calculate_records),
                 value = stringResource(R.string.settings_calculate_records_summary),
                 onClick = { onCalculateRecords(false) },
+            )
+            ValueRow(
+                title = stringResource(R.string.delete_history_title),
+                value = stringResource(R.string.delete_history_summary_row),
+                onClick = onDeleteHistory,
             )
         }
     }

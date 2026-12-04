@@ -36,6 +36,7 @@ internal object Routes {
     const val HOME_SETTINGS = "settings/home"
     const val START = "start"
     const val CALCULATE_RECORDS = "settings/records?$START={$START}"
+    const val DELETE_HISTORY = "settings/delete-history"
 
     /** No id: "not given" for the optional Long arguments. */
     const val NONE = -1L
