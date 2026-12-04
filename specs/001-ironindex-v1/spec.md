@@ -92,6 +92,8 @@ corrected (Constitution, Principle IV).
 - Q: How many category dots can a day show? → A: Six at most, in category order (Detail §7.1)
 - Q: Is the calendar filter saved? → A: Only the match-any / match-all choice; the filter lasts until it is cleared
   or the app is closed (Detail §7)
+- Q: At what screen width does SC-010's touch-target scan run? → A: 360 dp (the emulators run at 360×640, 160 dpi).
+  Seven 48 dp calendar day columns can't fit in 320 dp; on a 320 dp phone they are about 44 dp wide (Detail §7.1)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -559,8 +561,8 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
   change, and no more than 5 backups are ever kept.
 - **SC-009**: CSV exports open in common spreadsheet apps with every row in the right columns, including names that
   contain commas, quotes or line breaks.
-- **SC-010**: Every screen passes an automated accessibility scan with no contrast, touch-target or missing-label
-  errors, and a tester using only TalkBack can complete User Stories 1, 2 and 5 end to end.
+- **SC-010**: Every screen passes an automated accessibility scan (on a 360 dp-wide screen) with no contrast,
+  touch-target or missing-label errors, and a tester using only TalkBack can complete User Stories 1, 2 and 5 end to end.
 
 ## Assumptions
 

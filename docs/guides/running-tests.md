@@ -81,7 +81,8 @@ Use the emulators you already have. Run `emulator -list-avds` to see them.
 | Emulator | What it's for |
 |---|---|
 | `Medium_Phone_API_37.0` | The latest Android, at a normal phone size |
-| `ci_29` | Matches CI: Android 10 (API 29), a small 320×640 screen at 160 dpi. Use it when CI fails and you can't reproduce it on the normal phone size |
+| `ci_29` | Matches CI's oldest job: Android 10 (API 29), a small 360×640 screen at 160 dpi (360 dp wide). Use it when CI fails and you can't reproduce it on the normal phone size |
+| `ci_37` | Matches CI's latest job: API 37 on the same 360×640 screen |
 
 Start one from Android Studio's **Device Manager** (▶ next to the emulator), or from the terminal:
 
@@ -128,22 +129,25 @@ The report is at `androidApp/build/reports/androidTests/connected/debug/index.ht
 CI turns off animations. To do the same on the emulator before the run:
 
 ```bash
-export ANDROID_SERIAL=emulator-5580   # whichever port ci_29 started on
+export ANDROID_SERIAL=emulator-5580   # whichever port ci_29 or ci_37 started on
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 ```
 
-To recreate `ci_29` from scratch:
+To recreate `ci_29` or `ci_37` from scratch (shown for `ci_29`; for `ci_37` use `android-37.0`):
 
 ```bash
 sdkmanager "system-images;android-29;google_apis_playstore;arm64-v8a"
 avdmanager create avd -n ci_29 -k "system-images;android-29;google_apis_playstore;arm64-v8a"
 # then in ~/.android/avd/ci_29.avd/config.ini set:
-#   hw.lcd.width=320
+#   hw.lcd.width=360
 #   hw.lcd.height=640
 #   hw.lcd.density=160
 ```
+
+CI gets the same screen by starting its emulators with `-skin 360x640`. It's 360 dp wide, not the emulator's default
+320 dp, because seven 48 dp calendar day columns don't fit in 320 dp.
 
 When CI fails, download the run's `instrumented-reports-api-<level>` artifact from the GitHub Actions page. It holds the
 same HTML report and the device logs. Put it in `artifacts/` at the repository root. Git ignores that folder.
@@ -179,4 +183,4 @@ Installing doesn't erase data; only the instrumented tests do.
 | *System UI isn't responding* on the emulator | Tap **Wait**. It's common just after a cold boot. Wait a minute before running tests |
 | *No connected devices* | The emulator hasn't finished booting, or `ANDROID_SERIAL` names one that isn't running. Check `adb devices` |
 | CI shows `Failed to find ColorBuffer` | Harmless noise from CI's software graphics. Look for `FAILED` lines instead |
-| A test passes locally but fails in CI | Rerun it on `ci_29` with animations off ([step 3](#3-match-ci-exactly-when-ci-fails)). The small screen pushes things off screen |
+| A test passes locally but fails in CI | Rerun it on `ci_29` or `ci_37` (the API level that failed) with animations off ([step 3](#3-match-ci-exactly-when-ci-fails)). The small screen pushes things off screen |

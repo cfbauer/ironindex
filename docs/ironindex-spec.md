@@ -85,6 +85,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How is the exercise filter's exercise chosen? → A: From a full-screen search picker with *Any exercise* first and plain rows, so the keyboard never hides the results (5, 7.1)
 - Q: How many category dots can a day show? → A: Six at most, in category order; more don't fit a day cell on a 320 dp screen (7.1)
 - Q: Is the calendar filter saved? → A: Only the match-any / match-all choice (`calendar_category_filter_match_all`). The filter itself lasts until it is cleared or the app is closed (7)
+- Q: At what width must screens pass the 48 dp touch-target check? → A: 360 dp, the narrowest common phone width; the test emulators run at 360×640, 160 dpi. Seven 48 dp day columns can't fit in 320 dp, so on a 320 dp phone the calendar's day cells are about 44 dp wide (2, 7.1)
 
 ---
 
@@ -507,7 +508,8 @@ Plate calculator: section 11.
   a filled circle; days with events show one dot per category colour under the number (when `calendar_category_dots_visible`
   is on, default true) or an outline circle around the number (when off). Today also has a short bar under the number,
   so it isn't marked by colour alone. Dots follow the category order and stop at six, the most a day cell holds on a
-  320 dp screen; the selected day's filled circle replaces the outline. With no history at all, a card below the grid
+  320 dp screen. Day cells share the width equally: 48 dp or more from 360 dp up, about 44 dp on a 320 dp screen (the
+  48 dp touch-target check runs at 360 dp); the selected day's filled circle replaces the outline. With no history at all, a card below the grid
   says so and offers *Go to today*.
 
 ## 8. Analysis
