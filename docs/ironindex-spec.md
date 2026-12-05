@@ -97,6 +97,11 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: When does Delete Workout History offer to recalculate records? → A: After a date-range delete that removed a personal record. A delete of every date leaves nothing to recheck for the exercises it covered, and when no record was removed nothing changed (7, 12, 14.1)
 - Q: Why is the calendar filter's *Show N workouts* button pinned, and why does the sheet stop below the top? → A: The criteria can outgrow a short screen; pinning keeps the action in reach. Stopping 48 dp below the status bar keeps the drag handle and the tap-to-close area full touch targets (SC-010) (7.1)
 - Q: At what width must screens pass the 48 dp touch-target check? → A: 360 dp, the narrowest common phone width; the test emulators run at 360×640, 160 dpi. Seven 48 dp day columns can't fit in 320 dp, so on a 320 dp phone the calendar's day cells are about 44 dp wide (2, 7.1)
+- Q: When are personal records recalculated on a restore? → A: In the prepared copy, before it replaces the live database, and only when the backup's own `track_personal_records` is on. A restore never adds flags the user had turned off, and a backup of consistent data restores row for row (13.2, SC-004)
+- Q: What if the app stops in the middle of a restore? → A: A marker file is written before the swap, and the copy sits next to the database so the swap is one atomic rename. At the next launch, before the database opens, a restore that stopped before the swap rolls back (the old database stays, the copy is deleted); one that stopped after it finishes (preferences, settings table removed, timer stopped). If the swap itself fails, the app restarts into that check (13.2, SC-007)
+- Q: What if a backup's settings row holds a value the app can't use? → A: That key is reset to its default, like a missing key: a value of the wrong type, or text outside a key's choices (theme, unit system, category order). A bad setting never stops a restore or crashes the app later (13.1)
+- Q: Can a backup be opened outside the app? → A: Yes. The file uses a rollback journal, not WAL, so any SQLite tool opens it with no `-wal` or `-shm` files (13.1)
+- Q: Which sets does the workout CSV export include? → A: Only sets that were done: planned (pending) sets and all-zero placeholder rows are left out (13.4)
 
 ---
 
@@ -743,8 +748,9 @@ A backup file (`.ironindex`) is a **plain SQLite database**: a byte copy of the 
 `settings` table rebuilt in the copy holding one row of preferences (metric, first day of week, selected navigation
 item, weight increment, goal fields, estimated-1RM options, track personal records, mark sets complete, and the rest of
 section 14). On restore, preferences present in the row are written back exactly. Preferences missing from the file
-are reset to their defined defaults, not inherited from live app settings. Unknown preference columns are ignored, and
-the first-run tutorial flags are turned off. File names: manual
+are reset to their defined defaults, not inherited from live app settings. Unknown preference columns are ignored, a value
+of the wrong type or outside a key's choices is treated as missing, and the first-run tutorial flags are turned off.
+The file uses a rollback journal (not WAL), so it is complete on its own. File names: manual
 `IronIndex_Backup[_yyyy_MM_dd_HH_mm_ss].ironindex`; automatic `IronIndex_Automatic_Backup_<ts>.ironindex`. MIME
 `application/octet-stream`.
 
@@ -760,9 +766,12 @@ existing IronIndex data and can not be undone") and then the restore below.
 Validate the file opens and has `Category`, `exercise` and `training_log`; read its integer schema version (3.5). A
 version higher than the app's is refused with a message saying the backup comes from a newer IronIndex and nothing is
 changed; a lower version is migrated up to the current version (in a temporary copy, so a failed migration leaves the live
-database untouched) before it replaces the live database. Then: close the live database, remove WAL/SHM, copy the file over the database, reopen it, copy the `settings` row back into
-preferences, stop a running workout timer (as *Cancel Timer*: no `WorkoutTime` row is saved), recompute personal
-records and restart the app.
+database untouched) before it replaces the live database. Personal records are recomputed in that copy, before the
+swap, when the backup's `track_personal_records` is on. Then: write a recovery marker, close the live database, remove
+WAL/SHM, rename the copy over the database (one atomic step), copy the `settings` row back into preferences, drop the
+`settings` table, stop a running workout timer (as *Cancel Timer*: no `WorkoutTime` row is saved), delete the marker
+and restart the app. At the next launch, a restore that stopped before the rename rolls back; one that stopped after
+it is finished.
 
 ### 13.3 Automatic backup to Google Drive
 
@@ -800,7 +809,7 @@ UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,`, LF 
   cells are not.
 
 - `IronIndex_Export[_ts].csv`: `Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time[,Comment]`,
-  one row per set ordered by date then id; Weight in the exercise's display unit; Distance in its own stored unit (`m`,
+  one row per set ordered by date then id (only sets that were done: pending and all-zero rows are left out); Weight in the exercise's display unit; Distance in its own stored unit (`m`,
   `km`, `ft`, `mi`); Time `H:MM:SS`; unused fields empty.
 - `IronIndex_BodyTracker_Export[_ts].csv`: `Date,Time,Measurement,Value,Unit[,Comment]` for enabled measurements, ordered
   by date, measurement order, then time.

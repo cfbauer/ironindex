@@ -116,6 +116,18 @@ corrected (Constitution, Principle IV).
 - Q: How does the calendar filter sheet fit a short screen? → A: The criteria scroll, *Show N workouts* stays pinned,
   and the sheet stops 48 dp below the status bar so its handle and tap-to-close area are full touch targets
   (Detail §7.1, SC-010)
+- Q: When does a restore recalculate personal records? → A: In the prepared copy before the swap, and only when the
+  backup's own `track_personal_records` is on, so a restore never adds flags the user turned off and a consistent
+  backup restores row for row (Detail §13.2, SC-004)
+- Q: What if the app stops mid-restore? → A: A marker is written before an atomic rename of the copy over the
+  database. At the next launch, before the database opens, a restore that stopped before the rename rolls back and
+  one that stopped after it is finished; a failed swap restarts the app into that check (Detail §13.2, SC-007)
+- Q: What if a backup's settings row holds an unusable value? → A: The key resets to its default, as if missing: a
+  wrong type, or text outside the key's choices (theme, unit system, category order) (Detail §13.1)
+- Q: Can a backup be opened outside the app? → A: Yes, it uses a rollback journal, so any SQLite tool opens it
+  without `-wal` or `-shm` files (Detail §13.1)
+- Q: Which sets does the workout CSV include? → A: Only sets that were done; pending sets and all-zero rows are left
+  out (Detail §13.4)
 
 ## User Scenarios & Testing *(mandatory)*
 

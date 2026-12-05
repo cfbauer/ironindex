@@ -18,7 +18,7 @@ The exact formats are in Detail §13.4. This contract states the rules the forma
 ## Workout data
 
 `Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time[,Comment]`
-- One row per set, ordered by date, then id.
+- One row per set that was done, ordered by date, then id. Pending sets and all-zero rows are left out.
 - Weight is in the exercise's display unit (`kg` or `lbs`).
 - Distance is in its stored unit (`m`, `km`, `ft`, `mi`).
 - The Comment column appears only when `export_include_comments` is on.

@@ -1,5 +1,7 @@
 package app.ironindex.core.di
 
+import app.ironindex.core.backup.BackupCreator
+import app.ironindex.core.backup.RestoreService
 import app.ironindex.core.data.CategoryRepository
 import app.ironindex.core.data.CommentRepository
 import app.ironindex.core.data.ExerciseRepository
@@ -20,6 +22,7 @@ import app.ironindex.core.domain.records.PersonalRecordHook
 import app.ironindex.core.domain.records.PersonalRecordTracker
 import app.ironindex.core.domain.records.Recompute
 import app.ironindex.core.domain.records.RecordTracking
+import app.ironindex.core.export.CsvExporter
 import app.ironindex.core.prefs.PreferenceStore
 import app.ironindex.core.prefs.WorkoutTimerStore
 import kotlinx.coroutines.CoroutineScope
@@ -30,7 +33,8 @@ import org.koin.dsl.module
 /**
  * Shared-core dependencies. The platform module must provide an `app.cash.sqldelight.db.SqlDriver` (configured as
  * [DatabaseFactory] requires), two `DataStore<Preferences>` qualified by [DataStores], and the platform interfaces in
- * `app.ironindex.core.platform` (at least `Clock`).
+ * `app.ironindex.core.platform`: at least `Clock` and `NameResolver`, plus `DatabaseFiles`, `WorkoutTimerNotifier`
+ * and `AppRestarter` before backup or restore is used.
  */
 val coreModule = module {
     single { DatabaseFactory.open(get()) }
@@ -61,4 +65,9 @@ val coreModule = module {
     single { MoveWorkout(get(), get(), get()) }
     single { DeleteHistory(get(), get(), get()) }
     single { CalendarQueries(get()) }
+
+    // Backup, restore and export (Detail §13).
+    single { BackupCreator(get(), get(), get()) }
+    single { RestoreService(get(), get(), get(), get(), get()) }
+    single { CsvExporter(get(), get(), get()) }
 }

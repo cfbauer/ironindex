@@ -11,8 +11,8 @@ behaviour is defined in Detail §13.1–13.2; this contract adds the guarantees 
 | Extension / MIME | `.ironindex` / `application/octet-stream` |
 | Schema version | `PRAGMA user_version` of the file. It equals the app's schema version at backup time |
 | Contents | Every table in [data-model.md](../data-model.md), plus a `settings` table with exactly one row |
-| `settings` table | One `TEXT`/`INTEGER`/`REAL` column per preference key in the Detail §14 registry (not the workout timer's running state, Detail §4.6). A key the app doesn't know is ignored on restore. A key missing from the file is reset to that key's defined default, never inherited from live app settings |
-| Journal | Self-contained: written after `PRAGMA wal_checkpoint(TRUNCATE)`, with no `-wal`/`-shm` side files |
+| `settings` table | One `TEXT`/`INTEGER`/`REAL` column per preference key in the Detail §14 registry (not the workout timer's running state, Detail §4.6). A key the app doesn't know is ignored on restore. A key missing from the file, or holding a value of the wrong type or outside the key's choices, is reset to that key's defined default, never inherited from live app settings |
+| Journal | Self-contained: copied after `PRAGMA wal_checkpoint(TRUNCATE)`, then set to `journal_mode = DELETE`, so it opens with no `-wal`/`-shm` side files |
 | Names | Manual: `IronIndex_Backup[_yyyy_MM_dd_HH_mm_ss].ironindex`. Automatic: `IronIndex_Automatic_Backup_<ts>.ironindex` |
 
 ## Create (guarantees)
@@ -35,7 +35,14 @@ After the swap:
 - Preferences present in `settings` are restored exactly. Missing preferences use their defined defaults. Live
   preferences are not consulted or preserved. Unknown keys are ignored. First-run tutorial flags are turned off.
 - A running workout timer is stopped without saving a `WorkoutTime` row. Its state is never in the file.
-- PRs are recomputed, and the app restarts.
+- PRs were recomputed in the copy before the swap, when the file's `track_personal_records` is on. The app restarts.
+
+## Crash safety
+
+- A marker file is written before the live database closes; the copy is renamed over it in one atomic step.
+- At the next launch, before the database opens: marker and copy present → roll back (delete both; live data as
+  before). Marker without copy → finish (restore preferences from the `settings` table, drop it, stop the timer,
+  delete the marker). A copy without a marker is deleted.
 
 ## Compatibility tests
 

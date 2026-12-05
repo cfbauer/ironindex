@@ -38,6 +38,8 @@ kotlin {
             api(libs.kotlinx.datetime)
             api(libs.androidx.datastore.preferences.core)
             api(libs.koin.core)
+            // Multiplatform file access for backup, restore and export (copy, atomic rename, delete).
+            implementation(libs.okio)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
