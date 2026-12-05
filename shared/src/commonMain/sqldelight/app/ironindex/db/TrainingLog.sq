@@ -247,3 +247,28 @@ LEFT JOIN Comment cm ON cm.owner_type_id = 1 AND cm.owner_id = t._id
 WHERE t.is_pending_update = 0
   AND (t.metric_weight > 0 OR t.reps > 0 OR t.distance > 0 OR t.duration_seconds > 0)
 ORDER BY t.date, t._id;
+
+-- Apply routine, predefined sets (Detail §6): the latest log by (date, _id) that came from this routine set. Pending
+-- (planned) and all-zero rows are not logs.
+selectLatestLogForRoutineSet:
+SELECT * FROM training_log
+WHERE routine_section_exercise_set_id = ?
+  AND is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
+ORDER BY date DESC, _id DESC
+LIMIT 1;
+
+-- Apply routine, copy previous workout (Detail §6): the counted sets of the exercise's latest workout before :date.
+selectCountedSetsOfLatestDayBefore:
+SELECT * FROM training_log
+WHERE exercise_id = :exerciseId
+  AND is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
+  AND date = (
+      SELECT max(date) FROM training_log
+      WHERE exercise_id = :exerciseId
+        AND date < :date
+        AND is_pending_update = 0
+        AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0)
+  )
+ORDER BY _id;

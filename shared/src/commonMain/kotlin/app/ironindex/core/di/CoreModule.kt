@@ -5,6 +5,7 @@ import app.ironindex.core.backup.RestoreService
 import app.ironindex.core.data.CategoryRepository
 import app.ironindex.core.data.CommentRepository
 import app.ironindex.core.data.ExerciseRepository
+import app.ironindex.core.data.RoutineRepository
 import app.ironindex.core.data.TrainingLogRepository
 import app.ironindex.core.data.WorkoutTimeRepository
 import app.ironindex.core.db.DatabaseFactory
@@ -22,6 +23,8 @@ import app.ironindex.core.domain.records.PersonalRecordHook
 import app.ironindex.core.domain.records.PersonalRecordTracker
 import app.ironindex.core.domain.records.Recompute
 import app.ironindex.core.domain.records.RecordTracking
+import app.ironindex.core.domain.routines.ApplyRoutine
+import app.ironindex.core.domain.timers.WorkoutTimerAutomation
 import app.ironindex.core.export.CsvExporter
 import app.ironindex.core.prefs.PreferenceStore
 import app.ironindex.core.prefs.WorkoutTimerStore
@@ -65,6 +68,10 @@ val coreModule = module {
     single { MoveWorkout(get(), get(), get()) }
     single { DeleteHistory(get(), get(), get()) }
     single { CalendarQueries(get()) }
+    single { RoutineRepository(get(), get()) }
+    // The workout timer (T137) replaces this with its auto-start rules.
+    single<WorkoutTimerAutomation> { WorkoutTimerAutomation.None }
+    single { ApplyRoutine(get(), get(), get(), get()) }
 
     // Backup, restore and export (Detail §13).
     single { BackupCreator(get(), get(), get()) }

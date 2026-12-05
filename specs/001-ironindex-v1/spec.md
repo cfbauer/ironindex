@@ -143,6 +143,26 @@ corrected (Constitution, Principle IV).
   for an interrupted restore only when its files exist (Detail §13.2)
 - Q: When are the backup and export checkboxes saved? → A: As soon as they are ticked (Detail §13.1, §13.4)
 - Q: What does Spreadsheet Export offer before the body tracker? → A: Workout data only (Detail §13.4)
+- Q: Which unit does an applied predefined distance take? → A: The unit goes with the distance: the routine's when it
+  gives one, else the latest log's, else metres (Detail §6)
+- Q: What is a predefined set's "latest log"? → A: The latest row tied to it that is neither pending nor all-zero
+  (Detail §6)
+- Q: Which workout does *Copy previous workout* copy? → A: The latest one before the date applied to; with none,
+  one empty set (Detail §6)
+- Q: What does saving Edit Sets do to kept sets? → A: Updates them in place, so their logs stay tied to them; another
+  populate type deletes the predefined sets (Detail §6)
+- Q: Where do new routine exercises go? → A: After the day's last exercise, with nothing to populate; *Move Day*
+  puts one at the end of the other day (Detail §6)
+- Q: Which exercises does *Add From Workout* add? → A: Those with counted sets on the date, in day order, skipping
+  ones the day already has (Detail §6)
+- Q: What does applying create? → A: Exactly the sets confirmed in the set selection dialog, skipping exercises
+  deleted meanwhile; then the first exercise that got sets opens (Detail §6)
+- Q: What does *LOG ALL* do with a predefined exercise that has no sets? → A: Adds no sets for it; the rest of the
+  day applies (Detail §6)
+- Q: Can the routine list be reordered by hand? → A: No; it stays A–Z ignoring case and its row menu is Edit, Copy
+  and Delete. Days and exercises inside a routine are reordered (Detail §6)
+- Q: What shows under each exercise in the routine-apply set selection dialog? → A: Nothing; just the exercise name
+  and its planned sets (Detail §6)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -554,8 +574,8 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 **Accessibility**
 
 - **FR-095**: Every control MUST be labelled and operable with the Android screen reader (TalkBack).
-- **FR-096**: Every drag-to-reorder list (exercises, sets, categories, routines, measurements, favourites) MUST also
-  offer a non-drag way to move an item (for example, Move up / Move down actions).
+- **FR-096**: Every drag-to-reorder list (exercises, sets, categories, a routine's days and exercises, measurements,
+  favourites) MUST also offer a non-drag way to move an item (for example, Move up / Move down actions).
 - **FR-097**: Text MUST scale up to 200% without being clipped or overlapping, and touch targets MUST be at least
   48 dp.
 - **FR-098**: Text MUST have a contrast ratio of at least 4.5:1 against its background in both light and dark themes.

@@ -112,6 +112,19 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: When are the dialogs' checkboxes saved? → A: As soon as they are ticked, whether or not the backup or export is then made (13.1, 13.4)
 - Q: What does Spreadsheet Export offer before the body tracker exists? → A: Workout data only; the Workout Data / Body Tracker Data choice appears with the body tracker (Update B, T161, T164) (13.4)
 - Q: Where does Share put the file? → A: In a private folder in the app's cache, emptied before each export, offered to the chosen app with read-only access; Android backup never copies it (13.1, 13.4)
+- Q: Which unit does a predefined set's distance take when applied? → A: The unit goes with the distance: the routine's unit when the routine gives a distance, the latest log's unit when the distance comes from that log, otherwise metres. The schema never stores an empty unit, so "routine unit if valid" means "the routine gives a distance" (6)
+- Q: What counts as a predefined set's "latest log"? → A: The latest row by (date, _id) tied to that predefined set that is neither pending nor all-zero; a planned set that was never done is not a log (6)
+- Q: Which workout does *Copy previous workout* copy? → A: The counted sets of the exercise's latest workout before the date being applied to, so sets already logged on that date are not copied again; with none, one empty set (6)
+- Q: What does saving Edit Sets do to existing predefined sets? → A: Sets that stay are updated in place and keep their ids, so the logs that came from them stay tied to them and keep filling empty values; new sets are added and removed ones deleted. `sort_order` becomes 0..n-1 (6)
+- Q: What happens to predefined sets when the populate type changes away from *Use predefined sets*? → A: They are deleted; the logged sets that came from them keep their values but are no longer tied to the routine. What is stored is what the screen shows (6)
+- Q: Where does a new routine exercise go, and what does it populate? → A: After the day's last exercise (MAX + 1, like days), with *Don't populate any sets*. Reordering a day's exercises rewrites 0..n-1. *Move Day* puts the exercise at the end of the other day, with its predefined sets (6)
+- Q: Which exercises does *Add From Workout* add? → A: Those with counted sets on the chosen date, in the day's order, skipping exercises the day already has (6)
+- Q: Does applying re-read the routine after the set selection dialog? → A: No; it creates exactly the sets the user confirmed. An exercise deleted in the meantime is skipped, and a set whose predefined set was deleted is created without the routine link (6)
+- Q: Which exercise opens after applying? → A: The first one that got sets; if none did (only *Don't populate* exercises, or every set unticked), the first exercise applied (6)
+- Q: What does *LOG ALL* do with a predefined exercise that has no sets? → A: It contributes no sets; the rest of the day still applies. Tapping that exercise on its own is refused (6)
+- Q: How does applying run the workout-timer automation before the workout timer exists? → A: Through a hook called with the date once the new sets are committed (only when sets were created). It does nothing until the workout timer (4.6, tasks.md T137) implements it (4.6, 6)
+- Q: Can the routine list be reordered by hand? → A: No. It stays A–Z ignoring case (FR-024) and `Routine` has no sort column; the row menu is Edit, Copy and Delete. Most people keep a handful of routines, which an A–Z list keeps easy to scan. FR-096's Move up / Move down applies inside a routine, where days and exercises are dragged (6)
+- Q: What does the routine-apply set selection dialog show under each exercise heading? → A: No text: no populate type, no "Copied from" date, no "opens the exercise" note. Each heading is just the exercise name with its planned sets below; a *Don't populate any sets* exercise is a heading with no sets (6, 7)
 
 ---
 
@@ -436,18 +449,27 @@ Plate calculator: section 11.
 
 - Routine → sections ("days") → exercises → predefined sets. Names unique for routines (exact match); section name
   required. Order via `sort_order` (a new day gets MAX + 1, so the first day is 1; reorder rewrites 0..n-1). Copy
-  routine is a deep copy. Deleting a routine or section cascades over sets, exercises and
-  sections.
+  routine is a deep copy under a new name. Deleting a routine or section cascades over sets, exercises and
+  sections. A new exercise goes after the day's last one with *Don't populate any sets*; reordering a day's exercises
+  rewrites 0..n-1. The routine list is A–Z ignoring case and is not reordered by hand (`Routine` has no sort column);
+  each row's menu has Edit, Copy and Delete.
 - An exercise appears at most once per section. `populate_sets_type` per exercise:
   - **NONE** ("Don't populate any sets", record sets on the fly): opening it just opens the exercise.
   - **PREDEFINED_SETS:** one training log row per predefined set. For weight, reps, distance and duration the routine
     value is used if > 0, otherwise the value from the latest log by (date, _id) that came from the same routine set
-    (0 if never logged). Distance unit: routine unit if valid, else last unit, else metres. "Use predefined sets" with
-    no sets is refused.
-  - **COPY_PREVIOUS_WORKOUT:** copies every set of the exercise's latest logged date; if never logged, one empty row.
-- Applying a day (or one exercise) creates rows as *pending* (4.2), recomputes PRs,
-  runs the workout-timer automation, and opens the first created exercise.
-- "Add from workout" adds the exercises of a chosen date as COPY_PREVIOUS_WORKOUT entries with no predefined sets.
+    (0 if never logged; pending and all-zero rows are not logs). Distance unit: the routine's unit when the routine
+    gives a distance, else the latest log's unit, else metres. "Use predefined sets" with no sets is refused; in *LOG
+    ALL* such an exercise contributes no sets. Saving Edit Sets updates kept sets in place (same ids, so their logs
+    stay tied to them); choosing another populate type deletes the predefined sets.
+  - **COPY_PREVIOUS_WORKOUT:** copies every counted set of the exercise's latest workout before the date applied to;
+    if there is none, one empty row.
+- Applying a day (or one exercise) creates the sets the user left ticked in the set selection dialog, after the date's
+  existing sets, as *pending* (4.2), in one transaction; recomputes PRs; runs the workout-timer automation once
+  committed; and opens the first exercise that got sets (or the first exercise applied when none did). The dialog's
+  exercise headings show only the exercise name, with no text below it; a *Don't populate* exercise has no sets. Planned values
+  keep only the fields the exercise's type has. An exercise deleted since the dialog opened is skipped.
+- "Add from workout" adds the exercises with counted sets on a chosen date, in the day's order and skipping those the
+  day already has, as COPY_PREVIOUS_WORKOUT entries with no predefined sets.
 - **Screen modes.** *View mode* logs from the routine: *LOG ALL* on a day opens the set selection dialog for the whole
   day (refused when the day is empty); tapping an exercise opens the training screen (NONE) or the set selection dialog
   for that exercise (copy previous or predefined); each exercise's menu has History. The action bar shows Notes (when
