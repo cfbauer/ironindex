@@ -164,6 +164,29 @@ corrected (Constitution, Principle IV).
 - Q: What shows under each exercise in the routine-apply set selection dialog? → A: Nothing; just the exercise name
   and its planned sets (Detail §6)
 
+### Session 2026-12-05
+
+- Q: When does routine edit mode save? → A: On Done, every change in one transaction; ✕ discards them, asking first
+  when anything changed. Edit Sets' Done keeps its changes until then (Detail §6)
+- Q: How are a routine's days reordered? → A: With Move up / Move down in each day's menu; exercises and planned sets
+  can also be dragged (Detail §6, FR-096)
+- Q: What is in edit mode's routine menu? → A: Copy and Delete; the name and notes are fields on the screen
+  (Detail §6)
+- Q: How is a new routine created? → A: *New routine* opens edit mode with an empty name; Done creates it
+  (Detail §6)
+- Q: Where are routine notes edited and shown? → A: In a field under the name in edit mode; view mode shows them in
+  a read-only dialog (Detail §6)
+- Q: What does Copy copy? → A: The routine as last saved, under a new unique name starting "<name> (copy)"
+  (Detail §6)
+- Q: Where does edit mode return to? → A: Done returns to the screen that opened it; Delete returns to the routine
+  list (Detail §6)
+- Q: How are days added and named? → A: In a dialog; a name is required and a new day starts as "Day N" (Detail §6)
+- Q: What if an added exercise is already in the day? → A: It is skipped with a short message (Detail §6)
+- Q: How does Edit Sets add planned sets? → A: With the exercise's fields, starting on the last planned set's values;
+  tap a set to update it. An empty field is filled from the last log when applied (Detail §6)
+- Q: What does *Move to another day* offer? → A: The other days; one that already has the exercise can't be picked
+  (Detail §6)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)
@@ -574,8 +597,9 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 **Accessibility**
 
 - **FR-095**: Every control MUST be labelled and operable with the Android screen reader (TalkBack).
-- **FR-096**: Every drag-to-reorder list (exercises, sets, categories, a routine's days and exercises, measurements,
-  favourites) MUST also offer a non-drag way to move an item (for example, Move up / Move down actions).
+- **FR-096**: Every drag-to-reorder list (exercises, sets, categories, a routine's exercises and planned sets,
+  measurements, favourites) MUST also offer a non-drag way to move an item (for example, Move up / Move down
+  actions). A routine's days, which can't be dragged, move with Move up / Move down in their menu.
 - **FR-097**: Text MUST scale up to 200% without being clipped or overlapping, and touch targets MUST be at least
   48 dp.
 - **FR-098**: Text MUST have a contrast ratio of at least 4.5:1 against its background in both light and dark themes.

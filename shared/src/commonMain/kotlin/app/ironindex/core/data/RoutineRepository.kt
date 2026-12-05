@@ -73,12 +73,37 @@ class RoutineRepository(
     private val transactions: Transactions,
 ) {
     private val routines get() = database.routineQueries
+    private val writer = RoutineWriter(database)
 
     /** Every routine A–Z ignoring case. */
     fun observeAll(): Flow<List<RoutineInfo>> =
         routines.selectRoutines().asFlow().mapToList(Dispatchers.IO).map { rows -> rows.map { it.toInfo() } }
 
+    /** The routine list's rows: A–Z ignoring case, each with its day and exercise counts. */
+    fun observeSummaries(): Flow<List<RoutineSummary>> =
+        routines.selectRoutineSummaries().asFlow().mapToList(Dispatchers.IO).map { rows ->
+            rows.map { RoutineSummary(it._id, it.name, it.days, it.exercises) }
+        }
+
     fun byId(id: Long): RoutineInfo? = routines.selectRoutineById(id).executeAsOneOrNull()?.toInfo()
+
+    /** Routine [id] as edit mode starts it, or null if it's gone. */
+    fun draft(id: Long): RoutineDraft? = byId(id)?.let { routine ->
+        RoutineDraft(routine.id, routine.name, routine.notes, days(id).map { it.toDraft() })
+    }
+
+    /**
+     * Edit mode's Done (Detail §6): writes [draft] in one transaction, as a new routine when its id is null. A name
+     * problem is returned and nothing is written. A draft that breaks a routine rule (a day without a name, an
+     * exercise twice in a day, predefined sets with none) is a caller error and throws before anything is written.
+     */
+    fun save(draft: RoutineDraft): NameSaveResult {
+        draft.requireValid()
+        return transactions.write {
+            nameProblem(draft.name, exceptId = draft.id)?.let { return@write NameSaveResult.Rejected(it) }
+            NameSaveResult.Saved(writer.write(draft, draft.id?.let(::days).orEmpty()))
+        }
+    }
 
     /** Why [name] can't be used (by any routine other than [exceptId]), or null when it can. */
     fun nameProblem(name: String, exceptId: Long? = null): NameProblem? {
@@ -115,7 +140,7 @@ class RoutineRepository(
             day.exercises.forEach { entry ->
                 routines.insertSectionExercise(dayId, entry.exerciseId, entry.sortOrder, entry.populateSetsType.id)
                 val entryId = routines.lastInsertedId().executeAsOne()
-                entry.sets.forEach { insertSet(entryId, it.values, it.sortOrder) }
+                entry.sets.forEach { writer.insertSet(entryId, it.values, it.sortOrder) }
             }
         }
         NameSaveResult.Saved(copyId)
@@ -247,24 +272,7 @@ class RoutineRepository(
      */
     fun saveSets(entryId: Long, type: PopulateSetsType, drafts: List<RoutineSetDraft>): SetsSaveResult {
         if (type == PopulateSetsType.PREDEFINED_SETS && drafts.isEmpty()) return SetsSaveResult.NoSets
-        transactions.write {
-            routines.updatePopulateSetsType(type.id, entryId)
-            if (type != PopulateSetsType.PREDEFINED_SETS) {
-                routines.deleteSetsForSectionExercise(entryId)
-                return@write
-            }
-            val existing = routines.selectSets(entryId).executeAsList().map { it._id }.toSet()
-            val kept = drafts.mapNotNull { it.id }.filter { it in existing }.toSet()
-            (existing - kept).forEach { routines.deleteSet(it) }
-            drafts.forEachIndexed { index, draft ->
-                val id = draft.id
-                if (id != null && id in kept) {
-                    updateSet(id, draft.values, index)
-                } else {
-                    insertSet(entryId, draft.values, index)
-                }
-            }
-        }
+        transactions.write { writer.writeSets(entryId, type, drafts) }
         return SetsSaveResult.Saved
     }
 
@@ -273,30 +281,6 @@ class RoutineRepository(
         val sortOrder = routines.nextSectionExerciseSortOrder(dayId).executeAsOne().toInt()
         routines.insertSectionExercise(dayId, exerciseId, sortOrder, type.id)
         return routines.lastInsertedId().executeAsOne()
-    }
-
-    private fun insertSet(entryId: Long, values: SetValues, sortOrder: Int) {
-        routines.insertSet(
-            routine_section_exercise_id = entryId,
-            metric_weight = values.metricWeight,
-            reps = values.reps,
-            sort_order = sortOrder,
-            distance = values.distance,
-            duration_seconds = values.durationSeconds,
-            unit = values.distanceUnit.id,
-        )
-    }
-
-    private fun updateSet(id: Long, values: SetValues, sortOrder: Int) {
-        routines.updateSet(
-            metricWeight = values.metricWeight,
-            reps = values.reps,
-            sortOrder = sortOrder,
-            distance = values.distance,
-            durationSeconds = values.durationSeconds,
-            unit = values.distanceUnit.id,
-            id = id,
-        )
     }
 
     private fun assemble(

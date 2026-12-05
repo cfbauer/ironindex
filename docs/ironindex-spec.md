@@ -123,8 +123,23 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Which exercise opens after applying? → A: The first one that got sets; if none did (only *Don't populate* exercises, or every set unticked), the first exercise applied (6)
 - Q: What does *LOG ALL* do with a predefined exercise that has no sets? → A: It contributes no sets; the rest of the day still applies. Tapping that exercise on its own is refused (6)
 - Q: How does applying run the workout-timer automation before the workout timer exists? → A: Through a hook called with the date once the new sets are committed (only when sets were created). It does nothing until the workout timer (4.6, tasks.md T137) implements it (4.6, 6)
-- Q: Can the routine list be reordered by hand? → A: No. It stays A–Z ignoring case (FR-024) and `Routine` has no sort column; the row menu is Edit, Copy and Delete. Most people keep a handful of routines, which an A–Z list keeps easy to scan. FR-096's Move up / Move down applies inside a routine, where days and exercises are dragged (6)
+- Q: Can the routine list be reordered by hand? → A: No. It stays A–Z ignoring case (FR-024) and `Routine` has no sort column; the row menu is Edit, Copy and Delete. Most people keep a handful of routines, which an A–Z list keeps easy to scan. FR-096's Move up / Move down applies inside a routine, where exercises and planned sets are dragged; days move with Move up / Move down in their menu (6)
 - Q: What does the routine-apply set selection dialog show under each exercise heading? → A: No text: no populate type, no "Copied from" date, no "opens the exercise" note. Each heading is just the exercise name with its planned sets below; a *Don't populate any sets* exercise is a heading with no sets (6, 7)
+
+### Session 2026-12-05
+
+- Q: When does edit mode save its changes? → A: On Done, all at once in one transaction. Edit mode works on a copy of the routine; the ✕ button ("Close without saving") discards every change, asking first when anything changed. Edit Sets' Done keeps its changes in that copy and its back arrow discards them, asking first. A failed save (a duplicate name) changes nothing and shows the problem under the name (6)
+- Q: How are a routine's days reordered? → A: With Move up and Move down in each day's ⋮ menu in edit mode; days have no drag handle. Exercises within a day have a drag handle and Move up / Move down in their own menu; planned sets in Edit Sets the same (6, FR-096)
+- Q: What is in edit mode's routine menu? → A: Copy and Delete. The name and notes are fields on the screen, so there is no Edit; the routine list's row menu keeps Edit, which opens edit mode (6)
+- Q: How is a new routine created? → A: *New routine* opens edit mode titled "New routine" with an empty name; Done creates it, and an empty or duplicate name is shown under the field (6)
+- Q: Where are routine notes edited and shown? → A: Edited in a Notes field under the name in edit mode; shown read-only in a dialog from view mode's Notes button, which appears only when the routine has notes (6)
+- Q: What does Copy copy? → A: The routine as last saved. The copy needs its own unique name and starts as "<name> (copy)"; copying from edit mode with unsaved changes says the copy won't include them (6)
+- Q: Where does the user land after Done or Delete in edit mode? → A: Done returns to the screen that opened edit mode (the list or view mode). Deleting the routine returns to the routine list. The delete confirmation says its days, exercises and planned sets are deleted and logged workouts stay (6)
+- Q: How is a day added or renamed, and what does Delete Day do? → A: In a dialog; a name is required and a new day starts as "Day N". Delete Day asks first and takes the day's exercises and planned sets with it when Done is tapped (6)
+- Q: What happens when an exercise is added that the day already has? → A: *Add exercise* (the full exercise list) and *Add From Workout* skip it with a short message, since an exercise appears at most once per day. Removing an exercise (✕) needs no confirmation, since ✕ on the screen can still discard everything (6)
+- Q: How does Edit Sets add and change planned sets? → A: The exercise's own fields, stacked, with *Add set*; the fields start on the last planned set's values so a run of equal sets is quick. Tapping a planned set loads it for *Update set*, and tapping it again lets it go. A field left empty is allowed: it is filled from the last log when applied (6)
+- Q: What does *Move to another day* offer? → A: The routine's other days; one that already has the exercise is shown but can't be picked ("Already has this exercise"). Moving keeps Edit Sets' changes and puts the exercise at the end of the other day. The button is hidden when the routine has only one day (6)
+- Q: What does view mode show for a routine with no days? → A: "No days yet. Tap the pencil to add one." (6)
 
 ---
 
@@ -466,17 +481,23 @@ Plate calculator: section 11.
 - Applying a day (or one exercise) creates the sets the user left ticked in the set selection dialog, after the date's
   existing sets, as *pending* (4.2), in one transaction; recomputes PRs; runs the workout-timer automation once
   committed; and opens the first exercise that got sets (or the first exercise applied when none did). The dialog's
-  exercise headings show only the exercise name, with no text below it; a *Don't populate* exercise has no sets. Planned values
-  keep only the fields the exercise's type has. An exercise deleted since the dialog opened is skipped.
+  exercise headings show only the exercise name, with no text below it; a *Don't populate* exercise has no sets.
+  Planned values keep only the fields the exercise's type has. An exercise deleted since the dialog opened is skipped.
 - "Add from workout" adds the exercises with counted sets on a chosen date, in the day's order and skipping those the
   day already has, as COPY_PREVIOUS_WORKOUT entries with no predefined sets.
 - **Screen modes.** *View mode* logs from the routine: *LOG ALL* on a day opens the set selection dialog for the whole
   day (refused when the day is empty); tapping an exercise opens the training screen (NONE) or the set selection dialog
   for that exercise (copy previous or predefined); each exercise's menu has History. The action bar shows Notes (when
-  the routine has notes) and Edit. *Edit mode* (pencil, *Done* to leave) adds a day's ＋ and menu (Add From Workout, Edit
-  Day, Delete Day), per-exercise remove and drag handles, the routine menu (Edit, Copy, Delete, Reorder) and *Tap to
-  create a new day*; tapping an exercise opens Edit Sets and Move Day (refused if the target day has
-  the exercise). Exercise subtitles: "N sets" (predefined), "Copy previous sets" (copy) or none.
+  the routine has notes; a read-only dialog) and Edit. A routine with no days says to tap the pencil to add one.
+  *Edit mode* (pencil; *New routine* opens it empty) works on a copy of the routine: *Done* saves every change in one
+  transaction and returns to the screen that opened it; ✕ discards them, asking first when anything changed. It shows
+  the name and notes fields; each day's menu (Add From Workout, Edit Day, Move up, Move down, Delete Day); each
+  exercise's drag handle, menu (Move up, Move down) and remove ✕; *Add exercise* per day; *Add day*; and the routine
+  menu (Copy, Delete). Day names are required (a new day starts as "Day N"); an exercise the day already has is
+  skipped with a message. Tapping an exercise opens Edit Sets: the populate type, the planned sets (drag, Move up /
+  down, Delete; tap to load one for *Update set*), the exercise's fields with *Add set*, and *Move to another day*
+  (a day that has the exercise can't be picked). Edit Sets' Done keeps its changes in the copy; back discards them.
+  Exercise subtitles: "N sets" (predefined), "Copy previous sets" (copy) or none.
 
 ## 7. Calendar and past workouts
 

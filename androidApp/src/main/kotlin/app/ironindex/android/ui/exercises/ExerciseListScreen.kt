@@ -71,7 +71,7 @@ import app.ironindex.core.domain.colour.DisplayColour
 fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actions: ExerciseListActions) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pendingDelete by viewModel.pendingDelete.collectAsStateWithLifecycle()
-    val full = mode == PickerMode.ADD
+    val full = mode != PickerMode.REPLACE
     var confirmUnfavourite by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Scaffold(

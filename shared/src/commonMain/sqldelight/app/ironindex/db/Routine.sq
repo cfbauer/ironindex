@@ -52,6 +52,16 @@ SELECT * FROM Routine ORDER BY name COLLATE NOCASE, _id;
 selectRoutineById:
 SELECT * FROM Routine WHERE _id = ?;
 
+-- The routine list: each routine with how many days and exercises it has (design "Routines — states").
+selectRoutineSummaries:
+SELECT Routine._id, Routine.name,
+    (SELECT count(*) FROM RoutineSection WHERE RoutineSection.routine_id = Routine._id) AS days,
+    (SELECT count(*) FROM RoutineSectionExercise
+        JOIN RoutineSection ON RoutineSection._id = RoutineSectionExercise.routine_section_id
+        WHERE RoutineSection.routine_id = Routine._id) AS exercises
+FROM Routine
+ORDER BY Routine.name COLLATE NOCASE, Routine._id;
+
 updateRoutine:
 UPDATE Routine SET name = :name, notes = :notes WHERE _id = :id;
 
@@ -117,6 +127,9 @@ UPDATE RoutineSectionExercise SET sort_order = :sortOrder WHERE _id = :id;
 -- Move Day: the entry and its predefined sets go to another day of the routine (Detail §6).
 moveSectionExercise:
 UPDATE RoutineSectionExercise SET routine_section_id = :sectionId, sort_order = :sortOrder WHERE _id = :id;
+
+moveSectionExerciseToSection:
+UPDATE RoutineSectionExercise SET routine_section_id = :sectionId WHERE _id = :id;
 
 updateSectionExercise:
 UPDATE RoutineSectionExercise
