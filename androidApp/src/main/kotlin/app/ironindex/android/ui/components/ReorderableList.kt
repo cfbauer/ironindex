@@ -38,7 +38,9 @@ import app.ironindex.android.ui.theme.IronTheme
  *   Persisting the order (for example on Save) is the caller's job.
  *
  * [itemContent] receives the handle to place in the row; it is 48 dp and has no content description of its own,
- * because the row's actions describe the reorder. An optional [header] scrolls with the list above the rows.
+ * because the row's actions describe the reorder. Optional [header] and [footer] scroll with the list above and below
+ * the rows. [canMove] limits where a row may go (for example, only among rows of the same group): a drag stops at a
+ * row it can't move to, and Move up / Move down appear only where allowed.
  */
 @Composable
 fun <T> ReorderableList(
@@ -49,10 +51,13 @@ fun <T> ReorderableList(
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(),
     header: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
+    canMove: (from: Int, to: Int) -> Boolean = { _, _ -> true },
     itemContent: @Composable (item: T, index: Int, handle: @Composable () -> Unit) -> Unit,
 ) {
     val currentOnMove by rememberUpdatedState(onMove)
     val currentItems by rememberUpdatedState(items)
+    val currentCanMove by rememberUpdatedState(canMove)
     var draggedKey by remember { mutableStateOf<Any?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val moveUp = stringResource(R.string.a11y_move_up)
@@ -70,9 +75,10 @@ fun <T> ReorderableList(
         val dragged = visible.firstOrNull { it.index == from + offset } ?: return null
         val draggedCentre = dragged.offset + dragOffset + dragged.size / 2f
         return visible.firstOrNull { other ->
-            other.index >= offset && other.index != from + offset &&
+            other.index >= offset && other.index - offset <= currentItems.lastIndex &&
+                other.index != from + offset &&
                 draggedCentre > other.offset && draggedCentre < other.offset + other.size
-        }?.let { from to it }
+        }?.takeIf { currentCanMove(from, it.index - offset) }?.let { from to it }
     }
 
     fun onDrag(delta: Float) {
@@ -91,10 +97,10 @@ fun <T> ReorderableList(
             val itemKey = key(item)
             val isDragged = itemKey == draggedKey
             val actions = buildList {
-                if (index > 0) {
+                if (index > 0 && canMove(index, index - 1)) {
                     add(CustomAccessibilityAction(moveUp) { currentOnMove(index, index - 1); true })
                 }
-                if (index < items.lastIndex) {
+                if (index < items.lastIndex && canMove(index, index + 1)) {
                     add(CustomAccessibilityAction(moveDown) { currentOnMove(index, index + 1); true })
                 }
             }
@@ -136,7 +142,9 @@ fun <T> ReorderableList(
                 }
             }
         }
+        if (footer != null) item(key = FOOTER_KEY) { footer() }
     }
 }
 
 private const val HEADER_KEY = "reorderable-list-header"
+private const val FOOTER_KEY = "reorderable-list-footer"

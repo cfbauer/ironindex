@@ -24,6 +24,9 @@ import app.ironindex.android.ui.categories.CategoryListViewModel
 import app.ironindex.android.ui.exercises.ExerciseEditViewModel
 import app.ironindex.android.ui.exercises.ExerciseListViewModel
 import app.ironindex.android.ui.home.HomeViewModel
+import app.ironindex.android.ui.routines.RoutineEditViewModel
+import app.ironindex.android.ui.routines.RoutineListViewModel
+import app.ironindex.android.ui.routines.RoutineViewModel
 import app.ironindex.android.ui.settings.DeleteHistoryViewModel
 import app.ironindex.android.ui.settings.RecalculateRecordsViewModel
 import app.ironindex.android.ui.settings.SettingsViewModel
@@ -78,6 +81,9 @@ val appModule = module {
         ExerciseEditViewModel(id, categoryId, name, get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { CategoryListViewModel(get(), get(), get()) }
+    viewModel { RoutineListViewModel(get()) }
+    viewModel { (id: Long) -> RoutineViewModel(id, get(), get(), get(), get(), get()) }
+    viewModel { (id: Long?) -> RoutineEditViewModel(id, get(), get(), get(), get(), get(), get()) }
     viewModel { (exerciseId: Long) ->
         TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get())
     }

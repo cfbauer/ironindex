@@ -42,6 +42,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.NumberStepper
 import app.ironindex.android.ui.components.ReorderableList
+import app.ironindex.android.ui.components.SetFields
 import app.ironindex.android.ui.components.SetCompletion
 import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.format.setValues
@@ -87,7 +88,14 @@ fun TrackTab(
         contentPadding = PaddingValues(bottom = 24.dp),
         header = {
             Column(Modifier.padding(horizontal = IronTheme.spacing.screenMargin)) {
-                Fields(viewModel, exercise)
+                SetFields(
+                    form = viewModel,
+                    type = exercise.type,
+                    weightUnit = exercise.weightUnit,
+                    weightIncrement = exercise.weightIncrement,
+                    numbers = viewModel.numbers,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
                 Actions(
                     editing = selected != null,
                     onSave = viewModel::save,
@@ -152,121 +160,6 @@ fun TrackTab(
             onDismiss = { commentFor = null },
         )
     }
-}
-
-/** The fields an exercise type shows (Detail §4.2). */
-@Composable
-private fun Fields(viewModel: TrainingViewModel, exercise: TrainingExercise) {
-    val type = exercise.type
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 12.dp)) {
-        if (type.hasWeight) {
-            NumberStepper(
-                state = viewModel.weight,
-                label = stringResource(R.string.field_weight),
-                unit = exercise.weightUnit.symbol,
-                increment = exercise.weightIncrement,
-                formatter = viewModel.numbers,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (type.hasReps) {
-            NumberStepper(
-                state = viewModel.reps,
-                label = stringResource(R.string.field_reps),
-                unit = null,
-                increment = 1.0,
-                formatter = viewModel.numbers,
-                decimal = false,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (type.hasDistance) DistanceField(viewModel)
-        if (type.hasTime) TimeField(viewModel)
-    }
-}
-
-@Composable
-private fun DistanceField(viewModel: TrainingViewModel) {
-    val unit = viewModel.distanceUnit
-    Column {
-        NumberStepper(
-            state = viewModel.distance,
-            label = stringResource(R.string.field_distance),
-            unit = unit.symbol,
-            increment = distanceStep(unit),
-            formatter = viewModel.numbers,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        DistanceUnitPicker(unit = unit, onPick = { viewModel.distanceUnit = it })
-    }
-}
-
-/** A sensible − / + step per distance unit: 0.5 km or mi, 100 m or ft. */
-private fun distanceStep(unit: DistanceUnit): Double = when (unit) {
-    DistanceUnit.KILOMETRES, DistanceUnit.MILES -> LONG_UNIT_STEP
-    DistanceUnit.METRES, DistanceUnit.FEET -> SHORT_UNIT_STEP
-}
-
-private const val LONG_UNIT_STEP = 0.5
-private const val SHORT_UNIT_STEP = 100.0
-
-@Composable
-private fun DistanceUnitPicker(unit: DistanceUnit, onPick: (DistanceUnit) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val description = stringResource(R.string.field_distance_unit, unit.symbol)
-    Box {
-        TextButton(
-            onClick = { open = true },
-            colors = IronComponentColors.textButton(),
-            modifier = Modifier.semantics { contentDescription = description },
-        ) {
-            Text(unit.symbol)
-            Icon(painterResource(R.drawable.ic_arrow_drop_down), contentDescription = null)
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DistanceUnit.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(option.symbol) },
-                    onClick = {
-                        onPick(option)
-                        open = false
-                    },
-                )
-            }
-        }
-    }
-}
-
-/** Time as H : MM : SS (Detail §4.2, logging design). */
-@Composable
-private fun TimeField(viewModel: TrainingViewModel) {
-    Column {
-        Text(
-            stringResource(R.string.field_time),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TimePart(viewModel.hours, stringResource(R.string.field_hours), Modifier.weight(1f))
-            Text(":", style = IronTheme.numerals.stepper)
-            TimePart(viewModel.minutes, stringResource(R.string.field_minutes), Modifier.weight(1f))
-            Text(":", style = IronTheme.numerals.stepper)
-            TimePart(viewModel.seconds, stringResource(R.string.field_seconds), Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun TimePart(state: TextFieldState, label: String, modifier: Modifier) {
-    OutlinedTextField(
-        state = state,
-        label = { Text(label) },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        textStyle = IronTheme.numerals.setRow,
-        colors = IronComponentColors.outlinedTextField(),
-        modifier = modifier,
-    )
 }
 
 /** Save / Clear, or Update / Delete while a set is selected (Detail §4.2). */

@@ -54,6 +54,9 @@ internal object Routes {
 internal const val REPLACE_FROM = "replaceFrom"
 internal const val REPLACE_WITH = "replaceWith"
 
+/** The exercise the picker hands back to a routine day (Add exercise, Detail §6). */
+internal const val ROUTINE_EXERCISE = "routineExercise"
+
 /** The categories screen's pick, handed back to the exercise list: a category id, or [Routes.NONE] for Favourites. */
 private const val CHOOSE_FILTER = "chooseFilter"
 
@@ -171,6 +174,10 @@ private fun NavHostController.pick(mode: PickerMode, exerciseId: Long) {
         }
         PickerMode.REPLACE -> {
             previousBackStackEntry?.savedStateHandle?.set(REPLACE_WITH, exerciseId)
+            popBackStack()
+        }
+        PickerMode.ROUTINE -> {
+            previousBackStackEntry?.savedStateHandle?.set(ROUTINE_EXERCISE, exerciseId)
             popBackStack()
         }
     }
