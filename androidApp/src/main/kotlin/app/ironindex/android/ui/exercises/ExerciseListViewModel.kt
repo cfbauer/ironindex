@@ -27,7 +27,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** What the picker is for: adding to the day (the full exercise list), or replacing one on Home (Detail §5). */
-enum class PickerMode { ADD, REPLACE }
+/**
+ * Why the exercise list was opened: [ADD] logs the picked exercise, [REPLACE] hands it back to replace another, and
+ * [ROUTINE] hands it back to a routine day (the full list, Detail §5).
+ */
+enum class PickerMode { ADD, REPLACE, ROUTINE }
 
 /** The category chips: Favourites (only while there are favourites), All, then each category (Detail §5). */
 sealed interface CategoryFilter {

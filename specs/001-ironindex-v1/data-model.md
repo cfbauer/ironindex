@@ -106,6 +106,10 @@ the clock times and duration stay the same (Detail §7). Delete Workout History 
 - **Predefined sets** exist only while `populate_sets_type` is PREDEFINED_SETS (1), which needs at least one. Saving
   keeps the ids of sets that stay, so `training_log.routine_section_exercise_set_id` keeps pointing at them.
 - **Copy** creates new rows at every level, keeping names, notes, order and values; the copy needs its own unique name.
+- **Editing**: edit mode saves a whole routine on Done in one transaction. Removed exercises and days are deleted
+  first, exercises that moved between days keep their row (and their predefined sets) and are moved in an order that
+  never puts an exercise in a day twice, then new rows are inserted. Rows that keep their order keep their
+  `sort_order` and new ones get MAX + 1; any reorder rewrites 0..n-1. A duplicate name changes nothing.
 
 ### Goal
 `type_id` 0–14, `exercise_id` (**FK ↓ exercise**), `metric_weight`, `reps`, `unit`, `distance`, `duration_seconds`,

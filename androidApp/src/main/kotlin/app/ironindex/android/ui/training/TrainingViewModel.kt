@@ -8,6 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.ironindex.android.ui.CurrentDay
+import app.ironindex.android.ui.components.SetForm
+import app.ironindex.android.ui.components.clearFields
+import app.ironindex.android.ui.components.fill
+import app.ironindex.android.ui.components.values
 import app.ironindex.android.ui.format.resolve
 import app.ironindex.android.ui.format.weightIn
 import app.ironindex.core.data.CommentRepository
@@ -94,7 +98,7 @@ class TrainingViewModel(
     private val names: NameResolver,
     val numbers: NumberFormatter,
     preferences: PreferenceStore,
-) : ViewModel() {
+) : ViewModel(), SetForm {
     val date: StateFlow<LocalDate> = currentDay.date
 
     val settings: StateFlow<TrackSettings> = combine(
@@ -156,13 +160,13 @@ class TrainingViewModel(
     val events: Flow<TrainingEvent> = eventChannel.receiveAsFlow()
 
     // Track form (Detail §4.2). Text is what the user typed, in the exercise's display unit and the locale's format.
-    val weight = TextFieldState()
-    val reps = TextFieldState()
-    val distance = TextFieldState()
-    val hours = TextFieldState()
-    val minutes = TextFieldState()
-    val seconds = TextFieldState()
-    var distanceUnit by mutableStateOf(DistanceUnit.DEFAULT)
+    override val weight = TextFieldState()
+    override val reps = TextFieldState()
+    override val distance = TextFieldState()
+    override val hours = TextFieldState()
+    override val minutes = TextFieldState()
+    override val seconds = TextFieldState()
+    override var distanceUnit by mutableStateOf(DistanceUnit.DEFAULT)
 
     /** The set loaded for Update / Delete, or null for Save / Clear. */
     var selectedSetId by mutableStateOf<Long?>(null)
@@ -229,10 +233,6 @@ class TrainingViewModel(
     fun clear() {
         selectedSetId = null
         clearFields()
-    }
-
-    private fun clearFields() {
-        listOf(weight, reps, distance, hours, minutes, seconds).forEach { it.setTextAndPlaceCursorAtEnd("") }
     }
 
     fun deleteSelected() {
@@ -304,45 +304,8 @@ class TrainingViewModel(
 
     private fun fill(values: SetValues) {
         val exercise = exercise.value ?: return
-        val typed = Units.roundForStorage(weightIn(values.metricWeight, exercise.weightUnit))
-        weight.setTextAndPlaceCursorAtEnd(if (values.metricWeight > 0.0) numbers.format(typed) else "")
-        reps.setTextAndPlaceCursorAtEnd(if (values.reps > 0) values.reps.toString() else "")
-        distance.setTextAndPlaceCursorAtEnd(if (values.distance > 0.0) numbers.format(values.distance) else "")
-        distanceUnit = values.distanceUnit
-        val total = values.durationSeconds
-        hours.setTextAndPlaceCursorAtEnd(if (total >= SECONDS_PER_HOUR) (total / SECONDS_PER_HOUR).toString() else "")
-        val minutePart = (total % SECONDS_PER_HOUR / SECONDS_PER_MINUTE).toString()
-        val secondPart = (total % SECONDS_PER_MINUTE).toString().padStart(2, '0')
-        minutes.setTextAndPlaceCursorAtEnd(if (total > 0) minutePart else "")
-        seconds.setTextAndPlaceCursorAtEnd(if (total > 0) secondPart else "")
+        fill(values, exercise.weightUnit, numbers)
     }
 
-    /**
-     * The form as stored values. A weight typed in pounds is converted exactly (it reads back as typed, US1 scenario
-     * 3); one typed in kilograms is kept to 2 decimals.
-     */
-    private fun formValues(exercise: TrainingExercise): SetValues {
-        fun number(state: TextFieldState) = numbers.parse(state.text.toString()) ?: 0.0
-        val typedWeight = number(weight)
-        val kg = if (exercise.weightUnit == WeightUnit.LBS) {
-            Units.lbsToKg(typedWeight)
-        } else {
-            Units.roundForStorage(typedWeight)
-        }
-        val time = number(hours).toLong() * SECONDS_PER_HOUR +
-            number(minutes).toLong() * SECONDS_PER_MINUTE +
-            number(seconds).toLong()
-        return SetValues(
-            metricWeight = kg,
-            reps = number(reps).toInt(),
-            distance = Units.roundForStorage(number(distance)),
-            distanceUnit = distanceUnit,
-            durationSeconds = time,
-        )
-    }
-
-    private companion object {
-        const val SECONDS_PER_MINUTE = 60L
-        const val SECONDS_PER_HOUR = 3_600L
-    }
+    private fun formValues(exercise: TrainingExercise): SetValues = values(exercise.weightUnit, numbers)
 }

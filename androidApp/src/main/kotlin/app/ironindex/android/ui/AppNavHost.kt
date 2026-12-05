@@ -159,6 +159,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 )
             }
             exerciseDestinations(navController)
+            routineDestinations(navController)
         }
     }
 
