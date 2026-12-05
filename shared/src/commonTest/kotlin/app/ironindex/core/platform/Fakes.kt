@@ -118,6 +118,8 @@ class FakeFileGateway : FileGateway {
     override suspend fun readDocument(uri: String): ByteArray =
         documents[uri] ?: throw IllegalArgumentException("No document at $uri")
 
+    override suspend fun documentName(uri: String): String? = uri.substringAfterLast('/').takeIf { uri in documents }
+
     override suspend fun saveDocument(uri: String, file: ExportFile) {
         documents[uri] = exports.getValue(file.name)
     }
@@ -147,7 +149,7 @@ class FakeDatabaseFiles(
     override fun checkpoint() {
         check(isOpen) { "The live database is closed" }
         calls += "checkpoint"
-        driver.executeQuery(null, "PRAGMA wal_checkpoint(TRUNCATE)", { QueryResult.Unit }, 0)
+        driver.executeQuery(null, "PRAGMA wal_checkpoint(TRUNCATE)", { QueryResult.Value(it.next().value) }, 0)
     }
 
     override fun <T> withWritesBlocked(block: () -> T): T {
@@ -156,7 +158,7 @@ class FakeDatabaseFiles(
         return object : TransacterImpl(driver) {}.transactionWithResult {
             // sqlite-jdbc begins DEFERRED, so this read starts the snapshot; while it lasts no checkpoint can change
             // the main file. The Android driver begins IMMEDIATE, which also makes other writers wait.
-            driver.executeQuery(null, "SELECT count(*) FROM sqlite_master", { QueryResult.Unit }, 0)
+            driver.executeQuery(null, "SELECT count(*) FROM sqlite_master", { QueryResult.Value(it.next().value) }, 0)
             block()
         }
     }

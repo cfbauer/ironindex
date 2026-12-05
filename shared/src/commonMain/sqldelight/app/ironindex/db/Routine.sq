@@ -65,6 +65,19 @@ INSERT INTO RoutineSection (routine_id, name, sort_order) VALUES (?, ?, ?);
 selectSections:
 SELECT * FROM RoutineSection WHERE routine_id = ? ORDER BY sort_order, _id;
 
+selectSectionById:
+SELECT * FROM RoutineSection WHERE _id = ?;
+
+-- A new day goes after the highest sort_order, so a routine's first day is 1 (Detail §6).
+nextSectionSortOrder:
+SELECT coalesce(max(sort_order), 0) + 1 FROM RoutineSection WHERE routine_id = ?;
+
+renameSection:
+UPDATE RoutineSection SET name = :name WHERE _id = :id;
+
+updateSectionSortOrder:
+UPDATE RoutineSection SET sort_order = :sortOrder WHERE _id = :id;
+
 updateSection:
 UPDATE RoutineSection SET name = :name, sort_order = :sortOrder WHERE _id = :id;
 
@@ -78,6 +91,32 @@ VALUES (?, ?, ?, ?);
 
 selectSectionExercises:
 SELECT * FROM RoutineSectionExercise WHERE routine_section_id = ? ORDER BY sort_order, _id;
+
+selectSectionExerciseById:
+SELECT * FROM RoutineSectionExercise WHERE _id = ?;
+
+-- Every exercise entry of a routine, for building its days in one read.
+selectExercisesForRoutine:
+SELECT RoutineSectionExercise.* FROM RoutineSectionExercise
+JOIN RoutineSection ON RoutineSection._id = RoutineSectionExercise.routine_section_id
+WHERE RoutineSection.routine_id = ?
+ORDER BY RoutineSectionExercise.sort_order, RoutineSectionExercise._id;
+
+nextSectionExerciseSortOrder:
+SELECT coalesce(max(sort_order), 0) + 1 FROM RoutineSectionExercise WHERE routine_section_id = ?;
+
+countExerciseInSection:
+SELECT count(*) FROM RoutineSectionExercise WHERE routine_section_id = ? AND exercise_id = ?;
+
+updatePopulateSetsType:
+UPDATE RoutineSectionExercise SET populate_sets_type = :populateSetsType WHERE _id = :id;
+
+updateSectionExerciseSortOrder:
+UPDATE RoutineSectionExercise SET sort_order = :sortOrder WHERE _id = :id;
+
+-- Move Day: the entry and its predefined sets go to another day of the routine (Detail §6).
+moveSectionExercise:
+UPDATE RoutineSectionExercise SET routine_section_id = :sectionId, sort_order = :sortOrder WHERE _id = :id;
 
 updateSectionExercise:
 UPDATE RoutineSectionExercise
@@ -95,6 +134,20 @@ INSERT INTO RoutineSectionExerciseSet (
 
 selectSets:
 SELECT * FROM RoutineSectionExerciseSet WHERE routine_section_exercise_id = ? ORDER BY sort_order, _id;
+
+selectSetById:
+SELECT * FROM RoutineSectionExerciseSet WHERE _id = ?;
+
+-- Every predefined set of a routine, for building its days in one read.
+selectSetsForRoutine:
+SELECT RoutineSectionExerciseSet.* FROM RoutineSectionExerciseSet
+JOIN RoutineSectionExercise ON RoutineSectionExercise._id = RoutineSectionExerciseSet.routine_section_exercise_id
+JOIN RoutineSection ON RoutineSection._id = RoutineSectionExercise.routine_section_id
+WHERE RoutineSection.routine_id = ?
+ORDER BY RoutineSectionExerciseSet.sort_order, RoutineSectionExerciseSet._id;
+
+deleteSetsForSectionExercise:
+DELETE FROM RoutineSectionExerciseSet WHERE routine_section_exercise_id = ?;
 
 updateSet:
 UPDATE RoutineSectionExerciseSet

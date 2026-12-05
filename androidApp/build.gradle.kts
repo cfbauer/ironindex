@@ -97,6 +97,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
+    // Answers the system file picker and share sheet, which are other apps a test can't drive (BackupRestoreTest).
+    androidTestImplementation(libs.androidx.test.espresso.intents)
 }
 
 // FR-003, Constitution I: no advertising or billing SDK may ship. Fails the build if one is on the release

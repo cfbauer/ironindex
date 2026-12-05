@@ -102,6 +102,29 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What if a backup's settings row holds a value the app can't use? → A: That key is reset to its default, like a missing key: a value of the wrong type, or text outside a key's choices (theme, unit system, category order). A bad setting never stops a restore or crashes the app later (13.1)
 - Q: Can a backup be opened outside the app? → A: Yes. The file uses a rollback journal, not WAL, so any SQLite tool opens it with no `-wal` or `-shm` files (13.1)
 - Q: Which sets does the workout CSV export include? → A: Only sets that were done: planned (pending) sets and all-zero placeholder rows are left out (13.4)
+- Q: What does Settings › Restore open while Drive backup isn't built? → A: The system file picker straight away (any file type, since backups have no registered type). *Select Automatic Backup* is hidden behind the Drive flag; when Drive backup arrives (US11), Restore becomes the *Select Backup* / *Select Automatic Backup* choice (13.1, 13.3)
+- Q: How strong is the restore confirmation? → A: It names the picked file and has a red Restore button, but no "I understand" checkbox like Delete Workout History: the user has just picked the file on purpose, and it is the step the detail spec describes (13.1)
+- Q: What does the user see while a backup, export or restore runs? → A: A progress line and bar inside the dialog, announced to screen readers. The dialog can't be dismissed and its buttons are off until the work ends, so its result always lands. A restore shows its own progress dialog until the app restarts (13.1, 13.2)
+- Q: What does a refused restore say? → A: Why, and that nothing was changed: not an IronIndex backup, from a newer IronIndex, an upgrade that failed (with the reason), or a file that couldn't be read (13.2)
+- Q: Is there a size limit on a file picked for restore? → A: Yes, 64 MB; a larger file is refused as unreadable before it is read into memory. Ten years of heavy logging is about 15 MB (13.2)
+- Q: What happens to the open screens while the restore swaps the database? → A: Database calls wait (up to a minute) instead of failing while the live database is closed, and every open query refreshes once it reopens; the restart follows straight after (13.2)
+- Q: How does the app restart after a restore? → A: It starts the launch screen in a fresh task, then ends the old process, so nothing from before the restore stays in memory. The next launch runs the interrupted-restore check only when a marker or copy file exists; a normal launch doesn't wait (13.2)
+- Q: When are the dialogs' checkboxes saved? → A: As soon as they are ticked, whether or not the backup or export is then made (13.1, 13.4)
+- Q: What does Spreadsheet Export offer before the body tracker exists? → A: Workout data only; the Workout Data / Body Tracker Data choice appears with the body tracker (Update B, T161, T164) (13.4)
+- Q: Where does Share put the file? → A: In a private folder in the app's cache, emptied before each export, offered to the chosen app with read-only access; Android backup never copies it (13.1, 13.4)
+- Q: Which unit does a predefined set's distance take when applied? → A: The unit goes with the distance: the routine's unit when the routine gives a distance, the latest log's unit when the distance comes from that log, otherwise metres. The schema never stores an empty unit, so "routine unit if valid" means "the routine gives a distance" (6)
+- Q: What counts as a predefined set's "latest log"? → A: The latest row by (date, _id) tied to that predefined set that is neither pending nor all-zero; a planned set that was never done is not a log (6)
+- Q: Which workout does *Copy previous workout* copy? → A: The counted sets of the exercise's latest workout before the date being applied to, so sets already logged on that date are not copied again; with none, one empty set (6)
+- Q: What does saving Edit Sets do to existing predefined sets? → A: Sets that stay are updated in place and keep their ids, so the logs that came from them stay tied to them and keep filling empty values; new sets are added and removed ones deleted. `sort_order` becomes 0..n-1 (6)
+- Q: What happens to predefined sets when the populate type changes away from *Use predefined sets*? → A: They are deleted; the logged sets that came from them keep their values but are no longer tied to the routine. What is stored is what the screen shows (6)
+- Q: Where does a new routine exercise go, and what does it populate? → A: After the day's last exercise (MAX + 1, like days), with *Don't populate any sets*. Reordering a day's exercises rewrites 0..n-1. *Move Day* puts the exercise at the end of the other day, with its predefined sets (6)
+- Q: Which exercises does *Add From Workout* add? → A: Those with counted sets on the chosen date, in the day's order, skipping exercises the day already has (6)
+- Q: Does applying re-read the routine after the set selection dialog? → A: No; it creates exactly the sets the user confirmed. An exercise deleted in the meantime is skipped, and a set whose predefined set was deleted is created without the routine link (6)
+- Q: Which exercise opens after applying? → A: The first one that got sets; if none did (only *Don't populate* exercises, or every set unticked), the first exercise applied (6)
+- Q: What does *LOG ALL* do with a predefined exercise that has no sets? → A: It contributes no sets; the rest of the day still applies. Tapping that exercise on its own is refused (6)
+- Q: How does applying run the workout-timer automation before the workout timer exists? → A: Through a hook called with the date once the new sets are committed (only when sets were created). It does nothing until the workout timer (4.6, tasks.md T137) implements it (4.6, 6)
+- Q: Can the routine list be reordered by hand? → A: No. It stays A–Z ignoring case (FR-024) and `Routine` has no sort column; the row menu is Edit, Copy and Delete. Most people keep a handful of routines, which an A–Z list keeps easy to scan. FR-096's Move up / Move down applies inside a routine, where days and exercises are dragged (6)
+- Q: What does the routine-apply set selection dialog show under each exercise heading? → A: No text: no populate type, no "Copied from" date, no "opens the exercise" note. Each heading is just the exercise name with its planned sets below; a *Don't populate any sets* exercise is a heading with no sets (6, 7)
 
 ---
 
@@ -426,18 +449,27 @@ Plate calculator: section 11.
 
 - Routine → sections ("days") → exercises → predefined sets. Names unique for routines (exact match); section name
   required. Order via `sort_order` (a new day gets MAX + 1, so the first day is 1; reorder rewrites 0..n-1). Copy
-  routine is a deep copy. Deleting a routine or section cascades over sets, exercises and
-  sections.
+  routine is a deep copy under a new name. Deleting a routine or section cascades over sets, exercises and
+  sections. A new exercise goes after the day's last one with *Don't populate any sets*; reordering a day's exercises
+  rewrites 0..n-1. The routine list is A–Z ignoring case and is not reordered by hand (`Routine` has no sort column);
+  each row's menu has Edit, Copy and Delete.
 - An exercise appears at most once per section. `populate_sets_type` per exercise:
   - **NONE** ("Don't populate any sets", record sets on the fly): opening it just opens the exercise.
   - **PREDEFINED_SETS:** one training log row per predefined set. For weight, reps, distance and duration the routine
     value is used if > 0, otherwise the value from the latest log by (date, _id) that came from the same routine set
-    (0 if never logged). Distance unit: routine unit if valid, else last unit, else metres. "Use predefined sets" with
-    no sets is refused.
-  - **COPY_PREVIOUS_WORKOUT:** copies every set of the exercise's latest logged date; if never logged, one empty row.
-- Applying a day (or one exercise) creates rows as *pending* (4.2), recomputes PRs,
-  runs the workout-timer automation, and opens the first created exercise.
-- "Add from workout" adds the exercises of a chosen date as COPY_PREVIOUS_WORKOUT entries with no predefined sets.
+    (0 if never logged; pending and all-zero rows are not logs). Distance unit: the routine's unit when the routine
+    gives a distance, else the latest log's unit, else metres. "Use predefined sets" with no sets is refused; in *LOG
+    ALL* such an exercise contributes no sets. Saving Edit Sets updates kept sets in place (same ids, so their logs
+    stay tied to them); choosing another populate type deletes the predefined sets.
+  - **COPY_PREVIOUS_WORKOUT:** copies every counted set of the exercise's latest workout before the date applied to;
+    if there is none, one empty row.
+- Applying a day (or one exercise) creates the sets the user left ticked in the set selection dialog, after the date's
+  existing sets, as *pending* (4.2), in one transaction; recomputes PRs; runs the workout-timer automation once
+  committed; and opens the first exercise that got sets (or the first exercise applied when none did). The dialog's
+  exercise headings show only the exercise name, with no text below it; a *Don't populate* exercise has no sets. Planned values
+  keep only the fields the exercise's type has. An exercise deleted since the dialog opened is skipped.
+- "Add from workout" adds the exercises with counted sets on a chosen date, in the day's order and skipping those the
+  day already has, as COPY_PREVIOUS_WORKOUT entries with no predefined sets.
 - **Screen modes.** *View mode* logs from the routine: *LOG ALL* on a day opens the set selection dialog for the whole
   day (refused when the day is empty); tapping an exercise opens the training screen (NONE) or the set selection dialog
   for that exercise (copy previous or predefined); each exercise's menu has History. The action bar shows Notes (when
@@ -757,9 +789,11 @@ The file uses a rollback journal (not WAL), so it is complete on its own. File n
 **Entry points.** Settings → *Backup* opens a dialog with *Save Backup* (system document picker; suggested name with or
 without a timestamp per the *Include timestamp in file name* checkbox, preference `backup_include_timestamp`) and *Share
 Backup* (share chooser). Backups are not encrypted; the dialog shows a notice that the file holds the user's personal
-training and body data and can be read by anyone who has it. Settings → *Restore* offers *Select Backup* (system file chooser) or *Select Automatic Backup*
-(the Drive backup list, Restore only, 13.3); both end in a confirmation naming the file ("This will overwrite your
-existing IronIndex data and can not be undone") and then the restore below.
+training and body data and can be read by anyone who has it. While the file is made the dialog shows progress and
+can't be dismissed; the checkbox is saved as soon as it is ticked. Settings → *Restore* offers *Select Backup* (system
+file chooser) or *Select Automatic Backup* (the Drive backup list, Restore only, 13.3); until Drive backup ships it opens
+the file chooser straight away. Both end in a confirmation naming the file ("This will overwrite your existing
+IronIndex data and can not be undone", red Restore button, no checkbox) and then the restore below.
 
 ### 13.2 Restore
 
@@ -770,8 +804,10 @@ database untouched) before it replaces the live database. Personal records are r
 swap, when the backup's `track_personal_records` is on. Then: write a recovery marker, close the live database, remove
 WAL/SHM, rename the copy over the database (one atomic step), copy the `settings` row back into preferences, drop the
 `settings` table, stop a running workout timer (as *Cancel Timer*: no `WorkoutTime` row is saved), delete the marker
-and restart the app. At the next launch, a restore that stopped before the rename rolls back; one that stopped after
-it is finished.
+and restart the app (the launch screen in a fresh task, then the old process ends). While the live database is closed,
+database calls wait rather than fail, and open queries refresh when it reopens. At the next launch, a restore that
+stopped before the rename rolls back; one that stopped after it is finished. A picked file over 64 MB, or one that
+can't be read, is refused as unreadable. Every refusal says why and that nothing was changed.
 
 ### 13.3 Automatic backup to Google Drive
 
@@ -801,8 +837,9 @@ with a forced sign-in.
 
 ### 13.4 CSV export
 
-Settings → Spreadsheet Export: *Save Export* or *Share Export*, Workout Data or Body Tracker Data, *Include timestamp in
-file name* (`export_include_timestamp`, false), *Include comments in export* (`export_include_comments`, false).
+Settings → Spreadsheet Export: *Save Export* or *Share Export*, Workout Data or Body Tracker Data (workout data only
+until the body tracker ships), *Include timestamp in file name* (`export_include_timestamp`, false), *Include comments
+in export* (`export_include_comments`, false). The checkboxes are saved as soon as they are ticked.
 
 UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,`, LF rows, no trailing newline, header row unquoted, numbers rounded to 2 decimals, dates
 `yyyy-MM-dd`. Comment cells are quoted (quotes doubled, newlines → space, empty → `""`); every other text cell (exercise and category names, units) is quoted the same way; numeric and date

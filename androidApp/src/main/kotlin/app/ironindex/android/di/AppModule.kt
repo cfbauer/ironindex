@@ -1,9 +1,17 @@
 package app.ironindex.android.di
 
 import app.cash.sqldelight.db.SqlDriver
+import app.ironindex.android.platform.AndroidDatabaseFiles
+import app.ironindex.android.platform.AndroidFileGateway
 import app.ironindex.android.platform.LocaleNumberFormatter
+import app.ironindex.android.platform.NoWorkoutTimerNotifier
+import app.ironindex.android.platform.ReopenableDriver
 import app.ironindex.android.platform.StoredNameResolver
 import app.ironindex.android.platform.SystemClock
+import app.ironindex.android.platform.TaskRestarter
+import app.ironindex.android.ui.backup.BackupViewModel
+import app.ironindex.android.ui.backup.ExportViewModel
+import app.ironindex.android.ui.backup.RestoreViewModel
 import app.ironindex.android.ui.CurrentDay
 import app.ironindex.android.ui.calendar.CalendarMode
 import app.ironindex.android.ui.calendar.CalendarPickViewModel
@@ -23,9 +31,13 @@ import app.ironindex.android.ui.training.TrainingViewModel
 import app.ironindex.android.ui.welcome.WelcomeViewModel
 import app.ironindex.core.db.createAndroidDriver
 import app.ironindex.core.di.DataStores
+import app.ironindex.core.platform.AppRestarter
 import app.ironindex.core.platform.Clock
+import app.ironindex.core.platform.DatabaseFiles
+import app.ironindex.core.platform.FileGateway
 import app.ironindex.core.platform.NameResolver
 import app.ironindex.core.platform.NumberFormatter
+import app.ironindex.core.platform.WorkoutTimerNotifier
 import app.ironindex.core.prefs.createPreferenceDataStore
 import app.ironindex.core.prefs.createWorkoutTimerDataStore
 import kotlinx.coroutines.CoroutineScope
@@ -38,10 +50,16 @@ import org.koin.dsl.module
 
 /**
  * Android implementations of what the shared core needs. Platform interfaces are added here as the stories that use
- * them are built (timers in US7, files in US5, Drive in US11).
+ * them are built (files in US5, timers in US7, Drive in US11).
  */
 val appModule = module {
-    single<SqlDriver> { createAndroidDriver(androidContext()) }
+    // One live driver that a restore can close and reopen (Detail §13.2).
+    single { ReopenableDriver { createAndroidDriver(androidContext()) } }
+    single<SqlDriver> { get<ReopenableDriver>() }
+    single<DatabaseFiles> { AndroidDatabaseFiles(androidContext(), get()) }
+    single<FileGateway> { AndroidFileGateway(androidContext()) }
+    single<AppRestarter> { TaskRestarter(androidContext()) }
+    single<WorkoutTimerNotifier> { NoWorkoutTimerNotifier }
     single(DataStores.SETTINGS) { createPreferenceDataStore(androidContext()) }
     single(DataStores.WORKOUT_TIMER) { createWorkoutTimerDataStore(androidContext()) }
     single<Clock> { SystemClock() }
@@ -66,6 +84,9 @@ val appModule = module {
     viewModel { SettingsViewModel(get(), get(), get()) }
     viewModel { RecalculateRecordsViewModel(get()) }
     viewModel { DeleteHistoryViewModel(get(), get(), get(), get()) }
+    viewModel { BackupViewModel(get(), get(), get()) }
+    viewModel { ExportViewModel(get(), get(), get()) }
+    viewModel { RestoreViewModel(get(), get()) }
     viewModel { CalendarViewModel(get(), get(), get(), get(), get()) }
     viewModel { (date: LocalDate, mode: WorkoutDetailMode) ->
         WorkoutDetailViewModel(date, mode, get(), get(), get(), get(), get())

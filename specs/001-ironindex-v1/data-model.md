@@ -101,6 +101,12 @@ the clock times and duration stay the same (Detail §7). Delete Workout History 
 | RoutineSectionExercise | routine_section_id, exercise_id, sort_order, populate_sets_type 0–2 | **FK ↓ RoutineSection**, **FK ↓ exercise**. Unique `(routine_section_id, exercise_id)` |
 | RoutineSectionExerciseSet | routine_section_exercise_id, metric_weight, reps, sort_order, distance, duration_seconds, unit | **FK ↓ RoutineSectionExercise** |
 
+- **Order**: a new day or exercise gets MAX(`sort_order`) + 1 within its parent, so the first is 1; a reorder rewrites
+  0..n-1; Edit Sets saves predefined sets as 0..n-1. Routines have no `sort_order` and list A–Z ignoring case.
+- **Predefined sets** exist only while `populate_sets_type` is PREDEFINED_SETS (1), which needs at least one. Saving
+  keeps the ids of sets that stay, so `training_log.routine_section_exercise_set_id` keeps pointing at them.
+- **Copy** creates new rows at every level, keeping names, notes, order and values; the copy needs its own unique name.
+
 ### Goal
 `type_id` 0–14, `exercise_id` (**FK ↓ exercise**), `metric_weight`, `reps`, `unit`, `distance`, `duration_seconds`,
 `start_date TEXT NULL`, `target_date TEXT NULL`, `sort_order`.

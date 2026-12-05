@@ -8,8 +8,12 @@ description: "Task list for IronIndex v1"
 **Input**: Design documents from `specs/001-ironindex-v1/`: [plan.md](plan.md), [spec.md](spec.md),
 [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md).
 Exact behaviour is in [`docs/ironindex-spec.md`](../../docs/ironindex-spec.md) (cited as "Detail §n") and
-[`docs/seed-data.md`](../../docs/seed-data.md). Visual design is in `docs/design/IronIndex-png/` and the Claude Design
-canvas (tokens page).
+[`docs/seed-data.md`](../../docs/seed-data.md). Visual design is the Claude Design canvas "IronIndex"
+(<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>; read `project/canvas.json`, then each board's
+`project/<Board>.dc.html`). Use its **IronIndex screens** page (`ironindex2`) for screens and its **IronIndex tokens**
+page (`tokens`) for tokens; ignore the **IronIndex v1** page (early drafts). PNG exports of the screens are in
+`docs/design/IronIndex-png/`, for anyone who can't open the canvas. The detail spec decides behaviour, the comps decide
+layout, wording and look, and the canvas wins over a PNG; raise any conflict rather than guessing.
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/ (all present).
 
@@ -285,11 +289,11 @@ export to CSV and open it in a spreadsheet (spec US5).
 - [X] T116 [P] [US5] Implement backup creation (WAL checkpoint, copy with writes blocked, `settings` table built in the copy, `android_metadata` excluded, file naming) in shared/src/commonMain/kotlin/app/ironindex/core/backup/BackupCreator.kt and shared/src/commonMain/kotlin/app/ironindex/core/backup/SettingsSnapshot.kt
 - [X] T117 [US5] Implement restore (validate, refuse newer, migrate older in a temporary copy, swap, restore preferences, stop a running workout timer through `WorkoutTimerStore.clear()` and `WorkoutTimerNotifier.clear()` without saving a `WorkoutTime` row (Detail §13.2), recompute PRs, restart; data-model.md Restore states). Make it crash-safe: swap the database by atomic file rename, and write a recovery marker before the swap so that on the next launch an interrupted restore either finishes (preferences, PR recompute) or rolls back to the old database (SC-007) in shared/src/commonMain/kotlin/app/ironindex/core/backup/RestoreService.kt
 - [X] T118 [P] [US5] Implement the workout CSV exporter in shared/src/commonMain/kotlin/app/ironindex/core/export/CsvExporter.kt
-- [ ] T119 [P] [US5] Implement `FileGateway`, `DatabaseFiles` and `AppRestarter` for Android (FileProvider share URIs, Storage Access Framework save and open, private export folder emptied first; the `IronIndex/` folder lives in the cache directory so Android backup excludes it, research R14; `DatabaseFiles.withWritesBlocked` begins an IMMEDIATE transaction on the live driver, `DatabaseFiles.open` opens a copy as is without adding `android_metadata`, and `RestoreService.recover()` runs at launch before the database opens; until T139 a no-op `WorkoutTimerNotifier` is bound) in androidApp/src/main/kotlin/app/ironindex/android/platform/FilesPlatform.kt and androidApp/src/main/res/xml/file_paths.xml
-- [ ] T120 [US5] Implement Settings › Backup (Save and Share, both showing the personal-data notice; FR-080) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/BackupScreen.kt
-- [ ] T121 [US5] Implement Settings › Restore (pick file, confirm, clear error messages, restart) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/RestoreFlow.kt
-- [ ] T122 [US5] Implement Settings › Spreadsheet Export (workout data, include comments and timestamp options) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/ExportScreen.kt
-- [ ] T123 [P] [US5] Write the instrumented test for User Story 5 scenarios 1–4, including a newer-version file refused, in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/BackupRestoreTest.kt
+- [X] T119 [P] [US5] Implement `FileGateway`, `DatabaseFiles` and `AppRestarter` for Android (FileProvider share URIs, Storage Access Framework save and open, private export folder emptied first; the `IronIndex/` folder lives in the cache directory so Android backup excludes it, research R14; `DatabaseFiles.withWritesBlocked` begins an IMMEDIATE transaction on the live driver, `DatabaseFiles.open` opens a copy as is without adding `android_metadata`, and `RestoreService.recover()` runs at launch before the database opens; until T139 a no-op `WorkoutTimerNotifier` is bound) in androidApp/src/main/kotlin/app/ironindex/android/platform/FilesPlatform.kt and androidApp/src/main/res/xml/file_paths.xml
+- [X] T120 [US5] Implement Settings › Backup (Save and Share, both showing the personal-data notice; FR-080) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/BackupScreen.kt
+- [X] T121 [US5] Implement Settings › Restore (pick file, confirm, clear error messages, restart) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/RestoreFlow.kt
+- [X] T122 [US5] Implement Settings › Spreadsheet Export (workout data, include comments and timestamp options; the Workout Data / Body Tracker Data choice arrives with T164) in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/ExportScreen.kt
+- [X] T123 [P] [US5] Write the instrumented test for User Story 5 scenarios 1–4, including a newer-version file refused, in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/BackupRestoreTest.kt
 
 **Checkpoint**: User Stories 1–5 work; data can be protected.
 
@@ -304,18 +308,18 @@ the pending sets created match the rules (spec US6).
 
 ### Tests for User Story 6 (write first) ⚠️
 
-- [ ] T124 [P] [US6] Write the apply-routine tests (predefined sets fill empty values from the latest log of the same routine set; distance unit fallback; copy previous workout copies the latest day or one empty row; none creates nothing; rows inserted pending per data-model.md training_log.is_pending_update; predefined with no sets refused; LOG ALL on an empty day refused; Detail §6) in shared/src/commonTest/kotlin/app/ironindex/core/domain/routines/ApplyRoutineTest.kt
-- [ ] T125 [P] [US6] Write the routine repository tests (unique name per data-model.md Routine.name, deep copy, cascades, `sort_order` rules, one exercise per section per data-model.md RoutineSectionExercise.populate_sets_type and the unique pair, Move Day refused when the target has the exercise, Add from workout) in shared/src/commonTest/kotlin/app/ironindex/core/data/RoutineRepositoryTest.kt
+- [X] T124 [P] [US6] Write the apply-routine tests (predefined sets fill empty values from the latest log of the same routine set; distance unit fallback; copy previous workout copies the latest day or one empty row; none creates nothing; rows inserted pending per data-model.md training_log.is_pending_update; predefined with no sets refused; LOG ALL on an empty day refused; Detail §6) in shared/src/commonTest/kotlin/app/ironindex/core/domain/routines/ApplyRoutineTest.kt
+- [X] T125 [P] [US6] Write the routine repository tests (unique name per data-model.md Routine.name, deep copy, cascades, `sort_order` rules, one exercise per section per data-model.md RoutineSectionExercise.populate_sets_type and the unique pair, Move Day refused when the target has the exercise, Add from workout) in shared/src/commonTest/kotlin/app/ironindex/core/data/RoutineRepositoryTest.kt
 
 ### Implementation for User Story 6
 
-- [ ] T126 [P] [US6] Implement the routine repository in shared/src/commonMain/kotlin/app/ironindex/core/data/RoutineRepository.kt
-- [ ] T127 [P] [US6] Implement apply routine (pending rows, PR recompute, workout-timer automation hook, first exercise to open) in shared/src/commonMain/kotlin/app/ironindex/core/domain/routines/ApplyRoutine.kt
-- [ ] T128 [US6] Implement the routine list (empty state, New routine, row menu Edit / Copy / Delete / Move up / Move down) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt
+- [X] T126 [P] [US6] Implement the routine repository in shared/src/commonMain/kotlin/app/ironindex/core/data/RoutineRepository.kt
+- [X] T127 [P] [US6] Implement apply routine (pending rows, PR recompute, workout-timer automation hook, first exercise to open) in shared/src/commonMain/kotlin/app/ironindex/core/domain/routines/ApplyRoutine.kt
+- [ ] T128 [US6] Implement the routine list (A–Z ignoring case, empty state, New routine, row menu Edit / Copy / Delete; not reordered by hand, Detail §6) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt
 - [ ] T129 [US6] Implement the routine screen view mode (days with Log all, exercise subtitles `N sets` / `Copy previous sets` / none, tap to apply one exercise, History menu, Notes and Edit actions) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineScreen.kt
 - [ ] T130 [US6] Implement edit mode (Add day, day menu with Add From Workout / Edit Day / Delete Day, drag and Move up / down, remove, routine name and notes) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt
 - [ ] T131 [US6] Implement Edit sets (populate type choice, planned sets with stacked weight and reps steppers, add / edit / reorder / delete, Move to another day) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/EditSetsScreen.kt
-- [ ] T132 [US6] Wire applying through the set selection dialog, and add Routines to Home's ⋮ menu as the only entry point to routines (FR-010a) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/ApplyRoutineFlow.kt
+- [ ] T132 [US6] Wire applying through the set selection dialog (exercise headings show only the name, no text below; Detail §6), and add Routines to Home's ⋮ menu as the only entry point to routines (FR-010a) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/ApplyRoutineFlow.kt
 - [ ] T133 [P] [US6] Write the Compose UI tests for User Story 6 scenarios 1–5 in androidApp/src/androidTest/kotlin/app/ironindex/android/routines/RoutinesTest.kt
 
 **Checkpoint**: User Stories 1–6 work independently.
@@ -338,7 +342,7 @@ turn on workout-timer auto-start and auto-stop, log a session, and confirm the d
 ### Implementation for User Story 7
 
 - [ ] T136 [P] [US7] Implement the rest timer state machine in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/RestTimer.kt
-- [ ] T137 [P] [US7] Implement the workout timer state machine (running state in `shared/.../prefs/WorkoutTimerStore.kt`, outside every backup) and WorkoutTime persistence in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/WorkoutTimer.kt
+- [ ] T137 [P] [US7] Implement the workout timer state machine (running state in `shared/.../prefs/WorkoutTimerStore.kt`, outside every backup) and WorkoutTime persistence; it implements `WorkoutTimerAutomation`, which applying a routine calls and which is bound to a no-op until then (T127), in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/WorkoutTimer.kt
 - [ ] T138 [US7] Implement `TimerHost` as a foreground service (countdown notification on a silent channel, Cancel action, tap opens the exercise, vibration pattern and beep at `rest_timer_volume`) in androidApp/src/main/kotlin/app/ironindex/android/service/RestTimerService.kt
 - [ ] T139 [P] [US7] Implement `WorkoutTimerNotifier` (chronometer notification opening the workout time dialog) and `PermissionGate` in androidApp/src/main/kotlin/app/ironindex/android/service/WorkoutTimerNotifier.kt and androidApp/src/main/kotlin/app/ironindex/android/platform/PermissionGateAndroid.kt
 - [ ] T140 [US7] Implement the rest timer dialog (seconds with − / + by 10, Start, Cancel, banner when notifications are off) and the app-bar countdown in androidApp/src/main/kotlin/app/ironindex/android/ui/training/RestTimerDialog.kt
@@ -431,7 +435,7 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 - [ ] T174 [P] [US11] Implement `GoogleAuthorizer` with the Identity Services Authorization API (only the `drive.file` and `drive.appdata` scopes) in androidApp/src/main/kotlin/app/ironindex/android/drive/GoogleAuthorizerAndroid.kt
 - [ ] T175 [P] [US11] Implement `DriveStore` with Ktor against Drive REST v3 (`files.list`, multipart `files.create`, `files.get?alt=media`, `files.delete` in `appDataFolder`) in androidApp/src/main/kotlin/app/ironindex/android/drive/DriveStoreKtor.kt
 - [ ] T176 [US11] Implement `BackupScheduler` and the worker (network required, 2 h initial delay, exponential backoff from 10 min, 5 attempts) in androidApp/src/main/kotlin/app/ironindex/android/work/AutoBackupWorker.kt
-- [ ] T177 [US11] Implement Settings › Automatic Backup (enable only after authorisation, Retry / Cancel on failure, Backup Now, list, download, delete, restore, disable keeps uploads) and the Home failure banner in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/AutoBackupScreen.kt
+- [ ] T177 [US11] Implement Settings › Automatic Backup (enable only after authorisation, Retry / Cancel on failure, Backup Now, list, download, delete, restore, disable keeps uploads; Settings › Restore, which opens the file picker straight away since T121, becomes the *Select Backup* / *Select Automatic Backup* choice) and the Home failure banner in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/AutoBackupScreen.kt
 - [ ] T178 [US11] Turn on automatic backup for Update D in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
 - [ ] T179 [US11] Check on a real device with a network that the first backup appears on Drive within 4 hours of the first change and that no more than five backups remain after repeated changes (SC-008), and record the result in specs/001-ironindex-v1/checklists/update-d.md
 
