@@ -13,7 +13,7 @@ indicative; the names and responsibilities are the contract.
 | `TimerHost` | Start, stop and update the rest-timer foreground presence; the alert (sound at a volume, vibration pattern) | `RestTimerService`, `MediaPlayer`, `Vibrator` |
 | `WorkoutTimerNotifier` | Show or clear the ongoing workout chronometer notification | `NotificationManagerCompat` |
 | `BackupScheduler` | Enqueue, replace and cancel automatic backup work | WorkManager unique work |
-| `FileGateway` | Write a file to the private export folder (emptying it first), hand out a share URI, read a user-picked document, save to a user-picked document | `FileProvider`, Storage Access Framework |
+| `FileGateway` | Write a file to the private export folder (emptying it first), hand out a share URI, read a user-picked document and its shown name, save to a user-picked document | `FileProvider`, Storage Access Framework |
 | `DatabaseFiles` | Path of the live database, WAL checkpoint, holding writes off during the backup copy, close/reopen, atomic file swap, opening a backup copy as is | `Context.getDatabasePath`, SQLDelight driver |
 | `GoogleAuthorizer` | Authorise the Drive scopes, report the account email, sign out | Identity Services `AuthorizationClient` |
 | `DriveStore` | List, upload, download and delete files in `appDataFolder` | Ktor client against Drive REST v3 |

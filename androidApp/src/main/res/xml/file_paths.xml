@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the file provider may hand to other apps (research R9): only the private IronIndex/ export and share folder.
+  It is in the cache directory, so no Android backup includes it (research R14), and it is emptied before each new
+  file (AndroidFileGateway.writeExport). The folder name matches AndroidFileGateway.FOLDER.
+-->
+<paths>
+    <cache-path name="exports" path="IronIndex/" />
+</paths>

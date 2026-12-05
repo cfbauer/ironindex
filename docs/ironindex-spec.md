@@ -102,6 +102,16 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What if a backup's settings row holds a value the app can't use? → A: That key is reset to its default, like a missing key: a value of the wrong type, or text outside a key's choices (theme, unit system, category order). A bad setting never stops a restore or crashes the app later (13.1)
 - Q: Can a backup be opened outside the app? → A: Yes. The file uses a rollback journal, not WAL, so any SQLite tool opens it with no `-wal` or `-shm` files (13.1)
 - Q: Which sets does the workout CSV export include? → A: Only sets that were done: planned (pending) sets and all-zero placeholder rows are left out (13.4)
+- Q: What does Settings › Restore open while Drive backup isn't built? → A: The system file picker straight away (any file type, since backups have no registered type). *Select Automatic Backup* is hidden behind the Drive flag; when Drive backup arrives (US11), Restore becomes the *Select Backup* / *Select Automatic Backup* choice (13.1, 13.3)
+- Q: How strong is the restore confirmation? → A: It names the picked file and has a red Restore button, but no "I understand" checkbox like Delete Workout History: the user has just picked the file on purpose, and it is the step the detail spec describes (13.1)
+- Q: What does the user see while a backup, export or restore runs? → A: A progress line and bar inside the dialog, announced to screen readers. The dialog can't be dismissed and its buttons are off until the work ends, so its result always lands. A restore shows its own progress dialog until the app restarts (13.1, 13.2)
+- Q: What does a refused restore say? → A: Why, and that nothing was changed: not an IronIndex backup, from a newer IronIndex, an upgrade that failed (with the reason), or a file that couldn't be read (13.2)
+- Q: Is there a size limit on a file picked for restore? → A: Yes, 64 MB; a larger file is refused as unreadable before it is read into memory. Ten years of heavy logging is about 15 MB (13.2)
+- Q: What happens to the open screens while the restore swaps the database? → A: Database calls wait (up to a minute) instead of failing while the live database is closed, and every open query refreshes once it reopens; the restart follows straight after (13.2)
+- Q: How does the app restart after a restore? → A: It starts the launch screen in a fresh task, then ends the old process, so nothing from before the restore stays in memory. The next launch runs the interrupted-restore check only when a marker or copy file exists; a normal launch doesn't wait (13.2)
+- Q: When are the dialogs' checkboxes saved? → A: As soon as they are ticked, whether or not the backup or export is then made (13.1, 13.4)
+- Q: What does Spreadsheet Export offer before the body tracker exists? → A: Workout data only; the Workout Data / Body Tracker Data choice appears with the body tracker (Update B, T161, T164) (13.4)
+- Q: Where does Share put the file? → A: In a private folder in the app's cache, emptied before each export, offered to the chosen app with read-only access; Android backup never copies it (13.1, 13.4)
 
 ---
 
@@ -757,9 +767,11 @@ The file uses a rollback journal (not WAL), so it is complete on its own. File n
 **Entry points.** Settings → *Backup* opens a dialog with *Save Backup* (system document picker; suggested name with or
 without a timestamp per the *Include timestamp in file name* checkbox, preference `backup_include_timestamp`) and *Share
 Backup* (share chooser). Backups are not encrypted; the dialog shows a notice that the file holds the user's personal
-training and body data and can be read by anyone who has it. Settings → *Restore* offers *Select Backup* (system file chooser) or *Select Automatic Backup*
-(the Drive backup list, Restore only, 13.3); both end in a confirmation naming the file ("This will overwrite your
-existing IronIndex data and can not be undone") and then the restore below.
+training and body data and can be read by anyone who has it. While the file is made the dialog shows progress and
+can't be dismissed; the checkbox is saved as soon as it is ticked. Settings → *Restore* offers *Select Backup* (system
+file chooser) or *Select Automatic Backup* (the Drive backup list, Restore only, 13.3); until Drive backup ships it opens
+the file chooser straight away. Both end in a confirmation naming the file ("This will overwrite your existing
+IronIndex data and can not be undone", red Restore button, no checkbox) and then the restore below.
 
 ### 13.2 Restore
 
@@ -770,8 +782,10 @@ database untouched) before it replaces the live database. Personal records are r
 swap, when the backup's `track_personal_records` is on. Then: write a recovery marker, close the live database, remove
 WAL/SHM, rename the copy over the database (one atomic step), copy the `settings` row back into preferences, drop the
 `settings` table, stop a running workout timer (as *Cancel Timer*: no `WorkoutTime` row is saved), delete the marker
-and restart the app. At the next launch, a restore that stopped before the rename rolls back; one that stopped after
-it is finished.
+and restart the app (the launch screen in a fresh task, then the old process ends). While the live database is closed,
+database calls wait rather than fail, and open queries refresh when it reopens. At the next launch, a restore that
+stopped before the rename rolls back; one that stopped after it is finished. A picked file over 64 MB, or one that
+can't be read, is refused as unreadable. Every refusal says why and that nothing was changed.
 
 ### 13.3 Automatic backup to Google Drive
 
@@ -801,8 +815,9 @@ with a forced sign-in.
 
 ### 13.4 CSV export
 
-Settings → Spreadsheet Export: *Save Export* or *Share Export*, Workout Data or Body Tracker Data, *Include timestamp in
-file name* (`export_include_timestamp`, false), *Include comments in export* (`export_include_comments`, false).
+Settings → Spreadsheet Export: *Save Export* or *Share Export*, Workout Data or Body Tracker Data (workout data only
+until the body tracker ships), *Include timestamp in file name* (`export_include_timestamp`, false), *Include comments
+in export* (`export_include_comments`, false). The checkboxes are saved as soon as they are ticked.
 
 UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,`, LF rows, no trailing newline, header row unquoted, numbers rounded to 2 decimals, dates
 `yyyy-MM-dd`. Comment cells are quoted (quotes doubled, newlines → space, empty → `""`); every other text cell (exercise and category names, units) is quoted the same way; numeric and date

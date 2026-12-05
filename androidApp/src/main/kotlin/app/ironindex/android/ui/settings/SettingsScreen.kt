@@ -38,6 +38,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.backup.BackupDialog
+import app.ironindex.android.ui.backup.ExportDialog
+import app.ironindex.android.ui.backup.rememberRestoreFlow
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.theme.IronComponentColors
@@ -50,13 +53,17 @@ import java.time.temporal.WeekFields
 /** Which choice dialog is open. */
 private enum class SettingsChoice { THEME, UNIT_SYSTEM, WEEK_START, INCREMENT }
 
+/** Which Data dialog is open. */
+private enum class DataDialog { BACKUP, EXPORT }
+
 private const val MONDAY = 1
 private const val SATURDAY = 6
 private const val SUNDAY = 7
 
 /**
- * Settings (Detail §14.1): General, and Data with Calculate Personal Records and Delete Workout History. Turning Track
- * Personal Records on offers to calculate records now. Data's other rows and Other arrive with their stories.
+ * Settings (Detail §14.1): General, and Data with Backup, Restore, Spreadsheet Export, Calculate Personal Records and
+ * Delete Workout History. Turning Track Personal Records on offers to calculate records now. Automatic Backup and
+ * Other arrive with their stories.
  */
 @Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,6 +77,8 @@ fun SettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var choice by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
     var offerCalculate by rememberSaveable { mutableStateOf(false) }
+    var dataDialog by rememberSaveable { mutableStateOf<DataDialog?>(null) }
+    val restore = rememberRestoreFlow()
     val localeFirstDay = WeekFields.of(currentLocale()).firstDayOfWeek.value
     val weekStart = settings.firstDayOfWeek ?: PrefKeys.firstDayOfWeekFor(localeFirstDay)
     val weightSymbol = if (settings.unitSystem == UnitSystem.IMPERIAL) "lbs" else "kg"
@@ -150,6 +159,21 @@ fun SettingsScreen(
             )
             SectionHeader(stringResource(R.string.settings_data))
             ValueRow(
+                title = stringResource(R.string.settings_backup),
+                value = stringResource(R.string.settings_backup_summary),
+                onClick = { dataDialog = DataDialog.BACKUP },
+            )
+            ValueRow(
+                title = stringResource(R.string.settings_restore),
+                value = stringResource(R.string.settings_restore_summary),
+                onClick = restore,
+            )
+            ValueRow(
+                title = stringResource(R.string.settings_export),
+                value = stringResource(R.string.settings_export_summary),
+                onClick = { dataDialog = DataDialog.EXPORT },
+            )
+            ValueRow(
                 title = stringResource(R.string.settings_calculate_records),
                 value = stringResource(R.string.settings_calculate_records_summary),
                 onClick = { onCalculateRecords(false) },
@@ -173,6 +197,12 @@ fun SettingsScreen(
             },
             onDismiss = { offerCalculate = false },
         )
+    }
+
+    when (dataDialog) {
+        DataDialog.BACKUP -> BackupDialog(onDismiss = { dataDialog = null })
+        DataDialog.EXPORT -> ExportDialog(onDismiss = { dataDialog = null })
+        null -> Unit
     }
 
     val dismiss = { choice = null }

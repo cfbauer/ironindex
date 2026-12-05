@@ -26,7 +26,15 @@ internal object SqliteFiles {
 
     /** A rollback journal instead of WAL, so the file is complete on its own and opens with no `-wal` or `-shm`. */
     fun useRollbackJournal(driver: SqlDriver) {
-        driver.executeQuery(null, "PRAGMA journal_mode = DELETE", { QueryResult.Unit }, 0)
+        runReturningRow(driver, "PRAGMA journal_mode = DELETE")
+    }
+
+    /**
+     * Runs a statement that returns a row, such as a PRAGMA that changes a setting. The row is read because Android
+     * only runs a query when its cursor is first moved.
+     */
+    fun runReturningRow(driver: SqlDriver, sql: String) {
+        driver.executeQuery(null, sql, { cursor -> QueryResult.Value(cursor.next().value) }, 0)
     }
 
     fun userVersion(driver: SqlDriver): Long =

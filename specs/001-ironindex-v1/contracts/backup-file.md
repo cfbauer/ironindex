@@ -30,6 +30,7 @@ behaviour is defined in Detail §13.1–13.2; this contract adds the guarantees 
 | `user_version` < app version | Migrated in a temporary copy, then restored | Replaced only after the migration succeeds |
 | Migration throws | Refused with the error | Unchanged; the temporary copy is deleted |
 | `user_version` = app version | Restored | Replaced |
+| Larger than 64 MB, or the picked document can't be opened (Android) | Refused: "couldn't be read" | Unchanged |
 
 After the swap:
 - Preferences present in `settings` are restored exactly. Missing preferences use their defined defaults. Live

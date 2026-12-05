@@ -79,6 +79,9 @@ interface FileGateway {
     /** Contents of a document the user picked (restore). */
     suspend fun readDocument(uri: String): ByteArray
 
+    /** The name a picked document shows in the file picker, for the restore confirmation; null when unknown. */
+    suspend fun documentName(uri: String): String?
+
     /** Writes [file] to a document the user picked (save backup, save export). */
     suspend fun saveDocument(uri: String, file: ExportFile)
 }

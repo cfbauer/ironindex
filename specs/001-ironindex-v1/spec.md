@@ -128,6 +128,21 @@ corrected (Constitution, Principle IV).
   without `-wal` or `-shm` files (Detail §13.1)
 - Q: Which sets does the workout CSV include? → A: Only sets that were done; pending sets and all-zero rows are left
   out (Detail §13.4)
+- Q: What does Restore open before Drive backup exists? → A: The system file picker straight away; it becomes the
+  *Select Backup* / *Select Automatic Backup* choice with User Story 11 (Detail §13.1)
+- Q: How strong is the restore confirmation? → A: It names the file and has a red Restore button, with no checkbox
+  (Detail §13.1)
+- Q: What shows while a backup, export or restore runs? → A: Progress in the dialog, announced to screen readers;
+  it can't be dismissed until the work ends (Detail §13.1, §13.2)
+- Q: What does a refused restore say? → A: Why (not a backup, newer version, failed upgrade, unreadable) and that
+  nothing was changed (Detail §13.2)
+- Q: Is there a size limit on a restore file? → A: 64 MB; a larger file is refused as unreadable (Detail §13.2)
+- Q: What do open screens do during the swap? → A: Database calls wait instead of failing, and queries refresh when
+  the database reopens (Detail §13.2)
+- Q: How does the app restart after a restore? → A: A fresh task, then the old process ends; the next launch checks
+  for an interrupted restore only when its files exist (Detail §13.2)
+- Q: When are the backup and export checkboxes saved? → A: As soon as they are ticked (Detail §13.1, §13.4)
+- Q: What does Spreadsheet Export offer before the body tracker? → A: Workout data only (Detail §13.4)
 
 ## User Scenarios & Testing *(mandatory)*
 

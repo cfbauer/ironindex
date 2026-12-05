@@ -43,6 +43,20 @@
         </activity>
 
         <!--
+          Shares backups and exports from the private IronIndex/ folder (research R9). Not exported: other apps get
+          one file at a time through a read grant on the share intent.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!--
           Rest timer (T138). Type mediaPlayback because the service plays the finish sound (research R8, Detail §2).
           Open check: if Play review rejects mediaPlayback for a countdown, switch to specialUse with a declared
           justification; behaviour does not change. The class is added by T138.

@@ -16,8 +16,8 @@ import org.koin.core.context.GlobalContext
 /**
  * Puts the debug app's database back to a fresh install before a test: every table is copied, row by row as SQL
  * literals, from a newly created and seeded database, including the id counters, so seeded ids (Bench 37, Biceps 3…)
- * hold even after a test deleted or renamed built-in rows. Also resets the preferences the tests depend on. Run it
- * before the UI is launched.
+ * hold even after a test deleted or renamed built-in rows. Also resets every preference to its default, then sets the
+ * ones the tests depend on. Run it before the UI is launched.
  */
 object FreshInstall {
     private const val PRISTINE = "pristine-for-tests.db"
@@ -44,6 +44,9 @@ object FreshInstall {
 
         runBlocking {
             val preferences = koin.get<PreferenceStore>()
+            // Every preference back to its default in one edit (a restore, for one, changes many), with tutorials off
+            // as after a restore of a file with no settings; then the tests' baseline.
+            preferences.restore(emptyMap())
             preferences.set(PrefKeys.TRAINING_LOG_INITIAL_LOAD, false)
             preferences.set(PrefKeys.UNIT_SYSTEM, UnitSystem.METRIC.name)
             preferences.set(PrefKeys.WEIGHT_INCREMENT, null)
