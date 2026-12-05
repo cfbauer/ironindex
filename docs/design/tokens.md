@@ -265,6 +265,7 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | filter_list | Calendar filter |
 | view_list | Calendar List view |
 | today | Calendar Today action |
+| info | Calendar picking-mode notice |
 | arrow_upward / arrow_downward | Move up / Move down |
 | arrow_drop_down | Unit and graph-type pickers |
 | bar_chart | Stats (later) |

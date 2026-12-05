@@ -1,5 +1,6 @@
 package app.ironindex.core.platform
 
+import app.cash.sqldelight.db.SqlDriver
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -82,17 +83,38 @@ interface FileGateway {
     suspend fun saveDocument(uri: String, file: ExportFile)
 }
 
-/** The live database file, for backup and restore (Detail §13, contracts/backup-file.md). */
+/**
+ * The live database file, for backup and restore (Detail §13, contracts/backup-file.md). The backup and restore steps
+ * themselves are shared code (`core/backup`); only these effects are platform code.
+ */
 interface DatabaseFiles {
+    /** Absolute path of the live database. SQLite keeps its side files next to it: `-wal`, `-shm`, `-journal`. */
     val databasePath: String
 
-    /** `PRAGMA wal_checkpoint(TRUNCATE)`, so the file is self-contained. */
+    /** `PRAGMA wal_checkpoint(TRUNCATE)` on the live database, so its main file holds every committed write. */
     fun checkpoint()
+
+    /**
+     * Runs [block] inside a transaction on the live database that holds its write lock: other writes wait until
+     * [block] returns, and no checkpoint can change the main file meanwhile.
+     */
+    fun <T> withWritesBlocked(block: () -> T): T
+
+    /** Closes the live database. Nothing may read or write it until [reopen]. */
     fun close()
     fun reopen()
 
-    /** Atomically replaces the live database file with [replacementPath] (rename, then WAL/SHM removed). */
+    /**
+     * Replaces the closed live database with [replacementPath] by one atomic rename on the same file system. The old
+     * `-wal`, `-shm` and `-journal` files are deleted first, so none of them is ever applied to the new file.
+     */
     fun swap(replacementPath: String)
+
+    /**
+     * Opens another database file (a backup copy) exactly as it is: nothing is created, migrated or seeded, and no
+     * Android `android_metadata` table is added. The caller closes it.
+     */
+    fun open(path: String): SqlDriver
 }
 
 /** Outcome of asking for Drive access. */

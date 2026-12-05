@@ -1,6 +1,5 @@
 package app.ironindex.core.db
 
-import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.ironindex.db.IronIndexDb
 import kotlin.test.Test
@@ -23,12 +22,7 @@ class AtomicityHarness {
     val transactions = Transactions(database, hook)
 
     /** Every table's rows, each row rendered with SQLite's `quote()`, ordered by rowid. */
-    fun snapshot(): Map<String, List<String>> =
-        tableNames().associateWith { table ->
-            val columns = columnNames(table)
-            val row = columns.joinToString(" || ',' || ") { "quote(\"$it\")" }
-            stringList("SELECT $row FROM \"$table\" ORDER BY rowid")
-        }
+    fun snapshot(): Map<String, List<String>> = driver.tableRows()
 
     fun assertAtomic(maxStatements: Int = MAX_STATEMENTS, operation: () -> Unit) {
         for (failAfter in 0..maxStatements) {
@@ -51,24 +45,6 @@ class AtomicityHarness {
         }
         fail("The operation did not complete within $maxStatements write statements")
     }
-
-    private fun tableNames(): List<String> =
-        stringList("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
-
-    private fun columnNames(table: String): List<String> =
-        stringList("SELECT name FROM pragma_table_info('$table') ORDER BY cid")
-
-    private fun stringList(sql: String): List<String> =
-        driver.executeQuery(
-            identifier = null,
-            sql = sql,
-            mapper = { cursor ->
-                val rows = mutableListOf<String>()
-                while (cursor.next().value) rows += cursor.getString(0).orEmpty()
-                QueryResult.Value(rows)
-            },
-            parameters = 0,
-        ).value
 
     private companion object {
         const val MAX_STATEMENTS = 10_000

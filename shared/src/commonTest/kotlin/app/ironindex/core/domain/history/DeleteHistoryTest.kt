@@ -19,6 +19,27 @@ class DeleteHistoryTest {
     private val end = day(11, 20)
     private val after = day(11, 25)
 
+    // Preview (Settings › Delete Workout History shows what a delete would remove)
+
+    @Test
+    fun thePreviewCountsTheSetsAndEveryDateTheDeleteWouldTouch() {
+        f.log(BENCH, before, 100.0, 5)
+        f.log(BENCH, start, 100.0, 5)
+        f.log(SQUAT, start, 140.0, 5)
+        f.log(SQUAT, end, 140.0, 5, pending = true)
+        f.workoutComment(inside, "Rest day")
+        f.workoutTime(end, "18:00", "19:00")
+
+        assertEquals(DeletePreview(sets = 3, dates = 3), f.deleteHistory.preview(DateRange(start, end), null))
+        assertEquals(
+            DeletePreview(sets = 2, dates = 2),
+            f.deleteHistory.preview(DateRange(start, end), setOf(SQUAT)),
+            "with chosen exercises, a comment-only date isn't touched",
+        )
+        assertEquals(DeletePreview(sets = 0, dates = 0), f.deleteHistory.preview(DateRange(start, end), emptySet()))
+        assertEquals(4L, f.database.trainingLogQueries.countAll().executeAsOne(), "a preview deletes nothing")
+    }
+
     @Test
     fun everythingForAllExercisesRemovesEverySetCommentAndTime() {
         val set = f.log(BENCH, before, 100.0, 5)

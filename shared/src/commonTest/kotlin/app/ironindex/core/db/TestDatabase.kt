@@ -1,6 +1,8 @@
 package app.ironindex.core.db
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlSchema
 import app.ironindex.db.IronIndexDb
 
 /**
@@ -11,3 +13,12 @@ import app.ironindex.db.IronIndexDb
 expect fun createTestDriver(): SqlDriver
 
 fun createTestDatabase(): IronIndexDb = DatabaseFactory.open(createTestDriver())
+
+/**
+ * The database file at [path], opened the way the app opens its live database: created and seeded through [schema]
+ * when new, migrated when older, with foreign keys on and WAL journaling.
+ */
+expect fun openLiveTestDriver(path: String, schema: SqlSchema<QueryResult.Value<Unit>>): SqlDriver
+
+/** The database file at [path], opened as it is: nothing created, migrated or seeded (a backup copy). */
+expect fun openRawTestDriver(path: String): SqlDriver

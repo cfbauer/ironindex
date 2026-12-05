@@ -85,7 +85,23 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How is the exercise filter's exercise chosen? → A: From a full-screen search picker with *Any exercise* first and plain rows, so the keyboard never hides the results (5, 7.1)
 - Q: How many category dots can a day show? → A: Six at most, in category order; more don't fit a day cell on a 320 dp screen (7.1)
 - Q: Is the calendar filter saved? → A: Only the match-any / match-all choice (`calendar_category_filter_match_all`). The filter itself lasts until it is cleared or the app is closed (7)
+- Q: How does the Home menu's *Copy* offer its three actions? → A: In a dialog; Copy This Workout and Move This Workout appear only when the day has sets (7)
+- Q: What does the empty day's *Copy Previous Workout* copy? → A: The latest earlier date with counted sets, named on the button ("Tue, Nov 24 · 3 exercises · 15 sets"); it opens that date's set selection dialog straight away. The menu's Copy Previous Workout opens the calendar to pick any date (4.1, 7)
+- Q: Which copy options does the confirmation show? → A: Only those the source has (set comments when a ticked set has one, the workout comment, the workout time); all are still remembered (7)
+- Q: Do copy and move offer planned sets? → A: Yes; the set selection dialog lists every set on the source date (7)
+- Q: What does the picking calendar show, and where does it lead? → A: Only the notice and month grid, as a full screen. Tapping the current date, or an empty date when copying from or selecting, explains itself in a toast. After a copy or move, Home shows the target date with a toast (7)
+- Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; the copy and move dialogs show only Cancel and the action until it is (7, tasks.md T194)
+- Q: What do Delete Workout History's date range fields start on? → A: Today for both From and To; a range that ends before it starts can't be deleted (7)
+- Q: Which exercises can be chosen for a history delete? → A: Only those with logged sets, in a searchable checklist (7)
+- Q: Does the delete screen say what it will remove before deleting? → A: Yes, a live count of sets and dates, plus the comment and time rule that applies; Delete is disabled when nothing would go (7)
+- Q: When does Delete Workout History offer to recalculate records? → A: After a date-range delete that removed a personal record. A delete of every date leaves nothing to recheck for the exercises it covered, and when no record was removed nothing changed (7, 12, 14.1)
+- Q: Why is the calendar filter's *Show N workouts* button pinned, and why does the sheet stop below the top? → A: The criteria can outgrow a short screen; pinning keeps the action in reach. Stopping 48 dp below the status bar keeps the drag handle and the tap-to-close area full touch targets (SC-010) (7.1)
 - Q: At what width must screens pass the 48 dp touch-target check? → A: 360 dp, the narrowest common phone width; the test emulators run at 360×640, 160 dpi. Seven 48 dp day columns can't fit in 320 dp, so on a 320 dp phone the calendar's day cells are about 44 dp wide (2, 7.1)
+- Q: When are personal records recalculated on a restore? → A: In the prepared copy, before it replaces the live database, and only when the backup's own `track_personal_records` is on. A restore never adds flags the user had turned off, and a backup of consistent data restores row for row (13.2, SC-004)
+- Q: What if the app stops in the middle of a restore? → A: A marker file is written before the swap, and the copy sits next to the database so the swap is one atomic rename. At the next launch, before the database opens, a restore that stopped before the swap rolls back (the old database stays, the copy is deleted); one that stopped after it finishes (preferences, settings table removed, timer stopped). If the swap itself fails, the app restarts into that check (13.2, SC-007)
+- Q: What if a backup's settings row holds a value the app can't use? → A: That key is reset to its default, like a missing key: a value of the wrong type, or text outside a key's choices (theme, unit system, category order). A bad setting never stops a restore or crashes the app later (13.1)
+- Q: Can a backup be opened outside the app? → A: Yes. The file uses a rollback journal, not WAL, so any SQLite tool opens it with no `-wal` or `-shm` files (13.1)
+- Q: Which sets does the workout CSV export include? → A: Only sets that were done: planned (pending) sets and all-zero placeholder rows are left out (13.4)
 
 ---
 
@@ -227,7 +243,9 @@ chain of migrations, one per version step, applied on app upgrade and on restore
   - Selecting Today while Home is already showing returns Home to today's date.
 - Overflow menu: actions for the day. These are add (exercise list), *Routines* (opens the routine list to apply a
   routine to the day) and comment/copy/share/time workout. Optional exit confirmation.
-- Empty dates show *Start New Workout* and *Copy Previous Workout*. In the day summary, exercises can be selected
+- Empty dates show *Start New Workout* and, when an earlier workout exists, *Copy Previous Workout*. That button names
+  the latest earlier workout (a date with counted sets), for example "Tue, Nov 24 · 3 exercises · 15 sets", and opens
+  its set selection dialog straight away (section 7). In the day summary, exercises can be selected
   (press-and-hold, *Select All*), deleted, replaced, and reordered by dragging or with Move up / Move down (4.3).
   Home is the only place a day's exercises are reordered, replaced or deleted.
 - Tapping an exercise opens the **training screen** for that exercise and the current date. It has three tabs:
@@ -445,11 +463,22 @@ Plate calculator: section 11.
   Previous / next move through the dates the calendar shows. Filters compare only counted sets; weights compare in kg
   and distances in metres, both to 2 decimals, and durations in seconds. A filter passes a date when the category part
   and the exercise part both pass.
-- **Copy Workout** (Home menu) offers Copy This Workout, Move This Workout or Copy Previous Workout, each opening the
-  calendar in the matching mode.
+- **Copy Workout** (Home menu, *Copy*) is a dialog offering Copy This Workout and Move This Workout (only when the day
+  has sets) and Copy Previous Workout, each opening the calendar in the matching mode. Unlike the empty day's button,
+  Copy Previous Workout here lets the user pick any date.
+- **Picking calendar** (copy to, copy from, move to, select): a full screen with a close button, the mode's title, the
+  notice line and the month grid only (no filter, list view or navigation bar), and no bottom navigation bar. Tapping
+  the current date itself toasts *Choose a different date*; in copy-from and select modes, tapping a date with no sets
+  toasts *Nothing logged on this date*. Copy and move then open the set selection dialog ("Copy to Thu, Nov 26", "From
+  Tue, Nov 24 · tap an exercise to tick all its sets"), which offers every set on the source date, planned ones
+  included, then the confirmation. Afterwards Home shows the date the sets went to and toasts *Sets copied to …* or
+  *Sets moved to …*. In select mode a tap opens workout detail in Select mode, and *Select* hands the date back to the
+  screen that opened the calendar.
 - **Copy workout:** choose sets from the source date; new rows are appended to the target date (pending flags, PR
   cleared then recomputed). Confirmation: "Are you sure you want to copy the selected sets to <date>?" with remembered
-  options: set comments (false), workout comment (false), workout time (false). Copying the workout comment inserts
+  options: set comments (false), workout comment (false), workout time (false). Each option is shown only when the
+  source has that item (set comments: when a ticked set has one); with none, it is a plain confirmation, and a hidden
+  option keeps its remembered value. Copying the workout comment inserts
   it as the target date's sole comment, replacing any comment already on the target date. Copying workout time replaces
   any time already on the target date. Copies follow the source day's order (exercise position, then set) whatever
   order the sets were ticked in, come after the target date's existing sets, and are not tied to a routine. Only ticked
@@ -465,6 +494,8 @@ Plate calculator: section 11.
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
   select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a
   discard-changes prompt; Options in the share dialog) and the action (Copy, Move, Share, OK).
+  Open question: what *Edit* edits, and how a copy or move uses the edits, is not yet defined. Until it is, the copy
+  and move dialogs show only Cancel and the action (tasks.md T194).
 - **Delete workout history** (in Settings): all or date-range workouts × all or selected exercises; requires a
   disclaimer checkbox; deletes the matching `training_log` rows (with their set comments). For each
   affected date it also deletes the workout comment and `WorkoutTime` rows when the delete covers all
@@ -472,6 +503,16 @@ Plate calculator: section 11.
   including a date with only a comment or time. Dates are inclusive; "all" means every date. "No sets remain" counts
   planned and all-zero rows as sets. Exercises that lost a PR set are recomputed in the same transaction (section 12);
   afterwards the app still offers a full PR recalculation.
+- **Delete Workout History screen:** a full screen with two radio groups, *All workouts* / *Date range* and *All
+  exercises* / *Chosen exercises*. A date range shows *From* and *To* rows that open a date picker; both start on
+  today, and a range that ends before it starts disables Delete with a message. *Choose exercises* opens a searchable
+  checklist of the exercises that have logged sets (others have nothing to delete) and shows how many are chosen. A
+  live line says what the choices would remove ("Deletes 4 sets on 1 date, with their set comments.", counting
+  planned sets, and counting a comment- or time-only date when every exercise is chosen) or *Nothing to delete.*,
+  with a second line stating the comment and time rule that applies. Delete is enabled only when something would be
+  removed, and asks for confirmation with the required "I understand this can't be undone" box. After a date-range
+  delete that removed a personal record, a dialog offers to calculate every record (opening Calculate Personal
+  Records, already started); after any other delete the app toasts *Deleted N sets* and returns to Settings.
 
 ### 7.1 Workout detail, navigation and drawing
 
@@ -503,7 +544,10 @@ Plate calculator: section 11.
   that opens a full-screen search picker (*Any exercise* first, then plain rows), so the keyboard never hides the
   results; once an exercise is chosen, a comparison and value for each of its fields; and *Show N workouts*, which
   applies the filter. *Reset* (visible only while a filter is applied) clears it, unchecks the categories, keeps the
-  match mode, toasts *Filter removed* and closes.
+  match mode, toasts *Filter removed* and closes. The criteria scroll while *Show N workouts* stays pinned at the
+  bottom of the sheet. On a short screen the sheet expands no higher than a 48 dp strip below the status bar, so its
+  drag handle is never under the status bar and the dimmed area above the sheet (tap to close) is a full touch
+  target.
 - **Month grid:** `MONTH yyyy` title in capitals; seven weekday columns from `first_day_of_week`; today bold, selected day
   a filled circle; days with events show one dot per category colour under the number (when `calendar_category_dots_visible`
   is on, default true) or an outline circle around the number (when off). Today also has a short bar under the number,
@@ -704,8 +748,9 @@ A backup file (`.ironindex`) is a **plain SQLite database**: a byte copy of the 
 `settings` table rebuilt in the copy holding one row of preferences (metric, first day of week, selected navigation
 item, weight increment, goal fields, estimated-1RM options, track personal records, mark sets complete, and the rest of
 section 14). On restore, preferences present in the row are written back exactly. Preferences missing from the file
-are reset to their defined defaults, not inherited from live app settings. Unknown preference columns are ignored, and
-the first-run tutorial flags are turned off. File names: manual
+are reset to their defined defaults, not inherited from live app settings. Unknown preference columns are ignored, a value
+of the wrong type or outside a key's choices is treated as missing, and the first-run tutorial flags are turned off.
+The file uses a rollback journal (not WAL), so it is complete on its own. File names: manual
 `IronIndex_Backup[_yyyy_MM_dd_HH_mm_ss].ironindex`; automatic `IronIndex_Automatic_Backup_<ts>.ironindex`. MIME
 `application/octet-stream`.
 
@@ -721,9 +766,12 @@ existing IronIndex data and can not be undone") and then the restore below.
 Validate the file opens and has `Category`, `exercise` and `training_log`; read its integer schema version (3.5). A
 version higher than the app's is refused with a message saying the backup comes from a newer IronIndex and nothing is
 changed; a lower version is migrated up to the current version (in a temporary copy, so a failed migration leaves the live
-database untouched) before it replaces the live database. Then: close the live database, remove WAL/SHM, copy the file over the database, reopen it, copy the `settings` row back into
-preferences, stop a running workout timer (as *Cancel Timer*: no `WorkoutTime` row is saved), recompute personal
-records and restart the app.
+database untouched) before it replaces the live database. Personal records are recomputed in that copy, before the
+swap, when the backup's `track_personal_records` is on. Then: write a recovery marker, close the live database, remove
+WAL/SHM, rename the copy over the database (one atomic step), copy the `settings` row back into preferences, drop the
+`settings` table, stop a running workout timer (as *Cancel Timer*: no `WorkoutTime` row is saved), delete the marker
+and restart the app. At the next launch, a restore that stopped before the rename rolls back; one that stopped after
+it is finished.
 
 ### 13.3 Automatic backup to Google Drive
 
@@ -761,7 +809,7 @@ UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,`, LF 
   cells are not.
 
 - `IronIndex_Export[_ts].csv`: `Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time[,Comment]`,
-  one row per set ordered by date then id; Weight in the exercise's display unit; Distance in its own stored unit (`m`,
+  one row per set ordered by date then id (only sets that were done: pending and all-zero rows are left out); Weight in the exercise's display unit; Distance in its own stored unit (`m`,
   `km`, `ft`, `mi`); Time `H:MM:SS`; unused fields empty.
 - `IronIndex_BodyTracker_Export[_ts].csv`: `Date,Time,Measurement,Value,Unit[,Comment]` for enabled measurements, ordered
   by date, measurement order, then time.

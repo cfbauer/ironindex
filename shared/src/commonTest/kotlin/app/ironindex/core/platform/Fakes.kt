@@ -1,9 +1,18 @@
 package app.ironindex.core.platform
 
+import app.cash.sqldelight.TransacterImpl
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlSchema
+import app.ironindex.core.db.DatabaseFactory
+import app.ironindex.core.db.openLiveTestDriver
+import app.ironindex.core.db.openRawTestDriver
 import app.ironindex.core.domain.units.Units
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -114,24 +123,66 @@ class FakeFileGateway : FileGateway {
     }
 }
 
-class FakeDatabaseFiles(override val databasePath: String = "databases/ironindex.db") : DatabaseFiles {
+/** Where [FakeDatabaseFiles.swap] stops, as if the process died there. */
+enum class SwapCrash { BEFORE_RENAME, AFTER_RENAME }
+
+/** Thrown by [FakeDatabaseFiles.swap] to stand in for the process dying mid-restore. */
+class SimulatedCrash(at: SwapCrash) : RuntimeException("Simulated crash $at")
+
+/**
+ * A live database in a real file (sqlite-jdbc, WAL journaling), so backup and restore run against real SQLite files.
+ * Set [crashAt] to make [swap] stop just before or just after the rename.
+ */
+class FakeDatabaseFiles(
+    override val databasePath: String,
+    private val schema: SqlSchema<QueryResult.Value<Unit>> = DatabaseFactory.Schema,
+) : DatabaseFiles {
+    var driver: SqlDriver = openLiveTestDriver(databasePath, schema)
+        private set
+    var isOpen: Boolean = true
+        private set
+    var crashAt: SwapCrash? = null
     val calls = mutableListOf<String>()
 
     override fun checkpoint() {
+        check(isOpen) { "The live database is closed" }
         calls += "checkpoint"
+        driver.executeQuery(null, "PRAGMA wal_checkpoint(TRUNCATE)", { QueryResult.Unit }, 0)
+    }
+
+    override fun <T> withWritesBlocked(block: () -> T): T {
+        check(isOpen) { "The live database is closed" }
+        calls += "withWritesBlocked"
+        return object : TransacterImpl(driver) {}.transactionWithResult {
+            // sqlite-jdbc begins DEFERRED, so this read starts the snapshot; while it lasts no checkpoint can change
+            // the main file. The Android driver begins IMMEDIATE, which also makes other writers wait.
+            driver.executeQuery(null, "SELECT count(*) FROM sqlite_master", { QueryResult.Unit }, 0)
+            block()
+        }
     }
 
     override fun close() {
         calls += "close"
+        driver.close()
+        isOpen = false
     }
 
     override fun reopen() {
         calls += "reopen"
+        driver = openLiveTestDriver(databasePath, schema)
+        isOpen = true
     }
 
     override fun swap(replacementPath: String) {
-        calls += "swap:$replacementPath"
+        check(!isOpen) { "Swap needs the live database closed" }
+        calls += "swap"
+        if (crashAt == SwapCrash.BEFORE_RENAME) throw SimulatedCrash(SwapCrash.BEFORE_RENAME)
+        listOf("-wal", "-shm", "-journal").forEach { FileSystem.SYSTEM.delete("$databasePath$it".toPath()) }
+        FileSystem.SYSTEM.atomicMove(replacementPath.toPath(), databasePath.toPath())
+        if (crashAt == SwapCrash.AFTER_RENAME) throw SimulatedCrash(SwapCrash.AFTER_RENAME)
     }
+
+    override fun open(path: String): SqlDriver = openRawTestDriver(path)
 }
 
 class FakeGoogleAuthorizer(var result: Authorization = Authorization.Granted("lifter@example.com")) : GoogleAuthorizer {

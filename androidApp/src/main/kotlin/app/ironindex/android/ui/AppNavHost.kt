@@ -45,6 +45,8 @@ import app.ironindex.android.ui.exercises.PickerMode
 import app.ironindex.android.ui.home.HomeScreen
 import app.ironindex.android.ui.home.ReplacementRequest
 import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.settings.DeleteHistoryScreen
+import app.ironindex.android.ui.settings.DeleteHistoryViewModel
 import app.ironindex.android.ui.settings.HomeScreenSettingsScreen
 import app.ironindex.android.ui.settings.RecalculateRecordsScreen
 import app.ironindex.android.ui.settings.RecalculateRecordsViewModel
@@ -117,6 +119,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                         handle[REPLACE_FROM] = null
                         handle[REPLACE_WITH] = null
                     },
+                    onOpenCalendarMode = { mode, date -> navController.navigate(CalendarRoutes.pick(mode, date)) },
                 )
             }
             calendarDestinations(navController)
@@ -125,6 +128,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     viewModel = koinViewModel<SettingsViewModel>(),
                     onOpenHomeSettings = { navController.navigate(Routes.HOME_SETTINGS) },
                     onCalculateRecords = { navController.navigate(Routes.calculateRecords(it)) },
+                    onDeleteHistory = { navController.navigate(Routes.DELETE_HISTORY) },
                 )
             }
             composable(
@@ -135,6 +139,17 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     viewModel = koinViewModel<RecalculateRecordsViewModel>(),
                     startNow = entry.arguments?.getBoolean(Routes.START) == true,
                     onBack = navController::popBackStack,
+                )
+            }
+            composable(Routes.DELETE_HISTORY) {
+                DeleteHistoryScreen(
+                    viewModel = koinViewModel<DeleteHistoryViewModel>(),
+                    onBack = navController::popBackStack,
+                    onCalculateRecords = {
+                        navController.navigate(Routes.calculateRecords(startNow = true)) {
+                            popUpTo(Routes.DELETE_HISTORY) { inclusive = true }
+                        }
+                    },
                 )
             }
             composable(Routes.HOME_SETTINGS) {

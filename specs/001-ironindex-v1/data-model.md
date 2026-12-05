@@ -184,10 +184,14 @@ pause is stop followed by restart from the displayed seconds.
 
 ### Restore
 ```text
-SELECTED → VALIDATING → (newer version) REFUSED
-                      → (older version) MIGRATING_COPY → (fail) FAILED, live DB untouched
-                      → READY → SWAPPING → PREFS_RESTORED → TIMER_STOPPED → PRS_RECOMPUTED → RESTARTED
+SELECTED → VALIDATING → (not a backup, newer version) REFUSED, live DB untouched
+                      → (older version) MIGRATING_COPY → (fail) FAILED, live DB untouched, copy deleted
+                      → PRS_RECOMPUTED (in the copy, when the backup tracks records) → READY
+                      → MARKER_WRITTEN → SWAPPING → PREFS_RESTORED → TIMER_STOPPED → MARKER_DELETED → RESTARTED
 ```
+- The copy lives next to the database, so SWAPPING is one atomic rename.
+- While the marker exists, the next launch settles the restore before the database opens: if the copy is still there
+  the swap never happened and it rolls back; otherwise it finishes from PREFS_RESTORED (each step is safe to repeat).
 
 ## Migration policy
 

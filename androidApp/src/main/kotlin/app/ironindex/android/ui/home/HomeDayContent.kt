@@ -26,6 +26,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -53,6 +54,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.calendar.PreviousWorkout
+import app.ironindex.android.ui.calendar.TransferKind
+import app.ironindex.android.ui.calendar.TransferRequest
+import app.ironindex.android.ui.calendar.WorkoutTransfer
+import app.ironindex.android.ui.format.skeletonDate
 import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.format.dayTitle
 import app.ironindex.android.ui.format.setValues
@@ -79,9 +85,10 @@ internal fun DayPage(
     onOpenExercise: (Long) -> Unit,
     onAddExercise: () -> Unit,
     onReorder: (List<Long>) -> Unit,
+    onCopyPrevious: (TransferRequest) -> Unit,
 ) {
     if (day.isEmpty) {
-        EmptyDay(day.date, viewModel.today(), onAddExercise)
+        EmptyDay(day.date, viewModel.today(), onAddExercise, onCopyPrevious)
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -245,9 +252,21 @@ fun ExerciseCardView(
     }
 }
 
+/**
+ * An empty date (Detail §4.1, Empty day design): *Start New Workout*, and *Copy Previous Workout* when an earlier
+ * workout exists. That button names the workout ("Tue, Nov 24 · 3 exercises · 15 sets") and opens its set selection
+ * dialog straight away; Home's ⋮ *Copy* › Copy Previous Workout picks any date from the calendar instead.
+ */
 @Composable
-private fun EmptyDay(date: LocalDate, today: LocalDate, onAddExercise: () -> Unit) {
+private fun EmptyDay(
+    date: LocalDate,
+    today: LocalDate,
+    onAddExercise: () -> Unit,
+    onCopyPrevious: (TransferRequest) -> Unit,
+) {
     val title = dayTitle(date, today)
+    val transfer = koinInject<WorkoutTransfer>()
+    val previous by remember(date) { transfer.previousWorkout(date) }.collectAsStateWithLifecycle(initialValue = null)
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -276,7 +295,6 @@ private fun EmptyDay(date: LocalDate, today: LocalDate, onAddExercise: () -> Uni
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
-        // Copy Previous Workout joins here with User Story 4 (T109).
         Button(
             onClick = onAddExercise,
             colors = ButtonDefaults.buttonColors(
@@ -288,6 +306,41 @@ private fun EmptyDay(date: LocalDate, today: LocalDate, onAddExercise: () -> Uni
             Icon(painterResource(R.drawable.ic_add), contentDescription = null)
             Spacer(Modifier.size(8.dp))
             Text(stringResource(R.string.home_start_new_workout), style = IronTheme.numerals.saveLabel)
+        }
+        previous?.let { workout ->
+            Spacer(Modifier.height(12.dp))
+            CopyPreviousButton(workout, today) {
+                onCopyPrevious(TransferRequest(TransferKind.COPY, from = workout.date, to = date))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CopyPreviousButton(workout: PreviousWorkout, today: LocalDate, onClick: () -> Unit) {
+    val detail = stringResource(
+        R.string.home_copy_previous_detail,
+        skeletonDate(workout.date, if (workout.date.year == today.year) "EEEMMMd" else "EEEMMMdy"),
+        pluralStringResource(R.plurals.exercises_count, workout.exercises, workout.exercises),
+        pluralStringResource(R.plurals.sets_count, workout.sets, workout.sets),
+    )
+    OutlinedButton(
+        onClick = onClick,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        modifier = Modifier.fillMaxWidth().heightIn(min = IronTheme.spacing.primaryButton),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_content_copy), contentDescription = null, Modifier.size(18.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(stringResource(R.string.home_copy_previous), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

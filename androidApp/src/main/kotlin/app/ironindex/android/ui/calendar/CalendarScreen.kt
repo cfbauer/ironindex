@@ -54,14 +54,10 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.exercises.CategoryDot
-import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.skeletonDate
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.core.prefs.PrefKeys
-import java.time.temporal.WeekFields
 import kotlinx.coroutines.launch
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
 /**
@@ -83,8 +79,7 @@ fun CalendarScreen(viewModel: CalendarViewModel, actions: CalendarActions) {
     var workoutsOpen by rememberSaveable { mutableStateOf(false) }
     val todaySelected = stringResource(R.string.calendar_today_selected)
     val removed = stringResource(R.string.filter_removed)
-    val localeFirstDay = WeekFields.of(currentLocale()).firstDayOfWeek.value
-    val firstDay = DayOfWeek(settings.firstDayOfWeek ?: PrefKeys.firstDayOfWeekFor(localeFirstDay))
+    val firstDay = firstDayOfWeek(settings.firstDayOfWeek)
 
     fun showMonthOf(date: LocalDate) {
         scope.launch { monthList.animateScrollToItem(monthIndex(date)) }

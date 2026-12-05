@@ -1,17 +1,27 @@
 package app.ironindex.android.ui
 
+import android.widget.Toast
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import app.ironindex.android.ui.calendar.CalendarActions
+import app.ironindex.android.ui.calendar.CalendarMode
+import app.ironindex.android.ui.calendar.CalendarPickActions
+import app.ironindex.android.ui.calendar.CalendarPickScreen
+import app.ironindex.android.ui.calendar.CalendarPickViewModel
 import app.ironindex.android.ui.calendar.CalendarScreen
 import app.ironindex.android.ui.calendar.CalendarViewModel
 import app.ironindex.android.ui.calendar.WorkoutDetailActions
 import app.ironindex.android.ui.calendar.WorkoutDetailMode
 import app.ironindex.android.ui.calendar.WorkoutDetailScreen
 import app.ironindex.android.ui.calendar.WorkoutDetailViewModel
+import app.ironindex.android.ui.calendar.transferredMessage
 import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -22,10 +32,18 @@ internal object CalendarRoutes {
     const val MODE = "mode"
     const val WORKOUT_DETAIL = "workout/{$DATE}?$MODE={$MODE}"
 
-    /** Workout detail's *Select* hands the date back to the screen that opened it (6c: add from workout). */
+    /** A calendar in a picking mode for the date Home is showing (Detail §7). */
+    const val PICK = "calendar/pick/{$MODE}/{$DATE}"
+
+    /**
+     * The date a selection picked, as `yyyy-MM-dd`: workout detail's *Select* hands it to the picking calendar, which
+     * hands it on to the screen that opened it (Add From Workout, User Story 6).
+     */
     const val SELECTED_DATE = "selectedDate"
 
     fun workoutDetail(date: LocalDate, mode: WorkoutDetailMode) = "workout/$date?$MODE=${mode.name}"
+
+    fun pick(mode: CalendarMode, date: LocalDate) = "calendar/pick/${mode.name}/$date"
 }
 
 /** Switches to a top-level destination the way the navigation bar does, keeping each tab's state. */
@@ -37,8 +55,9 @@ internal fun NavHostController.showTopLevel(destination: TopLevelDestination) {
     }
 }
 
-/** The Calendar tab and workout detail (Detail §7). *Go to* opens Home on the date. */
+/** The Calendar tab, the picking calendar and workout detail (Detail §7). *Go to* opens Home on the date. */
 internal fun NavGraphBuilder.calendarDestinations(navController: NavHostController) {
+    pickingCalendar(navController)
     composable(TopLevelDestination.CALENDAR.route) {
         val viewModel = koinViewModel<CalendarViewModel>()
         CalendarScreen(
@@ -76,6 +95,36 @@ internal fun NavGraphBuilder.calendarDestinations(navController: NavHostControll
                     opener?.set(CalendarRoutes.SELECTED_DATE, shown.toString())
                     navController.popBackStack()
                 },
+            ),
+        )
+    }
+}
+
+/** Copy to, copy from, move to and select (Detail §7). A copy or move returns to Home on the date the sets went to. */
+private fun NavGraphBuilder.pickingCalendar(navController: NavHostController) {
+    composable(CalendarRoutes.PICK) { entry ->
+        val mode = CalendarMode.valueOf(entry.arguments?.getString(CalendarRoutes.MODE).orEmpty())
+        val date = LocalDate.parse(entry.arguments?.getString(CalendarRoutes.DATE).orEmpty())
+        val viewModel = koinViewModel<CalendarPickViewModel> { parametersOf(mode, date) }
+        val context = LocalContext.current
+        val selected by entry.savedStateHandle.getStateFlow<String?>(CalendarRoutes.SELECTED_DATE, null)
+            .collectAsStateWithLifecycle()
+        LaunchedEffect(selected) {
+            selected?.let { picked ->
+                navController.previousBackStackEntry?.savedStateHandle?.set(CalendarRoutes.SELECTED_DATE, picked)
+                navController.popBackStack()
+            }
+        }
+        CalendarPickScreen(
+            viewModel = viewModel,
+            actions = CalendarPickActions(
+                onClose = { navController.popBackStack() },
+                onTransferred = { request ->
+                    Toast.makeText(context, transferredMessage(context, request), Toast.LENGTH_SHORT).show()
+                    viewModel.showOnHome(request.to)
+                    navController.popBackStack()
+                },
+                onOpenDay = { navController.navigate(CalendarRoutes.workoutDetail(it, WorkoutDetailMode.SELECT)) },
             ),
         )
     }

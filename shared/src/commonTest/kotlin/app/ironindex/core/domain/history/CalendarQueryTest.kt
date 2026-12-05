@@ -217,6 +217,20 @@ class CalendarQueryTest {
         assertNull(f.calendar.nextEventDate(day(11, 5), back))
     }
 
+    // Copy Previous Workout (Detail §4.1)
+
+    @Test
+    fun thePreviousWorkoutIsTheLatestEarlierDateWithCountedSets() {
+        logWeek()
+        f.workoutComment(day(11, 8), "Rest day")
+        f.log(BENCH, day(11, 9), 100.0, 5, pending = true)
+        f.log(SQUAT, day(11, 10))
+
+        assertEquals(day(11, 5), f.calendar.previousWorkoutDate(day(11, 12)))
+        assertEquals(day(11, 4), f.calendar.previousWorkoutDate(day(11, 5)))
+        assertNull(f.calendar.previousWorkoutDate(day(11, 2)))
+    }
+
     /** Nov 2 chest and quads; Nov 3 chest; Nov 4 quads; Nov 5 back and chest. */
     private fun logWeek() {
         f.log(BENCH, day(11, 2), 100.0, 5)

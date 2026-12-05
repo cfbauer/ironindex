@@ -195,6 +195,14 @@ SELECT count(*) FROM training_log;
 countOnDate:
 SELECT count(*) FROM training_log WHERE date = ?;
 
+-- Copy Previous Workout (Detail §4.1): the latest date before :date with counted sets (FR-061).
+selectLatestWorkoutDateBefore:
+SELECT MAX(date)
+FROM training_log
+WHERE date < :date
+  AND is_pending_update = 0
+  AND (metric_weight > 0 OR reps > 0 OR distance > 0 OR duration_seconds > 0);
+
 -- Calendar (Detail §7, §7.1): each date with counted sets and the categories trained, between two dates inclusive.
 -- Counted sets only (FR-061): pending and all-zero rows are not workouts.
 selectCalendarCategories:
@@ -223,3 +231,19 @@ WHERE date BETWEEN :start AND :end;
 
 deleteByIds:
 DELETE FROM training_log WHERE _id IN :ids;
+
+-- Spreadsheet Export, workout data (Detail §13.4, contracts/csv-export.md): every counted set (not all-zero, not
+-- pending) by date then id, with the names, type and units its row needs, and its set comment.
+selectForExport:
+SELECT t.date, e.name AS exercise_name, e.builtin_key AS exercise_key, c.name AS category_name,
+       c.builtin_key AS category_key, e.exercise_type_id, e.weight_unit_id, t.metric_weight, t.reps, t.distance,
+       t.unit, t.duration_seconds, cm.comment
+FROM training_log t
+JOIN exercise e ON e._id = t.exercise_id
+JOIN Category c ON c._id = e.category_id
+-- At most one comment row per set (the earliest), so a set is never exported twice.
+LEFT JOIN Comment cm ON cm.owner_type_id = 1 AND cm.owner_id = t._id
+  AND cm._id = (SELECT min(c2._id) FROM Comment c2 WHERE c2.owner_type_id = 1 AND c2.owner_id = t._id)
+WHERE t.is_pending_update = 0
+  AND (t.metric_weight > 0 OR t.reps > 0 OR t.distance > 0 OR t.duration_seconds > 0)
+ORDER BY t.date, t._id;

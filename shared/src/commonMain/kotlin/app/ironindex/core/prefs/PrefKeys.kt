@@ -13,7 +13,8 @@ sealed class PrefKey<T>(val name: String, val default: T) {
     class IntKey(name: String, default: Int) : PrefKey<Int>(name, default)
     class LongKey(name: String, default: Long) : PrefKey<Long>(name, default)
     class FloatKey(name: String, default: Float) : PrefKey<Float>(name, default)
-    class Text(name: String, default: String) : PrefKey<String>(name, default)
+    /** [choices]: the only values the app understands (an enum's names), or null for free text. */
+    class Text(name: String, default: String, val choices: Set<String>? = null) : PrefKey<String>(name, default)
     class OptionalInt(name: String) : PrefKey<Int?>(name, null)
     class OptionalLong(name: String) : PrefKey<Long?>(name, null)
     class OptionalDouble(name: String) : PrefKey<Double?>(name, null)
@@ -38,8 +39,8 @@ enum class CategorySortOrder { ALPHABETICAL, MANUAL }
 @Suppress("TooManyFunctions")
 object PrefKeys {
     // General
-    val APP_THEME = PrefKey.Text("app_theme", AppTheme.LIGHT.name)
-    val UNIT_SYSTEM = PrefKey.Text("unit_system", UnitSystem.METRIC.name)
+    val APP_THEME = PrefKey.Text("app_theme", AppTheme.LIGHT.name, AppTheme.entries.map { it.name }.toSet())
+    val UNIT_SYSTEM = PrefKey.Text("unit_system", UnitSystem.METRIC.name, UnitSystem.entries.map { it.name }.toSet())
 
     /** ISO day number: 1 Monday, 6 Saturday, 7 Sunday. Unset means [firstDayOfWeekFor] the device locale. */
     val FIRST_DAY_OF_WEEK = PrefKey.OptionalInt("first_day_of_week")
@@ -83,7 +84,11 @@ object PrefKeys {
 
     // Exercises and categories
     val EXERCISE_LIST_SHOW_DETAILS_TYPE = PrefKey.IntKey("exercise_list_show_details_type", 0)
-    val CATEGORY_SORT_ORDER = PrefKey.Text("category_sort_order", CategorySortOrder.ALPHABETICAL.name)
+    val CATEGORY_SORT_ORDER = PrefKey.Text(
+        "category_sort_order",
+        CategorySortOrder.ALPHABETICAL.name,
+        CategorySortOrder.entries.map { it.name }.toSet(),
+    )
     val CATEGORY_SHOW_COLOURS = PrefKey.Bool("category_show_colours", false)
 
     // Graphs and analysis

@@ -94,6 +94,40 @@ corrected (Constitution, Principle IV).
   or the app is closed (Detail §7)
 - Q: At what screen width does SC-010's touch-target scan run? → A: 360 dp (the emulators run at 360×640, 160 dpi).
   Seven 48 dp calendar day columns can't fit in 320 dp; on a 320 dp phone they are about 44 dp wide (Detail §7.1)
+- Q: How does Home's *Copy* offer copy, move and copy previous? → A: In a dialog; copy and move this workout appear
+  only when the day has sets (Detail §7)
+- Q: What does the empty day's *Copy Previous Workout* copy? → A: The latest earlier workout, named on the button; it
+  opens that workout's set selection straight away. The menu's version picks any date from the calendar
+  (Detail §4.1, §7)
+- Q: Which copy options does the confirmation show? → A: Only those the source has; all are still remembered
+  (Detail §7)
+- Q: Do copy and move offer planned sets? → A: Yes, every set on the source date (Detail §7)
+- Q: Where does a copy or move leave the user? → A: On Home, showing the date the sets went to, with a toast
+  (Detail §7)
+- Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; copy and move show only Cancel and the
+  action until it is (Detail §7, tasks.md T194)
+- Q: What do Delete Workout History's dates start on? → A: Today for both From and To; a range ending before it
+  starts can't be deleted (Detail §7)
+- Q: Which exercises can a history delete choose from? → A: Only those with logged sets (Detail §7)
+- Q: Does the delete screen show what it will remove? → A: Yes, a live count of sets and dates; Delete is disabled
+  when nothing would go (Detail §7)
+- Q: When does it offer to recalculate records? → A: After a date-range delete that removed a personal record
+  (Detail §7, §14.1)
+- Q: How does the calendar filter sheet fit a short screen? → A: The criteria scroll, *Show N workouts* stays pinned,
+  and the sheet stops 48 dp below the status bar so its handle and tap-to-close area are full touch targets
+  (Detail §7.1, SC-010)
+- Q: When does a restore recalculate personal records? → A: In the prepared copy before the swap, and only when the
+  backup's own `track_personal_records` is on, so a restore never adds flags the user turned off and a consistent
+  backup restores row for row (Detail §13.2, SC-004)
+- Q: What if the app stops mid-restore? → A: A marker is written before an atomic rename of the copy over the
+  database. At the next launch, before the database opens, a restore that stopped before the rename rolls back and
+  one that stopped after it is finished; a failed swap restarts the app into that check (Detail §13.2, SC-007)
+- Q: What if a backup's settings row holds an unusable value? → A: The key resets to its default, as if missing: a
+  wrong type, or text outside the key's choices (theme, unit system, category order) (Detail §13.1)
+- Q: Can a backup be opened outside the app? → A: Yes, it uses a rollback journal, so any SQLite tool opens it
+  without `-wal` or `-shm` files (Detail §13.1)
+- Q: Which sets does the workout CSV include? → A: Only sets that were done; pending sets and all-zero rows are left
+  out (Detail §13.4)
 
 ## User Scenarios & Testing *(mandatory)*
 

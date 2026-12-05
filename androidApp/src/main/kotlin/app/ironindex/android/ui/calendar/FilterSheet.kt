@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -118,13 +121,23 @@ fun FilterSheet(
     val count by remember(draft) { viewModel.workoutCount(draft) }.collectAsStateWithLifecycle(initialValue = null)
 
     val sheet = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+    // On a short screen the sheet expands to the top. Stop a touch target below the status bar, so the drag handle
+    // isn't under it and the scrim left above the sheet (tap to close) is a whole touch target (SC-010).
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheet,
+        modifier = Modifier
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(top = IronTheme.spacing.touchTarget),
+    ) {
+        // The criteria scroll; *Show N workouts* stays pinned below them, always in reach.
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -199,6 +212,8 @@ fun FilterSheet(
                     CriterionRow(field, draftValue, unitLabel(field, units), numbers) { drafts[field] = it }
                 }
             }
+        }
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Button(
                 onClick = { onApply(draft) },
                 enabled = valid,

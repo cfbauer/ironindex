@@ -53,6 +53,14 @@ object FreshInstall {
             preferences.set(PrefKeys.HOME_SCREEN_CONFIRM_EXIT, false)
             preferences.set(PrefKeys.CATEGORY_SORT_ORDER, PrefKeys.CATEGORY_SORT_ORDER.default)
             preferences.set(PrefKeys.CATEGORY_SHOW_COLOURS, false)
+            preferences.set(PrefKeys.TRACK_PERSONAL_RECORDS, true)
+            preferences.set(PrefKeys.COPY_COMMENTS, false)
+            preferences.set(PrefKeys.COPY_WORKOUT_COMMENTS, false)
+            preferences.set(PrefKeys.COPY_WORKOUT_TIME, false)
+            preferences.set(PrefKeys.CALENDAR_DETAIL_VISIBLE, false)
+            preferences.set(PrefKeys.CALENDAR_CATEGORY_DOTS_VISIBLE, true)
+            preferences.set(PrefKeys.CALENDAR_NAVIGATION_BAR_VISIBLE, true)
+            preferences.set(PrefKeys.CALENDAR_CATEGORY_FILTER_MATCH_ALL, false)
         }
         koin.get<CurrentDay>().goToToday()
     }

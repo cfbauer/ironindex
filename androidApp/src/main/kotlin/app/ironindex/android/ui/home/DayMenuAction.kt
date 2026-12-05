@@ -21,6 +21,6 @@ enum class DayMenuAction(@StringRes val label: Int, @DrawableRes val icon: Int, 
 
     SHARE(R.string.day_menu_share, R.drawable.ic_share, true),
 
-    /** Copy / move / copy previous workout: User Story 4. */
-    COPY(R.string.day_menu_copy, R.drawable.ic_content_copy, false),
+    /** Copy this workout, Move this workout or Copy previous workout (Detail §7). */
+    COPY(R.string.day_menu_copy, R.drawable.ic_content_copy, true),
 }
