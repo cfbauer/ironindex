@@ -24,7 +24,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.DiscardChangesDialog
 import app.ironindex.android.ui.components.ReorderableList
 import app.ironindex.android.ui.components.SetFields
@@ -330,11 +330,7 @@ private fun MoveToDayDialog(
             }
         },
         confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
+        dismissButton = { DialogDismissButton(onClick = onDismiss) },
     )
 }
 

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -23,10 +22,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
-import app.ironindex.android.ui.theme.IronComponentColors
+import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.core.backup.RestoreResult
 import app.ironindex.core.backup.RestoreService
 import app.ironindex.core.platform.FileGateway
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
-import java.io.IOException
 
 /** Where a restore is: nothing, waiting for the user to confirm the picked file, running, or refused. */
 sealed interface RestoreState {
@@ -121,6 +120,7 @@ fun rememberRestoreFlow(viewModel: RestoreViewModel = koinViewModel()): () -> Un
             onConfirm = viewModel::confirm,
             onDismiss = viewModel::dismiss,
             destructive = true,
+            icon = R.drawable.ic_warning,
         )
         RestoreState.Restoring -> RestoringDialog()
         is RestoreState.Refused -> RefusedDialog(refusalMessage(shown.result), viewModel::dismiss)
@@ -162,10 +162,6 @@ private fun RefusedDialog(message: String, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.restore_failed_title)) },
         text = { Text(message) },
-        confirmButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_ok))
-            }
-        },
+        confirmButton = { DialogConfirmButton(stringResource(R.string.action_ok), onDismiss) },
     )
 }

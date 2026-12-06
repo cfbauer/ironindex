@@ -1,7 +1,9 @@
 package app.ironindex.android.ui.training
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -13,11 +15,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.components.DialogSecondaryButton
 import app.ironindex.android.ui.theme.IronComponentColors
+import app.ironindex.android.ui.theme.IronTheme
 
 /**
  * One set's comment (Detail §4.4): an existing comment opens read-only (Edit, Done); a new one opens in edit mode
@@ -53,32 +62,32 @@ fun SetCommentDialog(
         },
         confirmButton = {
             if (editing) {
-                TextButton(
+                DialogConfirmButton(
+                    label = stringResource(R.string.action_save),
                     onClick = {
                         onSave(text)
                         onDismiss()
                     },
                     enabled = text.isNotBlank(),
-                    colors = IronComponentColors.textButton(),
-                ) { Text(stringResource(R.string.action_save)) }
+                )
             } else {
-                TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                    Text(stringResource(R.string.action_done))
-                }
+                DialogConfirmButton(stringResource(R.string.action_done), onDismiss)
             }
         },
         dismissButton = {
-            Row {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (editing && existing != null) {
                     TextButton(
                         onClick = { confirmDelete = true },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) { Text(stringResource(R.string.action_delete)) }
+                        modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
+                    ) { Text(stringResource(R.string.action_delete), fontWeight = FontWeight.Bold) }
                 }
-                TextButton(
-                    onClick = { if (editing) onDismiss() else editing = true },
-                    colors = IronComponentColors.textButton(),
-                ) { Text(stringResource(if (editing) R.string.action_cancel else R.string.action_edit)) }
+                if (editing) {
+                    DialogDismissButton(onClick = onDismiss)
+                } else {
+                    DialogSecondaryButton(stringResource(R.string.action_edit), onClick = { editing = true })
+                }
             }
         },
     )

@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.ironindex.android.R
-import app.ironindex.android.ui.format.resolve
 import app.ironindex.core.data.CategoryRepository
 import app.ironindex.core.data.DayDraft
 import app.ironindex.core.data.EntryDraft
@@ -25,9 +24,7 @@ import app.ironindex.core.model.PopulateSetsType
 import app.ironindex.core.model.WeightUnit
 import app.ironindex.core.platform.NumberFormatter
 import app.ironindex.core.prefs.CategorySortOrder
-import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.PreferenceStore
-import app.ironindex.core.prefs.UnitSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -105,20 +102,8 @@ class RoutineEditViewModel(
     ) { exerciseList, categoryList -> exerciseLabels(exerciseList, categoryList) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    private val formats: StateFlow<Map<Long, ExerciseFormat>> = combine(
-        exercises.observeAll(),
-        preferences.observe(PrefKeys.UNIT_SYSTEM),
-        preferences.observe(PrefKeys.WEIGHT_INCREMENT),
-    ) { exerciseList, units, increment ->
-        val unitSystem = UnitSystem.valueOf(units)
-        exerciseList.associate { info ->
-            val unit = info.weightUnit.resolve(unitSystem)
-            val step = info.weightIncrement ?: increment ?: PrefKeys.defaultWeightIncrement(
-                if (unit == WeightUnit.LBS) UnitSystem.IMPERIAL else UnitSystem.METRIC,
-            )
-            info.id to ExerciseFormat(info.type, unit, step)
-        }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+    private val formats: StateFlow<Map<Long, ExerciseFormat>> = exerciseFormats(exercises, preferences)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     private val eventChannel = Channel<EditEvent>(Channel.BUFFERED)
     val events: Flow<EditEvent> = eventChannel.receiveAsFlow()

@@ -264,7 +264,7 @@ new date; sets, comments and times end where expected and PRs are recalculated (
 - [X] T109 [US4] Add Copy to Home's ⋮ menu (Copy this workout, Move this workout, Copy previous workout) and wire the empty-day Copy Previous Workout button in androidApp/src/main/kotlin/app/ironindex/android/ui/home/DayMenu.kt
 - [X] T110 [US4] Implement Settings › Delete Workout History (range, exercises, required checkbox, offer PR recalculation) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/DeleteHistoryScreen.kt
 - [X] T111 [P] [US4] Write the Compose UI tests for User Story 4 scenarios 1–4 in androidApp/src/androidTest/kotlin/app/ironindex/android/calendar/HistoryTest.kt
-- [ ] T194 [US4] Define and build the copy and move set selection dialogs' *Edit* button (Detail §7: "Edit to change sets first, with *Finish Editing* and a discard-changes prompt"). Decide first what it edits and how a copy or move uses the edits, add it to Detail §7, then implement it in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/TransferDialogs.kt with tests. Until then the dialogs show Cancel and Copy / Move only
+- [ ] T194 [US4] Define and build the copy, move and routine-apply set selection dialogs' *Edit* button (the routine-apply design already shows it) (Detail §7: "Edit to change sets first, with *Finish Editing* and a discard-changes prompt"). Decide first what it edits and how a copy or move uses the edits, add it to Detail §7, then implement it in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/TransferDialogs.kt with tests. Until then the dialogs show Cancel and Copy / Move only
 
 **Checkpoint**: User Stories 1–4 work independently.
 
@@ -319,8 +319,8 @@ the pending sets created match the rules (spec US6).
 - [X] T129 [US6] Implement the routine screen view mode (days with Log all, exercise subtitles `N sets` / `Copy previous sets` / none, tap to apply one exercise, History menu, Notes and Edit actions) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineScreen.kt
 - [X] T130 [US6] Implement edit mode (saved on Done, ✕ discards; Add day, day menu with Add From Workout / Edit Day / Move up / Move down / Delete Day, exercise drag and Move up / down, remove, routine name and notes, routine menu Copy / Delete) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt
 - [X] T131 [US6] Implement Edit sets (populate type choice, planned sets with stacked weight and reps steppers, add / edit / reorder / delete, Move to another day) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/EditSetsScreen.kt
-- [ ] T132 [US6] Wire applying through the set selection dialog (exercise headings show only the name, no text below; Detail §6; until then view mode's tap and *Log all* apply every planned set through `RoutineViewModel.applyPlan`, and the routine screens are reachable only by route, `RoutineRoutes`), and add Routines to Home's ⋮ menu as the only entry point to routines (FR-010a) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/ApplyRoutineFlow.kt
-- [ ] T133 [P] [US6] Write the Compose UI tests for User Story 6 scenarios 1–5 in androidApp/src/androidTest/kotlin/app/ironindex/android/routines/RoutinesTest.kt
+- [X] T132 [US6] Wire applying through the set selection dialog (exercise headings show only the name, no text below; Detail §6), and add Routines to Home's ⋮ menu as the only entry point to routines (FR-010a) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/ApplyRoutineFlow.kt
+- [X] T133 [P] [US6] Write the Compose UI tests for User Story 6 scenarios 1–5 in androidApp/src/androidTest/kotlin/app/ironindex/android/routines/RoutinesTest.kt
 
 **Checkpoint**: User Stories 1–6 work independently.
 

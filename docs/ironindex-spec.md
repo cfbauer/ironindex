@@ -140,6 +140,15 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How does Edit Sets add and change planned sets? → A: The exercise's own fields, stacked, with *Add set*; the fields start on the last planned set's values so a run of equal sets is quick. Tapping a planned set loads it for *Update set*, and tapping it again lets it go. A field left empty is allowed: it is filled from the last log when applied (6)
 - Q: What does *Move to another day* offer? → A: The routine's other days; one that already has the exercise is shown but can't be picked ("Already has this exercise"). Moving keeps Edit Sets' changes and puts the exercise at the end of the other day. The button is hidden when the routine has only one day (6)
 - Q: What does view mode show for a routine with no days? → A: "No days yet. Tap the pencil to add one." (6)
+- Q: How are dialog buttons drawn? → A: As the comps draw them, in every dialog: the main action is a Volt pill, a middle action (Edit, Share, Options) an outlined pill, and Cancel / Close plain on-surface text. Every destructive confirmation matches the designed delete-day dialog: an icon in an error-container circle (trash, or warning for Restore and an exercise type change), a centred title and an Ember pill naming the action ("Delete day", "Delete routine") (2, tokens.md)
+- Q: What does the copy and move set selection dialog say under its title? → A: Only the source date ("From Tue, Nov 24"); the "tap an exercise to tick all its sets" hint was dropped as unnecessary (7)
+- Q: What does the delete-day confirmation say? → A: "Its N exercises and their planned sets will be removed from this routine. Workouts you've already logged aren't affected.", or "This day has no exercises." for an empty day (6)
+- Q: How are a routine's sets confirmed before they are applied? → A: In the set selection dialog, every set ticked, titled "Log <day name>" (Log all) or "Log <exercise>" (one exercise), with "Adds planned sets to <Today / Yesterday / the date>" under it. The select-all row reads "Select all · N exercises, M sets". *Log* applies the ticked sets; Cancel applies nothing. A *Don't populate* exercise is a ticked heading with no sets; unticking it only changes which exercise opens afterwards (6, 7)
+- Q: Does the routine-apply dialog have an Edit button? → A: Not yet. The design shows one, but what Edit does is still undefined, so like copy and move it shows only Cancel and *Log* until it is (7, tasks.md T194)
+- Q: What does the select-all row of the copy and move set selection say? → A: "Select all · N sets", as the calendar design shows (7)
+- Q: How are planned sets shown in the routine-apply dialog? → A: Numbered in the same format as the calendar's set selection ("1.  140.0 kg × 5 reps"), so the two dialogs match (6, 7)
+- Q: Which date does applying use, and what does it apply? → A: The date being logged when *Log all* or the exercise was tapped, and exactly the plan the dialog showed (6)
+- Q: Where does the user land after applying? → A: The routine screens close and the first exercise that got sets opens on top of Home, so Back returns to Home with the planned sets. Tapping a *Don't populate* exercise does the same; an exercise's History keeps the routine screens behind it (6)
 
 ---
 
@@ -171,6 +180,10 @@ available to every user.
   text scales to 200% without clipping; touch targets are at least 48 dp; text contrast is at least 4.5:1 in both
   themes; colour is never the only signal (good/bad changes, PRs, completed sets and category dots also carry text, an
   icon or a screen-reader description).
+- **Dialog buttons:** a dialog's main action is a Volt pill, a middle action an outlined pill, and Cancel / Close plain
+  text. Every destructive confirmation (delete, discard, restore, exercise type change) leads with an icon in an
+  error-container circle, centres its title and confirms with an Ember pill (design "Delete day confirmation";
+  tokens.md, Dialog buttons).
 - **Language:** v1 is English only. All user-facing text lives in Android string resources, dates and numbers use locale
   formatting, and `unit_system` is stored as a language-independent value, so translations can be added without code changes.
 - Files to export or share are written to a private `IronIndex/` folder and handed to other apps through a file
@@ -483,6 +496,9 @@ Plate calculator: section 11.
   committed; and opens the first exercise that got sets (or the first exercise applied when none did). The dialog's
   exercise headings show only the exercise name, with no text below it; a *Don't populate* exercise has no sets.
   Planned values keep only the fields the exercise's type has. An exercise deleted since the dialog opened is skipped.
+  The dialog is titled "Log <day>" or "Log <exercise>" with "Adds planned sets to <day>" and "Select all · N exercises,
+  M sets", and applies to the date shown when it was opened. After *Log*, the routine screens close and the first
+  exercise opens on top of Home.
 - "Add from workout" adds the exercises with counted sets on a chosen date, in the day's order and skipping those the
   day already has, as COPY_PREVIOUS_WORKOUT entries with no predefined sets.
 - **Screen modes.** *View mode* logs from the routine: *LOG ALL* on a day opens the set selection dialog for the whole
@@ -523,8 +539,7 @@ Plate calculator: section 11.
   notice line and the month grid only (no filter, list view or navigation bar), and no bottom navigation bar. Tapping
   the current date itself toasts *Choose a different date*; in copy-from and select modes, tapping a date with no sets
   toasts *Nothing logged on this date*. Copy and move then open the set selection dialog ("Copy to Thu, Nov 26", "From
-  Tue, Nov 24 · tap an exercise to tick all its sets"), which offers every set on the source date, planned ones
-  included, then the confirmation. Afterwards Home shows the date the sets went to and toasts *Sets copied to …* or
+  Tue, Nov 24"), which offers every set on the source date, planned ones included, then the confirmation. Afterwards Home shows the date the sets went to and toasts *Sets copied to …* or
   *Sets moved to …*. In select mode a tap opens workout detail in Select mode, and *Select* hands the date back to the
   screen that opened the calendar.
 - **Copy workout:** choose sets from the source date; new rows are appended to the target date (pending flags, PR
@@ -547,8 +562,9 @@ Plate calculator: section 11.
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
   select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a
   discard-changes prompt; Options in the share dialog) and the action (Copy, Move, Share, OK).
-  Open question: what *Edit* edits, and how a copy or move uses the edits, is not yet defined. Until it is, the copy
-  and move dialogs show only Cancel and the action (tasks.md T194).
+  The select-all row counts the sets ("Select all · 15 sets"; the routine dialog also counts exercises).
+  Open question: what *Edit* edits, and how a copy or move uses the edits, is not yet defined. Until it is, the copy,
+  move and routine-apply dialogs show only Cancel and the action (tasks.md T194).
 - **Delete workout history** (in Settings): all or date-range workouts × all or selected exercises; requires a
   disclaimer checkbox; deletes the matching `training_log` rows (with their set comments). For each
   affected date it also deletes the workout comment and `WorkoutTime` rows when the delete covers all

@@ -27,12 +27,9 @@ import app.ironindex.android.R
 import app.ironindex.android.a11y.setAccessibleContent
 import app.ironindex.android.testing.FreshInstall
 import app.ironindex.android.ui.AppNavHost
-import app.ironindex.android.ui.CurrentDay
 import app.ironindex.android.ui.RoutineRoutes
 import app.ironindex.core.data.NameSaveResult
 import app.ironindex.core.data.RoutineRepository
-import app.ironindex.core.data.RoutineSetDraft
-import app.ironindex.core.data.TrainingLogRepository
 import app.ironindex.core.model.PopulateSetsType
 import app.ironindex.core.model.SetValues
 import kotlinx.coroutines.flow.first
@@ -47,9 +44,8 @@ import org.koin.core.context.GlobalContext
 
 /**
  * Building and editing routines through the real screens (Detail §6, tasks.md T128–T131): the routine list, edit mode
- * saving on Done and discarding on ✕, Edit sets, Move to another day, and view mode's *Log all*. The accessibility
- * checks are on for every interaction (SC-010). Applying through the set selection dialog and Home's way in are
- * covered with the apply flow (T132, T133).
+ * saving on Done and discarding on ✕, Edit sets and Move to another day. The accessibility checks are on for every
+ * interaction (SC-010). Applying a routine, and Home's way in, are in [RoutinesTest].
  */
 @RunWith(AndroidJUnit4::class)
 class RoutineEditingTest {
@@ -59,8 +55,6 @@ class RoutineEditingTest {
     private val koin = GlobalContext.get()
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val routines: RoutineRepository = koin.get()
-    private val log: TrainingLogRepository = koin.get()
-    private val today = koin.get<CurrentDay>().today()
 
     @Before
     fun reset() = FreshInstall.reset()
@@ -147,25 +141,6 @@ class RoutineEditingTest {
         val days = routines.days(id)
         val exercises = days.map { d -> d.exercises.map { it.exerciseId } }
         assertEquals(listOf(emptyList(), listOf(SQUAT), listOf(SQUAT)), exercises)
-    }
-
-    @Test
-    fun logAllAddsTheDaysPlannedSetsAndOpensTheExercise() {
-        val id = routine("Strength")
-        val dayId = day(id, "Day 1")
-        val entry = routines.addExercises(dayId, listOf(BENCH)).single()
-        val planned = listOf(RoutineSetDraft(values = SetValues(100.0, 5)))
-        routines.saveSets(entry, PopulateSetsType.PREDEFINED_SETS, planned)
-        launch()
-        rule.onNodeWithText("Strength").performClick()
-
-        rule.onNodeWithContentDescription(str(R.string.routine_log_all_of, "Day 1")).performClick()
-
-        rule.waitUntil(TIMEOUT) { log.daySets(today).isNotEmpty() }
-        waitFor(hasText(str(R.string.track_save).uppercase()))
-        val set = log.daySets(today).single()
-        assertTrue(set.isPending)
-        assertEquals(SetValues(100.0, 5), set.values)
     }
 
     private fun launch() {

@@ -589,7 +589,7 @@
     <string name="transfer_move_title">Move workout</string>
     <string name="transfer_copy_to">Copy to %1$s</string>
     <string name="transfer_move_to">Move to %1$s</string>
-    <string name="transfer_from">From %1$s · tap an exercise to tick all its sets</string>
+    <string name="transfer_from">From %1$s</string>
     <string name="transfer_copy">Copy</string>
     <string name="transfer_move">Move</string>
     <string name="transfer_copy_message">Are you sure you want to copy the selected sets to %1$s?</string>
@@ -622,7 +622,8 @@
     <string name="routine_name">Routine name</string>
     <string name="routine_notes">Notes</string>
     <string name="routine_delete_title">Delete %1$s?</string>
-    <string name="routine_delete_message">Its days, exercises and planned sets are deleted. Logged workouts stay.</string>
+    <string name="routine_delete_message">Its days, exercises and planned sets will be deleted. Workouts you’ve already logged aren’t affected.</string>
+    <string name="routine_delete_routine">Delete routine</string>
     <plurals name="routine_days_count">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -647,7 +648,11 @@
     <string name="routine_edit_day">Edit day</string>
     <string name="routine_delete_day">Delete day</string>
     <string name="routine_delete_day_title">Delete %1$s?</string>
-    <string name="routine_delete_day_message">Its exercises and planned sets are removed when you tap Done.</string>
+    <plurals name="routine_delete_day_message">
+        <item quantity="one">Its %d exercise and its planned sets will be removed from this routine. Workouts you’ve already logged aren’t affected.</item>
+        <item quantity="other">Its %d exercises and their planned sets will be removed from this routine. Workouts you’ve already logged aren’t affected.</item>
+    </plurals>
+    <string name="routine_delete_day_empty">This day has no exercises.</string>
     <string name="routine_day_name_required">Enter a name for the day</string>
     <string name="routine_day_options">%1$s options</string>
     <string name="routine_add_from_workout">Add from workout</string>
@@ -673,4 +678,12 @@
     <string name="routine_move_to_day_title">Move %1$s to</string>
     <string name="routine_day_has_exercise">Already has this exercise</string>
     <string name="routine_moved_to_day">Moved to %1$s</string>
+    <string name="routine_log_title">Log %1$s</string>
+    <string name="routine_log_subtitle">Adds planned sets to %1$s</string>
+    <string name="routine_log">Log</string>
+    <string name="routine_select_all">Select all · %1$s, %2$s</string>
+    <plurals name="select_all_sets">
+        <item quantity="one">Select all · %d set</item>
+        <item quantity="other">Select all · %d sets</item>
+    </plurals>
 </resources>

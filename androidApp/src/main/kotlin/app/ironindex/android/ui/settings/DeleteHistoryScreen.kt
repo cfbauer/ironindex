@@ -30,7 +30,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -58,6 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.ConfirmWithCheckboxDialog
+import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.skeletonDate
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -299,15 +300,13 @@ private fun DatePickerFor(initial: LocalDate, onPick: (LocalDate) -> Unit, onDis
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                label = stringResource(R.string.action_ok),
                 onClick = { state.selectedDateMillis?.let { onPick(LocalDate.fromEpochDays(it / MILLIS_PER_DAY)) } },
-                colors = IronComponentColors.textButton(),
-            ) { Text(stringResource(R.string.action_ok)) }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            DialogDismissButton(onClick = onDismiss)
         },
     ) {
         DatePicker(state = state, colors = IronComponentColors.datePicker())

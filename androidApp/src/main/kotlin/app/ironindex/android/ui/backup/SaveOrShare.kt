@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,20 +32,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.ironindex.android.R
+import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.components.DialogSecondaryButton
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.platform.ExportFile
 import app.ironindex.core.platform.FileGateway
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -55,7 +58,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 /** A file made in the app, ready to hand out. */
 class OutgoingFile(val name: String, val mimeType: String, val bytes: ByteArray)
@@ -237,19 +239,11 @@ fun SaveOrShareDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onSave, enabled = !working, colors = IronComponentColors.textButton()) {
-                Text(saveLabel)
-            }
-        },
+        confirmButton = { DialogConfirmButton(saveLabel, onSave, enabled = !working) },
         dismissButton = {
-            Row {
-                TextButton(onClick = onDismiss, enabled = !working, colors = IronComponentColors.textButton()) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-                TextButton(onClick = onShare, enabled = !working, colors = IronComponentColors.textButton()) {
-                    Text(shareLabel)
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                DialogDismissButton(onClick = onDismiss, enabled = !working)
+                DialogSecondaryButton(shareLabel, onShare, enabled = !working)
             }
         },
     )

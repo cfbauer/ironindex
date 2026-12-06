@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ReleaseFeatures
+import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.SelectableExercise
 import app.ironindex.android.ui.components.SelectableSet
 import app.ironindex.android.ui.components.SetSelection
@@ -46,14 +46,14 @@ import app.ironindex.core.export.ShareTextLabels
 import app.ironindex.core.export.ShareWorkout
 import app.ironindex.core.export.WorkoutTimeRange
 import app.ironindex.core.platform.NumberFormatter
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
 import org.koin.compose.koinInject
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Share Workout (Detail §4.7, FR-016): pick sets (all ticked), optionally set Options, then hand plain text
@@ -166,11 +166,7 @@ private fun ShareOptionsDialog(options: ShareOptions, onChange: (ShareOptions) -
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDone, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_done))
-            }
-        },
+        confirmButton = { DialogConfirmButton(stringResource(R.string.action_done), onDone) },
     )
 }
 

@@ -34,7 +34,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -47,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -266,10 +266,15 @@ private fun EditDialogs(
         }
         is EditDialog.DeleteDay -> {
             val day = viewModel.days.firstOrNull { it.key == dialog.dayKey } ?: return
+            val count = day.exercises.size
             ConfirmDialog(
                 title = stringResource(R.string.routine_delete_day_title, day.name),
-                message = stringResource(R.string.routine_delete_day_message),
-                confirmLabel = stringResource(R.string.action_delete),
+                message = if (count == 0) {
+                    stringResource(R.string.routine_delete_day_empty)
+                } else {
+                    pluralStringResource(R.plurals.routine_delete_day_message, count, count)
+                },
+                confirmLabel = stringResource(R.string.routine_delete_day),
                 destructive = true,
                 onConfirm = {
                     viewModel.deleteDay(day.key)
@@ -297,7 +302,7 @@ private fun EditDialogs(
         EditDialog.Delete -> ConfirmDialog(
             title = stringResource(R.string.routine_delete_title, viewModel.savedName()),
             message = stringResource(R.string.routine_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
+            confirmLabel = stringResource(R.string.routine_delete_routine),
             destructive = true,
             onConfirm = {
                 onDismiss()

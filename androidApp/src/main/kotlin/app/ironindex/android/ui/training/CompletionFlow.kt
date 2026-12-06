@@ -11,7 +11,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -25,6 +24,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.LoggedSet
@@ -83,14 +84,10 @@ fun NextExerciseDialog(viewModel: TrainingViewModel, suggested: Long, onGo: (Lon
             }
         },
         confirmButton = {
-            TextButton(onClick = { onGo(chosen) }, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.next_exercise_go))
-            }
+            DialogConfirmButton(stringResource(R.string.next_exercise_go), onClick = { onGo(chosen) })
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            DialogDismissButton(onClick = onDismiss)
         },
     )
 }
