@@ -11,8 +11,8 @@ import app.ironindex.android.R
 enum class DayMenuAction(@StringRes val label: Int, @DrawableRes val icon: Int, val available: Boolean) {
     ADD(R.string.day_menu_add, R.drawable.ic_add, true),
 
-    /** Apply a routine to the day: User Story 6. */
-    ROUTINES(R.string.day_menu_routines, R.drawable.ic_checklist, false),
+    /** The routine list, to apply a routine to the day (User Story 6, FR-010a). */
+    ROUTINES(R.string.day_menu_routines, R.drawable.ic_checklist, true),
 
     WORKOUT_COMMENT(R.string.day_menu_workout_comment, R.drawable.ic_chat_bubble, true),
 

@@ -35,7 +35,7 @@ import kotlinx.datetime.LocalDate
 
 /**
  * The ⋮ button, its menu, and the dialogs it opens. *Copy* offers the calendar's copy and move modes for [date]
- * ([onCalendarMode]).
+ * ([onCalendarMode]); *Routines* opens the routine list, which applies to [date] ([onRoutines]).
  */
 @Composable
 fun DayMenuButton(
@@ -44,6 +44,7 @@ fun DayMenuButton(
     viewModel: HomeViewModel,
     onAddExercise: () -> Unit,
     onCalendarMode: (CalendarMode) -> Unit,
+    onRoutines: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     var commentOpen by rememberSaveable { mutableStateOf(false) }
@@ -68,7 +69,8 @@ fun DayMenuButton(
                             DayMenuAction.WORKOUT_COMMENT -> commentOpen = true
                             DayMenuAction.SHARE -> shareOpen = true
                             DayMenuAction.COPY -> copyOpen = true
-                            DayMenuAction.ROUTINES, DayMenuAction.WORKOUT_TIME -> Unit
+                            DayMenuAction.ROUTINES -> onRoutines()
+                            DayMenuAction.WORKOUT_TIME -> Unit
                         }
                     },
                 )

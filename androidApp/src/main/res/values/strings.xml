@@ -678,4 +678,12 @@
     <string name="routine_move_to_day_title">Move %1$s to</string>
     <string name="routine_day_has_exercise">Already has this exercise</string>
     <string name="routine_moved_to_day">Moved to %1$s</string>
+    <string name="routine_log_title">Log %1$s</string>
+    <string name="routine_log_subtitle">Adds planned sets to %1$s</string>
+    <string name="routine_log">Log</string>
+    <string name="routine_select_all">Select all · %1$s, %2$s</string>
+    <plurals name="select_all_sets">
+        <item quantity="one">Select all · %d set</item>
+        <item quantity="other">Select all · %d sets</item>
+    </plurals>
 </resources>

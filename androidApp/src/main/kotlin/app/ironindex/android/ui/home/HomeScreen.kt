@@ -106,6 +106,7 @@ fun HomeScreen(
     replacement: ReplacementRequest?,
     onReplacementHandled: () -> Unit,
     onOpenCalendarMode: (CalendarMode, LocalDate) -> Unit,
+    onOpenRoutines: () -> Unit,
 ) {
     val date by viewModel.date.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -154,6 +155,7 @@ fun HomeScreen(
                     viewModel = viewModel,
                     onAddExercise = onAddExercise,
                     onCalendarMode = { mode -> onOpenCalendarMode(mode, date) },
+                    onRoutines = onOpenRoutines,
                 )
                 DateBar(
                     date = date,
@@ -247,6 +249,7 @@ private fun HomeTopBar(
     viewModel: HomeViewModel,
     onAddExercise: () -> Unit,
     onCalendarMode: (CalendarMode) -> Unit,
+    onRoutines: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -262,6 +265,7 @@ private fun HomeTopBar(
             viewModel = viewModel,
             onAddExercise = onAddExercise,
             onCalendarMode = onCalendarMode,
+            onRoutines = onRoutines,
         )
     }
 }

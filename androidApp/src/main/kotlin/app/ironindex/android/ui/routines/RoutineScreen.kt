@@ -50,16 +50,21 @@ import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.RoutineDay
 import app.ironindex.core.data.RoutineEntry
+import app.ironindex.core.platform.NumberFormatter
+import org.koin.compose.koinInject
 
 /**
  * A routine's view mode (Detail §6, design "Routines — states"): its days as cards, each with *Log all*, and their
  * exercises with what applying does ("3 sets", "Copy previous sets" or nothing) and a History menu. The app bar has
- * Notes (when the routine has notes) and Edit. Leaves when the routine is deleted.
+ * Notes (when the routine has notes) and Edit. Applying asks which sets first, in the set selection dialog. Leaves
+ * when the routine is deleted.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val confirming by viewModel.confirming.collectAsStateWithLifecycle()
+    val numbers = koinInject<NumberFormatter>()
     var showNotes by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val current by rememberUpdatedState(actions)
@@ -131,6 +136,17 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
         }
     }
 
+    confirming?.let { request ->
+        ApplyRoutineDialog(
+            request = request,
+            labels = state.labels,
+            formats = state.formats,
+            numbers = numbers,
+            today = viewModel.today(),
+            onLog = viewModel::applyPlan,
+            onDismiss = viewModel::dismissPlan,
+        )
+    }
     if (showNotes && routine?.notes != null) {
         AlertDialog(
             onDismissRequest = { showNotes = false },

@@ -190,6 +190,11 @@ corrected (Constitution, Principle IV).
   every destructive confirmation has an icon in a red circle, a centred title and an Ember pill (Detail §2,
   tokens.md)
 - Q: What does the copy and move set selection say under its title? → A: Only the source date (Detail §7)
+- Q: How are routine sets confirmed before applying? → A: In the set selection dialog, "Log <day or exercise>" with
+  "Adds planned sets to <day>" and "Select all · N exercises, M sets"; *Log* applies the ticked sets (Detail §6, §7)
+- Q: Does the routine-apply dialog have Edit? → A: Not until Edit is defined; Cancel and *Log* only (tasks.md T194)
+- Q: What does copy and move's select-all row say? → A: "Select all · N sets" (Detail §7)
+- Q: Where does applying leave the user? → A: On the first exercise, above Home; Back returns to Home (Detail §6)
 
 ## User Scenarios & Testing *(mandatory)*
 

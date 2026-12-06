@@ -13,6 +13,7 @@ data class RoutineListActions(
 data class RoutineActions(
     val onBack: () -> Unit,
     val onEdit: () -> Unit,
+    /** Logging starts: the training screen on [exerciseId] for the date being logged, after applying or a tap. */
     val onOpenExercise: (exerciseId: Long) -> Unit,
     val onHistory: (exerciseId: Long) -> Unit,
 )

@@ -38,8 +38,8 @@ internal object RoutineRoutes {
 
 /**
  * The routine screens. Edit mode picks exercises from the exercise list ([PickerMode.ROUTINE]) and workouts from the
- * calendar's select mode; both hand their answer back to edit mode. The way in from Home's ⋮ menu comes with the
- * apply flow (tasks.md T132).
+ * calendar's select mode; both hand their answer back to edit mode. Home's ⋮ menu › Routines is the only way in
+ * (FR-010a).
  */
 internal fun NavGraphBuilder.routineDestinations(navController: NavHostController) {
     composable(RoutineRoutes.LIST) {
@@ -61,7 +61,12 @@ internal fun NavGraphBuilder.routineDestinations(navController: NavHostControlle
             actions = RoutineActions(
                 onBack = navController::popBackStack,
                 onEdit = { navController.navigate(RoutineRoutes.edit(id)) },
-                onOpenExercise = { navController.navigate(Routes.training(it)) },
+                // Logging starts: the routine screens give way, so Back from the exercise returns to Home.
+                onOpenExercise = {
+                    navController.navigate(Routes.training(it)) {
+                        popUpTo(TopLevelDestination.TODAY.route) { inclusive = false }
+                    }
+                },
                 onHistory = { navController.navigate(Routes.training(it, TrainingTab.HISTORY)) },
             ),
         )
