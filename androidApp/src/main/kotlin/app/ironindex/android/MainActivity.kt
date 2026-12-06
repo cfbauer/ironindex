@@ -1,5 +1,6 @@
 package app.ironindex.android
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,18 +11,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.ui.AppNavHost
+import app.ironindex.android.ui.LaunchRequests
 import app.ironindex.android.ui.theme.IronIndexTheme
 import app.ironindex.core.prefs.AppTheme
 import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.PreferenceStore
 import org.koin.android.ext.android.inject
 
-/** The single activity. The theme follows the `app_theme` preference (Light by default), not the system setting. */
+/**
+ * The single activity. The theme follows the `app_theme` preference (Light by default), not the system setting.
+ * Notification taps arrive here (`singleTop`) and go on to the navigation host through [LaunchRequests].
+ */
 class MainActivity : ComponentActivity() {
     private val preferences: PreferenceStore by inject()
+    private val launches: LaunchRequests by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Only a fresh launch carries a new tap; a recreated activity or one reopened from Recents has handled it.
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromRecents) launches.handle(intent)
         enableEdgeToEdge()
         setContent {
             val theme by preferences.observe(PrefKeys.APP_THEME).collectAsStateWithLifecycle(initialValue = null)
@@ -41,5 +50,11 @@ class MainActivity : ComponentActivity() {
                 AppNavHost()
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        launches.handle(intent)
     }
 }

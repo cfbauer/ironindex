@@ -3,17 +3,19 @@ package app.ironindex.android.di
 import app.cash.sqldelight.db.SqlDriver
 import app.ironindex.android.platform.AndroidDatabaseFiles
 import app.ironindex.android.platform.AndroidFileGateway
+import app.ironindex.android.platform.AndroidPermissionGate
 import app.ironindex.android.platform.LocaleNumberFormatter
-import app.ironindex.android.platform.NoTimerHost
-import app.ironindex.android.platform.NoWorkoutTimerNotifier
 import app.ironindex.android.platform.ReopenableDriver
 import app.ironindex.android.platform.StoredNameResolver
 import app.ironindex.android.platform.SystemClock
 import app.ironindex.android.platform.TaskRestarter
+import app.ironindex.android.service.AndroidTimerHost
+import app.ironindex.android.service.AndroidWorkoutTimerNotifier
 import app.ironindex.android.ui.backup.BackupViewModel
 import app.ironindex.android.ui.backup.ExportViewModel
 import app.ironindex.android.ui.backup.RestoreViewModel
 import app.ironindex.android.ui.CurrentDay
+import app.ironindex.android.ui.LaunchRequests
 import app.ironindex.android.ui.calendar.CalendarMode
 import app.ironindex.android.ui.calendar.CalendarPickViewModel
 import app.ironindex.android.ui.calendar.CalendarViewModel
@@ -25,6 +27,7 @@ import app.ironindex.android.ui.categories.CategoryListViewModel
 import app.ironindex.android.ui.exercises.ExerciseEditViewModel
 import app.ironindex.android.ui.exercises.ExerciseListViewModel
 import app.ironindex.android.ui.home.HomeViewModel
+import app.ironindex.android.ui.home.WorkoutTimeActions
 import app.ironindex.android.ui.routines.RoutineEditViewModel
 import app.ironindex.android.ui.routines.RoutineListViewModel
 import app.ironindex.android.ui.routines.RoutineViewModel
@@ -41,6 +44,7 @@ import app.ironindex.core.platform.DatabaseFiles
 import app.ironindex.core.platform.FileGateway
 import app.ironindex.core.platform.NameResolver
 import app.ironindex.core.platform.NumberFormatter
+import app.ironindex.core.platform.PermissionGate
 import app.ironindex.core.platform.TimerHost
 import app.ironindex.core.platform.WorkoutTimerNotifier
 import app.ironindex.core.prefs.createPreferenceDataStore
@@ -64,8 +68,11 @@ val appModule = module {
     single<DatabaseFiles> { AndroidDatabaseFiles(androidContext(), get()) }
     single<FileGateway> { AndroidFileGateway(androidContext()) }
     single<AppRestarter> { TaskRestarter(androidContext()) }
-    single<WorkoutTimerNotifier> { NoWorkoutTimerNotifier }
-    single<TimerHost> { NoTimerHost }
+    single<WorkoutTimerNotifier> { AndroidWorkoutTimerNotifier(androidContext()) }
+    single { AndroidTimerHost(androidContext()) }
+    single<TimerHost> { get<AndroidTimerHost>() }
+    single<PermissionGate> { AndroidPermissionGate(androidContext()) }
+    single { LaunchRequests() }
     single(DataStores.SETTINGS) { createPreferenceDataStore(androidContext()) }
     single(DataStores.WORKOUT_TIMER) { createWorkoutTimerDataStore(androidContext()) }
     single<Clock> { SystemClock() }
@@ -76,6 +83,7 @@ val appModule = module {
         WorkoutDays(get(), get(), get(), get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
     }
     single { WorkoutTransfer(get(), get(), get(), get(), get(), get()) }
+    single { WorkoutTimeActions(get(), get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
 
     viewModel { WelcomeViewModel(get(), get()) }
     viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -88,7 +96,7 @@ val appModule = module {
     viewModel { (id: Long) -> RoutineViewModel(id, get(), get(), get(), get(), get(), get()) }
     viewModel { (id: Long?) -> RoutineEditViewModel(id, get(), get(), get(), get(), get(), get()) }
     viewModel { (exerciseId: Long) ->
-        TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get())
+        TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { SettingsViewModel(get(), get(), get()) }
     viewModel { RecalculateRecordsViewModel(get()) }

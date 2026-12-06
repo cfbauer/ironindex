@@ -686,4 +686,58 @@
         <item quantity="one">Select all · %d set</item>
         <item quantity="other">Select all · %d sets</item>
     </plurals>
+
+    <!-- Rest timer (Detail §4.5, design "Logging — rest timer running" and "Set rest timer") -->
+    <string name="rest_timer_title">Rest timer</string>
+    <string name="rest_timer_open">Start rest timer</string>
+    <plurals name="rest_timer_running_description">
+        <item quantity="one">Rest timer, %d second left. Open timer</item>
+        <item quantity="other">Rest timer, %d seconds left. Open timer</item>
+    </plurals>
+    <string name="rest_timer_start">Start</string>
+    <string name="rest_timer_stop">Stop</string>
+    <string name="rest_timer_minus_ten">−10</string>
+    <string name="rest_timer_plus_ten">+10</string>
+    <string name="rest_timer_less">10 seconds less</string>
+    <string name="rest_timer_more">10 seconds more</string>
+    <string name="rest_timer_seconds_label">Rest time in seconds</string>
+    <string name="rest_timer_seconds_summary">seconds · %1$s</string>
+    <string name="rest_timer_seconds_left_summary">seconds left · %1$s</string>
+    <string name="rest_timer_out_of_range">Enter 1–3600 seconds</string>
+    <string name="rest_timer_notifications_off">Notifications are off, so the countdown won’t show outside the app.</string>
+    <string name="rest_timer_notifications_settings">Turn on</string>
+    <string name="rest_timer_notification_left">%1$s left</string>
+    <string name="rest_timer_notification_over">Rest over</string>
+
+    <!-- Workout time and timer (Detail §4.6) -->
+    <string name="workout_time_title">Workout time</string>
+    <string name="workout_time_options">Workout time options</string>
+    <string name="workout_time_settings">Settings</string>
+    <string name="workout_time_cancel_timer">Cancel Timer</string>
+    <string name="workout_time_start">Start</string>
+    <string name="workout_time_end">End</string>
+    <string name="workout_time_duration">Duration</string>
+    <string name="workout_time_not_set">Not set</string>
+    <string name="workout_time_running">Timer running</string>
+    <string name="workout_time_change">Change</string>
+    <string name="workout_time_start_timer">Start Timer</string>
+    <string name="workout_time_stop_timer">Stop Timer</string>
+    <string name="workout_time_running_elsewhere">The workout timer is running for %1$s.</string>
+    <string name="workout_time_pick_start">Start time</string>
+    <string name="workout_time_pick_end">End time</string>
+    <string name="workout_time_delete_title">Delete workout time?</string>
+    <string name="workout_timer_settings_title">Workout timer</string>
+    <string name="workout_timer_auto_start">Auto Start</string>
+    <string name="workout_timer_auto_start_summary">Starts the timer when you save the first set of today’s workout</string>
+    <string name="workout_timer_auto_stop">Auto Stop</string>
+    <string name="workout_timer_auto_stop_summary">Stops the timer when every set of the workout is marked complete</string>
+    <string name="workout_timer_auto_stop_needs_mark_complete">Auto Stop needs Mark Sets Complete, which is off. Turn it on in Settings.</string>
+    <string name="workout_timer_notification_title">Workout timer</string>
+    <string name="workout_timer_notification_text">Tap to stop it or change the workout time</string>
+
+    <!-- Notification channels (Detail §4.5, §4.6) -->
+    <string name="notification_channel_rest_timer">Rest timer</string>
+    <string name="notification_channel_rest_timer_description">Counts down your rest between sets. The finish sound and vibration follow the rest timer settings.</string>
+    <string name="notification_channel_workout_timer">Workout timer</string>
+    <string name="notification_channel_workout_timer_description">Shows how long the current workout has been running.</string>
 </resources>

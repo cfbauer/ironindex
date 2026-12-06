@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import app.ironindex.android.R
 import app.ironindex.core.data.WorkoutTimes
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
@@ -19,10 +20,8 @@ import kotlinx.datetime.toJavaLocalDateTime
 @Composable
 fun workoutTimeText(times: WorkoutTimes?, includeDuration: Boolean = true): String? {
     val start = times?.start ?: return null
-    val context = LocalContext.current
     val locale = currentLocale()
-    val pattern = DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm")
-    val clock = DateTimeFormatter.ofPattern(pattern, locale)
+    val clock = clockFormatter()
     fun time(at: LocalDateTime) = clock.format(at.toJavaLocalDateTime())
     val end = times.end
     val minutes = end?.let { (it.toInstant(TimeZone.UTC) - start.toInstant(TimeZone.UTC)).inWholeMinutes }
@@ -41,4 +40,34 @@ fun workoutTimeText(times: WorkoutTimes?, includeDuration: Boolean = true): Stri
     return duration?.let { "$range · $it" } ?: range
 }
 
+/**
+ * A timer's reading: `m:ss` under an hour and `h:mm:ss` from an hour on, as the design's rest-timer pill and dialog
+ * show it (`0:53`, `3:00`, `1:00:00`). Digits follow the locale.
+ */
+fun clockText(totalSeconds: Long, locale: Locale = Locale.getDefault(Locale.Category.FORMAT)): String {
+    val seconds = totalSeconds.coerceAtLeast(0)
+    val hours = seconds / SECONDS_PER_HOUR
+    val minutes = seconds % SECONDS_PER_HOUR / SECONDS_PER_MINUTE
+    val rest = seconds % SECONDS_PER_MINUTE
+    return if (hours > 0) {
+        String.format(locale, "%d:%02d:%02d", hours, minutes, rest)
+    } else {
+        String.format(locale, "%d:%02d", minutes, rest)
+    }
+}
+
+/** The device's 12 or 24 hour clock time of [at], such as `18:02` or `6:02 PM`. */
+@Composable
+fun clockTime(at: LocalDateTime): String = clockFormatter().format(at.toJavaLocalDateTime())
+
+@Composable
+private fun clockFormatter(): DateTimeFormatter {
+    val context = LocalContext.current
+    val locale = currentLocale()
+    val pattern = DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm")
+    return DateTimeFormatter.ofPattern(pattern, locale)
+}
+
 private const val MINUTES_PER_HOUR = 60L
+private const val SECONDS_PER_MINUTE = 60L
+private const val SECONDS_PER_HOUR = 3600L

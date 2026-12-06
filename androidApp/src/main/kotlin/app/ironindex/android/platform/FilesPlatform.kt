@@ -18,8 +18,6 @@ import app.ironindex.core.platform.AppRestarter
 import app.ironindex.core.platform.DatabaseFiles
 import app.ironindex.core.platform.ExportFile
 import app.ironindex.core.platform.FileGateway
-import app.ironindex.core.platform.TimerHost
-import app.ironindex.core.platform.WorkoutTimerNotifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -228,22 +226,4 @@ class TaskRestarter(private val context: Context) : AppRestarter {
         if (launch?.component != null) context.startActivity(Intent.makeRestartActivityTask(launch.component))
         exitProcess(0)
     }
-}
-
-/** The workout timer notification arrives with the workout timer (T139); until then there is nothing to show. */
-object NoWorkoutTimerNotifier : WorkoutTimerNotifier {
-    override fun show(startEpochMillis: Long) = Unit
-
-    override fun clear() = Unit
-}
-
-/** The rest timer's foreground service arrives with T138; until then the countdown has no notification or alert. */
-object NoTimerHost : TimerHost {
-    override fun start(exerciseId: Long, totalSeconds: Int) = Unit
-
-    override fun update(remainingSeconds: Int) = Unit
-
-    override fun stop() = Unit
-
-    override fun alert(sound: Boolean, volume: Float, vibrate: Boolean) = Unit
 }

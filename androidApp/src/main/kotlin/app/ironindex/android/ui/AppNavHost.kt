@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +45,9 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.exercises.PickerMode
 import app.ironindex.android.ui.home.HomeScreen
 import app.ironindex.android.ui.home.ReplacementRequest
+import app.ironindex.android.ui.home.WorkoutTimeActions
+import app.ironindex.android.ui.home.WorkoutTimeDialog
+import app.ironindex.android.ui.training.TrainingTab
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.settings.DeleteHistoryScreen
 import app.ironindex.android.ui.settings.DeleteHistoryViewModel
@@ -57,6 +61,7 @@ import app.ironindex.android.ui.welcome.WelcomeViewModel
 import app.ironindex.core.prefs.AppTheme
 import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.PreferenceStore
+import kotlinx.datetime.LocalDate
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import app.ironindex.android.ui.theme.IronTheme
@@ -165,6 +170,43 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
     }
 
     WelcomeGate()
+    NotificationTaps(navController)
+}
+
+/**
+ * Acts on a timer notification's tap (Detail §4.5, §4.6): the rest timer's opens the exercise's training screen over
+ * whatever is showing; the workout timer's opens the workout time dialog for the running timer's date, or for the
+ * current date when the timer has stopped since.
+ */
+@Composable
+private fun NotificationTaps(navController: NavHostController) {
+    val launches = koinInject<LaunchRequests>()
+    val actions = koinInject<WorkoutTimeActions>()
+    val currentDay = koinInject<CurrentDay>()
+    val request by launches.request.collectAsStateWithLifecycle()
+    var workoutTimeDate by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(request) {
+        when (val tap = request ?: return@LaunchedEffect) {
+            is LaunchRequest.OpenExercise -> navController.openExercise(tap.exerciseId)
+            LaunchRequest.OpenWorkoutTime ->
+                workoutTimeDate = (actions.runningDate() ?: currentDay.date.value).toString()
+        }
+        launches.handled()
+    }
+    workoutTimeDate?.let { date ->
+        WorkoutTimeDialog(date = LocalDate.parse(date), onDismiss = { workoutTimeDate = null })
+    }
+}
+
+/** The training screen for [exerciseId], replacing another exercise's on top; nothing when it is already showing. */
+private fun NavHostController.openExercise(exerciseId: Long) {
+    val top = currentBackStackEntry
+    val onTraining = top?.destination?.route == Routes.TRAINING
+    if (onTraining && top?.arguments?.getLong(Routes.EXERCISE_ID) == exerciseId) return
+    navigate(Routes.training(exerciseId, TrainingTab.TRACK)) {
+        if (onTraining) popUpTo(Routes.TRAINING) { inclusive = true }
+    }
 }
 
 /** With Confirm Exit on, Back on Home asks before leaving the app (Detail §14.1). */

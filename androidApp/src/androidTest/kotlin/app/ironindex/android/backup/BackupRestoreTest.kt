@@ -36,9 +36,9 @@ import app.ironindex.android.R
 import app.ironindex.android.a11y.setAccessibleContent
 import app.ironindex.android.platform.AndroidDatabaseFiles
 import app.ironindex.android.platform.AndroidFileGateway
-import app.ironindex.android.platform.NoWorkoutTimerNotifier
 import app.ironindex.android.platform.ReopenableDriver
 import app.ironindex.android.testing.FreshInstall
+import app.ironindex.android.testing.NoWorkoutTimerNotifier
 import app.ironindex.android.ui.AppNavHost
 import app.ironindex.android.ui.CurrentDay
 import app.ironindex.core.backup.BackupCreator

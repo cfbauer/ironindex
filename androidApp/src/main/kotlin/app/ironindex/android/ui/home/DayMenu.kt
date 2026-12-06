@@ -35,7 +35,8 @@ import kotlinx.datetime.LocalDate
 
 /**
  * The ⋮ button, its menu, and the dialogs it opens. *Copy* offers the calendar's copy and move modes for [date]
- * ([onCalendarMode]); *Routines* opens the routine list, which applies to [date] ([onRoutines]).
+ * ([onCalendarMode]); *Routines* opens the routine list, which applies to [date] ([onRoutines]); *Workout time* opens
+ * the date's workout time and timer.
  */
 @Composable
 fun DayMenuButton(
@@ -50,6 +51,7 @@ fun DayMenuButton(
     var commentOpen by rememberSaveable { mutableStateOf(false) }
     var shareOpen by rememberSaveable { mutableStateOf(false) }
     var copyOpen by rememberSaveable { mutableStateOf(false) }
+    var timeOpen by rememberSaveable { mutableStateOf(false) }
     val hasCountedSets = day?.cards?.any { card -> card.sets.any { it.set.isCounted } } == true
 
     Box {
@@ -70,7 +72,7 @@ fun DayMenuButton(
                             DayMenuAction.SHARE -> shareOpen = true
                             DayMenuAction.COPY -> copyOpen = true
                             DayMenuAction.ROUTINES -> onRoutines()
-                            DayMenuAction.WORKOUT_TIME -> Unit
+                            DayMenuAction.WORKOUT_TIME -> timeOpen = true
                         }
                     },
                 )
@@ -87,6 +89,7 @@ fun DayMenuButton(
             onDismiss = { commentOpen = false },
         )
     }
+    if (timeOpen) WorkoutTimeDialog(date = date, onDismiss = { timeOpen = false })
     if (shareOpen && day != null) {
         ShareWorkoutDialog(day = day, viewModel = viewModel, onDismiss = { shareOpen = false })
     }

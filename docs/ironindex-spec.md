@@ -158,6 +158,13 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What about a rest duration outside 1–3600 s? → A: It is refused, not adjusted; the dialog's − and + (10 s steps) keep the value inside the range, so only bad input reaches the limit (4.5)
 - Q: How does the rest timer keep time? → A: It counts against the clock, not the number of ticks, so a late tick never makes it run long; the display drops once a second. Pause is a cancel and a new start from the seconds shown (4.5)
 - Q: Where does a workout timer that crosses midnight save its time? → A: On the date it started, with the end on the next day (4.6)
+- Q: What does the rest timer dialog show while a rest runs? → A: The seconds left, counting down, with *Stop* and *Close*; −10 and +10 are disabled. *Stop* cancels silently and leaves those seconds in the dialog, so *Start* carries on from them (the pause). The dialog closes when the rest ends or is cancelled from the notification (4.5)
+- Q: How does the training screen show a running rest? → A: As the design draws it: a Volt-tone pill with the time left (`0:53`) in place of the timer button, opening the dialog, and a 3 dp line along the app bar's bottom edge that shrinks with the time left. It shows on every exercise's screen, since there is one rest timer (4.5)
+- Q: Where is the finish beep heard, and does a locked phone alert on time? → A: The beep plays as media and briefly ducks other audio, so with headphones in it is heard in them over music rather than from the speaker. The vibration uses the alarm usage, so it runs with the screen off, and the app keeps the CPU awake while a rest counts down (at most the rest's length plus a minute), so the alert comes on time (4.5)
+- Q: How are a workout's start and end entered by hand? → A: As clock times on the dialog's date. An end earlier than the start is on the next day and shows its date ("10:33 AM Dec 7"), so a workout that crossed midnight can be entered as well as timed. The end can be picked once there is a start; Save needs a start (4.6)
+- Q: What does the workout time dialog do while a timer runs? → A: On the timer's own date the start is the timer's, the end reads "Timer running", the duration counts up and Save is hidden: *Stop Timer* saves. On another date the dialog names the date the timer runs for and offers *Stop Timer* for it. *Cancel Timer* is in ⋮ only while a timer runs (4.6)
+- Q: What do the timer notifications open? → A: The rest timer's opens its exercise's training screen, and the workout timer's opens the workout time dialog for the running timer's date (the date being logged if it has stopped since), over whatever screen is showing (4.5, 4.6)
+- Q: When is notification permission asked for? → A: On Android 13 and later, the first time *Start* is tapped in the rest timer dialog or *Start Timer* in the workout time dialog while notifications aren't allowed. The timer starts either way; only the notification is missing until they are (4.5, 4.6)
 
 ---
 
@@ -384,7 +391,9 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
 - One timer at a time; starting while one runs is ignored. Ticks every second; remaining seconds shown in the action
   bar and in a foreground notification (silent channel, Cancel action; tapping opens the exercise).
 - On finish: optional vibration (pattern 0/1500/1000/1500 ms) and optional beep at `rest_timer_volume` (0..1,
-  default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds.
+  default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds: while a rest
+  runs the dialog shows the seconds left with Stop and Close, and Stop leaves those seconds in the dialog for Start.
+  The action bar shows the time left in a pill, with a line along its bottom edge that shrinks as the rest runs.
 - `rest_timer_auto_start`: start automatically after saving a set. When notifications are disabled the dialog shows a
   banner that opens the system settings.
 
@@ -393,7 +402,7 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
 State in private preferences (`workout_date`, `start_millis`), kept outside every backup: neither the backup file nor
 Android backup carries a running timer. On stop it is saved as a `WorkoutTime` row. Auto-start (`workout_time_auto_start_enabled`) fires after saving when the date is today, no timer is running, no `WorkoutTime` exists for the date, and the saved sets are exactly the counted sets of the day. Applying a routine never starts it: planned sets aren't counted until one is logged. Auto-stop (`workout_time_auto_stop_enabled`, needs `mark_sets_complete`) fires when every counted set of the running timer's date is complete. A timer that crosses midnight is saved on the date it started. A silent
 notification shows a chronometer; its action opens the workout time dialog. 
-The dialog shows start and end times (pickers), the duration when both are set, Start Timer or Stop Timer, and Close, Delete and Save. Saving inserts a `WorkoutTime` row for the date or updates the existing row, so each date has at most one workout time. Delete removes that date's row. Its overflow has *Settings* (the Auto Start and Auto Stop toggles, saved when tapped; a banner warns when Auto Stop is on but Mark Sets Complete is off) and *Cancel Timer*. *Delete*, visible only when a time exists for the
+The dialog shows start and end times (clock-time pickers on the date; an end earlier than the start is on the next day), the duration when both are set, Start Timer or Stop Timer, and Close, Delete and Save. Saving inserts a `WorkoutTime` row for the date or updates the existing row, so each date has at most one workout time. Delete removes that date's row. Its overflow has *Settings* (the Auto Start and Auto Stop toggles, saved when tapped; a banner warns when Auto Stop is on but Mark Sets Complete is off) and *Cancel Timer*. *Delete*, visible only when a time exists for the
 date, removes that date's single `WorkoutTime` row after a confirmation.
 
 ### 4.7 Calculators and tools on the training screen

@@ -23,6 +23,9 @@ import app.ironindex.core.domain.logging.Ordering
 import app.ironindex.core.domain.logging.SaveKind
 import app.ironindex.core.domain.logging.SaveResult
 import app.ironindex.core.domain.logging.SetLifecycle
+import app.ironindex.core.domain.timers.RestTimer
+import app.ironindex.core.domain.timers.RestTimerState
+import app.ironindex.core.domain.timers.StartedBy
 import app.ironindex.core.domain.units.Units
 import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.ExerciseType
@@ -83,7 +86,8 @@ sealed interface TrainingEvent {
 
 /**
  * The training screen for one exercise on the global current date (Detail §4.1, §4.2): the Track form, the day's
- * sets, the exercise's history, and the day's exercises for the workout bar. Writes run off the main thread.
+ * sets, the exercise's history, the day's exercises for the workout bar, and the rest timer (Detail §4.5). Writes run
+ * off the main thread.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LongParameterList", "TooManyFunctions")
@@ -98,6 +102,7 @@ class TrainingViewModel(
     private val names: NameResolver,
     val numbers: NumberFormatter,
     preferences: PreferenceStore,
+    private val restTimer: RestTimer,
 ) : ViewModel(), SetForm {
     val date: StateFlow<LocalDate> = currentDay.date
 
@@ -156,6 +161,9 @@ class TrainingViewModel(
     val historyComments: StateFlow<Map<Long, String>> = comments.observeSetCommentsForExercise(exerciseId)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    /** The one rest timer, whichever exercise started it: the app bar shows its countdown on every exercise. */
+    val restTimerState: StateFlow<RestTimerState> = restTimer.state
+
     private val eventChannel = Channel<TrainingEvent>(Channel.BUFFERED)
     val events: Flow<TrainingEvent> = eventChannel.receiveAsFlow()
 
@@ -185,6 +193,17 @@ class TrainingViewModel(
             exercises.updateNotesDetails(exerciseId, notes, increment, defaultRestTime)
         }
     }
+
+    /** The rest timer dialog's starting duration: the exercise's default rest time, else the global one. */
+    suspend fun restDefaultSeconds(): Int = withContext(Dispatchers.IO) { restTimer.defaultSeconds(exerciseId) }
+
+    /** Start from the rest timer dialog; with no default of the exercise's own it becomes the global default. */
+    fun startRest(seconds: Int) {
+        viewModelScope.launch(Dispatchers.IO) { restTimer.start(exerciseId, seconds, StartedBy.USER) }
+    }
+
+    /** Stop from the dialog: silent, like Cancel. Starting again from the seconds shown is the pause (Detail §4.5). */
+    fun stopRest() = restTimer.cancel()
 
     /** Today's date, for date titles. */
     fun today(): LocalDate = currentDay.today()

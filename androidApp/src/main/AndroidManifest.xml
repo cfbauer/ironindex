@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Rest timer and backup notifications. Requested at first use on Android 13+ (research R8, Detail §4.5). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -11,6 +10,12 @@
 
     <!-- Rest timer finish vibration (Detail §4.5, rest_timer_vibrate). -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+      Keeps the CPU awake while a rest timer counts down (at most its length plus a minute), so a locked phone still
+      alerts at zero (T138, research R8).
+    -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!--
       Android cloud backup and device-to-device transfer are on. The user controls them in system settings, which
@@ -32,9 +37,11 @@
         <!-- Lets Macrobenchmark and baseline-profile generation profile release-like builds. -->
         <profileable android:shell="true" />
 
+        <!-- singleTop: a timer notification tapped while the app is open arrives in onNewIntent (T138, T139). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -59,12 +66,11 @@
         <!--
           Rest timer (T138). Type mediaPlayback because the service plays the finish sound (research R8, Detail §2).
           Open check: if Play review rejects mediaPlayback for a countdown, switch to specialUse with a declared
-          justification; behaviour does not change. The class is added by T138.
+          justification; behaviour does not change.
         -->
         <service
             android:name=".service.RestTimerService"
             android:exported="false"
-            android:foregroundServiceType="mediaPlayback"
-            tools:ignore="MissingClass" />
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 </manifest>
