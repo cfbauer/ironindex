@@ -1,5 +1,6 @@
 package app.ironindex.android.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +15,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -133,20 +133,16 @@ fun SetSelectionDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                label = actionLabel,
                 onClick = { onAction(selection.selected) },
                 enabled = selection.selected.isNotEmpty(),
-                colors = IronComponentColors.textButton(),
-            ) { Text(actionLabel) }
+            )
         },
         dismissButton = {
-            Row {
-                TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-                if (middleLabel != null && onMiddle != null) {
-                    TextButton(onClick = onMiddle, colors = IronComponentColors.textButton()) { Text(middleLabel) }
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                DialogDismissButton(onClick = onDismiss)
+                if (middleLabel != null && onMiddle != null) DialogSecondaryButton(middleLabel, onMiddle)
             }
         },
     )

@@ -21,7 +21,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.exercises.nameProblemText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -175,16 +176,12 @@ fun NameDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                label = stringResource(R.string.action_save),
                 onClick = { scope.launch { problem = onSave(name.text.toString()) } },
-                colors = IronComponentColors.textButton(),
-            ) { Text(stringResource(R.string.action_save)) }
+            )
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
+        dismissButton = { DialogDismissButton(onClick = onDismiss) },
     )
 }
 

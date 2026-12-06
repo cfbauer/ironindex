@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,7 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
-import app.ironindex.android.ui.theme.IronComponentColors
+import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.RoutineDay
 import app.ironindex.core.data.RoutineEntry
@@ -138,9 +137,7 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
             title = { Text(stringResource(R.string.routine_notes)) },
             text = { Text(routine.notes.orEmpty(), modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
-                TextButton(onClick = { showNotes = false }, colors = IronComponentColors.textButton()) {
-                    Text(stringResource(R.string.action_ok))
-                }
+                DialogConfirmButton(stringResource(R.string.action_ok), onClick = { showNotes = false })
             },
         )
     }

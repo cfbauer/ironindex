@@ -13,7 +13,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.prefs.AppTheme
@@ -75,11 +75,11 @@ fun WelcomeDialog(currentTheme: AppTheme, onThemeChange: (AppTheme) -> Unit, onC
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                label = stringResource(R.string.action_ok),
                 onClick = { unitSystem?.let(onConfirm) },
                 enabled = unitSystem != null,
-                colors = IronComponentColors.textButton(),
-            ) { Text(stringResource(R.string.action_ok)) }
+            )
         },
     )
 }

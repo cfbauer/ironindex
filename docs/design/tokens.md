@@ -228,6 +228,28 @@ Tonal first; shadows only where a surface floats over content.
 | Navigation bar | surfaceContainerLow | Level 0 + 1 dp outlineVariant top edge |
 | Workout bar | surfaceContainerLow | Level 0 + 1 dp outlineVariant top edge |
 
+## Dialog buttons
+
+Every dialog draws its buttons the same way (design "Routines — states 2", History, Calendar and Logging dialogs).
+All are `full` shape (pills), at least 48 dp tall, labelLarge; the app's shared components are in
+`androidApp/.../ui/components/Dialogs.kt`.
+
+| Button | Look | Examples |
+|---|---|---|
+| Main action | primary (Volt) fill, onPrimary text, ExtraBold | Save, Copy, Move, Log, OK, Done, Go |
+| Destructive action | error (Ember) fill, onError text, ExtraBold | Delete day, Delete routine, Restore, Discard |
+| Middle action | outline border, onSurface text, Bold | Edit, Share, Options |
+| Dismiss | text only, onSurface, Bold | Cancel, Close, Keep editing |
+
+- Buttons sit at the bottom right in the order dismiss, middle, main.
+- A **destructive confirmation** (deleting, overwriting or discarding data) leads with a 40 dp errorContainer circle
+  holding a 22 dp onErrorContainer icon (trash for deletes and discards, warning for Restore and an exercise type
+  change), centres its title, and confirms with the Ember pill. A confirmation that also needs a "cannot be undone"
+  checkbox looks the same, with the pill disabled until it is ticked.
+- A dialog with only a dismiss button (a picker) shows just the text button. Dismiss text is onSurface in both
+  themes, not the Volt that other dark-theme text buttons use.
+- A destructive action that opens a confirmation, such as Delete inside the comment dialogs, stays error-coloured text.
+
 ## Icons
 
 Material Symbols Rounded · FILL 0 (1 for active or filled states) · weight 500 · GRAD 0 light, −25 dark · optical

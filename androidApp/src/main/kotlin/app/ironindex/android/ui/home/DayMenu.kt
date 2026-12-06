@@ -15,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.calendar.CalendarMode
-import app.ironindex.android.ui.theme.IronComponentColors
+import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.theme.IronTheme
 import kotlinx.datetime.LocalDate
 
@@ -139,10 +138,6 @@ private fun CopyMenuDialog(hasSets: Boolean, onChoose: (CalendarMode) -> Unit, o
             }
         },
         confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
+        dismissButton = { DialogDismissButton(onClick = onDismiss) },
     )
 }

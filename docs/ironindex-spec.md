@@ -140,6 +140,9 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How does Edit Sets add and change planned sets? → A: The exercise's own fields, stacked, with *Add set*; the fields start on the last planned set's values so a run of equal sets is quick. Tapping a planned set loads it for *Update set*, and tapping it again lets it go. A field left empty is allowed: it is filled from the last log when applied (6)
 - Q: What does *Move to another day* offer? → A: The routine's other days; one that already has the exercise is shown but can't be picked ("Already has this exercise"). Moving keeps Edit Sets' changes and puts the exercise at the end of the other day. The button is hidden when the routine has only one day (6)
 - Q: What does view mode show for a routine with no days? → A: "No days yet. Tap the pencil to add one." (6)
+- Q: How are dialog buttons drawn? → A: As the comps draw them, in every dialog: the main action is a Volt pill, a middle action (Edit, Share, Options) an outlined pill, and Cancel / Close plain on-surface text. Every destructive confirmation matches the designed delete-day dialog: an icon in an error-container circle (trash, or warning for Restore and an exercise type change), a centred title and an Ember pill naming the action ("Delete day", "Delete routine") (2, tokens.md)
+- Q: What does the copy and move set selection dialog say under its title? → A: Only the source date ("From Tue, Nov 24"); the "tap an exercise to tick all its sets" hint was dropped as unnecessary (7)
+- Q: What does the delete-day confirmation say? → A: "Its N exercises and their planned sets will be removed from this routine. Workouts you've already logged aren't affected.", or "This day has no exercises." for an empty day (6)
 
 ---
 
@@ -171,6 +174,10 @@ available to every user.
   text scales to 200% without clipping; touch targets are at least 48 dp; text contrast is at least 4.5:1 in both
   themes; colour is never the only signal (good/bad changes, PRs, completed sets and category dots also carry text, an
   icon or a screen-reader description).
+- **Dialog buttons:** a dialog's main action is a Volt pill, a middle action an outlined pill, and Cancel / Close plain
+  text. Every destructive confirmation (delete, discard, restore, exercise type change) leads with an icon in an
+  error-container circle, centres its title and confirms with an Ember pill (design "Delete day confirmation";
+  tokens.md, Dialog buttons).
 - **Language:** v1 is English only. All user-facing text lives in Android string resources, dates and numbers use locale
   formatting, and `unit_system` is stored as a language-independent value, so translations can be added without code changes.
 - Files to export or share are written to a private `IronIndex/` folder and handed to other apps through a file
@@ -523,8 +530,7 @@ Plate calculator: section 11.
   notice line and the month grid only (no filter, list view or navigation bar), and no bottom navigation bar. Tapping
   the current date itself toasts *Choose a different date*; in copy-from and select modes, tapping a date with no sets
   toasts *Nothing logged on this date*. Copy and move then open the set selection dialog ("Copy to Thu, Nov 26", "From
-  Tue, Nov 24 · tap an exercise to tick all its sets"), which offers every set on the source date, planned ones
-  included, then the confirmation. Afterwards Home shows the date the sets went to and toasts *Sets copied to …* or
+  Tue, Nov 24"), which offers every set on the source date, planned ones included, then the confirmation. Afterwards Home shows the date the sets went to and toasts *Sets copied to …* or
   *Sets moved to …*. In select mode a tap opens workout detail in Select mode, and *Select* hands the date back to the
   screen that opened the calendar.
 - **Copy workout:** choose sets from the source date; new rows are appended to the target date (pending flags, PR

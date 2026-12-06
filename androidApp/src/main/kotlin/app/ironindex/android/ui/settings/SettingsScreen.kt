@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +41,7 @@ import app.ironindex.android.ui.backup.BackupDialog
 import app.ironindex.android.ui.backup.ExportDialog
 import app.ironindex.android.ui.backup.rememberRestoreFlow
 import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -388,9 +388,7 @@ private fun <T> ChoiceDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            DialogDismissButton(onClick = onDismiss)
         },
     )
 }

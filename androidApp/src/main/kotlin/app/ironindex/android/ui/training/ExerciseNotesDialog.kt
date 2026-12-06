@@ -18,7 +18,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.clockDuration
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.core.prefs.PrefKeys
@@ -90,14 +91,10 @@ private fun ReadNotes(
             }
         },
         confirmButton = {
-            TextButton(onClick = onEdit, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_edit))
-            }
+            DialogConfirmButton(stringResource(R.string.action_edit), onEdit)
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_close))
-            }
+            DialogDismissButton(onClick = onDismiss, label = stringResource(R.string.action_close))
         },
     )
 }
@@ -208,7 +205,8 @@ private fun EditNotes(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                label = stringResource(R.string.action_save),
                 onClick = {
                     if (increment != null && restValid) {
                         viewModel.saveNotes(notes.text.toString(), increment, restValue)
@@ -216,13 +214,10 @@ private fun EditNotes(
                     }
                 },
                 enabled = increment != null && restValid,
-                colors = IronComponentColors.textButton(),
-            ) { Text(stringResource(R.string.action_save)) }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onCancel, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            DialogDismissButton(onClick = onCancel)
         },
     )
 }

@@ -11,7 +11,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,8 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.DestructiveIcon
+import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.home.setLabel
 import app.ironindex.android.ui.theme.IronComponentColors
@@ -51,7 +54,8 @@ fun TypeChangeDialog(prompt: EditPrompt.Type, onConfirm: () -> Unit, onDismiss: 
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.type_change_title)) },
+        icon = { DestructiveIcon(R.drawable.ic_warning) },
+        title = { Text(stringResource(R.string.type_change_title), textAlign = TextAlign.Center) },
         text = {
             Column {
                 Text(
@@ -65,14 +69,10 @@ fun TypeChangeDialog(prompt: EditPrompt.Type, onConfirm: () -> Unit, onDismiss: 
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.type_change_confirm))
-            }
+            DialogConfirmButton(stringResource(R.string.type_change_confirm), onConfirm, destructive = true)
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            DialogDismissButton(onClick = onDismiss)
         },
     )
 }
@@ -146,16 +146,14 @@ fun UnitChangeDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                label = stringResource(R.string.action_ok),
                 onClick = { chosen?.let(onConfirm) },
                 enabled = chosen != null,
-                colors = IronComponentColors.textButton(),
-            ) { Text(stringResource(R.string.action_ok)) }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = IronComponentColors.textButton()) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            DialogDismissButton(onClick = onDismiss)
         },
     )
 }

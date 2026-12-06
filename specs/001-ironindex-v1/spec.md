@@ -186,6 +186,10 @@ corrected (Constitution, Principle IV).
   tap a set to update it. An empty field is filled from the last log when applied (Detail §6)
 - Q: What does *Move to another day* offer? → A: The other days; one that already has the exercise can't be picked
   (Detail §6)
+- Q: How are dialog buttons drawn? → A: Main action a Volt pill, middle action an outlined pill, Cancel plain text;
+  every destructive confirmation has an icon in a red circle, a centred title and an Ember pill (Detail §2,
+  tokens.md)
+- Q: What does the copy and move set selection say under its title? → A: Only the source date (Detail §7)
 
 ## User Scenarios & Testing *(mandatory)*
 
