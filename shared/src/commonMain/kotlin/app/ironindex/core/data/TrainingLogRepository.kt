@@ -66,6 +66,10 @@ class TrainingLogRepository(
 
     fun setById(id: Long): LoggedSet? = queries.selectById(id).executeAsOneOrNull()?.toModel()
 
+    /** The sets on [date] that count: neither pending nor all-zero (FR-061), in id order. */
+    fun countedSets(date: LocalDate): List<LoggedSet> =
+        queries.selectCountedSetsOnDate(date.toString()).executeAsList().map { it.toModel() }
+
     /** The prefill source: first non-zero, non-pending set of the exercise's most recent real day (Detail §4.2). */
     fun firstRealSetOfLatestDay(exerciseId: Long): LoggedSet? =
         queries.selectFirstRealSetOfLatestDay(exerciseId).executeAsOneOrNull()?.toModel()

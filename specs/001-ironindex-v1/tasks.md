@@ -314,7 +314,7 @@ the pending sets created match the rules (spec US6).
 ### Implementation for User Story 6
 
 - [X] T126 [P] [US6] Implement the routine repository in shared/src/commonMain/kotlin/app/ironindex/core/data/RoutineRepository.kt
-- [X] T127 [P] [US6] Implement apply routine (pending rows, PR recompute, workout-timer automation hook, first exercise to open) in shared/src/commonMain/kotlin/app/ironindex/core/domain/routines/ApplyRoutine.kt
+- [X] T127 [P] [US6] Implement apply routine (pending rows, PR recompute, first exercise to open; applying never starts the workout timer, decided 2026-12-06) in shared/src/commonMain/kotlin/app/ironindex/core/domain/routines/ApplyRoutine.kt
 - [X] T128 [US6] Implement the routine list (A–Z ignoring case, empty state, New routine, row menu Edit / Copy / Delete; not reordered by hand, Detail §6) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt
 - [X] T129 [US6] Implement the routine screen view mode (days with Log all, exercise subtitles `N sets` / `Copy previous sets` / none, tap to apply one exercise, History menu, Notes and Edit actions) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineScreen.kt
 - [X] T130 [US6] Implement edit mode (saved on Done, ✕ discards; Add day, day menu with Add From Workout / Edit Day / Move up / Move down / Delete Day, exercise drag and Move up / down, remove, routine name and notes, routine menu Copy / Delete) in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt
@@ -336,18 +336,18 @@ turn on workout-timer auto-start and auto-stop, log a session, and confirm the d
 
 ### Tests for User Story 7 (write first) ⚠️
 
-- [ ] T134 [P] [US7] Write the rest timer state machine tests (1–3600 s, a second start is ignored, default from the exercise per data-model.md exercise.default_rest_time else `rest_timer_seconds` 180, last manual duration becomes the global default, cancel makes no sound) in shared/src/commonTest/kotlin/app/ironindex/core/domain/timers/RestTimerTest.kt
-- [ ] T135 [P] [US7] Write the workout timer tests (auto-start conditions, auto-stop needs Mark Sets Complete, stop upserts the date's row per data-model.md WorkoutTime.workout_date, Cancel Timer saves nothing; Detail §4.6) in shared/src/commonTest/kotlin/app/ironindex/core/domain/timers/WorkoutTimerTest.kt
+- [X] T134 [P] [US7] Write the rest timer state machine tests (1–3600 s, a second start is ignored, default from the exercise per data-model.md exercise.default_rest_time else `rest_timer_seconds` 180, last manual duration becomes the global default, cancel makes no sound) in shared/src/commonTest/kotlin/app/ironindex/core/domain/timers/RestTimerTest.kt
+- [X] T135 [P] [US7] Write the workout timer tests (auto-start conditions, auto-stop needs Mark Sets Complete, stop upserts the date's row per data-model.md WorkoutTime.workout_date, Cancel Timer saves nothing; Detail §4.6) in shared/src/commonTest/kotlin/app/ironindex/core/domain/timers/WorkoutTimerTest.kt
 
 ### Implementation for User Story 7
 
-- [ ] T136 [P] [US7] Implement the rest timer state machine in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/RestTimer.kt
-- [ ] T137 [P] [US7] Implement the workout timer state machine (running state in `shared/.../prefs/WorkoutTimerStore.kt`, outside every backup) and WorkoutTime persistence; it implements `WorkoutTimerAutomation`, which applying a routine calls and which is bound to a no-op until then (T127), in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/WorkoutTimer.kt
-- [ ] T138 [US7] Implement `TimerHost` as a foreground service (countdown notification on a silent channel, Cancel action, tap opens the exercise, vibration pattern and beep at `rest_timer_volume`) in androidApp/src/main/kotlin/app/ironindex/android/service/RestTimerService.kt
-- [ ] T139 [P] [US7] Implement `WorkoutTimerNotifier` (chronometer notification opening the workout time dialog) and `PermissionGate` in androidApp/src/main/kotlin/app/ironindex/android/service/WorkoutTimerNotifier.kt and androidApp/src/main/kotlin/app/ironindex/android/platform/PermissionGateAndroid.kt
+- [X] T136 [P] [US7] Implement the rest timer state machine in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/RestTimer.kt
+- [X] T137 [P] [US7] Implement the workout timer state machine (running state in `shared/.../prefs/WorkoutTimerStore.kt`, outside every backup) and WorkoutTime persistence; only a real save auto-starts it, never applying a routine (decided 2026-12-06) in shared/src/commonMain/kotlin/app/ironindex/core/domain/timers/WorkoutTimer.kt
+- [ ] T138 [US7] Implement `TimerHost` as a foreground service, replacing the no-op `NoTimerHost` bound until then (countdown notification on a silent channel, Cancel action, tap opens the exercise, vibration pattern and beep at `rest_timer_volume`) in androidApp/src/main/kotlin/app/ironindex/android/service/RestTimerService.kt
+- [ ] T139 [P] [US7] Implement `WorkoutTimerNotifier` (chronometer notification opening the workout time dialog; replaces `NoWorkoutTimerNotifier`, and launch calls `WorkoutTimer.resume()` so a timer running when the process ended shows again) and `PermissionGate` in androidApp/src/main/kotlin/app/ironindex/android/service/WorkoutTimerNotifier.kt and androidApp/src/main/kotlin/app/ironindex/android/platform/PermissionGateAndroid.kt
 - [ ] T140 [US7] Implement the rest timer dialog (seconds with − / + by 10, Start, Cancel, banner when notifications are off) and the app-bar countdown in androidApp/src/main/kotlin/app/ironindex/android/ui/training/RestTimerDialog.kt
 - [ ] T141 [US7] Implement the workout time dialog (start and end pickers, duration, Start / Stop Timer, Delete, Save; overflow Settings with auto start / stop and the Mark Sets Complete banner, Cancel Timer) and add it to Home's ⋮ menu in androidApp/src/main/kotlin/app/ironindex/android/ui/home/WorkoutTimeDialog.kt
-- [ ] T142 [US7] Start the rest timer after a save when `rest_timer_auto_start` is on, and run workout-timer auto-start after saves, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrainingViewModel.kt
+- [ ] T142 [US7] Start the rest timer after a save when `rest_timer_auto_start` is on (`RestTimer.start` with `StartedBy.AUTOMATIC`), and run workout-timer auto-start after saves (`WorkoutTimer.afterSave`) and auto-stop after a set is ticked complete (`WorkoutTimer.afterCompletionChanged`), in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrainingViewModel.kt
 - [ ] T143 [US7] Add the rest timer settings (auto start, vibrate, sound, volume) to androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt
 - [ ] T144 [P] [US7] Write the instrumented test for User Story 7 scenarios 1–3, including background countdown, in androidApp/src/androidTest/kotlin/app/ironindex/android/timers/TimersTest.kt
 

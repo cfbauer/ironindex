@@ -174,7 +174,6 @@ class ApplyRoutineTest {
         assertTrue(applied.setIds.isEmpty())
         assertEquals(PLANK, applied.openExerciseId)
         assertTrue(f.dayOf(TODAY).isEmpty())
-        assertTrue(f.timer.dates.isEmpty(), "nothing was added, so the workout timer isn't asked")
     }
 
     // Applying
@@ -247,15 +246,6 @@ class ApplyRoutineTest {
     }
 
     @Test
-    fun applyingAsksTheWorkoutTimerAutomationAboutTheDate() = runTest {
-        f.predefined(f.entry(dayA, BENCH), SetValues(100.0, 5))
-
-        f.apply.apply(LAST_WEEK, planDay(date = LAST_WEEK))
-
-        assertEquals(listOf(LAST_WEEK), f.timer.dates)
-    }
-
-    @Test
     fun logAllOnAnEmptyDayIsRefused() {
         assertEquals(ApplyPlan.EmptyDay, f.apply.planDay(dayA, TODAY))
     }
@@ -295,6 +285,5 @@ class ApplyRoutineTest {
 
         f.harness.hook.failAfterStatements = null
         assertTrue(f.dayOf(TODAY).isEmpty())
-        assertTrue(f.timer.dates.isEmpty())
     }
 }

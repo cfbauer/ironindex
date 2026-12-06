@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.ironindex.android.platform.AndroidDatabaseFiles
 import app.ironindex.android.platform.AndroidFileGateway
 import app.ironindex.android.platform.LocaleNumberFormatter
+import app.ironindex.android.platform.NoTimerHost
 import app.ironindex.android.platform.NoWorkoutTimerNotifier
 import app.ironindex.android.platform.ReopenableDriver
 import app.ironindex.android.platform.StoredNameResolver
@@ -40,6 +41,7 @@ import app.ironindex.core.platform.DatabaseFiles
 import app.ironindex.core.platform.FileGateway
 import app.ironindex.core.platform.NameResolver
 import app.ironindex.core.platform.NumberFormatter
+import app.ironindex.core.platform.TimerHost
 import app.ironindex.core.platform.WorkoutTimerNotifier
 import app.ironindex.core.prefs.createPreferenceDataStore
 import app.ironindex.core.prefs.createWorkoutTimerDataStore
@@ -63,6 +65,7 @@ val appModule = module {
     single<FileGateway> { AndroidFileGateway(androidContext()) }
     single<AppRestarter> { TaskRestarter(androidContext()) }
     single<WorkoutTimerNotifier> { NoWorkoutTimerNotifier }
+    single<TimerHost> { NoTimerHost }
     single(DataStores.SETTINGS) { createPreferenceDataStore(androidContext()) }
     single(DataStores.WORKOUT_TIMER) { createWorkoutTimerDataStore(androidContext()) }
     single<Clock> { SystemClock() }

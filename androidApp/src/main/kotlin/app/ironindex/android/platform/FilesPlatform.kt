@@ -18,6 +18,7 @@ import app.ironindex.core.platform.AppRestarter
 import app.ironindex.core.platform.DatabaseFiles
 import app.ironindex.core.platform.ExportFile
 import app.ironindex.core.platform.FileGateway
+import app.ironindex.core.platform.TimerHost
 import app.ironindex.core.platform.WorkoutTimerNotifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -234,4 +235,15 @@ object NoWorkoutTimerNotifier : WorkoutTimerNotifier {
     override fun show(startEpochMillis: Long) = Unit
 
     override fun clear() = Unit
+}
+
+/** The rest timer's foreground service arrives with T138; until then the countdown has no notification or alert. */
+object NoTimerHost : TimerHost {
+    override fun start(exerciseId: Long, totalSeconds: Int) = Unit
+
+    override fun update(remainingSeconds: Int) = Unit
+
+    override fun stop() = Unit
+
+    override fun alert(sound: Boolean, volume: Float, vibrate: Boolean) = Unit
 }

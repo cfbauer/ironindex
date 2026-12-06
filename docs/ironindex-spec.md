@@ -122,7 +122,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Does applying re-read the routine after the set selection dialog? → A: No; it creates exactly the sets the user confirmed. An exercise deleted in the meantime is skipped, and a set whose predefined set was deleted is created without the routine link (6)
 - Q: Which exercise opens after applying? → A: The first one that got sets; if none did (only *Don't populate* exercises, or every set unticked), the first exercise applied (6)
 - Q: What does *LOG ALL* do with a predefined exercise that has no sets? → A: It contributes no sets; the rest of the day still applies. Tapping that exercise on its own is refused (6)
-- Q: How does applying run the workout-timer automation before the workout timer exists? → A: Through a hook called with the date once the new sets are committed (only when sets were created). It does nothing until the workout timer (4.6, tasks.md T137) implements it (4.6, 6)
+- Q: Does applying a routine run the workout-timer automation? → A: No (decided 2026-12-06): only a real save starts the workout timer. Applying creates planned sets, which aren't a workout until one is logged; logging the first of them starts the timer under the usual auto-start rule (4.6, 6)
 - Q: Can the routine list be reordered by hand? → A: No. It stays A–Z ignoring case (FR-024) and `Routine` has no sort column; the row menu is Edit, Copy and Delete. Most people keep a handful of routines, which an A–Z list keeps easy to scan. FR-096's Move up / Move down applies inside a routine, where exercises and planned sets are dragged; days move with Move up / Move down in their menu (6)
 - Q: What does the routine-apply set selection dialog show under each exercise heading? → A: No text: no populate type, no "Copied from" date, no "opens the exercise" note. Each heading is just the exercise name with its planned sets below; a *Don't populate any sets* exercise is a heading with no sets (6, 7)
 
@@ -149,6 +149,15 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How are planned sets shown in the routine-apply dialog? → A: Numbered in the same format as the calendar's set selection ("1.  140.0 kg × 5 reps"), so the two dialogs match (6, 7)
 - Q: Which date does applying use, and what does it apply? → A: The date being logged when *Log all* or the exercise was tapped, and exactly the plan the dialog showed (6)
 - Q: Where does the user land after applying? → A: The routine screens close and the first exercise that got sets opens on top of Home, so Back returns to Home with the planned sets. Tapping a *Don't populate* exercise does the same; an exercise's History keeps the routine screens behind it (6)
+
+### Session 2026-12-06
+
+- Q: Does applying a routine start the workout timer when auto-start is on? → A: No; only a real save does. Planned sets aren't a workout until one is logged, so the first set saved (a planned one filled in, or a new one) starts it when the day's counted sets are exactly the saved ones (4.6, 6)
+- Q: Which rest timer durations count as "manually entered" and become the global default? → A: Any duration the user starts from the rest timer dialog, when the exercise has no `default_rest_time`. Starting with the default unchanged saves the same value. A timer started automatically after a save never changes the default (4.5)
+- Q: Which timer does auto-stop stop? → A: Only a running timer, and only when every counted set on that timer's own date is complete; completing sets on another date doesn't stop it. Planned sets aren't counted, so they don't hold it open (4.6)
+- Q: What about a rest duration outside 1–3600 s? → A: It is refused, not adjusted; the dialog's − and + (10 s steps) keep the value inside the range, so only bad input reaches the limit (4.5)
+- Q: How does the rest timer keep time? → A: It counts against the clock, not the number of ticks, so a late tick never makes it run long; the display drops once a second. Pause is a cancel and a new start from the seconds shown (4.5)
+- Q: Where does a workout timer that crosses midnight save its time? → A: On the date it started, with the end on the next day (4.6)
 
 ---
 
@@ -370,7 +379,8 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
 
 - Started per exercise with a duration in seconds (1..3600); − and + step by 10 s. Default duration: the exercise's
   `default_rest_time` if > 0, else preference `rest_timer_seconds` (180). If an exercise has no default, the last manually
-  entered duration becomes the global default.
+  entered duration (any duration started from the dialog) becomes the global default; automatic starts never change it.
+  A duration outside 1..3600 is refused. The countdown follows the clock, not the tick count.
 - One timer at a time; starting while one runs is ignored. Ticks every second; remaining seconds shown in the action
   bar and in a foreground notification (silent channel, Cancel action; tapping opens the exercise).
 - On finish: optional vibration (pattern 0/1500/1000/1500 ms) and optional beep at `rest_timer_volume` (0..1,
@@ -381,7 +391,7 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
 ### 4.6 Workout timer
 
 State in private preferences (`workout_date`, `start_millis`), kept outside every backup: neither the backup file nor
-Android backup carries a running timer. On stop it is saved as a `WorkoutTime` row. Auto-start (`workout_time_auto_start_enabled`) fires after saving when the date is today, no timer is running, no `WorkoutTime` exists for the date, and the saved sets are exactly the counted sets of the day. Auto-stop (`workout_time_auto_stop_enabled`, needs `mark_sets_complete`) fires when every counted set is complete. A silent
+Android backup carries a running timer. On stop it is saved as a `WorkoutTime` row. Auto-start (`workout_time_auto_start_enabled`) fires after saving when the date is today, no timer is running, no `WorkoutTime` exists for the date, and the saved sets are exactly the counted sets of the day. Applying a routine never starts it: planned sets aren't counted until one is logged. Auto-stop (`workout_time_auto_stop_enabled`, needs `mark_sets_complete`) fires when every counted set of the running timer's date is complete. A timer that crosses midnight is saved on the date it started. A silent
 notification shows a chronometer; its action opens the workout time dialog. 
 The dialog shows start and end times (pickers), the duration when both are set, Start Timer or Stop Timer, and Close, Delete and Save. Saving inserts a `WorkoutTime` row for the date or updates the existing row, so each date has at most one workout time. Delete removes that date's row. Its overflow has *Settings* (the Auto Start and Auto Stop toggles, saved when tapped; a banner warns when Auto Stop is on but Mark Sets Complete is off) and *Cancel Timer*. *Delete*, visible only when a time exists for the
 date, removes that date's single `WorkoutTime` row after a confirmation.
@@ -492,9 +502,10 @@ Plate calculator: section 11.
   - **COPY_PREVIOUS_WORKOUT:** copies every counted set of the exercise's latest workout before the date applied to;
     if there is none, one empty row.
 - Applying a day (or one exercise) creates the sets the user left ticked in the set selection dialog, after the date's
-  existing sets, as *pending* (4.2), in one transaction; recomputes PRs; runs the workout-timer automation once
-  committed; and opens the first exercise that got sets (or the first exercise applied when none did). The dialog's
-  exercise headings show only the exercise name, with no text below it; a *Don't populate* exercise has no sets.
+  existing sets, as *pending* (4.2), in one transaction; recomputes PRs; and opens the first exercise that got sets
+  (or the first exercise applied when none did). It never starts the workout timer: only a save does (4.6). The
+  dialog's exercise headings show only the exercise name, with no text below it; a *Don't populate* exercise has no
+  sets.
   Planned values keep only the fields the exercise's type has. An exercise deleted since the dialog opened is skipped.
   The dialog is titled "Log <day>" or "Log <exercise>" with "Adds planned sets to <day>" and "Select all · N exercises,
   M sets", and applies to the date shown when it was opened. After *Log*, the routine screens close and the first
