@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -41,9 +41,9 @@ import app.ironindex.android.ui.format.formatLongDate
 import app.ironindex.android.ui.theme.IronTheme
 
 /**
- * The training screen for one exercise on the current date (Detail §4.1): app bar (back, exercise name; the notes and
- * rest-timer actions join with T084 and User Story 7; no ⋮ in release 1), Track and History tabs, and the workout bar
- * pinned to the bottom. The navigation bar is hidden here.
+ * The training screen for one exercise on the current date (Detail §4.1): app bar (back, exercise name, exercise notes
+ * and the rest timer, whose countdown also runs along the app bar's bottom edge; no ⋮ in release 1), Track and History
+ * tabs, and the workout bar pinned to the bottom. The navigation bar is hidden here.
  */
 @Suppress("LongParameterList", "LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,8 +55,6 @@ fun TrainingScreen(
     onAddExercise: () -> Unit,
     onGoToDayView: () -> Unit,
     initialTab: TrainingTab = TrainingTab.TRACK,
-    // Further app bar actions after the notes button: the rest timer joins with User Story 7.
-    appBarActions: @Composable RowScope.() -> Unit = {},
 ) {
     val exercise by viewModel.exercise.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -100,20 +98,26 @@ fun TrainingScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(exercise?.name.orEmpty(), maxLines = 2) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.training_back_to_day))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { showNotes = true }) {
-                        Icon(painterResource(R.drawable.ic_description), stringResource(R.string.notes_open))
-                    }
-                    appBarActions()
-                },
-            )
+            Box(Modifier.fillMaxWidth()) {
+                TopAppBar(
+                    title = { Text(exercise?.name.orEmpty(), maxLines = 2) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                painterResource(R.drawable.ic_arrow_back),
+                                stringResource(R.string.training_back_to_day),
+                            )
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { showNotes = true }) {
+                            Icon(painterResource(R.drawable.ic_description), stringResource(R.string.notes_open))
+                        }
+                        RestTimerAction(viewModel)
+                    },
+                )
+                RestTimerProgress(viewModel, Modifier.align(Alignment.BottomStart))
+            }
         },
         bottomBar = {
             WorkoutBar(

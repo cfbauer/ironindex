@@ -15,7 +15,10 @@ import kotlinx.datetime.LocalDateTime
 /** A date's workout time: start and end, either of which may be missing while a timer runs. */
 data class WorkoutTimes(val start: LocalDateTime?, val end: LocalDateTime?)
 
-/** Read side of `WorkoutTime` (Detail §4.6). The timer and the time dialog arrive with User Story 7. */
+/**
+ * `WorkoutTime` (Detail §4.6, data-model.md WorkoutTime): one row per date. Saving inserts or replaces the date's row;
+ * the workout timer saves through here when it stops, and so does the workout time dialog.
+ */
 class WorkoutTimeRepository(private val database: IronIndexDb) {
     fun forDate(date: LocalDate): WorkoutTimes? =
         database.workoutTimeQueries.selectForDate(date.toString()).executeAsOneOrNull()?.toTimes()
@@ -24,6 +27,20 @@ class WorkoutTimeRepository(private val database: IronIndexDb) {
     fun observe(date: LocalDate): Flow<WorkoutTimes?> =
         database.workoutTimeQueries.selectForDate(date.toString()).asFlow().mapToOneOrNull(Dispatchers.IO)
             .map { it?.toTimes() }
+
+    /** The date's workout time becomes [times], replacing any it had. */
+    fun save(date: LocalDate, times: WorkoutTimes) {
+        database.workoutTimeQueries.upsert(
+            date.toString(),
+            times.start?.let(Timestamps::format),
+            times.end?.let(Timestamps::format),
+        )
+    }
+
+    /** Removes the date's workout time, if it has one. */
+    fun delete(date: LocalDate) {
+        database.workoutTimeQueries.deleteForDate(date.toString())
+    }
 
     private fun WorkoutTime.toTimes() = WorkoutTimes(Timestamps.parse(start_date_time), Timestamps.parse(end_date_time))
 }

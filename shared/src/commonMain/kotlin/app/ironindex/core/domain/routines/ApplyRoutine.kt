@@ -3,7 +3,6 @@ package app.ironindex.core.domain.routines
 import app.ironindex.core.data.toModel
 import app.ironindex.core.db.Transactions
 import app.ironindex.core.domain.records.PersonalRecordHook
-import app.ironindex.core.domain.timers.WorkoutTimerAutomation
 import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.PopulateSetsType
@@ -60,7 +59,6 @@ class ApplyRoutine(
     private val database: IronIndexDb,
     private val transactions: Transactions,
     private val records: PersonalRecordHook,
-    private val workoutTimer: WorkoutTimerAutomation,
 ) {
     private val routines get() = database.routineQueries
     private val log get() = database.trainingLogQueries
@@ -90,12 +88,12 @@ class ApplyRoutine(
     /**
      * Creates [exercises]' sets on [date] in one transaction, after the date's existing sets: pending, starting the
      * rest timer when logged, not complete and never records (Detail §4.2, §12), then recomputes those exercises'
-     * records. Once committed, the workout timer's automation runs for [date]. The exercise to open is the first one
-     * that got sets, or the first given when none did. An exercise deleted since the plan is skipped, and a set whose
-     * predefined set was deleted is created untied.
+     * records. Planned sets never start the workout timer; only a save does (Detail §4.6). The exercise to open is the
+     * first one that got sets, or the first given when none did. An exercise deleted since the plan is skipped, and a
+     * set whose predefined set was deleted is created untied.
      */
-    suspend fun apply(date: LocalDate, exercises: List<PlannedExercise>): AppliedRoutine {
-        val applied = transactions.write {
+    fun apply(date: LocalDate, exercises: List<PlannedExercise>): AppliedRoutine =
+        transactions.write {
             val live = exercises.filter { exerciseExists(it.exerciseId) }
             val created = live.flatMap { exercise ->
                 exercise.sets.map { set -> exercise.exerciseId to insertPending(exercise.exerciseId, date, set) }
@@ -106,9 +104,6 @@ class ApplyRoutine(
                 openExerciseId = created.firstOrNull()?.first ?: live.firstOrNull()?.exerciseId,
             )
         }
-        if (applied.setIds.isNotEmpty()) workoutTimer.afterSetsAdded(date)
-        return applied
-    }
 
     private fun exerciseExists(id: Long) = database.exerciseQueries.selectById(id).executeAsOneOrNull() != null
 

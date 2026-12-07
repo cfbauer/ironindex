@@ -184,13 +184,15 @@ WorkoutComment, WorkoutTime: keyed by date only
 - PENDING has no expiry: a pending set on a past date stays PENDING until it is logged or deleted.
 
 ### Workout timer
-`IDLE → RUNNING` (manual start or auto-start rule) → `STOPPED` (manual or auto-stop), which saves a `WorkoutTime` row.
+`IDLE → RUNNING` (manual start or auto-start rule) → `STOPPED` (manual or auto-stop), which saves a `WorkoutTime` row
+on the date the timer started. Only a save can auto-start it; applying a routine (planned sets) never does.
 *Cancel Timer* goes back to `IDLE` without saving, and so does a restore. The RUNNING state (`workout_date`,
 `start_millis`) is kept in its own store outside every backup (`WorkoutTimerStore`).
 
 ### Rest timer
-`IDLE → RUNNING (1..3600 s) → FINISHED` (alert) or `→ CANCELLED` (no sound). A start while running is ignored, and
-pause is stop followed by restart from the displayed seconds.
+`IDLE → RUNNING (1..3600 s) → FINISHED` (alert) or `→ CANCELLED` (no sound). A start while running is ignored, a
+duration outside 1..3600 is refused, and pause is stop followed by restart from the displayed seconds. A duration started
+from the dialog becomes `rest_timer_seconds` when the exercise has no `default_rest_time`.
 
 ### Restore
 ```text

@@ -15,6 +15,8 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TimeInputColors
+import androidx.compose.material3.TimeInputDefaults
 import androidx.compose.material3.TimePickerColors
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -150,6 +152,23 @@ object IronComponentColors {
             timeSelectorSelectedContentColor = scheme.onPrimaryContainer,
             periodSelectorSelectedContainerColor = scheme.primaryContainer,
             periodSelectorSelectedContentColor = scheme.onPrimaryContainer,
+        )
+    }
+
+    /** [timePicker]'s colours for typed time entry, used at large font sizes. */
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun timeInput(): TimeInputColors {
+        val scheme = MaterialTheme.colorScheme
+        val defaults = TimeInputDefaults.colors()
+        if (IronTheme.colors.isDark) return defaults
+        return defaults.copy(
+            periodSelectorSelectedContainerColor = scheme.primaryContainer,
+            periodSelectorSelectedContentColor = scheme.onPrimaryContainer,
+            timeTextFieldColors = defaults.timeTextFieldColors.copy(
+                focusedIndicatorColor = scheme.onSurface,
+                cursorColor = scheme.onSurface,
+            ),
         )
     }
 }

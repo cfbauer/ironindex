@@ -24,7 +24,8 @@ import app.ironindex.core.domain.records.PersonalRecordTracker
 import app.ironindex.core.domain.records.Recompute
 import app.ironindex.core.domain.records.RecordTracking
 import app.ironindex.core.domain.routines.ApplyRoutine
-import app.ironindex.core.domain.timers.WorkoutTimerAutomation
+import app.ironindex.core.domain.timers.RestTimer
+import app.ironindex.core.domain.timers.WorkoutTimer
 import app.ironindex.core.export.CsvExporter
 import app.ironindex.core.prefs.PreferenceStore
 import app.ironindex.core.prefs.WorkoutTimerStore
@@ -37,7 +38,7 @@ import org.koin.dsl.module
  * Shared-core dependencies. The platform module must provide an `app.cash.sqldelight.db.SqlDriver` (configured as
  * [DatabaseFactory] requires), two `DataStore<Preferences>` qualified by [DataStores], and the platform interfaces in
  * `app.ironindex.core.platform`: at least `Clock` and `NameResolver`, plus `DatabaseFiles`, `WorkoutTimerNotifier`
- * and `AppRestarter` before backup or restore is used.
+ * and `AppRestarter` before backup or restore is used, and `TimerHost` before the rest timer is.
  */
 val coreModule = module {
     single { DatabaseFactory.open(get()) }
@@ -69,9 +70,10 @@ val coreModule = module {
     single { DeleteHistory(get(), get(), get()) }
     single { CalendarQueries(get()) }
     single { RoutineRepository(get(), get()) }
-    // The workout timer (T137) replaces this with its auto-start rules.
-    single<WorkoutTimerAutomation> { WorkoutTimerAutomation.None }
-    single { ApplyRoutine(get(), get(), get(), get()) }
+    // Timers (Detail §4.5, §4.6).
+    single { RestTimer(get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
+    single { WorkoutTimer(get(), get(), get(), get(), get(), get()) }
+    single { ApplyRoutine(get(), get(), get()) }
 
     // Backup, restore and export (Detail §13).
     single { BackupCreator(get(), get(), get()) }

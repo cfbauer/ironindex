@@ -2,9 +2,11 @@ package app.ironindex.android
 
 import android.app.Application
 import app.ironindex.android.di.appModule
+import app.ironindex.android.service.TimerNotifications
 import app.ironindex.core.backup.RestoreService
 import app.ironindex.core.db.DatabaseFactory
 import app.ironindex.core.di.coreModule
+import app.ironindex.core.domain.timers.WorkoutTimer
 import app.ironindex.db.IronIndexDb
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,10 +29,13 @@ class IronIndexApplication : Application() {
             modules(coreModule, appModule)
         }
         finishInterruptedRestore()
+        TimerNotifications.createChannels(this)
         // Open (and on first launch create and seed) the database off the main thread, before the first screen asks
         // for it (research R4: no database work on the main thread; SC-002 cold start).
         applicationScope.launch(Dispatchers.IO) {
             get<IronIndexDb>().categoryQueries.countAll().executeAsOne()
+            // A workout timer that was running when the last process ended shows its notification again (Detail §4.6).
+            get<WorkoutTimer>().resume()
         }
     }
 

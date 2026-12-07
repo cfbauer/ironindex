@@ -196,6 +196,22 @@ corrected (Constitution, Principle IV).
 - Q: What does copy and move's select-all row say? → A: "Select all · N sets" (Detail §7)
 - Q: Where does applying leave the user? → A: On the first exercise, above Home; Back returns to Home (Detail §6)
 
+### Session 2026-12-06
+
+- Q: Does applying a routine start the workout timer? → A: No; only a real save starts it, so the first planned set
+  logged does (Detail §4.6, §6)
+- Q: Which rest durations become the global default? → A: Any started from the dialog when the exercise has no
+  default; automatic starts never change it (Detail §4.5)
+- Q: Which timer does auto-stop stop? → A: Only a running timer, when every counted set on its own date is complete
+  (Detail §4.6)
+- Q: What about a rest duration outside 1–3600 s? → A: It is refused; the dialog's steps stay in range (Detail §4.5)
+- Q: How is a rest paused? → A: *Stop* in the running dialog leaves the seconds left there, and *Start* carries on
+  from them (Detail §4.5)
+- Q: How is a workout that crossed midnight entered by hand? → A: An end earlier than the start is on the next day
+  (Detail §4.6)
+- Q: What do the timer notifications open? → A: The rest timer's opens its exercise; the workout timer's opens the
+  workout time dialog for its date (Detail §4.5, §4.6)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)

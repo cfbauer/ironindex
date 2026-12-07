@@ -10,21 +10,11 @@ import app.ironindex.core.db.OrphanAudit
 import app.ironindex.core.domain.logging.SetLifecycle
 import app.ironindex.core.domain.records.PersonalRecordTracker
 import app.ironindex.core.domain.records.Recompute
-import app.ironindex.core.domain.timers.WorkoutTimerAutomation
 import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.LoggedSet
 import app.ironindex.core.model.PopulateSetsType
 import app.ironindex.core.model.SetValues
 import kotlinx.datetime.LocalDate
-
-/** Records the dates the workout-timer automation was asked about. */
-class RecordingTimerAutomation : WorkoutTimerAutomation {
-    val dates = mutableListOf<LocalDate>()
-
-    override suspend fun afterSetsAdded(date: LocalDate) {
-        dates += date
-    }
-}
 
 /** An in-memory seeded database with the routine services and the real personal-record tracker. */
 class RoutineFixture {
@@ -35,8 +25,7 @@ class RoutineFixture {
     val records = PersonalRecordTracker(database, Recompute(database, transactions)) { true }
     val lifecycle = SetLifecycle(trainingLog, transactions, records)
     val routines = RoutineRepository(database, transactions)
-    val timer = RecordingTimerAutomation()
-    val apply = ApplyRoutine(database, transactions, records, timer)
+    val apply = ApplyRoutine(database, transactions, records)
 
     fun routine(name: String = "Push Pull Legs", notes: String? = null): Long =
         (routines.create(name, notes) as NameSaveResult.Saved).id
