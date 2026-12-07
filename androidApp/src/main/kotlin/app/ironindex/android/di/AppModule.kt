@@ -11,6 +11,7 @@ import app.ironindex.android.platform.SystemClock
 import app.ironindex.android.platform.TaskRestarter
 import app.ironindex.android.service.AndroidTimerHost
 import app.ironindex.android.service.AndroidWorkoutTimerNotifier
+import app.ironindex.android.service.RestTimerAlert
 import app.ironindex.android.ui.backup.BackupViewModel
 import app.ironindex.android.ui.backup.ExportViewModel
 import app.ironindex.android.ui.backup.RestoreViewModel
@@ -69,7 +70,8 @@ val appModule = module {
     single<FileGateway> { AndroidFileGateway(androidContext()) }
     single<AppRestarter> { TaskRestarter(androidContext()) }
     single<WorkoutTimerNotifier> { AndroidWorkoutTimerNotifier(androidContext()) }
-    single { AndroidTimerHost(androidContext()) }
+    single { RestTimerAlert(androidContext()) }
+    single { AndroidTimerHost(androidContext(), get()) }
     single<TimerHost> { get<AndroidTimerHost>() }
     single<PermissionGate> { AndroidPermissionGate(androidContext()) }
     single { LaunchRequests() }
@@ -96,9 +98,9 @@ val appModule = module {
     viewModel { (id: Long) -> RoutineViewModel(id, get(), get(), get(), get(), get(), get()) }
     viewModel { (id: Long?) -> RoutineEditViewModel(id, get(), get(), get(), get(), get(), get()) }
     viewModel { (exerciseId: Long) ->
-        TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+        TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
-    viewModel { SettingsViewModel(get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get()) }
     viewModel { RecalculateRecordsViewModel(get()) }
     viewModel { DeleteHistoryViewModel(get(), get(), get(), get()) }
     viewModel { BackupViewModel(get(), get(), get()) }

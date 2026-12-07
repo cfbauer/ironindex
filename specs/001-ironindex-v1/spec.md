@@ -211,6 +211,10 @@ corrected (Constitution, Principle IV).
   (Detail §4.6)
 - Q: What do the timer notifications open? → A: The rest timer's opens its exercise; the workout timer's opens the
   workout time dialog for its date (Detail §4.5, §4.6)
+- Q: Which saves start the rest timer automatically? → A: A save that logs a set, with Auto Start on or the set
+  planned by a routine or a copy; editing a set already logged never does (Detail §4.2, §4.5)
+- Q: Where are the rest timer's settings? → A: Settings › Rest Timer: Auto Start, Vibrate, Sound and Volume
+  (Detail §4.5, §14.1)
 
 ## User Scenarios & Testing *(mandatory)*
 

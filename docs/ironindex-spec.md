@@ -165,6 +165,8 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What does the workout time dialog do while a timer runs? → A: On the timer's own date the start is the timer's, the end reads "Timer running", the duration counts up and Save is hidden: *Stop Timer* saves. On another date the dialog names the date the timer runs for and offers *Stop Timer* for it. *Cancel Timer* is in ⋮ only while a timer runs (4.6)
 - Q: What do the timer notifications open? → A: The rest timer's opens its exercise's training screen, and the workout timer's opens the workout time dialog for the running timer's date (the date being logged if it has stopped since), over whatever screen is showing (4.5, 4.6)
 - Q: When is notification permission asked for? → A: On Android 13 and later, the first time *Start* is tapped in the rest timer dialog or *Start Timer* in the workout time dialog while notifications aren't allowed. The timer starts either way; only the notification is missing until they are (4.5, 4.6)
+- Q: Which saves start the rest timer automatically? → A: A save that logs a set: a new set, a placeholder or planned set filled in, or a planned set selected and updated. It starts when `rest_timer_auto_start` is on, or when the set was planned by a routine or a copy (`timer_auto_start`), with the exercise's default duration; a rest already running is left alone. Editing a set already logged never starts it (4.2, 4.5)
+- Q: Where are the rest timer's settings? → A: In Settings › Rest Timer, between General and Data: Auto Start, Vibrate, Sound and Volume. Volume is a 0–100% slider in 10% steps, usable while Sound is on; letting go of it plays the beep at the new level. An automatic rest never passes the dialog's *Start*, so on Android 13 and later turning Auto Start on asks for notification permission instead (4.5, 14.1)
 
 ---
 
@@ -394,8 +396,12 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
   default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds: while a rest
   runs the dialog shows the seconds left with Stop and Close, and Stop leaves those seconds in the dialog for Start.
   The action bar shows the time left in a pill, with a line along its bottom edge that shrinks as the rest runs.
-- `rest_timer_auto_start`: start automatically after saving a set. When notifications are disabled the dialog shows a
-  banner that opens the system settings.
+- `rest_timer_auto_start`: start automatically after a save that logs a set (a new set, or a placeholder or planned set
+  filled in), with the exercise's default duration. A set planned by a routine or a copy (`timer_auto_start`) starts it
+  when logged even with the preference off. Editing a set already logged never starts it. When notifications are
+  disabled the dialog shows a banner that opens the system settings.
+- Settings › Rest Timer: Auto Start (asks for notification permission when turned on), Vibrate, Sound, and Volume
+  (0–100% in 10% steps while Sound is on; plays the beep when set).
 
 ### 4.6 Workout timer
 
@@ -940,7 +946,8 @@ cm, Imperial gives lbs and in. "Your selections can be changed from the Settings
 ### 14.1 Settings screen and day-summary actions
 
 - **Settings > General:** Theme, Unit System, Calendar Week Start (Monday, Sunday or Saturday), Default Weight Increment,
-  Home Screen Settings, Track Personal Records, Mark Sets Complete, Auto-Select Next Set, Keep Screen On. Changing the
+  Home Screen Settings, Track Personal Records, Mark Sets Complete, Auto-Select Next Set, Keep Screen On. **Rest
+  Timer:** Auto Start, Vibrate, Sound, Volume (4.5). Changing the
   theme restarts Home on today. Switching unit system converts nothing (weights are stored in kg). Turning Track
   Personal Records on offers to calculate records now.
 - **Home Screen Settings:** Skip Empty Dates (asks to restart), Confirm Exit.
