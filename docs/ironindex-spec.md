@@ -90,7 +90,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Which copy options does the confirmation show? → A: Only those the source has (set comments when a ticked set has one, the workout comment, the workout time); all are still remembered (7)
 - Q: Do copy and move offer planned sets? → A: Yes; the set selection dialog lists every set on the source date (7)
 - Q: What does the picking calendar show, and where does it lead? → A: Only the notice and month grid, as a full screen. Tapping the current date, or an empty date when copying from or selecting, explains itself in a toast. After a copy or move, Home shows the target date with a toast (7)
-- Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; the copy and move dialogs show only Cancel and the action until it is (7, tasks.md T194)
+- Q: What does the set selection dialog's *Edit* do? → A: There is none; see the 2026-12-06 answer (7)
 - Q: What do Delete Workout History's date range fields start on? → A: Today for both From and To; a range that ends before it starts can't be deleted (7)
 - Q: Which exercises can be chosen for a history delete? → A: Only those with logged sets, in a searchable checklist (7)
 - Q: Does the delete screen say what it will remove before deleting? → A: Yes, a live count of sets and dates, plus the comment and time rule that applies; Delete is disabled when nothing would go (7)
@@ -144,7 +144,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What does the copy and move set selection dialog say under its title? → A: Only the source date ("From Tue, Nov 24"); the "tap an exercise to tick all its sets" hint was dropped as unnecessary (7)
 - Q: What does the delete-day confirmation say? → A: "Its N exercises and their planned sets will be removed from this routine. Workouts you've already logged aren't affected.", or "This day has no exercises." for an empty day (6)
 - Q: How are a routine's sets confirmed before they are applied? → A: In the set selection dialog, every set ticked, titled "Log <day name>" (Log all) or "Log <exercise>" (one exercise), with "Adds planned sets to <Today / Yesterday / the date>" under it. The select-all row reads "Select all · N exercises, M sets". *Log* applies the ticked sets; Cancel applies nothing. A *Don't populate* exercise is a ticked heading with no sets; unticking it only changes which exercise opens afterwards (6, 7)
-- Q: Does the routine-apply dialog have an Edit button? → A: Not yet. The design shows one, but what Edit does is still undefined, so like copy and move it shows only Cancel and *Log* until it is (7, tasks.md T194)
+- Q: Does the routine-apply dialog have an Edit button? → A: No; see the 2026-12-06 answer (7)
 - Q: What does the select-all row of the copy and move set selection say? → A: "Select all · N sets", as the calendar design shows (7)
 - Q: How are planned sets shown in the routine-apply dialog? → A: Numbered in the same format as the calendar's set selection ("1.  140.0 kg × 5 reps"), so the two dialogs match (6, 7)
 - Q: Which date does applying use, and what does it apply? → A: The date being logged when *Log all* or the exercise was tapped, and exactly the plan the dialog showed (6)
@@ -162,6 +162,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How does the training screen show a running rest? → A: As the design draws it: a Volt-tone pill with the time left (`0:53`) in place of the timer button, opening the dialog, and a 3 dp line along the app bar's bottom edge that shrinks with the time left. It shows on every exercise's screen, since there is one rest timer (4.5)
 - Q: Where is the finish beep heard, and does a locked phone alert on time? → A: The beep plays as media and briefly ducks other audio, so with headphones in it is heard in them over music rather than from the speaker. The vibration uses the alarm usage, so it runs with the screen off, and the app keeps the CPU awake while a rest counts down (at most the rest's length plus a minute), so the alert comes on time (4.5)
 - Q: How are a workout's start and end entered by hand? → A: As clock times on the dialog's date. An end earlier than the start is on the next day and shows its date ("10:33 AM Dec 7"), so a workout that crossed midnight can be entered as well as timed. The end can be picked once there is a start; Save needs a start (4.6)
+- Q: Do the copy, move and routine-apply set selection dialogs have an *Edit* button? → A: No; they show Cancel and the action (Copy, Move, *Log*). Copied sets arrive pending and applied sets planned, and both are confirmed or changed on the training screen when logged, so editing them in the dialog would only repeat that step. Edit on Move would also rewrite logged history, since moved sets keep their ids. The designs' Edit buttons are dropped (7)
 - Q: What does the workout time dialog do while a timer runs? → A: On the timer's own date the start is the timer's, the end reads "Timer running", the duration counts up and Save is hidden: *Stop Timer* saves. On another date the dialog names the date the timer runs for and offers *Stop Timer* for it. *Cancel Timer* is in ⋮ only while a timer runs (4.6)
 - Q: What do the timer notifications open? → A: The rest timer's opens its exercise's training screen, and the workout timer's opens the workout time dialog for the running timer's date (the date being logged if it has stopped since), over whatever screen is showing (4.5, 4.6)
 - Q: When is notification permission asked for? → A: On Android 13 and later, the first time *Start* is tapped in the rest timer dialog or *Start Timer* in the workout time dialog while notifications aren't allowed. The timer starts either way; only the notification is missing until they are (4.5, 4.6)
@@ -586,11 +587,9 @@ Plate calculator: section 11.
   move by the number of days between the two dates (a time crossing midnight still ends the next day).
 - **Set selection dialogs:** copy, move, replace-exercise, routine-apply and share dialogs open with every set ticked;
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
-  select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a
-  discard-changes prompt; Options in the share dialog) and the action (Copy, Move, Share, OK).
+  select-all box. Buttons: Cancel and the action (Copy, Move, *Log*, OK); the share dialog adds Options between them
+  and its action is Share. There is no Edit: copied sets arrive pending and applied sets planned, both changed when logged.
   The select-all row counts the sets ("Select all · 15 sets"; the routine dialog also counts exercises).
-  Open question: what *Edit* edits, and how a copy or move uses the edits, is not yet defined. Until it is, the copy,
-  move and routine-apply dialogs show only Cancel and the action (tasks.md T194).
 - **Delete workout history** (in Settings): all or date-range workouts × all or selected exercises; requires a
   disclaimer checkbox; deletes the matching `training_log` rows (with their set comments). For each
   affected date it also deletes the workout comment and `WorkoutTime` rows when the delete covers all

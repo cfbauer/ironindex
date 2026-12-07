@@ -104,8 +104,7 @@ corrected (Constitution, Principle IV).
 - Q: Do copy and move offer planned sets? → A: Yes, every set on the source date (Detail §7)
 - Q: Where does a copy or move leave the user? → A: On Home, showing the date the sets went to, with a toast
   (Detail §7)
-- Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; copy and move show only Cancel and the
-  action until it is (Detail §7, tasks.md T194)
+- Q: What does the set selection dialog's *Edit* do? → A: There is none; see 2026-12-06 (Detail §7)
 - Q: What do Delete Workout History's dates start on? → A: Today for both From and To; a range ending before it
   starts can't be deleted (Detail §7)
 - Q: Which exercises can a history delete choose from? → A: Only those with logged sets (Detail §7)
@@ -192,7 +191,7 @@ corrected (Constitution, Principle IV).
 - Q: What does the copy and move set selection say under its title? → A: Only the source date (Detail §7)
 - Q: How are routine sets confirmed before applying? → A: In the set selection dialog, "Log <day or exercise>" with
   "Adds planned sets to <day>" and "Select all · N exercises, M sets"; *Log* applies the ticked sets (Detail §6, §7)
-- Q: Does the routine-apply dialog have Edit? → A: Not until Edit is defined; Cancel and *Log* only (tasks.md T194)
+- Q: Does the routine-apply dialog have Edit? → A: No; Cancel and *Log* only (Detail §7)
 - Q: What does copy and move's select-all row say? → A: "Select all · N sets" (Detail §7)
 - Q: Where does applying leave the user? → A: On the first exercise, above Home; Back returns to Home (Detail §6)
 
@@ -207,6 +206,8 @@ corrected (Constitution, Principle IV).
 - Q: What about a rest duration outside 1–3600 s? → A: It is refused; the dialog's steps stay in range (Detail §4.5)
 - Q: How is a rest paused? → A: *Stop* in the running dialog leaves the seconds left there, and *Start* carries on
   from them (Detail §4.5)
+- Q: Do the copy, move and routine-apply dialogs have *Edit*? → A: No; copied sets arrive pending and applied sets
+  planned, both changed when logged, and Edit on Move would rewrite history. The designs' Edit is dropped (Detail §7)
 - Q: How is a workout that crossed midnight entered by hand? → A: An end earlier than the start is on the next day
   (Detail §4.6)
 - Q: What do the timer notifications open? → A: The rest timer's opens its exercise; the workout timer's opens the

@@ -264,7 +264,7 @@ new date; sets, comments and times end where expected and PRs are recalculated (
 - [X] T109 [US4] Add Copy to Home's ⋮ menu (Copy this workout, Move this workout, Copy previous workout) and wire the empty-day Copy Previous Workout button in androidApp/src/main/kotlin/app/ironindex/android/ui/home/DayMenu.kt
 - [X] T110 [US4] Implement Settings › Delete Workout History (range, exercises, required checkbox, offer PR recalculation) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/DeleteHistoryScreen.kt
 - [X] T111 [P] [US4] Write the Compose UI tests for User Story 4 scenarios 1–4 in androidApp/src/androidTest/kotlin/app/ironindex/android/calendar/HistoryTest.kt
-- [ ] T194 [US4] Define and build the copy, move and routine-apply set selection dialogs' *Edit* button (the routine-apply design already shows it) (Detail §7: "Edit to change sets first, with *Finish Editing* and a discard-changes prompt"). Decide first what it edits and how a copy or move uses the edits, add it to Detail §7, then implement it in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/TransferDialogs.kt with tests. Until then the dialogs show Cancel and Copy / Move only
+- [X] T194 [US4] Decide the copy, move and routine-apply set selection dialogs' *Edit* button. Decided 2026-12-06: dropped. The dialogs keep Cancel and the action; Detail §7 and spec.md record why, and the designs are updated to match. No code change
 
 **Checkpoint**: User Stories 1–4 work independently.
 
