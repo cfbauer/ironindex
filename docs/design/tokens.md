@@ -90,6 +90,10 @@ contrast is carried by its content.
 | cal.selectedEdge | Selected circle edge | `#C5F23A` (`#0D0E11`) | `#172000` (`#EFF1F4`) | 3 | |
 | cal.workoutRing | Day with workout, dots off | `#A8AEB9` (`#0D0E11`) | `#4A505B` (`#EFF1F4`) | 3 | 1.5 dp ring |
 | cal.filterActive | Filter action badge | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Filled icon + badge with onVolt edge + "Filtered" chip |
+| dialog.optionMain | Main option card fill | `#C5F23A` (`#1B1E23`) | `#C5F23A` (`#F7F8FA`) | 0 | Title, text and icon circle in onVolt `#172000` |
+| dialog.optionDestructive | Destructive option outline, 1.5 dp | `#FF7A5C` (`#1B1E23`) | `#C23B17` (`#F7F8FA`) | 3 | Plus errorContainer icon circle; never colour alone |
+| progress.track | Progress bar track | `#2D323A` (`#1B1E23`) | `#DCE0E6` (`#F7F8FA`) | 0 | Decorative |
+| progress.indicator | Progress bar fill, 6 dp | `#C5F23A` (`#2D323A`) | `#121418` (`#DCE0E6`) | 3 | Light uses onSurface: Volt on a light track is under 3 : 1 |
 
 ### Chart series (later release)
 
@@ -249,6 +253,21 @@ All are `full` shape (pills), at least 48 dp tall, labelLarge; the app's shared 
 - A dialog with only a dismiss button (a picker) shows just the text button. Dismiss text is onSurface in both
   themes, not the Volt that other dark-theme text buttons use.
 - A destructive action that opens a confirmation, such as Delete inside the comment dialogs, stays error-coloured text.
+
+### Option cards, scrolling and progress (design "Restore / Import — states 1 and 2")
+
+- **Option cards.** When each choice needs a sentence, the choices are stacked cards instead of buttons: radius 20 dp,
+  padding 16 dp, at least 72 dp tall, a 40 dp icon circle, a title and up to 3 lines of text. The whole card is one
+  target, and its label reads the title and text.
+  - **Main:** `dialog.optionMain` fill, onVolt title and text, a `#172000` icon circle with a Volt icon.
+  - **Destructive:** `dialog.optionDestructive` 1.5 dp outline, errorContainer icon circle, onSurface title,
+    onSurfaceVariant text, and a chevron when it leads to a confirmation.
+  - *Cancel* sits below the cards at the right, with any note (such as "Neither choice can be undone.") at the left.
+- **Scrolling.** A dialog taller than the screen scrolls. Choice dialogs scroll as a whole. List dialogs scroll the list
+  between 1 dp dividers and keep their buttons pinned.
+- **Progress dialog.** It can't be dismissed and has no buttons: a title, one status line, then a 6 dp determinate bar
+  (`progress.track`, `progress.indicator`) with its percentage at the right, exposed as a progress bar so screen
+  readers announce it.
 
 ## Icons
 

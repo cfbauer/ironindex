@@ -150,8 +150,9 @@ removes its id from every list in the same transaction, and a favourite left wit
 (app-level cascade).
 
 ### settings (backup file only)
-One row with one column per preference key in the Detail §14 registry. It is created only inside a backup copy, never
-in the live database ([contracts/backup-file.md](contracts/backup-file.md)).
+One row with one column per preference key in the Detail §14 registry. It is created only inside a backup copy, or in
+the staging copy of a FitNotes import from that file's settings, never in the live database
+([contracts/backup-file.md](contracts/backup-file.md), [contracts/fitnotes-import.md](contracts/fitnotes-import.md)).
 
 ## Relationships
 
@@ -194,16 +195,26 @@ on the date the timer started. Only a save can auto-start it; applying a routine
 duration outside 1..3600 is refused, and pause is stop followed by restart from the displayed seconds. A duration started
 from the dialog becomes `rest_timer_seconds` when the exercise has no `default_rest_time`.
 
-### Restore
+### Restore and import
 ```text
-SELECTED → VALIDATING → (not a backup, newer version) REFUSED, live DB untouched
-                      → (older version) MIGRATING_COPY → (fail) FAILED, live DB untouched, copy deleted
-                      → PRS_RECOMPUTED (in the copy, when the backup tracks records) → READY
-                      → MARKER_WRITTEN → SWAPPING → PREFS_RESTORED → TIMER_STOPPED → MARKER_DELETED → RESTARTED
+SELECTED → STAGED (copy next to the DB) → IDENTIFYING
+   → (unreadable, not a backup, newer IronIndex, FitNotes missing a required column) REFUSED, copy deleted
+   → CHOOSING (IronIndex | FitNotes) → (Cancel) copy deleted
+   → PREPARING: older IronIndex → MIGRATING_COPY; FitNotes → CONVERTING_COPY (Detail §13.5)
+       → (fail) FAILED, live DB untouched, copy deleted
+   → REPLACE: PRS_RECOMPUTED (in the copy, when its settings track records) → READY
+       → MARKER_WRITTEN → SWAPPING → PREFS_RESTORED → TIMER_STOPPED → MARKER_DELETED → RESTARTED
+   → ADD: MERGING (one transaction on the live DB, PRs of touched exercises recomputed when the live settings track
+       records) → (fail) ROLLED_BACK, copy deleted | COMMITTED → copy deleted → SUMMARY (no restart)
 ```
 - The copy lives next to the database, so SWAPPING is one atomic rename.
 - While the marker exists, the next launch settles the restore before the database opens: if the copy is still there
   the swap never happened and it rolls back; otherwise it finishes from PREFS_RESTORED (each step is safe to repeat).
+- ADD never writes the marker. A copy found without a marker is deleted at launch, whatever state it reached.
+- After PREPARING the copy is always a current-version IronIndex database with a `settings` row. REPLACE and ADD don't
+  depend on the file's kind.
+- ADD's matching and duplicate rules are in [contracts/backup-file.md](contracts/backup-file.md). The FitNotes
+  conversion is in [contracts/fitnotes-import.md](contracts/fitnotes-import.md).
 
 ## Migration policy
 
