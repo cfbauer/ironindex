@@ -23,31 +23,71 @@ behaviour is defined in Detail §13.1–13.2; this contract adds the guarantees 
 
 ## Restore (guarantees)
 
+Settings › Restore / Import identifies the picked file by its contents (Detail §13.2). An IronIndex backup has
+`Category`, `exercise` and `training_log`, and `Category` has a `builtin_key` column. A FitNotes backup follows
+[fitnotes-import.md](fitnotes-import.md). Either kind then offers *Replace all data* or *Add workouts*. The table
+below covers preparing the staging copy, which happens after that choice and is the same for both.
+
 | Input file | Result | Live data |
 |---|---|---|
-| Not SQLite, unreadable, or missing `Category`, `exercise` or `training_log` | Refused: "not an IronIndex backup" | Unchanged |
+| Not SQLite, unreadable, or missing `Category`, `exercise` or `training_log` | Refused: "not an IronIndex or FitNotes backup" | Unchanged |
 | `user_version` > app version | Refused: "made by a newer IronIndex; update the app" | Unchanged |
 | `user_version` < app version | Migrated in a temporary copy, then restored | Replaced only after the migration succeeds |
 | Migration throws | Refused with the error | Unchanged; the temporary copy is deleted |
 | `user_version` = app version | Restored | Replaced |
 | Larger than 64 MB, or the picked document can't be opened (Android) | Refused: "couldn't be read" | Unchanged |
 
-After the swap:
+*Cancel* in the choice dialog deletes the staging copy and changes nothing.
+
+### Replace all data
+
+The red confirmation is shown first. After the swap:
+
 - Preferences present in `settings` are restored exactly. Missing preferences use their defined defaults. Live
   preferences are not consulted or preserved. Unknown keys are ignored. First-run tutorial flags are turned off.
 - A running workout timer is stopped without saving a `WorkoutTime` row. Its state is never in the file.
 - PRs were recomputed in the copy before the swap, when the file's `track_personal_records` is on. The app restarts.
+
+### Add workouts
+
+The merge reads the staging copy and writes to the live database in **one transaction**. It starts without a further
+confirmation and does not restart the app. Rows are taken in staging `_id` order.
+
+| Data | Rule (Detail §13.2) |
+|---|---|
+| `Category` | Matched by exact name, else created (`sort_order` = MAX + 1) |
+| `exercise` | Matched by exact name and same `exercise_type_id`, keeping the live row's settings and category. Same name, different type → created as "Name (2)" (first free number). Otherwise created. `builtin_key` copied only when no live row has it |
+| `training_log` | Per (exercise, date), each staging set is paired with at most one unpaired live set whose rounded weight and distance (2 decimals), reps, unit, duration and `is_pending_update` are equal. Paired and all-zero sets are skipped. Added sets: `routine_section_exercise_set_id` NULL, `is_personal_record` 0 |
+| `Comment` | Follows its set. A paired set's comment goes onto the live set only when that set has none |
+| `WorkoutComment`, `WorkoutTime` | Added only for dates that have no row. Otherwise the live row is kept and the staging row is counted as not imported |
+| `Measurement`, `MeasurementUnit` | Built-ins matched by `builtin_key`, custom by exact name with a unit of the same type, else created. A unit-type clash → created as "Name (2)". A created measurement: `builtin_key` copied only when no live row has it, else NULL with `custom` 1; unit, goal and `enabled` as in the file; `sort_order` = MAX + 1. A created custom unit is matched by name and type first |
+| `MeasurementRecord` | Converted to the live measurement's unit. Equal measurement, date, time and rounded value → skipped |
+| Everything else | Not read: routines, goals, favourites, plates, bars, `settings` |
+
+- After the inserts, PRs are recomputed for every exercise that got sets, in the same transaction, when the live
+  `track_personal_records` is on.
+- Settings, the running workout timer and the first-run flags are untouched.
+- On success the staging copy is deleted and a summary is shown: sets added, duplicates skipped, exercises and
+  categories created, measurement records added, and the workout comments, workout times and FitNotes rows not
+  imported (when there are any).
+- On failure the transaction rolls back, the live database is row-for-row unchanged, and the error says nothing was
+  added.
 
 ## Crash safety
 
 - A marker file is written before the live database closes; the copy is renamed over it in one atomic step.
 - At the next launch, before the database opens: marker and copy present → roll back (delete both; live data as
   before). Marker without copy → finish (restore preferences from the `settings` table, drop it, stop the timer,
-  delete the marker). A copy without a marker is deleted.
+  delete the marker). A copy without a marker is deleted. This includes a staging copy left by a crash during
+  *Add workouts*, whose transaction never committed, so the live data is as it was.
 
 ## Compatibility tests
 
 - **Round trip:** back up, then restore onto a fresh install. Every row and every preference must be equal (SC-004).
+- **Add:** add a backup to data that shares part of its history. Only the missing sets, comments, times and records
+  are added, every preference is unchanged, and adding the same file again adds nothing (SC-012). Cover a
+  same-name exercise of another type, a lbs-against-kg measurement and a pending set equal to a logged one. A forced
+  failure partway through leaves every table row-identical (SC-007).
 - **Older files:** for each released version N, the fixture `vN.ironindex` restores into the current version.
 - **Newer files:** a file with `user_version` = current + 1 is refused, and the live database's bytes are unchanged.
 - **Platform neutrality:** the file opens with the stock `sqlite3` CLI and has no Android-only metadata. The

@@ -104,8 +104,7 @@ corrected (Constitution, Principle IV).
 - Q: Do copy and move offer planned sets? → A: Yes, every set on the source date (Detail §7)
 - Q: Where does a copy or move leave the user? → A: On Home, showing the date the sets went to, with a toast
   (Detail §7)
-- Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; copy and move show only Cancel and the
-  action until it is (Detail §7, tasks.md T194)
+- Q: What does the set selection dialog's *Edit* do? → A: There is none; see 2026-12-06 (Detail §7)
 - Q: What do Delete Workout History's dates start on? → A: Today for both From and To; a range ending before it
   starts can't be deleted (Detail §7)
 - Q: Which exercises can a history delete choose from? → A: Only those with logged sets (Detail §7)
@@ -192,7 +191,7 @@ corrected (Constitution, Principle IV).
 - Q: What does the copy and move set selection say under its title? → A: Only the source date (Detail §7)
 - Q: How are routine sets confirmed before applying? → A: In the set selection dialog, "Log <day or exercise>" with
   "Adds planned sets to <day>" and "Select all · N exercises, M sets"; *Log* applies the ticked sets (Detail §6, §7)
-- Q: Does the routine-apply dialog have Edit? → A: Not until Edit is defined; Cancel and *Log* only (tasks.md T194)
+- Q: Does the routine-apply dialog have Edit? → A: No; Cancel and *Log* only (Detail §7)
 - Q: What does copy and move's select-all row say? → A: "Select all · N sets" (Detail §7)
 - Q: Where does applying leave the user? → A: On the first exercise, above Home; Back returns to Home (Detail §6)
 
@@ -207,10 +206,38 @@ corrected (Constitution, Principle IV).
 - Q: What about a rest duration outside 1–3600 s? → A: It is refused; the dialog's steps stay in range (Detail §4.5)
 - Q: How is a rest paused? → A: *Stop* in the running dialog leaves the seconds left there, and *Start* carries on
   from them (Detail §4.5)
+- Q: Do the copy, move and routine-apply dialogs have *Edit*? → A: No; copied sets arrive pending and applied sets
+  planned, both changed when logged, and Edit on Move would rewrite history. The designs' Edit is dropped (Detail §7)
 - Q: How is a workout that crossed midnight entered by hand? → A: An end earlier than the start is on the next day
   (Detail §4.6)
 - Q: What do the timer notifications open? → A: The rest timer's opens its exercise; the workout timer's opens the
   workout time dialog for its date (Detail §4.5, §4.6)
+- Q: Which saves start the rest timer automatically? → A: A save that logs a set, with Auto Start on or the set
+  planned by a routine or a copy; editing a set already logged never does (Detail §4.2, §4.5)
+- Q: Where are the rest timer's settings? → A: Settings › Rest Timer: Auto Start, Vibrate, Sound and Volume
+  (Detail §4.5, §14.1)
+
+### Session 2026-12-09
+
+- Q: Can IronIndex import a FitNotes backup? → A: Yes, a `.fitnotes` file, converted into an IronIndex database and
+  then restored or added like an IronIndex backup (User Story 12, Detail §13.2, §13.5)
+- Q: What choice does a restore or import offer? → A: For both file types, *Replace all data* (the existing restore,
+  settings included) or *Add workouts* (merge into the current data) (Detail §13.2)
+- Q: What does *Add workouts* bring in? → A: Workout history (sets, set comments, workout comments, workout times and
+  the exercises and categories they need) and body measurement records; routines, goals, favourites, plates, bars and
+  settings stay as they are (Detail §13.2)
+- Q: What if an added set is already logged? → A: It is skipped when the same exercise has a set with the same values
+  on that date, counting repeats, so adding the same file twice adds nothing the second time (Detail §13.2)
+- Q: Does *Replace all data* with a FitNotes file bring its settings? → A: Yes; FitNotes settings with an IronIndex
+  equivalent are mapped and every other key resets to its default (Detail §13.5)
+- Q: Where is import in Settings? → A: Settings › Restore becomes *Restore / Import*, one flow for both file types,
+  identified by contents after picking (Detail §13.1, §14.1)
+- Q: How are exercises matched when adding? → A: By exact name; a same-named exercise of another type is created as
+  "Name (2)" (Detail §13.2)
+- Q: How does *Add workouts* stay safe? → A: One transaction on the live database, with no restart: all of it is added
+  or none of it (Detail §13.2, SC-007)
+- Q: What if one FitNotes row breaks an IronIndex data rule? → A: It is fixed by a stated rule or dropped and counted;
+  one row never fails the import (Detail §13.5, SC-011)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -323,13 +350,15 @@ to a new date. Confirm sets, comments and times end up where expected and PRs ar
 
 ### User Story 5 - Protect data with local backup, restore and export (Priority: P2)
 
-The user saves a full backup file to a place they choose or shares it, restores from a backup file, and exports
-workouts as a spreadsheet file. Exporting body measurements arrives with the body tracker (User Story 9).
+The user saves a full backup file to a place they choose or shares it, restores from a backup file (replacing all
+data, or adding its workouts to the current data), and exports workouts as a spreadsheet file. Exporting body
+measurements arrives with the body tracker (User Story 9).
 
 **Why this priority**: Data lives only on the device. Losing a phone must not mean losing years of training history.
 
 **Independent Test**: Log varied data, back it up, wipe the app, restore, and confirm every record and setting is back.
-Export to CSV and open it in a spreadsheet app.
+Log more sets, add the backup to them, and confirm only the missing workouts were added. Export to CSV and open it in a
+spreadsheet app.
 
 **Acceptance Scenarios**:
 
@@ -341,6 +370,12 @@ Export to CSV and open it in a spreadsheet app.
    message and the current data is unchanged.
 4. **Given** an exercise name that contains a comma or quote, **When** exported to CSV, **Then** the row still opens
    correctly in a spreadsheet.
+5. **Given** a backup and current data that share some workouts, **When** the user restores it with *Add workouts*,
+   **Then** the backup's sets, set comments, workout comments, workout times and measurement records that are not
+   already there are added, the duplicates are skipped, settings, routines and goals are unchanged, and a summary
+   shows what was added and skipped.
+6. **Given** a backup, **When** the user restores it with *Replace all data*, **Then** the red confirmation is shown
+   before anything changes, and confirming behaves as scenario 1.
 
 ---
 
@@ -387,6 +422,40 @@ Turn on workout timer auto-start and auto-stop, log a full session, and confirm 
    global default.
 3. **Given** auto-start is on and today has no workout time, **When** the first set of the day is saved, **Then** the
    workout timer starts.
+
+---
+
+### User Story 12 - Switch from FitNotes (Priority: P2)
+
+A user moving from FitNotes picks their FitNotes backup (`.fitnotes`) in Settings › Restore / Import. They either
+replace everything in IronIndex with it, settings included, or add its workouts and body measurements to what they
+have already logged in IronIndex. (Numbered after the P3 stories because it was added later; it ships with the other
+P2 stories.)
+
+**Why this priority**: People who would switch to IronIndex usually have years of history in another app. Without
+bringing it along, IronIndex starts empty and switching costs them their records.
+
+**Independent Test**: On a fresh install, import a FitNotes backup with *Replace all data* and compare every set,
+comment, workout time and measurement record with the source file. Log some sets, then import the same file twice with
+*Add workouts*: the first import adds only what is missing, and the second adds nothing.
+
+**Acceptance Scenarios**:
+
+1. **Given** a FitNotes backup, **When** it is imported with *Replace all data*, **Then** its categories, exercises,
+   sets (values, dates, order, pending and complete flags), set and workout comments, workout times, routines, goals,
+   measurements and records, plates, bars and favourites are in IronIndex with the changes in Detail §13.5, its
+   settings are mapped, personal records are recalculated, and the app restarts.
+2. **Given** IronIndex data and a FitNotes backup, **When** it is imported with *Add workouts*, **Then** sets go to the
+   exercise with the same name, missing categories and exercises are created, settings are unchanged, and a summary
+   shows what was added, skipped and not imported.
+3. **Given** an IronIndex exercise and a FitNotes exercise with the same name but different types, **When** the file
+   is imported with *Add workouts*, **Then** the FitNotes exercise is created as "Name (2)" with its sets.
+4. **Given** a FitNotes backup already added once, **When** it is imported with *Add workouts* again, **Then** nothing
+   is added and the summary says every set was skipped as a duplicate.
+5. **Given** a file that is neither an IronIndex nor a FitNotes backup, or a FitNotes file missing a required column,
+   **When** it is picked, **Then** it is refused with the reason and the current data is unchanged.
+6. **Given** a date with a workout comment in IronIndex and a different one in the file, **When** the file is imported
+   with *Add workouts*, **Then** the IronIndex comment is kept and the summary counts the one not imported.
 
 ---
 
@@ -485,6 +554,11 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - Ties: equal best sets resolve to the earliest; equal plate loadings resolve to heavier plates first; dates whose best
   estimated 1RM is 0 are not plotted.
 - Restore of a corrupt file or a file missing the core data: refused with no change to current data.
+- A backup or FitNotes file added to the data it came from: every set is a duplicate, so nothing is added.
+- Adding a file whose measurement uses a different unit (for example Bodyweight in lbs against kg): its records are
+  converted to the current unit.
+- FitNotes data IronIndex can't hold (workout groups, comments on deleted sets, goal titles): not imported, and the
+  *Add workouts* summary counts them.
 - Automatic backup with no network, Google services unavailable or an expired sign-in: retried with backoff, and the failure
   is shown on Home and (if enabled) as a notification.
 - Notifications disabled at OS level: the rest timer still runs, and the timer dialog offers a shortcut to system
@@ -605,7 +679,16 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
   encrypted in v1, and the Save and Share options MUST show a notice that the file contains the user's personal
   training and body data and can be read by anyone who has it.
 - **FR-081**: Restore MUST validate the file, upgrade older versions, refuse newer versions, and leave current data
-  unchanged on any failure.
+  unchanged on any failure. This applies to both restore choices in FR-085.
+- **FR-085**: Settings › Restore / Import MUST accept IronIndex backups and FitNotes backups, identify them by their
+  contents, and offer *Replace all data* (with the red confirmation) or *Add workouts* for either (Detail §13.2).
+- **FR-086**: *Add workouts* MUST add the file's workout history (sets, set comments, workout comments and workout times,
+  with the categories and exercises they need) and measurement records in one transaction, without changing settings,
+  routines, goals, favourites, plates or bars. It MUST match categories and exercises by exact name, skip sets
+  that duplicate a logged set on the same date, keep a date's existing workout comment and time, convert measurement
+  records to the current unit, recalculate records for affected exercises, and show a summary (Detail §13.2).
+- **FR-087**: A FitNotes backup MUST be converted with the rules in Detail §13.5: every set, comment, workout time and
+  measurement record IronIndex can hold is kept with its values, and the settings are mapped for *Replace all data*.
 - **FR-082**: Users MUST be able to turn on automatic Google Drive backup, which keeps the 5 newest backups and retries
   on failure (Detail §13.3).
 - **FR-083**: Users MUST be able to back up now, list, download, delete and restore Drive backups.
@@ -615,8 +698,8 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 **Data integrity**
 
 - **FR-090**: Deleting any item MUST delete everything that depends on it; no hidden orphaned data may remain.
-- **FR-091**: Multi-step changes (delete, copy, move, reorder, restore) MUST either complete fully or leave data
-  unchanged.
+- **FR-091**: Multi-step changes (delete, copy, move, reorder, restore, import, *Add workouts*) MUST either complete
+  fully or leave data unchanged.
 - **FR-092**: Number entry MUST accept the device locale's decimal separator.
 
 **Accessibility**
@@ -653,6 +736,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **Plate / Barbell**: equipment for the plate calculator, per unit (kg or lbs).
 - **Graph favourite / Rep-max grid favourite**: saved analysis views.
 - **Backup file**: a complete copy of the user's data and settings, with a schema version.
+- **FitNotes backup file**: a backup made by the FitNotes app. IronIndex can read it but never writes one.
 
 ## Success Criteria *(mandatory)*
 
@@ -667,7 +751,8 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **SC-003a**: With the same history and phone, switching days on Home, opening an exercise and saving a set each
   complete in under 300 milliseconds.
 - **SC-003b**: With the same history and phone, a full backup or a restore completes in under 15 seconds (excluding
-  network upload time for Drive backup).
+  network upload time for Drive backup). The same limit applies to importing a FitNotes backup of the same size with
+  *Replace all data*, and to adding a backup of the same size to the reference history with *Add workouts*.
 - **SC-004**: A backup and restore round-trip reproduces 100% of records and settings, verified by comparing every
   record before and after.
 - **SC-005**: Personal-record flags match an independent calculation for 100% of sets in a reference data set,
@@ -681,17 +766,25 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
   contain commas, quotes or line breaks.
 - **SC-010**: Every screen passes an automated accessibility scan (on a 360 dp-wide screen) with no contrast,
   touch-target or missing-label errors, and a tester using only TalkBack can complete User Stories 1, 2 and 5 end to end.
+- **SC-011**: Importing the FitNotes test fixture (a synthetic FitNotes database with a row for every conversion
+  rule) with *Replace all data* keeps 100% of its sets, set comments, workout comments, workout times and measurement
+  records that Detail §13.5 keeps. This is checked by comparing every value with the source, after the documented
+  changes. A row that breaks an IronIndex data rule is fixed or dropped and never fails the import.
+- **SC-012**: Adding the same IronIndex or FitNotes file twice with *Add workouts* adds nothing the second time. Adding
+  a file to a fresh install gives the same sets, set comments, workout comments and workout times as *Replace all data*,
+  compared by date, exercise name and values.
 
 ## Assumptions
 
 - **Source of truth**: `docs/ironindex-spec.md` defines exact behaviour, and this spec does not repeat it. Its
   Clarifications section records decisions taken from 2026-11-23 to 2026-11-26.
-- **Out of scope for v1**: supersets and workout groups; iOS; localized UI and built-in-name translations;
+- **Out of scope for v1**: supersets and workout groups (including FitNotes workout groups on import); exporting to
+  FitNotes; iOS; localized UI and built-in-name translations;
   multi-device sync; user accounts; advertising; billing. Analytics and crash reporting are not in v1 but may be
   added later (Constitution, Principle I). V1 MUST keep all user-facing text in string resources and built-in names
   keyed for future translation.
-- **Release phasing (definition of done)**: the first public release is done when User Stories 1–7 (P1 and P2) pass
-  their acceptance scenarios and SC-001, SC-002, SC-003a, SC-003b, SC-004 to SC-007, SC-009 and SC-010 are met. User
+- **Release phasing (definition of done)**: the first public release is done when User Stories 1–7 and 12 (P1 and P2)
+  pass their acceptance scenarios and SC-001, SC-002, SC-003a, SC-003b, SC-004 to SC-007 and SC-009 to SC-012 are met. User
   Stories 8–11 (analysis and goals, body tracker, plate calculator, Drive backup) ship in later updates, each done when
   its own acceptance scenarios and related criteria pass (SC-003 for analysis, SC-008 for Drive backup). The first release creates the complete data model and all seed data,
   so later updates add features without changing the stored data. Screens and menu items for features not yet released

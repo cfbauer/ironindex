@@ -8,8 +8,9 @@
 ## Summary
 
 IronIndex is an offline-first, single-user workout and body-tracking log for Android 10 and later. The first release
-covers User Stories 1–7: logging, exercises, personal records, history with copy and move, local backup, restore and
-export, routines, and timers. Stories 8–11 ship in later updates on the same data model.
+covers User Stories 1–7 and 12: logging, exercises, personal records, history with copy and move, local backup, restore
+(replace or add) and export, routines, timers, and FitNotes import. Stories 8–11 ship in later updates on the same data
+model.
 
 Technical approach: a **Kotlin Multiplatform** project with a shared core and a native Android app.
 - The shared core holds the database, migrations, domain rules, backup and CSV logic. These are platform-neutral
@@ -59,7 +60,7 @@ reference history (10 years, about 100,000 sets):
 
 **Scale/Scope**:
 - One user; up to about 100,000 sets, 102 seeded exercises and 18 tables.
-- About 40 screens and dialogs across 11 stories, 7 of them in the first release.
+- About 45 screens and dialogs across 12 stories, 8 of them in the first release.
 
 ## Constitution Check
 
@@ -69,7 +70,7 @@ reference history (10 years, about 100,000 sets):
 |---|---|---|---|
 | I. Offline-first, local data | Only Drive backup and Google authorisation use the network. No analytics, ads or billing SDKs in the dependency list. Data stays in the app's private storage. | Pass | Pass |
 | II. Data integrity | One SQLDelight `transaction {}` per multi-row operation. Foreign keys are on, with `ON DELETE CASCADE` where an owner exists. Polymorphic and sentinel references (set comments, default bar, comma-joined grid favourites) are cleaned up in the same transaction, and an orphan-audit test covers them ([data-model.md](data-model.md)). `user_version` comes from SQLDelight's schema version. | Pass | Pass |
-| III. Backup compatibility | The backup is a plain SQLite file (WAL checkpoint, then copy, then add `settings`). Restore validates the file, refuses newer versions, and migrates older ones in a temporary copy before the swap ([contracts/backup-file.md](contracts/backup-file.md)). Format code lives in `shared/commonMain`. | Pass | Pass |
+| III. Backup compatibility | The backup is a plain SQLite file (WAL checkpoint, then copy, then add `settings`). Restore validates the file, refuses newer versions, and migrates older ones in a temporary copy before the swap ([contracts/backup-file.md](contracts/backup-file.md)). A FitNotes file is converted in the same temporary copy, and *Add workouts* merges in one transaction, so the live database is untouched on any failure ([contracts/fitnotes-import.md](contracts/fitnotes-import.md)). Format code lives in `shared/commonMain`. | Pass | Pass |
 | IV. Spec-driven | Behaviour is taken from `docs/ironindex-spec.md`. Indexes, foreign keys and the column types in data-model.md are storage details, not behaviour changes. Any behaviour question found during build goes into the detail spec's Clarifications section. | Pass | Pass |
 | Platform code behind interfaces | `shared/commonMain/.../platform` defines the timer, scheduler, notifier, file, authorisation, Drive and clock interfaces, with Android implementations in `androidApp` ([contracts/platform-interfaces.md](contracts/platform-interfaces.md)). | Pass | Pass |
 | Strings and locale | Interface strings in Android resources. Seeded names are data shown from the stored English `name` in v1, with `builtin_key` kept for later translation. Dates and numbers use locale formatting, and parsing accepts the locale's decimal separator. | Pass | Pass |
@@ -91,6 +92,7 @@ specs/001-ironindex-v1/
 ├── quickstart.md        # Phase 1: build, test and validation guide
 ├── contracts/           # Phase 1: external formats and platform interfaces
 │   ├── backup-file.md
+│   ├── fitnotes-import.md
 │   ├── csv-export.md
 │   ├── share-text.md
 │   ├── drive-backup.md
@@ -149,7 +151,7 @@ Features from Stories 8–11 get their packages in later releases, but their tab
 
 | Release | Stories | Gate criteria |
 |---|---|---|
-| 1 (first public) | 1–7 | SC-001, SC-002, SC-003a, SC-003b, SC-004–SC-007, SC-009, SC-010 |
+| 1 (first public) | 1–7, 12 | SC-001, SC-002, SC-003a, SC-003b, SC-004–SC-007, SC-009–SC-012 |
 | Update A | 8 Analysis and goals | SC-003 plus Story 8 scenarios |
 | Update B | 9 Body tracker | Story 9 scenarios |
 | Update C | 10 Plate and calculators | Story 10 scenarios |

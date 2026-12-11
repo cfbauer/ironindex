@@ -111,7 +111,7 @@ class RestTimerService : Service() {
  *
  * Called from any thread; the state below is guarded by [lock].
  */
-class AndroidTimerHost(private val context: Context) : TimerHost {
+class AndroidTimerHost(private val context: Context, private val alert: RestTimerAlert) : TimerHost {
     private class Session(
         val exerciseId: Long,
         val total: Int,
@@ -126,7 +126,6 @@ class AndroidTimerHost(private val context: Context) : TimerHost {
     private val running = MutableStateFlow(false)
     private val main = Handler(Looper.getMainLooper())
     private val finishAfterAlert = Runnable { finish() }
-    private val alert = RestTimerAlert(context)
     private val cancel: PendingIntent by lazy { RestTimerService.cancelIntent(context) }
     private val wakeLock: PowerManager.WakeLock? by lazy {
         context.getSystemService(PowerManager::class.java)
@@ -256,13 +255,14 @@ class AndroidTimerHost(private val context: Context) : TimerHost {
  * - The beep plays as media and briefly ducks other audio, so with headphones in it is heard over music rather than
  *   from the phone's speaker.
  */
-private class RestTimerAlert(private val context: Context) {
+class RestTimerAlert(private val context: Context) {
     fun lengthMillis(sound: Boolean, vibrate: Boolean): Long = when {
         vibrate -> PATTERN.sum()
         sound -> SOUND_MILLIS
         else -> 0L
     }
 
+    /** Plays the alert; on the main thread. Settings › Rest Timer › Volume plays the beep alone, to judge the level. */
     fun play(sound: Boolean, volume: Float, vibrate: Boolean) {
         if (vibrate) vibrate()
         if (sound) beep(volume.coerceIn(0f, 1f))

@@ -26,6 +26,7 @@ import app.ironindex.core.domain.logging.SetLifecycle
 import app.ironindex.core.domain.timers.RestTimer
 import app.ironindex.core.domain.timers.RestTimerState
 import app.ironindex.core.domain.timers.StartedBy
+import app.ironindex.core.domain.timers.WorkoutTimer
 import app.ironindex.core.domain.units.Units
 import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.ExerciseType
@@ -39,6 +40,7 @@ import app.ironindex.core.prefs.PreferenceStore
 import app.ironindex.core.prefs.UnitSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -88,6 +90,10 @@ sealed interface TrainingEvent {
  * The training screen for one exercise on the global current date (Detail §4.1, §4.2): the Track form, the day's
  * sets, the exercise's history, the day's exercises for the workout bar, and the rest timer (Detail §4.5). Writes run
  * off the main thread.
+ *
+ * The timers' automatic rules run here, after the write they follow (Detail §4.2, §4.5, §4.6): a save that logs a
+ * set starts the rest timer when `rest_timer_auto_start` is on or the set was planned with `timer_auto_start`, and
+ * may auto-start the workout timer; ticking a set complete or not may auto-stop it.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LongParameterList", "TooManyFunctions")
@@ -101,8 +107,9 @@ class TrainingViewModel(
     private val ordering: Ordering,
     private val names: NameResolver,
     val numbers: NumberFormatter,
-    preferences: PreferenceStore,
+    private val preferences: PreferenceStore,
     private val restTimer: RestTimer,
+    private val workoutTimer: WorkoutTimer,
 ) : ViewModel(), SetForm {
     val date: StateFlow<LocalDate> = currentDay.date
 
@@ -226,16 +233,19 @@ class TrainingViewModel(
         val exercise = exercise.value ?: return
         val values = formValues(exercise)
         val selected = selectedSetId
+        val selectedWasPlanned = selected != null && daySets.value.any { it.id == selected && it.isPending }
+        val day = date.value
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
+            // Not cancellable: leaving the screen right after Save still saves and still runs the timers' rules.
+            val result = withContext(Dispatchers.IO + NonCancellable) {
                 lifecycle.save(
                     exerciseId = exercise.id,
                     type = exercise.type,
-                    date = date.value,
+                    date = day,
                     values = values,
                     selectedSetId = selected,
                     markSetsComplete = settings.value.markSetsComplete,
-                )
+                ).also { if (it is SaveResult.Saved) runTimersAfterSave(it, day, selectedWasPlanned) }
             }
             when (result) {
                 SaveResult.Refused -> eventChannel.send(TrainingEvent.Refused)
@@ -264,7 +274,10 @@ class TrainingViewModel(
 
     fun setComplete(set: LoggedSet, complete: Boolean) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { trainingLog.setComplete(set.id, complete) }
+            withContext(Dispatchers.IO + NonCancellable) {
+                trainingLog.setComplete(set.id, complete)
+                workoutTimer.afterCompletionChanged(set.date)
+            }
             if (complete) offerNextIfDone()
         }
     }
@@ -299,6 +312,20 @@ class TrainingViewModel(
             withContext(Dispatchers.IO) { lifecycle.copyAsPending(sets.map { it.id }, date.value) }
             eventChannel.send(TrainingEvent.Copied(date.value))
         }
+    }
+
+    /**
+     * After a save (Detail §4.2). The rest timer starts automatically only when the save logged a set: a new one, a
+     * placeholder or planned set filled in, or a planned set selected and updated. Editing a set already logged never
+     * starts it. It starts with the exercise's default duration and is ignored while a rest runs. The workout timer's
+     * auto-start rule decides for itself whether this was the day's first set.
+     */
+    private suspend fun runTimersAfterSave(saved: SaveResult.Saved, day: LocalDate, selectedWasPlanned: Boolean) {
+        val logged = saved.kind != SaveKind.UPDATED_SELECTED || selectedWasPlanned
+        if (logged && (saved.timerAutoStart || preferences.get(PrefKeys.REST_TIMER_AUTO_START))) {
+            restTimer.start(exerciseId, restTimer.defaultSeconds(exerciseId), StartedBy.AUTOMATIC)
+        }
+        workoutTimer.afterSave(day, setOf(saved.setId))
     }
 
     /** Prefill (Detail §4.2), then with Auto-Select Next Set the first planned set is loaded for Update. */

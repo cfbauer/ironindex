@@ -90,7 +90,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Which copy options does the confirmation show? → A: Only those the source has (set comments when a ticked set has one, the workout comment, the workout time); all are still remembered (7)
 - Q: Do copy and move offer planned sets? → A: Yes; the set selection dialog lists every set on the source date (7)
 - Q: What does the picking calendar show, and where does it lead? → A: Only the notice and month grid, as a full screen. Tapping the current date, or an empty date when copying from or selecting, explains itself in a toast. After a copy or move, Home shows the target date with a toast (7)
-- Q: What does the set selection dialog's *Edit* do? → A: Not yet defined; the copy and move dialogs show only Cancel and the action until it is (7, tasks.md T194)
+- Q: What does the set selection dialog's *Edit* do? → A: There is none; see the 2026-12-06 answer (7)
 - Q: What do Delete Workout History's date range fields start on? → A: Today for both From and To; a range that ends before it starts can't be deleted (7)
 - Q: Which exercises can be chosen for a history delete? → A: Only those with logged sets, in a searchable checklist (7)
 - Q: Does the delete screen say what it will remove before deleting? → A: Yes, a live count of sets and dates, plus the comment and time rule that applies; Delete is disabled when nothing would go (7)
@@ -144,7 +144,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What does the copy and move set selection dialog say under its title? → A: Only the source date ("From Tue, Nov 24"); the "tap an exercise to tick all its sets" hint was dropped as unnecessary (7)
 - Q: What does the delete-day confirmation say? → A: "Its N exercises and their planned sets will be removed from this routine. Workouts you've already logged aren't affected.", or "This day has no exercises." for an empty day (6)
 - Q: How are a routine's sets confirmed before they are applied? → A: In the set selection dialog, every set ticked, titled "Log <day name>" (Log all) or "Log <exercise>" (one exercise), with "Adds planned sets to <Today / Yesterday / the date>" under it. The select-all row reads "Select all · N exercises, M sets". *Log* applies the ticked sets; Cancel applies nothing. A *Don't populate* exercise is a ticked heading with no sets; unticking it only changes which exercise opens afterwards (6, 7)
-- Q: Does the routine-apply dialog have an Edit button? → A: Not yet. The design shows one, but what Edit does is still undefined, so like copy and move it shows only Cancel and *Log* until it is (7, tasks.md T194)
+- Q: Does the routine-apply dialog have an Edit button? → A: No; see the 2026-12-06 answer (7)
 - Q: What does the select-all row of the copy and move set selection say? → A: "Select all · N sets", as the calendar design shows (7)
 - Q: How are planned sets shown in the routine-apply dialog? → A: Numbered in the same format as the calendar's set selection ("1.  140.0 kg × 5 reps"), so the two dialogs match (6, 7)
 - Q: Which date does applying use, and what does it apply? → A: The date being logged when *Log all* or the exercise was tapped, and exactly the plan the dialog showed (6)
@@ -162,9 +162,25 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How does the training screen show a running rest? → A: As the design draws it: a Volt-tone pill with the time left (`0:53`) in place of the timer button, opening the dialog, and a 3 dp line along the app bar's bottom edge that shrinks with the time left. It shows on every exercise's screen, since there is one rest timer (4.5)
 - Q: Where is the finish beep heard, and does a locked phone alert on time? → A: The beep plays as media and briefly ducks other audio, so with headphones in it is heard in them over music rather than from the speaker. The vibration uses the alarm usage, so it runs with the screen off, and the app keeps the CPU awake while a rest counts down (at most the rest's length plus a minute), so the alert comes on time (4.5)
 - Q: How are a workout's start and end entered by hand? → A: As clock times on the dialog's date. An end earlier than the start is on the next day and shows its date ("10:33 AM Dec 7"), so a workout that crossed midnight can be entered as well as timed. The end can be picked once there is a start; Save needs a start (4.6)
+- Q: Do the copy, move and routine-apply set selection dialogs have an *Edit* button? → A: No; they show Cancel and the action (Copy, Move, *Log*). Copied sets arrive pending and applied sets planned, and both are confirmed or changed on the training screen when logged, so editing them in the dialog would only repeat that step. Edit on Move would also rewrite logged history, since moved sets keep their ids. The designs' Edit buttons are dropped (7)
 - Q: What does the workout time dialog do while a timer runs? → A: On the timer's own date the start is the timer's, the end reads "Timer running", the duration counts up and Save is hidden: *Stop Timer* saves. On another date the dialog names the date the timer runs for and offers *Stop Timer* for it. *Cancel Timer* is in ⋮ only while a timer runs (4.6)
 - Q: What do the timer notifications open? → A: The rest timer's opens its exercise's training screen, and the workout timer's opens the workout time dialog for the running timer's date (the date being logged if it has stopped since), over whatever screen is showing (4.5, 4.6)
 - Q: When is notification permission asked for? → A: On Android 13 and later, the first time *Start* is tapped in the rest timer dialog or *Start Timer* in the workout time dialog while notifications aren't allowed. The timer starts either way; only the notification is missing until they are (4.5, 4.6)
+- Q: Which saves start the rest timer automatically? → A: A save that logs a set: a new set, a placeholder or planned set filled in, or a planned set selected and updated. It starts when `rest_timer_auto_start` is on, or when the set was planned by a routine or a copy (`timer_auto_start`), with the exercise's default duration; a rest already running is left alone. Editing a set already logged never starts it (4.2, 4.5)
+- Q: Where are the rest timer's settings? → A: In Settings › Rest Timer, between General and Data: Auto Start, Vibrate, Sound and Volume. Volume is a 0–100% slider in 10% steps, usable while Sound is on; letting go of it plays the beep at the new level. An automatic rest never passes the dialog's *Start*, so on Android 13 and later turning Auto Start on asks for notification permission instead (4.5, 14.1)
+
+### Session 2026-12-09
+
+- Q: Can IronIndex read a FitNotes backup? → A: Yes. A FitNotes `.fitnotes` file is a SQLite database whose tables and enumerations IronIndex's data model already follows, so it is converted into an IronIndex database and then restored or added like an IronIndex backup (13.2, 13.5)
+- Q: What choice does restoring or importing a file offer? → A: For both file types, *Replace all data* (what restore always did, settings included) or *Add workouts* (merge into the current data) (13.2)
+- Q: What does *Add workouts* bring in? → A: Workout history (sets, set comments, workout comments, workout times, and the categories and exercises they need) and body measurement records. Routines, goals, graph and rep-max grid favourites, plates, bars and settings stay as they are (13.2)
+- Q: What if an added set is already logged? → A: It is skipped when the same exercise already has a set with the same values on that date, counting repeats, so adding the same file twice adds nothing the second time (13.2)
+- Q: Does *Replace all data* with a FitNotes file bring its settings? → A: Yes. FitNotes settings with an IronIndex equivalent are mapped and every other key resets to its default, as for an IronIndex backup (13.5)
+- Q: Where is import in Settings? → A: Settings › Restore is renamed *Restore / Import*; one flow handles both file types, identified by their contents after picking (13.1, 14.1)
+- Q: How are exercises and categories matched when adding? → A: By exact name, IronIndex's uniqueness rule. An exercise with the same name but a different type isn't merged: the imported one is created as "Name (2)" (13.2)
+- Q: How does *Add workouts* stay safe? → A: It runs in one transaction on the live database, so everything is added or nothing is, and the app doesn't restart. A crash leaves the data as it was (13.2, SC-007)
+- Q: What doesn't come over from FitNotes? → A: Workout groups (supersets and workout groups are out of scope), goal titles, the first-PR flag (records are recalculated) and rows IronIndex can't hold, such as comments on sets that no longer exist (13.5)
+- Q: What if one FitNotes row breaks an IronIndex data rule (a goal with distance unit 0, two bars for one exercise, a malformed date)? → A: It is fixed by a stated rule or dropped and counted; one row never fails the import. Only a missing required column or an unreadable file refuses it. A goal whose target date is before its start keeps the goal and loses the target date (13.5)
 
 ---
 
@@ -173,8 +189,8 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 An offline-first workout and body-tracking log. Single user, no account, no server of its own. Main capabilities: log
 sets per exercise per day; personal records and estimated 1RM; a calendar and history with copy and move; graphs, a
 category/exercise breakdown and a rep-max grid; goals; a body measurement tracker; a plate calculator; rest and workout
-timers; Google Drive automatic backup; local backup and restore; CSV export. Network use in v1 is Google Drive backup
-and Google sign-in. No advertising or billing SDKs, and no paid tier: every feature is
+timers; Google Drive automatic backup; local backup and restore (replace or add); FitNotes import; CSV export. Network
+use in v1 is Google Drive backup and Google sign-in. No advertising or billing SDKs, and no paid tier: every feature is
 available to every user.
 
 ## 2. Platform and architecture
@@ -394,8 +410,12 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
   default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds: while a rest
   runs the dialog shows the seconds left with Stop and Close, and Stop leaves those seconds in the dialog for Start.
   The action bar shows the time left in a pill, with a line along its bottom edge that shrinks as the rest runs.
-- `rest_timer_auto_start`: start automatically after saving a set. When notifications are disabled the dialog shows a
-  banner that opens the system settings.
+- `rest_timer_auto_start`: start automatically after a save that logs a set (a new set, or a placeholder or planned set
+  filled in), with the exercise's default duration. A set planned by a routine or a copy (`timer_auto_start`) starts it
+  when logged even with the preference off. Editing a set already logged never starts it. When notifications are
+  disabled the dialog shows a banner that opens the system settings.
+- Settings › Rest Timer: Auto Start (asks for notification permission when turned on), Vibrate, Sound, and Volume
+  (0–100% in 10% steps while Sound is on; plays the beep when set).
 
 ### 4.6 Workout timer
 
@@ -580,11 +600,9 @@ Plate calculator: section 11.
   move by the number of days between the two dates (a time crossing midnight still ends the next day).
 - **Set selection dialogs:** copy, move, replace-exercise, routine-apply and share dialogs open with every set ticked;
   tapping an exercise heading ticks or unticks all its sets, and ticking every set updates the heading and the
-  select-all box. Buttons: Cancel, a middle button (Edit to change sets first, with *Finish Editing* and a
-  discard-changes prompt; Options in the share dialog) and the action (Copy, Move, Share, OK).
+  select-all box. Buttons: Cancel and the action (Copy, Move, *Log*, OK); the share dialog adds Options between them
+  and its action is Share. There is no Edit: copied sets arrive pending and applied sets planned, both changed when logged.
   The select-all row counts the sets ("Select all · 15 sets"; the routine dialog also counts exercises).
-  Open question: what *Edit* edits, and how a copy or move uses the edits, is not yet defined. Until it is, the copy,
-  move and routine-apply dialogs show only Cancel and the action (tasks.md T194).
 - **Delete workout history** (in Settings): all or date-range workouts × all or selected exercises; requires a
   disclaimer checkbox; deletes the matching `training_log` rows (with their set comments). For each
   affected date it also deletes the workout comment and `WorkoutTime` rows when the delete covers all
@@ -847,24 +865,89 @@ The file uses a rollback journal (not WAL), so it is complete on its own. File n
 without a timestamp per the *Include timestamp in file name* checkbox, preference `backup_include_timestamp`) and *Share
 Backup* (share chooser). Backups are not encrypted; the dialog shows a notice that the file holds the user's personal
 training and body data and can be read by anyone who has it. While the file is made the dialog shows progress and
-can't be dismissed; the checkbox is saved as soon as it is ticked. Settings → *Restore* offers *Select Backup* (system
-file chooser) or *Select Automatic Backup* (the Drive backup list, Restore only, 13.3); until Drive backup ships it opens
-the file chooser straight away. Both end in a confirmation naming the file ("This will overwrite your existing
-IronIndex data and can not be undone", red Restore button, no checkbox) and then the restore below.
+can't be dismissed; the checkbox is saved as soon as it is ticked. Settings → *Restore / Import* offers *Select Backup*
+(system file chooser, any file type: an IronIndex backup or a FitNotes backup, 13.5) or *Select Automatic Backup* (the
+Drive backup list, Restore only, 13.3); until Drive backup ships it opens the file chooser straight away. Both continue
+with the restore and import flow below.
 
-### 13.2 Restore
+### 13.2 Restore and import
 
-Validate the file opens and has `Category`, `exercise` and `training_log`; read its integer schema version (3.5). A
-version higher than the app's is refused with a message saying the backup comes from a newer IronIndex and nothing is
-changed; a lower version is migrated up to the current version (in a temporary copy, so a failed migration leaves the live
-database untouched) before it replaces the live database. Personal records are recomputed in that copy, before the
-swap, when the backup's `track_personal_records` is on. Then: write a recovery marker, close the live database, remove
-WAL/SHM, rename the copy over the database (one atomic step), copy the `settings` row back into preferences, drop the
-`settings` table, stop a running workout timer (as *Cancel Timer*: no `WorkoutTime` row is saved), delete the marker
-and restart the app (the launch screen in a fresh task, then the old process ends). While the live database is closed,
-database calls wait rather than fail, and open queries refresh when it reopens. At the next launch, a restore that
-stopped before the rename rolls back; one that stopped after it is finished. A picked file over 64 MB, or one that
-can't be read, is refused as unreadable. Every refusal says why and that nothing was changed.
+**Identify.** A picked file over 64 MB, or one that can't be read, is refused as unreadable. Otherwise it is copied next
+to the database (the *staging copy*) and identified by its contents, never its name or MIME type:
+
+- **IronIndex backup**: a SQLite database with `Category`, `exercise` and `training_log`, where `Category` has a
+  `builtin_key` column. Its integer schema version (3.5) is read; a version higher than the app's is refused with a
+  message saying the backup comes from a newer IronIndex.
+- **FitNotes backup**: a SQLite database with the same three tables, no `builtin_key` column in `Category`, and the
+  columns 13.5 requires.
+- Anything else is refused as "not an IronIndex or FitNotes backup".
+
+**Choose.** A dialog (design "Restore / Import — states 1") titled *Restore backup* or *Import FitNotes backup*, with
+the file name below the title (wrapped, never truncated), offers two option cards, then "Neither choice can be
+undone." and *Cancel*:
+
+- *Add workouts*: "Add the workouts and body measurements from this file to your log. Sets you already have are
+  skipped. Your settings, routines and goals stay as they are." It starts at once (Add, below).
+- *Replace all data*: "Replace everything in IronIndex, settings included, with this file." It leads to the
+  confirmation: warning icon, title *Restore backup?* or *Import FitNotes backup?*, "Everything in IronIndex, settings
+  included, will be replaced with **file name**. This can't be undone.", *Cancel* and a red *Restore* or *Import*
+  button, no checkbox. Then Replace, below.
+- *Cancel*, which deletes the staging copy and changes nothing.
+
+**Prepare.** After the choice, the staging copy is brought to the current schema: an older IronIndex backup is migrated
+up (3.5) and a FitNotes backup is converted (13.5). Either way the live database is untouched; a failed migration or
+conversion is refused with the reason and the staging copy is deleted. From here the staging copy is a current-version
+IronIndex database with a `settings` row, whatever the source.
+
+**Replace.** Personal records are recomputed in the staging copy, before the swap, when its `track_personal_records` is
+on. Then: write a recovery marker, close the live database, remove WAL/SHM, rename the copy over the database (one
+atomic step), copy the `settings` row back into preferences, drop the `settings` table, stop a running workout timer
+(as *Cancel Timer*: no `WorkoutTime` row is saved), delete the marker and restart the app (the launch screen in a
+fresh task, then the old process ends). While the live database is closed, database calls wait rather than fail, and
+open queries refresh when it reopens. At the next launch, a restore that stopped before the rename rolls back; one that
+stopped after it is finished.
+
+**Add.** One transaction on the live database reads the staging copy and adds to the live data; settings, the running
+workout timer and everything not listed here are left alone, and the app does not restart. Rows are taken in the
+staging copy's `_id` order, so each day keeps its order and added sets follow the sets already on that day (4.3).
+
+- **Categories** match by exact name; an unmatched one is created with its colour and `sort_order` = MAX + 1.
+- **Exercises** match by exact name. A match of the same `exercise_type_id` takes the added sets and keeps its own
+  category and settings. A match of a different type is not merged: the imported exercise is created as "Name (2)" (the
+  first free number from 2). An unmatched exercise is created with its notes, settings and favourite flag, in its
+  matched or created category; `builtin_key` is copied only when no live row has it.
+- **Sets** (`training_log`) are compared per exercise and date with the live sets. A set is a duplicate when its
+  weight and distance (both rounded to 2 decimals), reps, distance unit, duration and pending flag equal a live set's;
+  each live set can match one imported set, so two identical sets added onto one leave two. Duplicates and all-zero
+  sets are skipped. Added sets keep their values, `is_complete` and `is_pending_update`; `timer_auto_start` is copied,
+  `routine_section_exercise_set_id` becomes NULL and `is_personal_record` 0 until the recompute.
+- **Set comments** come with their set. A skipped duplicate's comment goes to the live set it matched when that set
+  has none; otherwise it is dropped.
+- **Workout comments and workout times** are added for dates that have none; a date that already has one keeps it.
+- **Measurements** match built-ins by `builtin_key` and custom ones by exact name with a unit of the same type; an
+  unmatched one is created (a custom unit with it when needed, matched by name and type). A match whose unit has a
+  different type (for example kg against %) is not merged: it is created as "Name (2)". A created measurement keeps its
+  `builtin_key` only when no live row has it (an unmatched built-in the user deleted); otherwise `builtin_key` is NULL
+  and `custom` 1. It keeps its unit, goal and `enabled`, and gets `sort_order` = MAX + 1. **Measurement records** are
+  converted to the live measurement's unit (kg ↔ lbs, cm ↔ in, as in 10); one whose measurement, date, time and value
+  (rounded to 2 decimals) equal a live record's is skipped.
+- Personal records are then recomputed for every exercise that got sets, when the live `track_personal_records` is
+  on, in the same transaction.
+
+The staging copy is deleted and a summary dialog (design "Restore / Import — states 2") titled *Workouts added* lists,
+leaving out zero counts: sets added, duplicate sets skipped, exercises created, categories created and body
+measurement records added. When an exercise was created as "Name (2)" it adds "Exercises that share a name with one of
+a different type were added as 'Name (2)'." Then, only when there are any, a *Not imported* group ("Already in your
+log, or can't be stored in IronIndex.") counts workout comments and workout times kept because the date already had
+one, and FitNotes data that IronIndex can't hold (13.5). When no set was added the title is *Nothing to add*, with
+"Every set in this file is already in your log." and the skipped count. The list scrolls and *OK* stays pinned. A
+failure rolls the transaction back and says "Couldn't add the workouts (reason). Nothing was added." A staging copy
+left without a recovery marker by a crash is deleted at the next launch.
+
+Every refusal (title *Couldn't restore*) says why and that nothing was changed. While the work runs, a dialog that can't
+be dismissed shows a title (*Adding workouts…*, *Restoring…* or *Importing…*), a status line ("Checking for sets you
+already have." for Add, "IronIndex restarts when it's done." for Replace) and a **determinate** progress bar with
+its percentage, announced to screen readers.
 
 ### 13.3 Automatic backup to Google Drive
 
@@ -886,7 +969,8 @@ new sign-in). The enabled state has: *Last Backup* (time of the newest Drive bac
 offline, signs in again when re-authentication is needed, or shows details), *Backup Now* (refused within 10 minutes of
 the last success; otherwise confirm, then a cancellable progress dialog, then success or an error dialog), *Manage
 Backups* (list with loading, empty, offline, sign-in and error states; per backup Restore, Download and Delete, Delete
-confirmed; only Restore when opened from Settings → Restore), *Show Notifications* (`auto_backup_notifications`, default
+confirmed; only Restore when opened from Settings → Restore / Import, and it continues with the restore and import
+flow of 13.2), *Show Notifications* (`auto_backup_notifications`, default
 off; asks for the notification permission where the OS requires it) and *Disable* (confirm; cancels the scheduled job,
 clears the enable flag and signs the account out of the app; uploaded backups are kept). Backup failure notifications
 and the Home banner (*Automatic Backup Error*, *View Details*) lead to an error dialog whose action reopens this screen
@@ -907,6 +991,57 @@ UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,`, LF 
   `km`, `ft`, `mi`); Time `H:MM:SS`; unused fields empty.
 - `IronIndex_BodyTracker_Export[_ts].csv`: `Date,Time,Measurement,Value,Unit[,Comment]` for enabled measurements, ordered
   by date, measurement order, then time.
+
+### 13.5 FitNotes backup files
+
+A FitNotes backup (`.fitnotes`, made by FitNotes' own backup) is a plain SQLite database. IronIndex's tables and
+enumerations (3.1, 3.3) follow it, so the conversion (13.2 *Prepare*) copies each table into a new, unseeded database
+with the current schema, keeping `_id` values so every reference stays valid, and applies the rules below. The
+column-by-column mapping, including the settings, is in
+[`contracts/fitnotes-import.md`](../specs/001-ironindex-v1/contracts/fitnotes-import.md).
+
+- **Required columns:** `Category.name`; `exercise.name`, `category_id` and `exercise_type_id`; `training_log`
+  `exercise_id`, `date`, `metric_weight` and `reps`. Any other table or column may be missing (older FitNotes versions)
+  and takes IronIndex's default. FitNotes' own schema version is not checked, and columns IronIndex doesn't know are
+  ignored.
+- **One row never fails the import.** A row that would break one of IronIndex's data rules (3.1–3.3, 11, and the
+  limits below) is fixed by a stated rule or dropped and counted. Only a missing required column or an unreadable file
+  refuses the import.
+- **Names** of categories, exercises, routines and measurements are trimmed. An empty name, or one already taken, gets
+  the first free "Name (2)".
+- **Enumerations** outside IronIndex's ranges (3.3) reset to the column default: exercise type 0, `weight_unit_id` 0,
+  `default_graph_id` NULL, measurement goal type 0, unit type 4 (custom), distance unit 2 (metres) in sets, routine
+  sets and goals. A `default_rest_time` outside 1–3600 s, and a `weight_increment` of 0 or less, become NULL. Flags
+  other than 0 become 1.
+- **Sets:** `unit` 0 becomes 2 (metres, 3.2); a `routine_section_exercise_set_id` of 0, or one naming a missing
+  predefined set, becomes NULL; `is_personal_record_first` is dropped; sets of a missing exercise are dropped. Personal
+  records are recomputed before the swap or merge (13.2).
+- **Comments and times:** set comments (`owner_type_id` 1) on a missing set are dropped, and a set with several keeps
+  the newest. Several workout comments on one date are joined in `_id` order, separated by a blank line. Several
+  workout times on one date keep the newest; an empty start or end becomes NULL.
+- **Built-in rows:** categories and exercises arrive as user-created (`builtin_key` NULL). A measurement with `custom` 0
+  whose name equals a seeded measurement's takes its `builtin_key`; any other becomes custom. Measurement units are
+  copied as they are (ids 1–6 are the seeded units).
+- **Legacy body weight:** rows in FitNotes' old `BodyWeight` table become Bodyweight records (and Body Fat records when
+  above 0) at `00:00:00`, converted to the measurement's unit, on dates that have no record for that measurement.
+- **Rows IronIndex can't hold are dropped:** any row with a date not in `yyyy-MM-dd` or a weight, reps, distance or
+  duration below 0; set and workout comments that are blank after trimming; measurement records with a value ≤ 0;
+  goals of an unknown type, of a missing exercise, or with a field their type shows at 0 (9); routine exercises of a
+  missing exercise, and a second entry of the same exercise in one routine day; graph favourites of an unknown graph
+  type; bars of a missing exercise or outside 0–1000, and all but the newest bar per exercise and unit; plates outside
+  the plate rules (11), and all but the newest plate per weight and unit. `Goal.title` is dropped, and a goal whose
+  target date is before its start date keeps the goal without the target date.
+- **Adjusted rows:** graph favourites keep a period of 0–4 (else 0) and get no custom dates. Rep-max grid favourites
+  keep only ids of existing exercises and are dropped when none are left; an empty `rep_counts` means all reps. A
+  routine exercise set to predefined sets that has none becomes populate type 0.
+- **Workout groups** (`WorkoutGroup`, `WorkoutGroupExercise`) are dropped: supersets and workout groups are out of
+  scope.
+- **Settings:** the FitNotes `settings` row is mapped to IronIndex keys (unit system, week start, weight increment,
+  logging, rest timer, calendar, category list, graph, estimated 1RM and Home options). FitNotes-only columns are
+  ignored, and every IronIndex key without a usable mapped value resets to its default, as for an IronIndex backup
+  (13.1). The mapped row becomes the staging copy's `settings` row, so *Replace all data* restores it; *Add workouts*
+  ignores it.
+- Dropped rows are counted by kind. The *Add workouts* summary lists them (13.2).
 
 ## 14. Preferences reference
 
@@ -940,11 +1075,12 @@ cm, Imperial gives lbs and in. "Your selections can be changed from the Settings
 ### 14.1 Settings screen and day-summary actions
 
 - **Settings > General:** Theme, Unit System, Calendar Week Start (Monday, Sunday or Saturday), Default Weight Increment,
-  Home Screen Settings, Track Personal Records, Mark Sets Complete, Auto-Select Next Set, Keep Screen On. Changing the
+  Home Screen Settings, Track Personal Records, Mark Sets Complete, Auto-Select Next Set, Keep Screen On. **Rest
+  Timer:** Auto Start, Vibrate, Sound, Volume (4.5). Changing the
   theme restarts Home on today. Switching unit system converts nothing (weights are stored in kg). Turning Track
   Personal Records on offers to calculate records now.
 - **Home Screen Settings:** Skip Empty Dates (asks to restart), Confirm Exit.
-- **Data:** Backup, Restore, Automatic Backup, Spreadsheet Export, Calculate Personal Records, Delete Workout History.
+- **Data:** Backup, Restore / Import (13.2), Automatic Backup, Spreadsheet Export, Calculate Personal Records, Delete Workout History.
   **Other:** Rate, Help, Feedback (email), Change Log, Show Tutorials Again, Privacy Policy, About.
 - **Delete Workout History:** choose all or a date range, and all or specific exercises; confirmation needs a ticked
   "cannot be undone" box. Deletion rules for the day's comment and time are in section 7; it offers a

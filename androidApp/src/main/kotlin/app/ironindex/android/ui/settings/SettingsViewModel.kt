@@ -2,6 +2,7 @@ package app.ironindex.android.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.ironindex.android.service.RestTimerAlert
 import app.ironindex.android.ui.CurrentDay
 import app.ironindex.core.platform.NumberFormatter
 import app.ironindex.core.prefs.AppTheme
@@ -34,13 +35,22 @@ data class GeneralSettings(
     val effectiveIncrement: Double get() = weightIncrement ?: PrefKeys.defaultWeightIncrement(unitSystem)
 }
 
-/** Reads and writes the General settings (Detail §14.1). */
+/** Settings › Rest Timer (Detail §4.5, §14): whether a save starts a rest, and how a rest's end is signalled. */
+data class RestTimerSettings(
+    val autoStart: Boolean = false,
+    val vibrate: Boolean = false,
+    val sound: Boolean = false,
+    val volume: Float = PrefKeys.REST_TIMER_VOLUME.default,
+)
+
+/** Reads and writes the General and Rest Timer settings (Detail §14.1). */
 // One small setter per setting on the screen.
 @Suppress("TooManyFunctions")
 class SettingsViewModel(
     private val preferences: PreferenceStore,
     private val currentDay: CurrentDay,
     val numbers: NumberFormatter,
+    private val restTimerAlert: RestTimerAlert,
 ) : ViewModel() {
     private val choices = combine(
         preferences.observe(PrefKeys.APP_THEME),
@@ -79,6 +89,14 @@ class SettingsViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, GeneralSettings())
 
+    val restTimer: StateFlow<RestTimerSettings> = combine(
+        preferences.observe(PrefKeys.REST_TIMER_AUTO_START),
+        preferences.observe(PrefKeys.REST_TIMER_VIBRATE),
+        preferences.observe(PrefKeys.REST_TIMER_SOUND),
+        preferences.observe(PrefKeys.REST_TIMER_VOLUME),
+        ::RestTimerSettings,
+    ).stateIn(viewModelScope, SharingStarted.Eagerly, RestTimerSettings())
+
     /** Changing the theme restarts Home on today (Detail §14.1). */
     fun setTheme(theme: AppTheme) = write(PrefKeys.APP_THEME, theme.name) { currentDay.goToToday() }
 
@@ -102,6 +120,19 @@ class SettingsViewModel(
 
     /** While off, sets aren't checked for records; turning it on offers a full recalculation (Detail §12, §14.1). */
     fun setTrackPersonalRecords(track: Boolean) = write(PrefKeys.TRACK_PERSONAL_RECORDS, track)
+
+    fun setRestAutoStart(on: Boolean) = write(PrefKeys.REST_TIMER_AUTO_START, on)
+
+    fun setRestVibrate(on: Boolean) = write(PrefKeys.REST_TIMER_VIBRATE, on)
+
+    fun setRestSound(on: Boolean) = write(PrefKeys.REST_TIMER_SOUND, on)
+
+    /** Saves the finish beep's volume (0–1) and plays the beep once at it. */
+    fun setRestVolume(volume: Float) {
+        val level = volume.coerceIn(0f, 1f)
+        write(PrefKeys.REST_TIMER_VOLUME, level)
+        restTimerAlert.play(sound = true, volume = level, vibrate = false)
+    }
 
     private fun <T> write(key: PrefKey<T>, value: T, then: () -> Unit = {}) {
         viewModelScope.launch {

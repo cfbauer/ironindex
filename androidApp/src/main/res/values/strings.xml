@@ -292,6 +292,14 @@
     <string name="settings_keep_screen_on_summary">While logging an exercise</string>
     <string name="settings_track_records">Track Personal Records</string>
     <string name="settings_track_records_summary">Mark sets that beat your best</string>
+    <string name="settings_rest_timer">Rest Timer</string>
+    <string name="settings_rest_auto_start">Auto Start</string>
+    <string name="settings_rest_auto_start_summary">Start a rest after saving a set</string>
+    <string name="settings_rest_vibrate">Vibrate</string>
+    <string name="settings_rest_vibrate_summary">When a rest ends</string>
+    <string name="settings_rest_sound">Sound</string>
+    <string name="settings_rest_sound_summary">Beep when a rest ends</string>
+    <string name="settings_rest_volume">Volume</string>
     <string name="settings_data">Data</string>
     <string name="settings_calculate_records">Calculate Personal Records</string>
     <string name="settings_calculate_records_summary">Check every logged set for records</string>

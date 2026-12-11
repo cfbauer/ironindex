@@ -21,13 +21,14 @@ layout, wording and look, and the canvas wins over a PNG; raise any conflict rat
 calculator, unit conversion, migrations, backup restore), a migration test per schema change, and accessibility and
 performance gates. Test tasks marked "write first" MUST fail before the implementation task that follows them.
 
-**Organization**: Tasks are grouped by user story. Release 1 is Phases 1–9 plus the release-gate tasks in Phase 14.
-Phases 10–13 (Stories 8–11) ship in later updates on the same schema.
+**Organization**: Tasks are grouped by user story. Release 1 is Phases 1–10 plus the release-gate tasks in Phase 15.
+Phase 10 is User Story 12 (FitNotes import and the restore choices), added on 2026-12-09 and numbered after the
+P3 stories because it came later. Phases 11–14 (Stories 8–11) ship in later updates on the same schema.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: can run in parallel (different files, no dependency on an incomplete task)
-- **[Story]**: the user story the task belongs to (US1–US11)
+- **[Story]**: the user story the task belongs to (US1–US12)
 - Every task names the file it creates or changes
 
 ## Path Conventions
@@ -264,7 +265,7 @@ new date; sets, comments and times end where expected and PRs are recalculated (
 - [X] T109 [US4] Add Copy to Home's ⋮ menu (Copy this workout, Move this workout, Copy previous workout) and wire the empty-day Copy Previous Workout button in androidApp/src/main/kotlin/app/ironindex/android/ui/home/DayMenu.kt
 - [X] T110 [US4] Implement Settings › Delete Workout History (range, exercises, required checkbox, offer PR recalculation) in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/DeleteHistoryScreen.kt
 - [X] T111 [P] [US4] Write the Compose UI tests for User Story 4 scenarios 1–4 in androidApp/src/androidTest/kotlin/app/ironindex/android/calendar/HistoryTest.kt
-- [ ] T194 [US4] Define and build the copy, move and routine-apply set selection dialogs' *Edit* button (the routine-apply design already shows it) (Detail §7: "Edit to change sets first, with *Finish Editing* and a discard-changes prompt"). Decide first what it edits and how a copy or move uses the edits, add it to Detail §7, then implement it in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/TransferDialogs.kt with tests. Until then the dialogs show Cancel and Copy / Move only
+- [X] T194 [US4] Decide the copy, move and routine-apply set selection dialogs' *Edit* button. Decided 2026-12-06: dropped. The dialogs keep Cancel and the action; Detail §7 and spec.md record why, and the designs are updated to match. No code change
 
 **Checkpoint**: User Stories 1–4 work independently.
 
@@ -347,15 +348,60 @@ turn on workout-timer auto-start and auto-stop, log a session, and confirm the d
 - [X] T139 [P] [US7] Implement `WorkoutTimerNotifier` (chronometer notification opening the workout time dialog; replaces `NoWorkoutTimerNotifier`, and launch calls `WorkoutTimer.resume()` so a timer running when the process ended shows again) and `PermissionGate` in androidApp/src/main/kotlin/app/ironindex/android/service/WorkoutTimerNotifier.kt and androidApp/src/main/kotlin/app/ironindex/android/platform/PermissionGateAndroid.kt
 - [X] T140 [US7] Implement the rest timer dialog (seconds with − / + by 10, Start, Cancel, banner when notifications are off) and the app-bar countdown in androidApp/src/main/kotlin/app/ironindex/android/ui/training/RestTimerDialog.kt
 - [X] T141 [US7] Implement the workout time dialog (start and end pickers, duration, Start / Stop Timer, Delete, Save; overflow Settings with auto start / stop and the Mark Sets Complete banner, Cancel Timer) and add it to Home's ⋮ menu in androidApp/src/main/kotlin/app/ironindex/android/ui/home/WorkoutTimeDialog.kt
-- [ ] T142 [US7] Start the rest timer after a save when `rest_timer_auto_start` is on (`RestTimer.start` with `StartedBy.AUTOMATIC`), and run workout-timer auto-start after saves (`WorkoutTimer.afterSave`) and auto-stop after a set is ticked complete (`WorkoutTimer.afterCompletionChanged`), in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrainingViewModel.kt
-- [ ] T143 [US7] Add the rest timer settings (auto start, vibrate, sound, volume) to androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt
-- [ ] T144 [P] [US7] Write the instrumented test for User Story 7 scenarios 1–3, including background countdown, in androidApp/src/androidTest/kotlin/app/ironindex/android/timers/TimersTest.kt
+- [X] T142 [US7] Start the rest timer after a save when `rest_timer_auto_start` is on (`RestTimer.start` with `StartedBy.AUTOMATIC`), and run workout-timer auto-start after saves (`WorkoutTimer.afterSave`) and auto-stop after a set is ticked complete (`WorkoutTimer.afterCompletionChanged`), in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrainingViewModel.kt
+- [X] T143 [US7] Add the rest timer settings (auto start, vibrate, sound, volume) to androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt
+- [X] T144 [P] [US7] Write the instrumented test for User Story 7 scenarios 1–3, including background countdown, in androidApp/src/androidTest/kotlin/app/ironindex/android/timers/TimersTest.kt
 
-**Checkpoint**: Release 1 stories (1–7) are complete. Run the Phase 14 release gates before shipping.
+**Checkpoint**: User Stories 1–7 are complete.
 
 ---
 
-## Phase 10: User Story 8 - Analyse progress and set goals (Priority: P3, Update A)
+## Phase 10: User Story 12 - Switch from FitNotes, and the restore choices (Priority: P2)
+
+**Goal**: Settings › Restore / Import accepts IronIndex and FitNotes backups and offers *Add workouts* or *Replace all
+data* for either (US5 scenarios 5–6, US12; FR-081, FR-085–FR-087; Detail §13.2, §13.5).
+
+**Independent Test**: On a fresh install, import a FitNotes backup with *Replace all data* and compare every set,
+comment, workout time and measurement record with the source. Log some sets, then add the same file twice: the first
+adds only what is missing, the second adds nothing (spec US12).
+
+**Design**: boards "Settings › Data — dark", "Restore / Import — states 1" and "Restore / Import — states 2" on the
+IronIndex screens page; dialog rules in docs/design/tokens.md ("Option cards, scrolling and progress").
+
+### Tests for User Story 12 (write first) ⚠️
+
+- [ ] T195 [P] [US12] Write the FitNotes fixture builder. It creates a FitNotes v22 database at test time from the DDL in contracts/fitnotes-import.md (appendix) with synthetic rows that plant every conversion rule: `unit` 0 sets, `routine_section_exercise_set_id` 0, a comment on a missing set, two comments on one set, two workout comments and two workout times on one date, a `BodyWeight` row, a workout group, an empty `rep_counts`, out-of-range enums, an empty and a duplicate exercise name, a lbs Bodyweight measurement, and a `settings` row. Add one row that breaks each IronIndex schema constraint (every `CHECK`, `UNIQUE` and foreign key), for example a goal with `unit` 0 and one with a target before its start, two bars for one exercise and unit, a `weight_increment` of 0, a blank routine name, a negative weight and a malformed date. Also add variants with an optional column missing and with each required column missing. Never commit a real user's backup. In shared/src/commonTest/kotlin/app/ironindex/core/backup/FitNotesFixture.kt
+- [ ] T196 [P] [US12] Write the identification tests from contracts/fitnotes-import.md "Identification" and contracts/backup-file.md: IronIndex (has `Category.builtin_key`), FitNotes, neither; a FitNotes file missing a required column is refused naming it; the live database's bytes are unchanged and the staging copy is deleted on every refusal and on *Cancel*, in shared/src/commonTest/kotlin/app/ironindex/core/backup/BackupIdentifierTest.kt
+- [ ] T197 [P] [US12] Write the FitNotes conversion tests (SC-011): every row of the conversion table in contracts/fitnotes-import.md, the dropped counts per kind, every row of the settings mapping including out-of-range values, a missing optional column taking the IronIndex default, kept `_id`s, PRs recomputed only when the mapped `track_personal_records` is on, and *Replace all data* ending with the mapped preferences. Add the constraint-coverage test from the contract: read every `CHECK`, `UNIQUE` and foreign key from a fresh database's `sqlite_master`, require a planted fixture row for each, and assert that the conversion fixes or drops it and still succeeds, in shared/src/commonTest/kotlin/app/ironindex/core/backup/FitNotesConverterTest.kt
+- [ ] T198 [P] [US5] Write the *Add workouts* merge tests from contracts/backup-file.md "Add Workouts", for IronIndex and FitNotes sources: categories and exercises matched by exact name; same name and different type created as "Name (2)" with the first free number; duplicate pairing per exercise and date (rounding, a pending set not equal to a logged one, two identical sets onto one live set leave one added); all-zero sets skipped; a paired set's comment moved only onto a live set without one; existing workout comment and time kept; measurements matched by `builtin_key` or name, records converted lbs → kg, a unit-type clash created as "Name (2)"; settings, routines, goals, favourites, plates, bars and the running workout timer untouched; PRs recomputed only for touched exercises and only when tracking is on; the summary counts; a forced failure leaves every table row-identical; adding twice adds nothing, and adding to a fresh install matches *Replace all data* by date, exercise name and values (SC-012), in shared/src/commonTest/kotlin/app/ironindex/core/backup/MergeImporterTest.kt
+- [ ] T199 [P] [US12] Write the progress tests: *Replace all data* and *Add workouts* each report progress from 0 to 1 that never goes backwards and ends at 1 only on success, through staging, migration or conversion, record recompute and the swap or merge (merge progress follows rows processed), in shared/src/commonTest/kotlin/app/ironindex/core/backup/RestoreProgressTest.kt
+
+### Implementation for User Story 12
+
+- [ ] T200 [US12] Implement file identification and the staging step (Detail §13.2 *Identify*): copy the picked file next to the database, decide IronIndex or FitNotes by contents, and return the kind and file name before any change; add `RestoreResult` cases for a FitNotes file missing a column and for a failed merge, in shared/src/commonMain/kotlin/app/ironindex/core/backup/BackupIdentifier.kt and shared/src/commonMain/kotlin/app/ironindex/core/backup/RestoreService.kt
+- [ ] T201 [P] [US12] Implement the FitNotes converter from contracts/fitnotes-import.md: create the current schema unseeded in the staging copy, attach the FitNotes file, copy each table with `INSERT … SELECT` keeping `_id` and applying the conversion rules, map the settings row, and count dropped rows by kind. No single row may fail the conversion. Each of these data-model.md constraints is met by a stated rule or by dropping the row: `Category.name`, `exercise.name`, `Routine.name` and `Measurement.name` (trimmed, non-empty, unique); `exercise.exercise_type_id`, `weight_unit_id`, `default_graph_id`, `default_rest_time` and `weight_increment`; `training_log.unit`, `date`, `routine_section_exercise_set_id` and its values ≥ 0; `Comment` (one per set, not blank); `WorkoutComment.date` and `WorkoutTime.workout_date` (one per date); `RoutineSectionExercise` (unique per section and exercise) and `populate_sets_type`; `RoutineSectionExerciseSet.unit` and values; `Goal.type_id`, `unit`, values, shown fields and `target_date` ≥ `start_date`; `MeasurementUnit.type`; `Measurement.goal_type`; `MeasurementRecord.value` and `date`; `Plate` (ranges, one per weight and unit); `Barbell` (weight 0–1000, one per exercise and unit); `ExerciseGraphFavourite.graph_type_id` and `time_period`; every 0/1 flag. In shared/src/commonMain/kotlin/app/ironindex/core/backup/FitNotesConverter.kt and shared/src/commonMain/kotlin/app/ironindex/core/backup/FitNotesSettings.kt
+- [ ] T202 [US5] Implement *Add workouts*: one transaction on the live database reading the staging copy, with the matching, duplicate and conversion rules of contracts/backup-file.md "Add Workouts", the PR recompute for touched exercises when the live `track_personal_records` is on, and a `MergeSummary` with the counts the summary dialog shows. Rows it creates must meet data-model.md: `Category.name` and `exercise.name` unique ("Name (2)"), `exercise.builtin_key` copied only when no live row has it, `Comment` at most one per set, `WorkoutComment.date` and `WorkoutTime.workout_date` one per date, and `Measurement` created with `builtin_key` copied only when free (else NULL and `custom` 1), its unit, goal and `enabled`, and `sort_order` = MAX + 1. Delete the staging copy afterwards in shared/src/commonMain/kotlin/app/ironindex/core/backup/MergeImporter.kt
+- [ ] T203 [US12] Change `RestoreService` to the data-model.md "Restore and import" states. After the choice, prepare the staging copy (migrate an older IronIndex file or convert a FitNotes file). Then either *Replace all data* (the existing swap, now also for a converted FitNotes copy) or *Add workouts* (T202, no marker, no restart). Expose a progress `StateFlow` (T199), and check that `recover()` deletes a staging copy without a marker. This amends T117 in shared/src/commonMain/kotlin/app/ironindex/core/backup/RestoreService.kt
+- [ ] T204 [US12] Reword the existing restore text to the comps (amends T121), in androidApp/src/main/res/values/strings.xml and androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt:
+  - The Settings › Data rows take the titles, subtitles and icons from "Settings › Data — dark": *Restore / Import* with "Replace or add to your data from an IronIndex or FitNotes backup", and Delete Workout History in error colour with the trash icon.
+  - The confirmation becomes *Restore backup?* / *Import FitNotes backup?* with "Everything in IronIndex, settings included, will be replaced with **file**. This can't be undone." and a *Restore* / *Import* button.
+  - The refusals become "This file isn't an IronIndex or FitNotes backup. Nothing was changed.", the missing-column message and the failed-add message.
+- [ ] T205 [P] [US12] Add the shared dialog parts from docs/design/tokens.md: the `dialog.optionMain`, `dialog.optionDestructive`, `progress.track` and `progress.indicator` tokens in androidApp/src/main/kotlin/app/ironindex/android/ui/theme/IronTokens.kt, plus an `OptionCard` (one target, label reading title and text, chevron option) and a non-dismissable `ProgressDialog` (6 dp determinate bar, percentage, progress-bar semantics announced by TalkBack) in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt
+- [ ] T206 [US12] Implement the choice dialog: kind-specific title, the file name wrapped under it, the *Add workouts* and *Replace all data* option cards, "Neither choice can be undone.", and *Cancel* deleting the staging copy. *Replace all data* opens the reworded confirmation, and *Add workouts* starts at once. Replace the indeterminate `RestoringDialog` with `ProgressDialog` using the titles and lines of Detail §13.2. In androidApp/src/main/kotlin/app/ironindex/android/ui/backup/RestoreFlow.kt
+- [ ] T207 [US12] Implement the *Add workouts* summary dialog per "Restore / Import — states 2":
+  - *Workouts added* with the non-zero counts, the "Name (2)" line when it applies, and the *Not imported* group.
+  - *Nothing to add* with the skipped count.
+  - The list scrolls between dividers and *OK* stays pinned at 200% text.
+
+  In androidApp/src/main/kotlin/app/ironindex/android/ui/backup/ImportSummaryDialog.kt
+- [ ] T208 [P] [US12] Add quickstart.md scenarios 18 (import a FitNotes backup with *Replace all data* on a fresh install, compare counts with `sqlite3`) and 19 (add the same file twice: the second summary says *Nothing to add*), and change "Scenarios 1–17" to 1–19 in specs/001-ironindex-v1/quickstart.md
+- [ ] T209 [P] [US12] Write the instrumented test for User Story 12 scenarios 1–6 and User Story 5 scenarios 5–6, using a FitNotes file from T195's builder (share it with androidTest through a common test source or a generated asset), including the choice, confirmation, progress and summary dialogs, in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/ImportTest.kt
+
+**Checkpoint**: Release 1 stories (1–7 and 12) are complete. Run the Phase 15 release gates before shipping.
+
+---
+
+## Phase 11: User Story 8 - Analyse progress and set goals (Priority: P3, Update A)
 
 **Goal**: Graphs, breakdown, rep-max grid, statistics and goals.
 
@@ -386,7 +432,7 @@ hand-calculated totals, maxima and percentages (spec US8).
 
 ---
 
-## Phase 11: User Story 9 - Track body measurements (Priority: P3, Update B)
+## Phase 12: User Story 9 - Track body measurements (Priority: P3, Update B)
 
 **Goal**: Record body measurements with goals, coloured changes, history and a graph.
 
@@ -404,7 +450,7 @@ history, graph and unit conversion (spec US9).
 
 ---
 
-## Phase 12: User Story 10 - Calculate plates and working weights (Priority: P3, Update C)
+## Phase 13: User Story 10 - Calculate plates and working weights (Priority: P3, Update C)
 
 **Goal**: Plate calculator, set calculator, 1RM calculator, and plate and bar management.
 
@@ -423,7 +469,7 @@ loading and messages (spec US10).
 
 ---
 
-## Phase 13: User Story 11 - Automatic backup to Google Drive (Priority: P3, Update D)
+## Phase 14: User Story 11 - Automatic backup to Google Drive (Priority: P3, Update D)
 
 **Goal**: Automatic backups to the Drive app-data folder, keeping the five newest, with failure reporting.
 
@@ -435,7 +481,7 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 - [ ] T174 [P] [US11] Implement `GoogleAuthorizer` with the Identity Services Authorization API (only the `drive.file` and `drive.appdata` scopes) in androidApp/src/main/kotlin/app/ironindex/android/drive/GoogleAuthorizerAndroid.kt
 - [ ] T175 [P] [US11] Implement `DriveStore` with Ktor against Drive REST v3 (`files.list`, multipart `files.create`, `files.get?alt=media`, `files.delete` in `appDataFolder`) in androidApp/src/main/kotlin/app/ironindex/android/drive/DriveStoreKtor.kt
 - [ ] T176 [US11] Implement `BackupScheduler` and the worker (network required, 2 h initial delay, exponential backoff from 10 min, 5 attempts) in androidApp/src/main/kotlin/app/ironindex/android/work/AutoBackupWorker.kt
-- [ ] T177 [US11] Implement Settings › Automatic Backup (enable only after authorisation, Retry / Cancel on failure, Backup Now, list, download, delete, restore, disable keeps uploads; Settings › Restore, which opens the file picker straight away since T121, becomes the *Select Backup* / *Select Automatic Backup* choice) and the Home failure banner in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/AutoBackupScreen.kt
+- [ ] T177 [US11] Implement Settings › Automatic Backup (enable only after authorisation, Retry / Cancel on failure, Backup Now, list, download, delete, restore, disable keeps uploads; Settings › Restore / Import, which opens the file picker straight away since T121, becomes the *Select Backup* / *Select Automatic Backup* choice; a picked Drive backup continues with the restore and import flow of Detail §13.2, including the *Add workouts* / *Replace all data* choice) and the Home failure banner in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/AutoBackupScreen.kt
 - [ ] T178 [US11] Turn on automatic backup for Update D in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
 - [ ] T179 [US11] Check on a real device with a network that the first backup appears on Drive within 4 hours of the first change and that no more than five backups remain after repeated changes (SC-008), and record the result in specs/001-ironindex-v1/checklists/update-d.md
 
@@ -443,22 +489,22 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 
 ---
 
-## Phase 14: Polish & Release Gates
+## Phase 15: Polish & Release Gates
 
 **Purpose**: Performance and accessibility gates for release 1, and release readiness.
 
-- [ ] T180 [P] Implement the reference history generator (10 years, about 100,000 sets, written as a `.ironindex` backup; report the database size against Android backup's 25 MB per-app limit, research R14) in tools/refdata/src/main/kotlin/app/ironindex/refdata/Main.kt
-- [ ] T181 Implement Macrobenchmarks for cold start under 2 s (SC-002), day switch / exercise open / set save under 300 ms (SC-003a), and backup and restore under 15 s (SC-003b) in benchmark/src/main/kotlin/app/ironindex/benchmark/Release1Benchmarks.kt
+- [ ] T180 [P] Implement the reference history generator (10 years, about 100,000 sets, written as a `.ironindex` backup and, from the same data, as a FitNotes v22 `.fitnotes` file for SC-003b's import timing; report the database size against Android backup's 25 MB per-app limit, research R14) in tools/refdata/src/main/kotlin/app/ironindex/refdata/Main.kt
+- [ ] T181 Implement Macrobenchmarks for cold start under 2 s (SC-002), day switch / exercise open / set save under 300 ms (SC-003a), and backup, restore, FitNotes import with *Replace all data*, and *Add workouts* of a reference-size file onto the reference history, each under 15 s (SC-003b) in benchmark/src/main/kotlin/app/ironindex/benchmark/Release1Benchmarks.kt
 - [ ] T182 [P] Generate a baseline profile for Home and the training screen in benchmark/src/main/kotlin/app/ironindex/benchmark/BaselineProfileGenerator.kt
 - [ ] T183 Fix any query or composition hot spot the benchmarks expose (indexes per research R4) in shared/src/commonMain/sqldelight/app/ironindex/db/TrainingLog.sq
-- [ ] T184 [P] Add 200% font-scale screenshot tests for Home, the training screen, Calendar, Routines and Settings in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/LargeTextTest.kt
-- [ ] T185 [P] Add the end-to-end TalkBack-style tests (semantics-only navigation) for User Stories 1, 2 and 5 (SC-010) in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/ScreenReaderJourneyTest.kt
+- [ ] T184 [P] Add 200% font-scale screenshot tests for Home, the training screen, Calendar, Routines, Settings, and the restore choice and summary dialogs in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/LargeTextTest.kt
+- [ ] T185 [P] Add the end-to-end TalkBack-style tests (semantics-only navigation) for User Stories 1, 2 and 5 (SC-010), including US5 scenarios 5–6: the restore choice option cards, the announced progress and the *Add workouts* summary, in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/ScreenReaderJourneyTest.kt
 - [ ] T186 [P] Add the airplane-mode check for logging, history, routines and timers (SC-006) in androidApp/src/androidTest/kotlin/app/ironindex/android/OfflineTest.kt
 - [ ] T187 [P] Audit for hard-coded strings and locale formatting (FR-005) and fix them in androidApp/src/main/res/values/strings.xml
 - [ ] T188 [P] Write the privacy policy page linked from Settings › Other in docs/privacy-policy.md. Include that app data (the database and preferences) is part of Android cloud backup and device transfer, end-to-end encrypted when the device has a screen lock, and can be turned off in system settings (research R14)
 - [ ] T189 Confirm the final product name and application id with the owner, then update the application id, launcher label and store listing name (research R13) in androidApp/build.gradle.kts. "IronIndex" is a working title: no build may be uploaded to Google Play, on any track including internal testing, and no Google Cloud OAuth client may be registered for Drive (US11), until this task is done
-- [ ] T190 [P] Write the atomicity tests with the harness for every multi-step operation (copy, move, exercise reorder, set reorder, replace exercise, delete set, delete exercise, delete category, delete history, exercise type and unit change, apply routine, copy routine, restore): a forced failure partway through leaves every table row-identical (SC-007) in shared/src/commonTest/kotlin/app/ironindex/core/db/AtomicityTest.kt
-- [ ] T191 Write the instrumented process-kill tests: kill the app at each step of restore (after validation, after the swap, after preferences) and during backup creation, relaunch, and assert the app holds either the complete old data or the complete restored data with matching preferences, never a mix, and that no partial backup file is left (SC-007) in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/ProcessKillTest.kt
+- [ ] T190 [P] Write the atomicity tests with the harness for every multi-step operation (copy, move, exercise reorder, set reorder, replace exercise, delete set, delete exercise, delete category, delete history, exercise type and unit change, apply routine, copy routine, restore, add workouts): a forced failure partway through leaves every table row-identical (SC-007) in shared/src/commonTest/kotlin/app/ironindex/core/db/AtomicityTest.kt
+- [ ] T191 Write the instrumented process-kill tests: kill the app at each step of restore (after validation, after the swap, after preferences) and during backup creation and *Add workouts* (mid-merge: the relaunch shows the data unchanged and no staging copy), relaunch, and assert the app holds either the complete old data or the complete restored data with matching preferences, never a mix, and that no partial backup file is left (SC-007) in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/ProcessKillTest.kt
 - [ ] T192 Validate CSV exports in real spreadsheet apps (SC-009). Create the fixture backup tools/refdata/fixtures/csv-edge-cases.ironindex with exercise, category and comment text containing `,`, `"`, a line break, non-ASCII letters (`é`, `ß`, `ü`) and an emoji, plus decimal weights and distances. Restore it, export workout data with comments on, and open the file in Excel (Windows and macOS), Google Sheets and Apple Numbers, with at least Excel and Sheets set to the `de-DE` locale. Check that every row has the header's column count, that text appears unaltered in the right column (line breaks shown as a space, per contracts/csv-export.md), that non-ASCII text is not garbled, and that `62.5` reads as sixty-two and a half. If an app fails (for example Numbers or Sheets showing the BOM as stray characters in the `Date` header), update contracts/csv-export.md, T115 and the exporter before release. Record results in specs/001-ironindex-v1/checklists/release-1.md
 - [ ] T193 Run every quickstart.md scenario on both emulators and the benchmarks on the reference phone, and record results in specs/001-ironindex-v1/checklists/release-1.md
 
@@ -470,9 +516,9 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 
 - **Setup (Phase 1)**: no dependencies.
 - **Foundational (Phase 2)**: depends on Setup. Blocks every user story.
-- **Release 1 stories (Phases 3–9)**: depend on Foundational.
-- **Release gates (Phase 14)**: depend on Phases 3–9. The refdata generator can start any time after Phase 2.
-- **Later updates (Phases 10–13)**: depend on release 1 being shipped. Each update is independent of the others.
+- **Release 1 stories (Phases 3–10)**: depend on Foundational.
+- **Release gates (Phase 15)**: depend on Phases 3–10. The refdata generator can start any time after Phase 2.
+- **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies
 
@@ -483,6 +529,7 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 - **US5 (P2)**: after Phase 2. Restore calls PR recompute from US3.
 - **US6 (P2)**: after Phase 2. Add From Workout uses US4's calendar select mode. Apply calls PR recompute from US3.
 - **US7 (P2)**: after Phase 2. Its save hooks extend US1's training view model.
+- **US12 (P2)**: after US5, whose `RestoreService`, `RestoreFlow` and strings it changes. Uses PR recompute from US3.
 - **US8–US11 (P3)**: after release 1. US8 needs US3. US9 extends US5's CSV exporter. US11 needs US5's backup creator.
 
 ### Within Each User Story
@@ -531,8 +578,8 @@ Task: "Implement the share-text formatter in shared/src/commonMain/kotlin/app/ir
 ### Release 1
 
 1. Add US2 and US3 (the rest of P1), validating each on its own.
-2. Add US4, US5, US6 and US7 (P2).
-3. Run Phase 14: benchmarks on the reference phone, accessibility checks, quickstart scenarios 1–17.
+2. Add US4, US5, US6, US7 and US12 (P2).
+3. Run Phase 15: benchmarks on the reference phone, accessibility checks, quickstart scenarios 1–19.
 4. Confirm the final product name and application id (T189), then ship.
 
 ### Later Updates

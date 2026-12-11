@@ -19,12 +19,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,11 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.platform.rememberNotificationPermissionRequest
 import app.ironindex.android.ui.backup.BackupDialog
 import app.ironindex.android.ui.backup.ExportDialog
 import app.ironindex.android.ui.backup.rememberRestoreFlow
@@ -48,6 +52,8 @@ import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.prefs.AppTheme
 import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.UnitSystem
+import org.koin.compose.koinInject
+import java.text.NumberFormat
 import java.time.temporal.WeekFields
 
 /** Which choice dialog is open. */
@@ -60,10 +66,13 @@ private const val MONDAY = 1
 private const val SATURDAY = 6
 private const val SUNDAY = 7
 
+/** The volume slider's stops between 0 and 100%: one every 10%. */
+private const val VOLUME_STEPS = 9
+
 /**
- * Settings (Detail §14.1): General, and Data with Backup, Restore, Spreadsheet Export, Calculate Personal Records and
- * Delete Workout History. Turning Track Personal Records on offers to calculate records now. Automatic Backup and
- * Other arrive with their stories.
+ * Settings (Detail §14.1): General; Rest Timer (Detail §4.5); and Data with Backup, Restore, Spreadsheet Export,
+ * Calculate Personal Records and Delete Workout History. Turning Track Personal Records on offers to calculate records
+ * now. Automatic Backup and Other arrive with their stories.
  */
 @Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -157,6 +166,7 @@ fun SettingsScreen(
                 checked = settings.keepScreenOn,
                 onChange = viewModel::setKeepScreenOn,
             )
+            RestTimerSection(viewModel)
             SectionHeader(stringResource(R.string.settings_data))
             ValueRow(
                 title = stringResource(R.string.settings_backup),
@@ -279,6 +289,82 @@ fun HomeScreenSettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 confirmSkip = null
             },
             onDismiss = { confirmSkip = null },
+        )
+    }
+}
+
+/**
+ * Settings › Rest Timer (Detail §4.5, §14): Auto Start, Vibrate, Sound and the beep's Volume. A rest that starts by
+ * itself never passes the dialog's *Start*, where notification permission is asked for, so turning Auto Start on asks
+ * instead (Android 13 and later).
+ */
+@Composable
+private fun RestTimerSection(viewModel: SettingsViewModel) {
+    val settings by viewModel.restTimer.collectAsStateWithLifecycle()
+    val askForNotifications = rememberNotificationPermissionRequest(koinInject())
+    SectionHeader(stringResource(R.string.settings_rest_timer))
+    SwitchRow(
+        title = stringResource(R.string.settings_rest_auto_start),
+        summary = stringResource(R.string.settings_rest_auto_start_summary),
+        checked = settings.autoStart,
+        onChange = { on ->
+            viewModel.setRestAutoStart(on)
+            if (on) askForNotifications()
+        },
+    )
+    SwitchRow(
+        title = stringResource(R.string.settings_rest_vibrate),
+        summary = stringResource(R.string.settings_rest_vibrate_summary),
+        checked = settings.vibrate,
+        onChange = viewModel::setRestVibrate,
+    )
+    SwitchRow(
+        title = stringResource(R.string.settings_rest_sound),
+        summary = stringResource(R.string.settings_rest_sound_summary),
+        checked = settings.sound,
+        onChange = viewModel::setRestSound,
+    )
+    VolumeRow(volume = settings.volume, enabled = settings.sound, onChange = viewModel::setRestVolume)
+}
+
+/**
+ * The finish beep's volume, 0–100% in steps of 10, usable while Sound is on. It is saved when the slider is let go,
+ * and the beep plays at the new level.
+ */
+@Composable
+private fun VolumeRow(volume: Float, enabled: Boolean, onChange: (Float) -> Unit) {
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val shown = dragging ?: volume
+    val title = stringResource(R.string.settings_rest_volume)
+    val locale = currentLocale()
+    val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
+    val content = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = IronTheme.spacing.listRowTwoLines)
+            .padding(horizontal = IronTheme.spacing.screenMargin)
+            .padding(top = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = content, modifier = Modifier.weight(1f))
+            Text(
+                percent.format(shown),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Slider(
+            value = shown,
+            onValueChange = { dragging = it },
+            onValueChangeFinished = {
+                dragging?.let(onChange)
+                dragging = null
+            },
+            enabled = enabled,
+            steps = VOLUME_STEPS,
+            colors = IronComponentColors.slider(),
+            modifier = Modifier.semantics { contentDescription = title },
         )
     }
 }
