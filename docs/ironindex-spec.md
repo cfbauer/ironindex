@@ -917,7 +917,9 @@ staging copy's `_id` order, so each day keeps its order and added sets follow th
 - **Exercises** match by exact name. A match of the same `exercise_type_id` takes the added sets and keeps its own
   category and settings. A match of a different type is not merged: the imported exercise is created as "Name (2)" (the
   first free number from 2). An unmatched exercise is created with its notes, settings and favourite flag, in its
-  matched or created category; `builtin_key` is copied only when no live row has it.
+  matched or created category; `builtin_key` is copied only when no live row has it. A later add of the same file
+  finds the "Name (2)" exercise again (a live "Name (n)" of the same type, the lowest n), so it creates nothing the
+  second time.
 - **Sets** (`training_log`) are compared per exercise and date with the live sets. A set is a duplicate when its
   weight and distance (both rounded to 2 decimals), reps, distance unit, duration and pending flag equal a live set's;
   each live set can match one imported set, so two identical sets added onto one leave two. Duplicates and all-zero
@@ -931,8 +933,9 @@ staging copy's `_id` order, so each day keeps its order and added sets follow th
   different type (for example kg against %) is not merged: it is created as "Name (2)". A created measurement keeps its
   `builtin_key` only when no live row has it (an unmatched built-in the user deleted); otherwise `builtin_key` is NULL
   and `custom` 1. It keeps its unit, goal and `enabled`, and gets `sort_order` = MAX + 1. **Measurement records** are
-  converted to the live measurement's unit (kg ↔ lbs, cm ↔ in, as in 10); one whose measurement, date, time and value
-  (rounded to 2 decimals) equal a live record's is skipped.
+  converted to the live measurement's unit (kg ↔ lbs, cm ↔ in, as in 10, rounded to 2 decimals; other units of the
+  same type keep the number); one whose measurement, date, time and value (rounded to 2 decimals) equal a live
+  record's is skipped. A "Name (2)" measurement is found again on a later add, as for exercises.
 - Personal records are then recomputed for every exercise that got sets, when the live `track_personal_records` is
   on, in the same transaction.
 
@@ -949,7 +952,9 @@ left without a recovery marker by a crash is deleted at the next launch.
 Every refusal (title *Couldn't restore*) says why and that nothing was changed. While the work runs, a dialog that can't
 be dismissed shows a title (*Adding workouts…*, *Restoring…* or *Importing…*), a status line ("Checking for sets you
 already have." for Add, "IronIndex restarts when it's done." for Replace) and a **determinate** progress bar with
-its percentage, announced to screen readers.
+its percentage, announced to screen readers. It moves in whole percents and never goes back: preparing the copy
+takes it to 20%; then *Replace* recalculates records up to 90% and swaps at 95%, while *Add* moves with the rows it
+has processed up to 99%; it shows 100% only when the work succeeded.
 
 ### 13.3 Automatic backup to Google Drive
 

@@ -1,6 +1,7 @@
 package app.ironindex.core.di
 
 import app.ironindex.core.backup.BackupCreator
+import app.ironindex.core.backup.MergeImporter
 import app.ironindex.core.backup.RestoreService
 import app.ironindex.core.data.CategoryRepository
 import app.ironindex.core.data.CommentRepository
@@ -77,6 +78,7 @@ val coreModule = module {
 
     // Backup, restore and export (Detail §13).
     single { BackupCreator(get(), get(), get()) }
-    single { RestoreService(get(), get(), get(), get(), get()) }
+    single { MergeImporter(get(), get()) }
+    single { RestoreService(get(), get(), get(), get(), get(), get()) }
     single { CsvExporter(get(), get(), get()) }
 }

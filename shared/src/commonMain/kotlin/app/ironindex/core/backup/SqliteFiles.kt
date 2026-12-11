@@ -1,6 +1,7 @@
 package app.ironindex.core.backup
 
 import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
 import okio.FileSystem
 import okio.Path
@@ -80,4 +81,45 @@ internal object SqliteFiles {
             handle.flush()
         }
     }
+}
+
+/** Reads a row's columns left to right, so no column index is written out. */
+internal class CursorColumns(private val cursor: SqlCursor) {
+    private var index = 0
+
+    fun long(): Long? = cursor.getLong(index++)
+
+    fun int(): Int? = long()?.toInt()
+
+    fun double(): Double? = cursor.getDouble(index++)
+
+    fun string(): String? = cursor.getString(index++)
+
+    fun boolean(): Boolean = long() == 1L
+}
+
+/** Every row of [sql], each read by [read]. */
+internal fun <T> SqlDriver.readRows(sql: String, read: CursorColumns.() -> T): List<T> =
+    executeQuery(
+        identifier = null,
+        sql = sql,
+        mapper = { cursor ->
+            val rows = mutableListOf<T>()
+            while (cursor.next().value) rows += CursorColumns(cursor).read()
+            QueryResult.Value(rows)
+        },
+        parameters = 0,
+    ).value
+
+/** Runs [block] on each row of [sql] while the cursor is open, without holding every row in memory. */
+internal fun SqlDriver.forEachRow(sql: String, block: CursorColumns.() -> Unit) {
+    executeQuery(
+        identifier = null,
+        sql = sql,
+        mapper = { cursor ->
+            while (cursor.next().value) CursorColumns(cursor).block()
+            QueryResult.Unit
+        },
+        parameters = 0,
+    )
 }

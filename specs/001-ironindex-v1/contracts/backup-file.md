@@ -55,13 +55,13 @@ confirmation and does not restart the app. Rows are taken in staging `_id` order
 
 | Data | Rule (Detail §13.2) |
 |---|---|
-| `Category` | Matched by exact name, else created (`sort_order` = MAX + 1) |
-| `exercise` | Matched by exact name and same `exercise_type_id`, keeping the live row's settings and category. Same name, different type → created as "Name (2)" (first free number). Otherwise created. `builtin_key` copied only when no live row has it |
+| `Category` | Matched by exact name, else created (`sort_order` = MAX + 1, colour as in the file). `builtin_key` copied only when no live row has it |
+| `exercise` | Matched by exact name and same `exercise_type_id`, keeping the live row's settings and category. Same name, different type → a live "Name (n)" of the same type takes the sets (the lowest n), else created as "Name (2)" (first free number). Otherwise created. `builtin_key` copied only when no live row has it. Every exercise in the file is matched or created, with or without sets |
 | `training_log` | Per (exercise, date), each staging set is paired with at most one unpaired live set whose rounded weight and distance (2 decimals), reps, unit, duration and `is_pending_update` are equal. Paired and all-zero sets are skipped. Added sets: `routine_section_exercise_set_id` NULL, `is_personal_record` 0 |
 | `Comment` | Follows its set. A paired set's comment goes onto the live set only when that set has none |
 | `WorkoutComment`, `WorkoutTime` | Added only for dates that have no row. Otherwise the live row is kept and the staging row is counted as not imported |
-| `Measurement`, `MeasurementUnit` | Built-ins matched by `builtin_key`, custom by exact name with a unit of the same type, else created. A unit-type clash → created as "Name (2)". A created measurement: `builtin_key` copied only when no live row has it, else NULL with `custom` 1; unit, goal and `enabled` as in the file; `sort_order` = MAX + 1. A created custom unit is matched by name and type first |
-| `MeasurementRecord` | Converted to the live measurement's unit. Equal measurement, date, time and rounded value → skipped |
+| `Measurement`, `MeasurementUnit` | Built-ins matched by `builtin_key` (or, when no live row has the key, by exact name), custom by exact name, each only with a unit of the same type, else created. A unit-type clash → a live "Name (n)" with a unit of that type, else created as "Name (2)". A created measurement: `builtin_key` copied only when no live row has it, else NULL with `custom` 1; unit, goal and `enabled` as in the file; `sort_order` = MAX + 1. A unit is matched by long name and type, else created |
+| `MeasurementRecord` | Converted to the live measurement's unit when the two units are kg and lbs or cm and in (the seeded units, ids 2–5), then rounded to 2 decimals; any other pair keeps the number. Equal measurement, date, time and rounded value (live, or added earlier in this merge) → skipped |
 | Everything else | Not read: routines, goals, favourites, plates, bars, `settings` |
 
 - After the inserts, PRs are recomputed for every exercise that got sets, in the same transaction, when the live

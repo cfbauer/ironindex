@@ -560,7 +560,7 @@ internal object FitNotesConverter {
                 "SELECT CASE WHEN ${isDate(date)} THEN $date END, " +
                     "CASE WHEN ${isNumber(weight)} THEN $weight END, CASE WHEN ${isNumber(fat)} THEN $fat END, " +
                     "${col(t, "comments")} FROM $SOURCE.$t s ORDER BY s._id",
-            ) { cursor -> Columns(cursor).run { BodyWeightRow(string(), double(), double(), string()) } }
+            ) { cursor -> CursorColumns(cursor).run { BodyWeightRow(string(), double(), double(), string()) } }
             val records = LegacyRecords(builtIn("bodyweight"), builtIn("body_fat"))
             count(DroppedKind.MEASUREMENT_RECORDS, rows.count { !records.add(it) })
         }
@@ -683,7 +683,7 @@ internal object FitNotesConverter {
                 "SELECT s._id, ${col(t, "exercise_ids")}, COALESCE(${col(t, "rep_counts")}, ''), " +
                     "${flag(col(t, "is_default", "0"))}, ${anyInteger(col(t, "sort_order"))} " +
                     "FROM $SOURCE.$t s ORDER BY s._id",
-            ) { cursor -> Columns(cursor).run { RepMaxRow(long()!!, string(), string()!!, long()!!, long()!!) } }
+            ) { cursor -> CursorColumns(cursor).run { RepMaxRow(long()!!, string(), string()!!, long()!!, long()!!) } }
             rows.forEach { row ->
                 val kept = row.exerciseIds.orEmpty().split(',').mapNotNull { it.trim().toLongOrNull() }
                     .filter { it in exercises }
@@ -728,17 +728,6 @@ internal object FitNotesConverter {
                 }
                 column.lowercase() to value
             }
-    }
-
-    /** Reads a row's columns left to right. */
-    private class Columns(private val cursor: SqlCursor) {
-        private var index = 0
-
-        fun long(): Long? = cursor.getLong(index++)
-
-        fun double(): Double? = cursor.getDouble(index++)
-
-        fun string(): String? = cursor.getString(index++)
     }
 
     /** Inserts one row into [table]: [values] by column, each a Long, Double, String or null. */

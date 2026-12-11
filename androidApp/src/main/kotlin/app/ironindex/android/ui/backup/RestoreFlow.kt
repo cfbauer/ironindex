@@ -136,7 +136,9 @@ private fun refusalMessage(result: RestoreResult): String = when (result) {
     is RestoreResult.FitNotesMissingColumn -> stringResource(R.string.restore_fitnotes_missing_column, result.column)
     is RestoreResult.ConversionFailed -> stringResource(R.string.restore_conversion_failed, result.message)
     is RestoreResult.MergeFailed -> stringResource(R.string.restore_merge_failed, result.message)
-    RestoreResult.NotABackup, RestoreResult.Restored -> stringResource(R.string.restore_not_a_backup)
+    // Restored and Added are never shown as a refusal.
+    RestoreResult.NotABackup, RestoreResult.Restored, is RestoreResult.Added ->
+        stringResource(R.string.restore_not_a_backup)
 }
 
 /** Can't be dismissed: the restore runs to the end, then the app restarts. */

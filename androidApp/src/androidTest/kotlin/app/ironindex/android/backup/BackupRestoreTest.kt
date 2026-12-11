@@ -100,7 +100,7 @@ class BackupRestoreTest {
             listOf(
                 module {
                     single<AppRestarter> { RecordingRestarter }
-                    single { RestoreService(get(), get(), get(), get(), RecordingRestarter) }
+                    single { RestoreService(get(), get(), get(), get(), RecordingRestarter, get()) }
                 },
             ),
             allowOverride = true,
@@ -317,7 +317,7 @@ class BackupRestoreTest {
 
     /** A restore into [files] by an app whose schema is [schema]. */
     private fun restoreService(files: AndroidDatabaseFiles, schema: SqlSchema<QueryResult.Value<Unit>>) =
-        RestoreService(files, preferences, koin.get(), NoWorkoutTimerNotifier, RecordingRestarter, schema)
+        RestoreService(files, preferences, koin.get(), NoWorkoutTimerNotifier, RecordingRestarter, koin.get(), schema)
 
     /** [backup] with another `PRAGMA user_version`, written straight into the header (4 bytes, big-endian, at 60). */
     private fun withSchemaVersion(backup: ByteArray, version: Int): ByteArray = backup.copyOf().also { bytes ->
