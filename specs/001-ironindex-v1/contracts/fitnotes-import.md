@@ -28,8 +28,11 @@ Identification happens in this order. Table and column names compare without reg
 
 ## Conversion
 
-The staging copy is created with the current schema and **no seed rows**. Each FitNotes table is then copied with
-`INSERT … SELECT` from the attached file, keeping `_id`. A column that is missing in the file takes the IronIndex
+A new database file, `<database>.restore-converting`, is created with the current schema and **no seed rows**
+(`DatabaseFiles.create`, [platform-interfaces.md](platform-interfaces.md)), on one connection, so the FitNotes staging
+copy can be attached to it as `fitnotes`. Each FitNotes table is then copied with `INSERT … SELECT` from the attached
+file, keeping `_id`, in one transaction with foreign keys on; `PRAGMA foreign_key_check` must then be empty. The file
+is detached and the new file moved over the staging copy in one atomic step. A column that is missing in the file takes the IronIndex
 default. Rows are processed in `_id` order. Every dropped row is counted under its kind for the *Add workouts*
 summary.
 
@@ -38,8 +41,9 @@ constraints, so a single row that breaks one would make its `INSERT … SELECT`,
 such row is therefore either fixed by a rule in the table below or dropped and counted. Only a missing required column
 (Identification) or a file that can't be read refuses the import. Common rules for every table:
 
-- **Names** (`Category`, `exercise`, `Routine`, `Measurement`) are trimmed. An empty or already-taken name gets the
-  first free "Name (2)".
+- **Names** (`Category`, `exercise`, `Routine`, `Measurement`) are trimmed. An already-taken name gets the first free
+  "Name (2)". An empty name is replaced by the table's word ("Category", "Exercise", "Routine", "Measurement") and gets
+  the first free "Category (2)" and so on. Names compare without regard to letter case.
 - **Dates** (`training_log.date`, `WorkoutComment.date`, `WorkoutTime.workout_date`, `MeasurementRecord.date`) must be
   `yyyy-MM-dd`, or the row is dropped.
 - **Values** (`metric_weight`, `reps`, `distance`, `duration_seconds`) below 0 drop the row.
@@ -52,7 +56,7 @@ such row is therefore either fixed by a rule in the table below or dropped and c
 | `exercise` | `exercise` | `name` as for categories. `builtin_key` NULL. `exercise_type_id` outside 0–9 → 0. `weight_unit_id` outside 0–2 → 0. `default_graph_id` outside 0–13 → NULL. `default_rest_time` outside 1–3600 → NULL. `weight_increment` as REAL; 0 or below → NULL (the global default). Rows of a missing category are dropped |
 | `training_log` | `training_log` | `unit` outside 2–5 → 2. `routine_section_exercise_set_id` 0 or naming a missing row → NULL. `metric_weight`, `distance` as REAL. `is_personal_record` is set by the recompute. `is_personal_record_first` dropped. Rows of a missing exercise are dropped |
 | `Comment` | `Comment` | Only `owner_type_id` 1 on an existing set. For a set with several, the highest `_id` is kept. A `comment` blank after trimming is dropped |
-| `WorkoutComment` | `WorkoutComment` | One row per date: the comments are joined in `_id` order, separated by `\n\n`. Empty ones are dropped |
+| `WorkoutComment` | `WorkoutComment` | One row per date: the comments are joined in `_id` order, separated by `\n\n`, keeping the first comment's `_id`. Empty ones are dropped |
 | `WorkoutTime` | `WorkoutTime` | One row per `workout_date`, keeping the highest `_id`. An empty start or end → NULL |
 | `Routine`, `RoutineSection` | same | Routine `name` as for categories (routines are unique by name in the app). Sections of a missing routine are dropped |
 | `RoutineSectionExercise` | same | Rows of a missing section or exercise are dropped. A second row for the same (section, exercise) is dropped. `populate_sets_type` outside 0–2 → 0; 1 with no predefined sets → 0 |
@@ -60,7 +64,7 @@ such row is therefore either fixed by a rule in the table below or dropped and c
 | `Goal` | `Goal` | `title` dropped. `unit` outside 2–5 → 2 (FitNotes stores 0, which IronIndex refuses). A `target_date` before `start_date` → NULL, keeping the goal. Rows are dropped when `type_id` is outside 0–14, the exercise is missing, a value is below 0, or a field the goal type shows is 0 ([data-model.md](../data-model.md) `Goal` validation) |
 | `MeasurementUnit` | `MeasurementUnit` | As they are (ids 1–6 are the seeded units); `type` outside 0–4 → 4 (custom) |
 | `Measurement` | `Measurement` | `custom` 0 and the name of a seeded measurement → that measurement's `builtin_key`. Any other `custom` 0 → `custom` 1. `name` as for categories. `goal_type` outside 0–3 → 0. Rows of a missing unit are dropped |
-| `MeasurementRecord` | `MeasurementRecord`, `BodyWeight` | Records with `value` ≤ 0 or a missing measurement are dropped. `BodyWeight` rows add Bodyweight records (`body_weight_metric` kg, converted to the measurement's unit) and Body Fat records (`body_fat` > 0) at `00:00:00`, only on dates with no record for that measurement |
+| `MeasurementRecord` | `MeasurementRecord`, `BodyWeight` | Records with `value` ≤ 0 or a missing measurement are dropped. `BodyWeight` rows add Bodyweight records (`body_weight_metric` kg, converted to lbs when the Bodyweight measurement's `unit_id` is 3, the seeded lbs unit, else kept as kg) and Body Fat records (`body_fat` > 0) at `00:00:00`, only on dates with no record for that measurement. Their `_id`s follow the largest FitNotes `MeasurementRecord._id`, so a dropped record's id is never reused |
 | `Plate` | `Plate` | Rows outside the [data-model.md](../data-model.md) `Plate` rules (Detail §11 plate validation: weight 0.1–100, count above 0 and even, width ratio 0.1–2, height ratio 0.1–1, `unit` 0 or 1) are dropped. A second plate with the same weight and unit is dropped, keeping the highest `_id` |
 | `Barbell` | `Barbell` | Rows whose `exercise_id` is not 0 and names a missing exercise, whose `weight` is outside 0–1000 or whose `unit` is not 0 or 1, are dropped. One bar per (`exercise_id`, `unit`), keeping the highest `_id` ([data-model.md](../data-model.md) `Barbell`) |
 | `ExerciseGraphFavourite` | same | `graph_type_id` outside 0–13 or a missing exercise → dropped. `time_period` outside 0–4 → 0. `custom_start_date` and `custom_end_date` NULL |
@@ -115,7 +119,7 @@ takes each measurement's unit from its own row, never from `metric`.
 |---|---|---|
 | FitNotes file with the required columns | Converted, then *Replace all data* or *Add workouts* | Replaced or added to |
 | FitNotes file missing a required column | Refused, naming the column | Unchanged; the staging copy is deleted |
-| Conversion throws | Refused with the reason | Unchanged; the staging copy is deleted |
+| Conversion throws (for example the disk is full) | Refused with the reason | Unchanged; the staging copy and the conversion file are deleted |
 | Larger than 64 MB, or the document can't be opened | Refused: "couldn't be read" | Unchanged |
 
 ## Tests

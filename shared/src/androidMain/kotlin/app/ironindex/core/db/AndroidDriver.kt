@@ -58,6 +58,16 @@ fun openDatabaseFile(context: Context, path: String): SqlDriver {
     )
 }
 
+/**
+ * Creates a new database file (contracts/platform-interfaces.md, `DatabaseFiles.create`): the open helper runs
+ * [schema] once, exactly as given, and sets `user_version` to its version. No foreign keys and no WAL: the caller
+ * turns on what it needs. Android adds its `android_metadata` table.
+ */
+fun createDatabaseFile(context: Context, path: String, schema: SqlSchema<QueryResult.Value<Unit>>): SqlDriver {
+    if (File(path).exists()) throw IOException("Already exists: $path")
+    return AndroidSqliteDriver(schema = schema, context = context, name = path)
+}
+
 /** `PRAGMA user_version` as stored in the database header: 4 bytes, big-endian, at offset 60. */
 private fun schemaVersionInHeader(file: File): Int =
     RandomAccessFile(file, "r").use { header ->

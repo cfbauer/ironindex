@@ -5,6 +5,7 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.ironindex.core.db.DatabaseFactory
+import app.ironindex.core.db.createNewTestDriver
 import app.ironindex.core.db.openLiveTestDriver
 import app.ironindex.core.db.openRawTestDriver
 import app.ironindex.core.domain.units.Units
@@ -144,6 +145,9 @@ class FakeDatabaseFiles(
     var isOpen: Boolean = true
         private set
     var crashAt: SwapCrash? = null
+
+    /** When set, the next [create] fails with this message (a full disk, say). */
+    var createFailure: String? = null
     val calls = mutableListOf<String>()
 
     override fun checkpoint() {
@@ -185,6 +189,16 @@ class FakeDatabaseFiles(
     }
 
     override fun open(path: String): SqlDriver = openRawTestDriver(path)
+
+    override fun create(path: String, schema: SqlSchema<QueryResult.Value<Unit>>): SqlDriver {
+        calls += "create"
+        createFailure?.let { message ->
+            createFailure = null
+            FileSystem.SYSTEM.write(path.toPath()) { writeUtf8("half-written") }
+            throw okio.IOException(message)
+        }
+        return createNewTestDriver(path, schema)
+    }
 }
 
 class FakeGoogleAuthorizer(var result: Authorization = Authorization.Granted("lifter@example.com")) : GoogleAuthorizer {

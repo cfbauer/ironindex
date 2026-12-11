@@ -22,3 +22,9 @@ expect fun openLiveTestDriver(path: String, schema: SqlSchema<QueryResult.Value<
 
 /** The database file at [path], opened as it is: nothing created, migrated or seeded (a backup copy). */
 expect fun openRawTestDriver(path: String): SqlDriver
+
+/**
+ * A new database file at [path], created through [schema] exactly as given, on one connection with foreign keys off
+ * and a rollback journal: as `DatabaseFiles.create` makes the copy a FitNotes conversion fills.
+ */
+expect fun createNewTestDriver(path: String, schema: SqlSchema<QueryResult.Value<Unit>>): SqlDriver

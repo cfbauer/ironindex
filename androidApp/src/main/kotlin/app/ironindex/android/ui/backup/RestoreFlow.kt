@@ -133,6 +133,9 @@ fun rememberRestoreFlow(viewModel: RestoreViewModel = koinViewModel()): () -> Un
 private fun refusalMessage(result: RestoreResult): String = when (result) {
     is RestoreResult.NewerVersion -> stringResource(R.string.restore_newer_version)
     is RestoreResult.MigrationFailed -> stringResource(R.string.restore_migration_failed, result.message)
+    is RestoreResult.FitNotesMissingColumn -> stringResource(R.string.restore_fitnotes_missing_column, result.column)
+    is RestoreResult.ConversionFailed -> stringResource(R.string.restore_conversion_failed, result.message)
+    is RestoreResult.MergeFailed -> stringResource(R.string.restore_merge_failed, result.message)
     RestoreResult.NotABackup, RestoreResult.Restored -> stringResource(R.string.restore_not_a_backup)
 }
 

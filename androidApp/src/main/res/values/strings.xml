@@ -367,6 +367,9 @@
     <string name="restore_newer_version">This backup was made by a newer version of IronIndex. Update the app, then restore it again. Nothing was changed.</string>
     <string name="restore_migration_failed">This backup couldn\'t be upgraded to this version of IronIndex (%1$s). Nothing was changed.</string>
     <string name="restore_unreadable">The file couldn\'t be read. Nothing was changed.</string>
+    <string name="restore_fitnotes_missing_column">This FitNotes backup can\'t be read: it has no %1$s column. Nothing was changed.</string>
+    <string name="restore_conversion_failed">This FitNotes backup couldn\'t be converted (%1$s). Nothing was changed.</string>
+    <string name="restore_merge_failed">Couldn\'t add the workouts (%1$s). Nothing was added.</string>
     <string name="export_title">Spreadsheet Export</string>
     <string name="export_workout_data">Workout data: every set you\'ve done, one row per set.</string>
     <string name="export_include_comments">Include comments in export</string>

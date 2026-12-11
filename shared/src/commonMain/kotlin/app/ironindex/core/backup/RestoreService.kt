@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path.Companion.toPath
 
-/** What a restore did (contracts/backup-file.md, Restore). Only [Restored] changed anything. */
+/** What a restore or import did (contracts/backup-file.md, Restore). Only [Restored] changed anything. */
 sealed interface RestoreResult {
     /** The backup replaced the live data and settings; the app is restarting. */
     data object Restored : RestoreResult
@@ -31,6 +31,15 @@ sealed interface RestoreResult {
 
     /** Upgrading the older file failed with [message]. */
     data class MigrationFailed(val message: String) : RestoreResult
+
+    /** A FitNotes backup without [column] (`Table.column`), which the import needs (Detail §13.5). */
+    data class FitNotesMissingColumn(val column: String) : RestoreResult
+
+    /** Converting the FitNotes backup failed with [message] (contracts/fitnotes-import.md, Guarantees). */
+    data class ConversionFailed(val message: String) : RestoreResult
+
+    /** *Add workouts* failed with [message] and was rolled back: nothing was added (Detail §13.2 *Add*). */
+    data class MergeFailed(val message: String) : RestoreResult
 }
 
 /** What the launch check found (see [RestoreService.recover]). */
@@ -46,11 +55,14 @@ enum class RestoreRecovery {
 }
 
 /**
- * Restores a backup file (Detail §13.2, contracts/backup-file.md, data-model.md Restore states).
+ * Restores an IronIndex backup or imports a FitNotes one (Detail §13.2, contracts/backup-file.md,
+ * contracts/fitnotes-import.md, data-model.md "Restore and import").
  *
- * 1. **Prepare a copy** next to the live database: check it is an IronIndex database, refuse a newer schema, migrate
- *    an older one, recalculate personal records when the backup tracks them, and rewrite its `settings` row with only
- *    usable values. A refusal deletes the copy and leaves the live database untouched.
+ * 0. **Identify** ([identify]): copy the file next to the live database (the staging copy) and decide by its contents
+ *    whether it is an IronIndex or a FitNotes backup. Nothing else changes; [cancel] deletes the copy.
+ * 1. **Prepare the copy** ([replace]): convert a FitNotes backup into a new IronIndex copy, refuse a newer schema,
+ *    migrate an older one, recalculate personal records when the copy's settings track them, and rewrite its
+ *    `settings` row with only usable values. A refusal deletes the copy and leaves the live database untouched.
  * 2. **Swap**: write a recovery marker, close the live database and rename the copy over it in one atomic step.
  * 3. **Finish**: restore the preferences, drop the `settings` table, stop a running workout timer without saving a
  *    `WorkoutTime` row (Detail §13.2, as *Cancel Timer*), delete the marker, reopen and restart the app.
@@ -59,6 +71,7 @@ enum class RestoreRecovery {
  * rolls back (the copy still exists, so the swap never happened) or finishes (the copy was renamed). Calls block on
  * file and database work, so run them off the main thread.
  */
+@Suppress("TooManyFunctions") // One function per restore step (data-model.md "Restore and import").
 class RestoreService(
     private val files: DatabaseFiles,
     private val preferences: PreferenceStore,
@@ -70,13 +83,61 @@ class RestoreService(
 ) {
     private val staging = stagingPath(files.databasePath).toPath()
     private val marker = markerPath(files.databasePath).toPath()
+    private val conversion = conversionPath(files.databasePath).toPath()
 
-    /** Restores the backup file [bytes]. The app restarts afterwards, and also if the swap itself fails. */
-    suspend fun restore(bytes: ByteArray): RestoreResult {
-        val settings = when (val prepared = prepare(bytes)) {
+    /** The kind of the staged file, between [identify] and [replace] or [cancel]. */
+    private var staged: BackupKind? = null
+
+    /**
+     * Copies the picked file [bytes] next to the database and identifies it by its contents (Detail §13.2 *Identify*).
+     * The live database is not touched. A refusal deletes the copy; an identified file waits for [replace] or
+     * [cancel]. A file staged earlier is replaced.
+     */
+    fun identify(bytes: ByteArray, fileName: String): Identification {
+        discardStaging()
+        if (!SqliteFiles.hasSqliteHeader(bytes)) return Identification.Refused(RestoreResult.NotABackup)
+        fileSystem.write(staging) { write(bytes) }
+        val outcome = openStaging()?.let { driver ->
+            try {
+                BackupIdentifier.identify(driver, schema.version)
+            } finally {
+                driver.close()
+            }
+        } ?: BackupIdentifier.Outcome.Refused(RestoreResult.NotABackup)
+        return when (outcome) {
+            is BackupIdentifier.Outcome.Kind -> {
+                staged = outcome.kind
+                Identification.Identified(outcome.kind, fileName)
+            }
+            is BackupIdentifier.Outcome.Refused -> {
+                discardStaging()
+                Identification.Refused(outcome.result)
+            }
+        }
+    }
+
+    /** *Cancel* at the choice: deletes the staging copy. Nothing else was changed. */
+    fun cancel() {
+        discardStaging()
+    }
+
+    /** Identifies [bytes] and, unless refused, replaces all data with it: the restore flow before the choice dialog. */
+    suspend fun restore(bytes: ByteArray): RestoreResult = when (val identified = identify(bytes, fileName = "")) {
+        is Identification.Identified -> replace()
+        is Identification.Refused -> identified.result
+    }
+
+    /**
+     * *Replace all data* with the file [identify] staged. The app restarts afterwards, and also if the swap itself
+     * fails.
+     */
+    suspend fun replace(): RestoreResult {
+        val kind = checkNotNull(staged) { "No file is staged: identify one first" }
+        staged = null
+        val settings = when (val prepared = prepareStaged(kind)) {
             is Prepared.Ready -> prepared.settings
             is Prepared.Refused -> {
-                SqliteFiles.delete(fileSystem, staging)
+                discardStaging()
                 return prepared.result
             }
         }
@@ -102,14 +163,15 @@ class RestoreService(
      */
     suspend fun recover(): RestoreRecovery = when {
         !fileSystem.exists(marker) -> {
-            SqliteFiles.delete(fileSystem, staging)
+            // A copy left at the choice, during a conversion or by an interrupted *Add workouts* (Detail §13.2).
+            discardStaging()
             RestoreRecovery.NONE
         }
         fileSystem.exists(staging) -> {
             // The copy wasn't renamed, so the live database is the old one. The marker goes first: a crash between
             // the two deletes then leaves only a stray copy, never a marker that claims a swap.
             fileSystem.delete(marker)
-            SqliteFiles.delete(fileSystem, staging)
+            discardStaging()
             RestoreRecovery.ROLLED_BACK
         }
         else -> {
@@ -128,20 +190,51 @@ class RestoreService(
         }
     }
 
-    private fun prepare(bytes: ByteArray): Prepared {
+    private fun discardStaging() {
+        staged = null
         SqliteFiles.delete(fileSystem, staging)
-        val driver = if (SqliteFiles.hasSqliteHeader(bytes)) {
-            fileSystem.write(staging) { write(bytes) }
-            openStaging()
-        } else {
-            null
+        SqliteFiles.delete(fileSystem, conversion)
+    }
+
+    /** Brings the staged copy to the current schema (Detail §13.2 *Prepare*) and readies it for the swap. */
+    private fun prepareStaged(kind: BackupKind): Prepared {
+        val refusal = if (kind == BackupKind.FITNOTES) convertStaged() else null
+        val driver = if (refusal == null) openStaging() else null
+        return when {
+            refusal != null -> refusal
+            driver == null -> Prepared.Refused(RestoreResult.NotABackup)
+            else -> try {
+                prepare(driver)
+            } finally {
+                driver.close()
+            }
         }
-        if (driver == null) return Prepared.Refused(RestoreResult.NotABackup)
+    }
+
+    /**
+     * Converts the staged FitNotes file into a new, unseeded IronIndex database, which then takes the staging copy's
+     * place. Returns the refusal when the conversion fails; the half-made copy is deleted.
+     */
+    @Suppress("TooGenericExceptionCaught") // The conversion can fail in any way; the user is shown its message.
+    private fun convertStaged(): Prepared.Refused? {
+        SqliteFiles.delete(fileSystem, conversion)
         try {
-            return prepare(driver)
-        } finally {
-            driver.close()
+            val driver = files.create(conversion.toString(), DatabaseFactory.UnseededSchema)
+            try {
+                FitNotesConverter.convert(driver, staging.toString())
+                SqliteFiles.useRollbackJournal(driver)
+            } finally {
+                driver.close()
+            }
+        } catch (failure: Exception) {
+            SqliteFiles.delete(fileSystem, conversion)
+            val reason = failure.message ?: failure::class.simpleName.orEmpty()
+            return Prepared.Refused(RestoreResult.ConversionFailed(reason))
         }
+        SqliteFiles.delete(fileSystem, staging)
+        fileSystem.atomicMove(conversion, staging)
+        SqliteFiles.delete(fileSystem, conversion)
+        return null
     }
 
     private fun prepare(driver: SqlDriver): Prepared {
@@ -239,5 +332,8 @@ class RestoreService(
 
         /** Present only while a prepared copy is being swapped in and finished. */
         fun markerPath(databasePath: String): String = "$databasePath.restoring"
+
+        /** The new IronIndex copy a FitNotes backup is converted into, before it replaces the staging copy. */
+        fun conversionPath(databasePath: String): String = "$databasePath.restore-converting"
     }
 }
