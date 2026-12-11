@@ -33,8 +33,8 @@ A new database file, `<database>.restore-converting`, is created with the curren
 copy can be attached to it as `fitnotes`. Each FitNotes table is then copied with `INSERT … SELECT` from the attached
 file, keeping `_id`, in one transaction with foreign keys on; `PRAGMA foreign_key_check` must then be empty. The file
 is detached and the new file moved over the staging copy in one atomic step. A column that is missing in the file takes the IronIndex
-default. Rows are processed in `_id` order. Every dropped row is counted under its kind for the *Add workouts*
-summary.
+default. Rows are processed in `_id` order. Every dropped row is counted under its kind; the *Add workouts* summary
+lists the kinds *Add* takes (Detail §13.2), not routines, goals, plates, bars or favourites.
 
 **One row never fails an import.** The IronIndex schema enforces its rules with `CHECK`, `UNIQUE` and foreign-key
 constraints, so a single row that breaks one would make its `INSERT … SELECT`, and the whole conversion, fail. Every

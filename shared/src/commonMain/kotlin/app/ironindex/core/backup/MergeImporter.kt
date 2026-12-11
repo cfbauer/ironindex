@@ -25,7 +25,14 @@ data class MergeSummary(
     val workoutTimesKept: Int = 0,
     /** FitNotes rows the conversion left out, by kind (Detail §13.5); empty for an IronIndex backup. */
     val notImported: Map<DroppedKind, Int> = emptyMap(),
-)
+) {
+    /**
+     * True when no set, exercise, category or measurement record was added: the summary is then titled *Nothing to
+     * add* (adding the same file twice, Detail §13.2 *Add*).
+     */
+    val addedNothing: Boolean
+        get() = setsAdded == 0 && exercisesCreated == 0 && categoriesCreated == 0 && measurementRecordsAdded == 0
+}
 
 /**
  * *Add workouts* (Detail §13.2 *Add*, contracts/backup-file.md "Add Workouts"): adds the staging copy's workouts and

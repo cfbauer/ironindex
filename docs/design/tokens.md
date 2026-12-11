@@ -258,16 +258,20 @@ All are `full` shape (pills), at least 48 dp tall, labelLarge; the app's shared 
 
 - **Option cards.** When each choice needs a sentence, the choices are stacked cards instead of buttons: radius 20 dp,
   padding 16 dp, at least 72 dp tall, a 40 dp icon circle, a title and up to 3 lines of text. The whole card is one
-  target, and its label reads the title and text.
+  target, and its label reads the title and text; a card with a chevron adds "Asks you to confirm next.".
   - **Main:** `dialog.optionMain` fill, onVolt title and text, a `#172000` icon circle with a Volt icon.
   - **Destructive:** `dialog.optionDestructive` 1.5 dp outline, errorContainer icon circle, onSurface title,
     onSurfaceVariant text, and a chevron when it leads to a confirmation.
   - *Cancel* sits below the cards at the right, with any note (such as "Neither choice can be undone.") at the left.
+    When the note wraps, *Cancel* moves to its own line, still at the right.
+  - A dialog of option cards leaves 20 dp at each side of the screen (at most 560 dp wide) instead of the platform's
+    dialog width, so the cards' text has room at 200%.
 - **Scrolling.** A dialog taller than the screen scrolls. Choice dialogs scroll as a whole. List dialogs scroll the list
   between 1 dp dividers and keep their buttons pinned.
 - **Progress dialog.** It can't be dismissed and has no buttons: a title, one status line, then a 6 dp determinate bar
   (`progress.track`, `progress.indicator`) with its percentage at the right, exposed as a progress bar so screen
-  readers announce it.
+  readers announce it. The bar is named by the title; the percentage text is hidden from screen readers, since the
+  bar already reports it.
 
 ## Icons
 
@@ -279,7 +283,7 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | arrow_back | Back (logging, selection, routines, detail) |
 | chevron_left / chevron_right | Previous / next day, previous / next workout, graph detail |
 | more_vert | Day options, row menus, routine menu |
-| add | Add exercise, New exercise, New routine, Add set, Add day |
+| add | Add exercise, New exercise, New routine, Add set, Add day, *Add workouts* |
 | remove | Stepper minus |
 | search | Search field |
 | close | Clear search, exit selection, remove from routine |
@@ -287,14 +291,14 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | star (fill 0 / 1) | Favourite chip, favourite row |
 | edit | Edit, Edit routine |
 | history | History menu item |
-| delete | Delete |
-| swap_horiz | Replace exercise |
+| delete | Delete, Delete Workout History |
+| swap_horiz | Replace exercise, *Replace all data* |
 | drag_indicator | Drag handles |
 | check | Tick, selected |
 | timer | Rest timer |
-| description | Exercise notes, routine notes |
+| description | Exercise notes, routine notes, the file in the restore choice |
 | chat_bubble (fill 0 / 1) | Set comment empty / filled, workout comment |
-| emoji_events | PR trophy |
+| emoji_events | PR trophy, Calculate Personal Records |
 | fitness_center | Today tab, empty day |
 | calendar_month | Calendar tab, Month view |
 | settings | Settings tab |
@@ -306,7 +310,9 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | filter_list | Calendar filter |
 | view_list | Calendar List view |
 | today | Calendar Today action |
-| info | Calendar picking-mode notice |
+| info | Calendar picking-mode notice, "Name (2)" note in the *Add workouts* summary |
+| download / upload | Backup / Restore / Import (Settings › Data) |
+| table | Spreadsheet Export |
 | arrow_upward / arrow_downward | Move up / Move down |
 | arrow_drop_down | Unit and graph-type pickers |
 | bar_chart | Stats (later) |

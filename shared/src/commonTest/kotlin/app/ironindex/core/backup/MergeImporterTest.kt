@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -415,6 +416,7 @@ class MergeImporterTest {
 
         assertEquals(afterFirst, target.rows())
         assertEquals(MergeSummary(duplicateSetsSkipped = 6, workoutCommentsKept = 1, workoutTimesKept = 1), second)
+        assertTrue(second.addedNothing, "the summary says Nothing to add")
     }
 
     @Test
@@ -429,6 +431,18 @@ class MergeImporterTest {
         assertEquals(0, second.setsAdded)
         assertEquals(first.setsAdded, second.duplicateSetsSkipped)
         assertEquals(0, second.exercisesCreated + second.categoriesCreated + second.measurementRecordsAdded)
+        assertFalse(first.addedNothing)
+        assertTrue(second.addedNothing, "the summary says Nothing to add")
+    }
+
+    /** *Nothing to add* only when no set, exercise, category or measurement record was added (Detail §13.2 *Add*). */
+    @Test
+    fun aSummaryAddedNothingOnlyWhenNoSetExerciseCategoryOrRecordWasAdded() {
+        assertTrue(MergeSummary(duplicateSetsSkipped = 3, emptySetsSkipped = 1, workoutCommentsKept = 1).addedNothing)
+        assertFalse(MergeSummary(setsAdded = 1).addedNothing)
+        assertFalse(MergeSummary(exercisesCreated = 1).addedNothing)
+        assertFalse(MergeSummary(categoriesCreated = 1).addedNothing)
+        assertFalse(MergeSummary(measurementRecordsAdded = 1).addedNothing)
     }
 
     @Test

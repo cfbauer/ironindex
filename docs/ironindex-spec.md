@@ -892,7 +892,10 @@ undone." and *Cancel*:
   confirmation: warning icon, title *Restore backup?* or *Import FitNotes backup?*, "Everything in IronIndex, settings
   included, will be replaced with **file name**. This can't be undone.", *Cancel* and a red *Restore* or *Import*
   button, no checkbox. Then Replace, below.
-- *Cancel*, which deletes the staging copy and changes nothing.
+- *Cancel*, which deletes the staging copy and changes nothing. The confirmation's *Cancel* does the same: it ends
+  the restore rather than going back to the choice.
+
+No dialog is shown while the picked file is copied and identified; the choice, or the refusal, opens when it is ready.
 
 **Prepare.** After the choice, the staging copy is brought to the current schema: an older IronIndex backup is migrated
 up (3.5) and a FitNotes backup is converted (13.5). The conversion writes a new database file next to the staging
@@ -944,8 +947,11 @@ leaving out zero counts: sets added, duplicate sets skipped, exercises created, 
 measurement records added. When an exercise was created as "Name (2)" it adds "Exercises that share a name with one of
 a different type were added as 'Name (2)'." Then, only when there are any, a *Not imported* group ("Already in your
 log, or can't be stored in IronIndex.") counts workout comments and workout times kept because the date already had
-one, and FitNotes data that IronIndex can't hold (13.5). When no set was added the title is *Nothing to add*, with
-"Every set in this file is already in your log." and the skipped count. The list scrolls and *OK* stays pinned. A
+one, and FitNotes data that IronIndex can't hold (13.5) of the kinds *Add* takes: exercises, sets, set comments,
+comments on deleted sets, workout comments and times, body measurements and their records, and workout groups.
+Dropped routines, goals, plates, bars and favourites aren't listed, since *Add* never takes them. When nothing was
+added (no set, exercise, category or measurement record) the title is *Nothing to add*, with
+"Every set in this file is already in your log." and only the duplicate count. The list scrolls and *OK* stays pinned. A
 failure rolls the transaction back and says "Couldn't add the workouts (reason). Nothing was added." A staging copy
 left without a recovery marker by a crash is deleted at the next launch.
 
@@ -954,7 +960,8 @@ be dismissed shows a title (*Adding workouts…*, *Restoring…* or *Importing�
 already have." for Add, "IronIndex restarts when it's done." for Replace) and a **determinate** progress bar with
 its percentage, announced to screen readers. It moves in whole percents and never goes back: preparing the copy
 takes it to 20%; then *Replace* recalculates records up to 90% and swaps at 95%, while *Add* moves with the rows it
-has processed up to 99%; it shows 100% only when the work succeeded.
+has processed up to 99%; it shows 100% only when the work succeeded. After a successful *Replace* it stays until the
+app restarts.
 
 ### 13.3 Automatic backup to Google Drive
 

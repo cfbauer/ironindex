@@ -37,7 +37,7 @@ below covers preparing the staging copy, which happens after that choice and is 
 | `user_version` = app version | Restored | Replaced |
 | Larger than 64 MB, or the picked document can't be opened (Android) | Refused: "couldn't be read" | Unchanged |
 
-*Cancel* in the choice dialog deletes the staging copy and changes nothing.
+*Cancel* in the choice dialog, or in *Replace all data*'s confirmation, deletes the staging copy and changes nothing.
 
 ### Replace all data
 

@@ -1,5 +1,6 @@
 package app.ironindex.android.ui.settings
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -70,9 +71,9 @@ private const val SUNDAY = 7
 private const val VOLUME_STEPS = 9
 
 /**
- * Settings (Detail §14.1): General; Rest Timer (Detail §4.5); and Data with Backup, Restore, Spreadsheet Export,
- * Calculate Personal Records and Delete Workout History. Turning Track Personal Records on offers to calculate records
- * now. Automatic Backup and Other arrive with their stories.
+ * Settings (Detail §14.1): General; Rest Timer (Detail §4.5); and Data with Backup, Restore / Import, Spreadsheet
+ * Export, Calculate Personal Records and Delete Workout History. Turning Track Personal Records on offers to calculate
+ * records now. Automatic Backup and Other arrive with their stories.
  */
 @Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -168,30 +169,36 @@ fun SettingsScreen(
             )
             RestTimerSection(viewModel)
             SectionHeader(stringResource(R.string.settings_data))
-            ValueRow(
+            DataRow(
+                icon = R.drawable.ic_download,
                 title = stringResource(R.string.settings_backup),
-                value = stringResource(R.string.settings_backup_summary),
+                summary = stringResource(R.string.settings_backup_summary),
                 onClick = { dataDialog = DataDialog.BACKUP },
             )
-            ValueRow(
+            DataRow(
+                icon = R.drawable.ic_upload,
                 title = stringResource(R.string.settings_restore),
-                value = stringResource(R.string.settings_restore_summary),
+                summary = stringResource(R.string.settings_restore_summary),
                 onClick = restore,
             )
-            ValueRow(
+            DataRow(
+                icon = R.drawable.ic_table,
                 title = stringResource(R.string.settings_export),
-                value = stringResource(R.string.settings_export_summary),
+                summary = stringResource(R.string.settings_export_summary),
                 onClick = { dataDialog = DataDialog.EXPORT },
             )
-            ValueRow(
+            DataRow(
+                icon = R.drawable.ic_emoji_events,
                 title = stringResource(R.string.settings_calculate_records),
-                value = stringResource(R.string.settings_calculate_records_summary),
+                summary = stringResource(R.string.settings_calculate_records_summary),
                 onClick = { onCalculateRecords(false) },
             )
-            ValueRow(
+            DataRow(
+                icon = R.drawable.ic_delete,
                 title = stringResource(R.string.delete_history_title),
-                value = stringResource(R.string.delete_history_summary_row),
+                summary = stringResource(R.string.delete_history_summary_row),
                 onClick = onDeleteHistory,
+                destructive = true,
             )
         }
     }
@@ -396,6 +403,40 @@ private fun ValueRow(title: String, value: String, onClick: () -> Unit) {
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * A Settings › Data row (design "Settings › Data — dark"): an icon, a title and what it does. Delete Workout History is
+ * [destructive]: its icon and title are in the error colour.
+ */
+@Composable
+private fun DataRow(
+    @DrawableRes icon: Int,
+    title: String,
+    summary: String,
+    onClick: () -> Unit,
+    destructive: Boolean = false,
+) {
+    val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = IronTheme.spacing.listRowTwoLines)
+            .clickable(onClick = onClick)
+            .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 10.dp),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = tint)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = tint)
+            Text(
+                summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

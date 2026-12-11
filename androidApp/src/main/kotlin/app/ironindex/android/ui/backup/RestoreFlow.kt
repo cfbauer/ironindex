@@ -2,19 +2,38 @@ package app.ironindex.android.ui.backup
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.ViewModel
@@ -23,6 +42,12 @@ import androidx.lifecycle.viewModelScope
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.components.OptionCard
+import app.ironindex.android.ui.components.ProgressDialog
+import app.ironindex.core.backup.BackupKind
+import app.ironindex.core.backup.Identification
+import app.ironindex.core.backup.MergeSummary
 import app.ironindex.core.backup.RestoreResult
 import app.ironindex.core.backup.RestoreService
 import app.ironindex.core.platform.FileGateway
@@ -35,13 +60,24 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Where a restore is: nothing, waiting for the user to confirm the picked file, running, or refused. */
+/** Where Restore / Import is (data-model.md "Restore and import"); each state but [Idle] and [Busy] shows a dialog. */
 sealed interface RestoreState {
     data object Idle : RestoreState
 
-    data class Confirming(val uri: String, val name: String) : RestoreState
+    /** Reading and identifying the picked file, or deleting the staging copy after *Cancel*. Nothing is shown. */
+    data object Busy : RestoreState
 
-    data object Restoring : RestoreState
+    /** The choice between *Add workouts* and *Replace all data* for the identified file [name]. */
+    data class Choosing(val kind: BackupKind, val name: String) : RestoreState
+
+    /** *Replace all data*'s confirmation. */
+    data class Confirming(val kind: BackupKind, val name: String) : RestoreState
+
+    /** The work is running: *Add workouts* when [adding], else *Replace all data*, which ends in a restart. */
+    data class Working(val kind: BackupKind, val adding: Boolean) : RestoreState
+
+    /** *Add workouts* finished with [summary]. */
+    data class Added(val summary: MergeSummary) : RestoreState
 
     /** Nothing was changed; [result] says why (contracts/backup-file.md, Restore). */
     data class Refused(val result: RestoreResult) : RestoreState
@@ -51,8 +87,9 @@ sealed interface RestoreState {
 }
 
 /**
- * Settings › Restore (Detail §13.1, §13.2, FR-081). A successful restore restarts the app from [RestoreService], so
- * this ends only in [RestoreState.Refused] or [RestoreState.Unreadable].
+ * Settings › Restore / Import (Detail §13.2, FR-081): the picked file is identified, then the user chooses *Add
+ * workouts* (runs at once, ends in its summary) or *Replace all data* (confirmed first, ends in a restart from
+ * [RestoreService]). A refusal at any step changes nothing.
  */
 class RestoreViewModel(
     private val restore: RestoreService,
@@ -61,49 +98,88 @@ class RestoreViewModel(
     private val current = MutableStateFlow<RestoreState>(RestoreState.Idle)
     val state: StateFlow<RestoreState> = current.asStateFlow()
 
+    /** How far the running work is, from 0 to 1, for the progress dialog. */
+    val progress: StateFlow<Float> = restore.progress
+
     /** The picker's answer: the document to restore from, or null when the user backed out. */
     fun chosen(uri: String?) {
-        if (uri == null) return
+        if (uri == null || current.value != RestoreState.Idle) return
+        current.value = RestoreState.Busy
         viewModelScope.launch {
-            val name = try {
-                files.documentName(uri)
-            } catch (_: SecurityException) {
-                null
-            }
-            current.value = RestoreState.Confirming(uri, name ?: uri.substringAfterLast('/'))
+            current.value = withContext(Dispatchers.IO) { identify(uri) }
         }
     }
 
-    fun confirm() {
-        val picked = current.value as? RestoreState.Confirming ?: return
-        current.value = RestoreState.Restoring
+    /** *Add workouts*: starts at once (Detail §13.2). */
+    fun add() {
+        val choosing = current.value as? RestoreState.Choosing ?: return
+        current.value = RestoreState.Working(choosing.kind, adding = true)
         viewModelScope.launch {
-            current.value = withContext(Dispatchers.IO) {
-                val bytes = try {
-                    files.readDocument(picked.uri)
-                } catch (_: IOException) {
-                    null
-                } catch (_: SecurityException) {
-                    null
-                }
-                when (val result = bytes?.let { restore.restore(it) }) {
-                    null -> RestoreState.Unreadable
-                    RestoreResult.Restored -> RestoreState.Idle // The app is restarting.
-                    else -> RestoreState.Refused(result)
-                }
+            current.value = when (val result = withContext(Dispatchers.IO) { restore.add() }) {
+                is RestoreResult.Added -> RestoreState.Added(result.summary)
+                else -> RestoreState.Refused(result)
             }
         }
     }
 
+    /** *Replace all data*: asks to confirm first. */
+    fun replace() {
+        val choosing = current.value as? RestoreState.Choosing ?: return
+        current.value = RestoreState.Confirming(choosing.kind, choosing.name)
+    }
+
+    /** The confirmation's *Restore* or *Import*. On success the app restarts, so the progress stays until it does. */
+    fun confirmReplace() {
+        val confirming = current.value as? RestoreState.Confirming ?: return
+        current.value = RestoreState.Working(confirming.kind, adding = false)
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { restore.replace() }
+            if (result != RestoreResult.Restored) current.value = RestoreState.Refused(result)
+        }
+    }
+
+    /** *Cancel* in the choice or the confirmation: the staging copy is deleted and nothing changes. */
+    fun cancel() {
+        if (current.value !is RestoreState.Choosing && current.value !is RestoreState.Confirming) return
+        current.value = RestoreState.Busy
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { restore.cancel() }
+            current.value = RestoreState.Idle
+        }
+    }
+
+    /** *OK* on the summary or a refusal. */
     fun dismiss() {
-        if (current.value != RestoreState.Restoring) current.value = RestoreState.Idle
+        when (current.value) {
+            is RestoreState.Added, is RestoreState.Refused, RestoreState.Unreadable -> current.value = RestoreState.Idle
+            else -> Unit
+        }
+    }
+
+    private suspend fun identify(uri: String): RestoreState {
+        val name = try {
+            files.documentName(uri)
+        } catch (_: SecurityException) {
+            null
+        } ?: uri.substringAfterLast('/')
+        return try {
+            when (val identified = restore.identify(files.readDocument(uri), name)) {
+                is Identification.Identified -> RestoreState.Choosing(identified.kind, identified.fileName)
+                is Identification.Refused -> RestoreState.Refused(identified.result)
+            }
+        } catch (_: IOException) {
+            RestoreState.Unreadable
+        } catch (_: SecurityException) {
+            RestoreState.Unreadable
+        }
     }
 }
 
 /**
- * Settings › Restore's steps after the Restore row is tapped: the system file picker (any file type, since backups
- * have no registered type), a confirmation naming the picked file, progress while it runs, and a clear reason when the
- * file is refused. Returns what the Restore row does. *Select Automatic Backup* joins it with Drive backup (US11).
+ * Settings › Restore / Import's steps after its row is tapped: the system file picker (any file type, since backups
+ * have no registered type), then the dialogs of design "Restore / Import — states 1 and 2": the choice, *Replace all
+ * data*'s confirmation, progress, the *Add workouts* summary, and a clear reason when the file is refused. Returns
+ * what the row does. *Select Automatic Backup* joins it with Drive backup (US11).
  */
 @Composable
 fun rememberRestoreFlow(viewModel: RestoreViewModel = koinViewModel()): () -> Unit {
@@ -112,21 +188,155 @@ fun rememberRestoreFlow(viewModel: RestoreViewModel = koinViewModel()): () -> Un
         viewModel.chosen(uri?.toString())
     }
     when (val shown = state) {
-        RestoreState.Idle -> Unit
-        is RestoreState.Confirming -> ConfirmDialog(
-            title = stringResource(R.string.restore_confirm_title),
-            message = stringResource(R.string.restore_confirm_message, shown.name),
-            confirmLabel = stringResource(R.string.restore_confirm),
-            onConfirm = viewModel::confirm,
-            onDismiss = viewModel::dismiss,
-            destructive = true,
-            icon = R.drawable.ic_warning,
+        RestoreState.Idle, RestoreState.Busy -> Unit
+        is RestoreState.Choosing -> RestoreChoiceDialog(
+            kind = shown.kind,
+            name = shown.name,
+            onAdd = viewModel::add,
+            onReplace = viewModel::replace,
+            onCancel = viewModel::cancel,
         )
-        RestoreState.Restoring -> RestoringDialog()
+        is RestoreState.Confirming -> ReplaceConfirmation(
+            kind = shown.kind,
+            name = shown.name,
+            onConfirm = viewModel::confirmReplace,
+            onCancel = viewModel::cancel,
+        )
+        is RestoreState.Working -> WorkingDialog(shown, viewModel.progress)
+        is RestoreState.Added -> ImportSummaryDialog(shown.summary, viewModel::dismiss)
         is RestoreState.Refused -> RefusedDialog(refusalMessage(shown.result), viewModel::dismiss)
         RestoreState.Unreadable -> RefusedDialog(stringResource(R.string.restore_unreadable), viewModel::dismiss)
     }
     return { pick.launch(arrayOf("*/*")) }
+}
+
+/**
+ * *Restore backup* or *Import FitNotes backup* (Detail §13.2 *Choose*): the file name wrapped under the title, the
+ * *Add workouts* and *Replace all data* option cards, then "Neither choice can be undone." and *Cancel*. It scrolls as
+ * a whole when taller than the screen.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun RestoreChoiceDialog(
+    kind: BackupKind,
+    name: String,
+    onAdd: () -> Unit,
+    onReplace: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val title = if (kind == BackupKind.FITNOTES) R.string.import_choice_title else R.string.restore_choice_title
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // The option cards need the width: the design leaves 20 dp at each side rather than the platform's dialog width.
+    BasicAlertDialog(
+        onDismissRequest = onCancel,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = Modifier.padding(horizontal = 20.dp).widthIn(max = CHOICE_MAX_WIDTH),
+    ) {
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 16.dp),
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                ) {
+                    Text(
+                        stringResource(title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(
+                            painterResource(R.drawable.ic_description),
+                            contentDescription = null,
+                            tint = muted,
+                            modifier = Modifier.padding(top = 1.dp).size(16.dp),
+                        )
+                        Text(name, style = MaterialTheme.typography.bodySmall, color = muted)
+                    }
+                }
+                OptionCard(
+                    title = stringResource(R.string.restore_add),
+                    text = stringResource(R.string.restore_add_text),
+                    icon = R.drawable.ic_add,
+                    onClick = onAdd,
+                )
+                OptionCard(
+                    title = stringResource(R.string.restore_replace),
+                    text = stringResource(R.string.restore_replace_text),
+                    icon = R.drawable.ic_swap_horiz,
+                    onClick = onReplace,
+                    destructive = true,
+                    leadsToConfirmation = true,
+                )
+                FlowRow(verticalArrangement = Arrangement.Center, modifier = Modifier.padding(start = 4.dp)) {
+                    Text(
+                        stringResource(R.string.restore_choice_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = muted,
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    )
+                    // Takes the rest of its line, so Cancel stays at the right even when the note wraps above it.
+                    Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.weight(1f)) {
+                        DialogDismissButton(onCancel)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** *Replace all data*'s confirmation: warning icon, the file name in bold, and an Ember *Restore* or *Import*. */
+@Composable
+private fun ReplaceConfirmation(kind: BackupKind, name: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    val fitNotes = kind == BackupKind.FITNOTES
+    ConfirmDialog(
+        title = stringResource(if (fitNotes) R.string.import_confirm_title else R.string.restore_confirm_title),
+        message = withBoldArgument(stringResource(R.string.restore_confirm_message), name),
+        confirmLabel = stringResource(if (fitNotes) R.string.import_confirm else R.string.restore_confirm),
+        onConfirm = onConfirm,
+        onDismiss = onCancel,
+        destructive = true,
+        icon = R.drawable.ic_warning,
+    )
+}
+
+/** [template] with its `%1$s` replaced by [argument] in bold on-surface text (design: the confirmation's file name). */
+@Composable
+private fun withBoldArgument(template: String, argument: String): AnnotatedString {
+    val at = template.indexOf(ARGUMENT)
+    if (at < 0) return AnnotatedString(template)
+    val bold = SpanStyle(fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+    return buildAnnotatedString {
+        append(template.substring(0, at))
+        withStyle(bold) { append(argument) }
+        append(template.substring(at + ARGUMENT.length))
+    }
+}
+
+private const val ARGUMENT = "%1\$s"
+
+/** Material's widest dialog. */
+private val CHOICE_MAX_WIDTH = 560.dp
+
+/** The progress dialog with the titles and lines of Detail §13.2: *Adding workouts…*, *Restoring…* or *Importing…*. */
+@Composable
+private fun WorkingDialog(working: RestoreState.Working, progress: StateFlow<Float>) {
+    val value by progress.collectAsStateWithLifecycle()
+    val title = when {
+        working.adding -> R.string.restore_adding
+        working.kind == BackupKind.FITNOTES -> R.string.import_working
+        else -> R.string.restore_working
+    }
+    val status = if (working.adding) R.string.restore_adding_message else R.string.restore_working_message
+    ProgressDialog(stringResource(title), stringResource(status), value)
 }
 
 @Composable
@@ -141,26 +351,7 @@ private fun refusalMessage(result: RestoreResult): String = when (result) {
         stringResource(R.string.restore_not_a_backup)
 }
 
-/** Can't be dismissed: the restore runs to the end, then the app restarts. */
-@Composable
-private fun RestoringDialog() {
-    AlertDialog(
-        onDismissRequest = {},
-        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(R.string.restore_working)) },
-        text = {
-            Column {
-                Text(
-                    stringResource(R.string.restore_working_message),
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 16.dp))
-            }
-        },
-        confirmButton = {},
-    )
-}
-
+/** *Couldn't restore*: why, and that nothing was changed. */
 @Composable
 private fun RefusedDialog(message: String, onDismiss: () -> Unit) {
     AlertDialog(

@@ -41,6 +41,8 @@
     <string name="discard_changes_title">Discard changes?</string>
     <string name="discard_changes_keep_editing">Keep editing</string>
     <string name="discard_changes_discard">Discard</string>
+    <!-- Read after an option card that leads to a confirmation (tokens.md "Option cards"). -->
+    <string name="option_asks_to_confirm">Asks you to confirm next.</string>
 
     <!-- Common actions -->
     <string name="action_ok">OK</string>
@@ -302,14 +304,14 @@
     <string name="settings_rest_volume">Volume</string>
     <string name="settings_data">Data</string>
     <string name="settings_calculate_records">Calculate Personal Records</string>
-    <string name="settings_calculate_records_summary">Check every logged set for records</string>
+    <string name="settings_calculate_records_summary">Check every set again and mark its records</string>
     <string name="records_offer_title">Calculate records now?</string>
     <string name="records_offer_message">Sets logged while tracking was off haven\'t been checked. Calculating checks every set you\'ve logged.</string>
     <string name="records_offer_confirm">Calculate</string>
 
     <!-- Delete Workout History (Detail §7, §14.1) -->
     <string name="delete_history_title">Delete Workout History</string>
-    <string name="delete_history_summary_row">Delete workouts by date and exercise</string>
+    <string name="delete_history_summary_row">Remove logged workouts by date range or exercise</string>
     <string name="delete_history_workouts">Workouts</string>
     <string name="delete_history_all_workouts">All workouts</string>
     <string name="delete_history_date_range">Date range</string>
@@ -343,11 +345,11 @@
     <string name="delete_history_recalculate_message">%1$s. Some were personal records, and the records of those exercises have been updated. Calculating checks every set you\'ve logged.</string>
     <!-- Backup, restore and export (Detail §13) -->
     <string name="settings_backup">Backup</string>
-    <string name="settings_backup_summary">Save or share a backup file</string>
-    <string name="settings_restore">Restore</string>
-    <string name="settings_restore_summary">Replace your data with a backup file</string>
+    <string name="settings_backup_summary">Save everything to a file you can keep or move</string>
+    <string name="settings_restore">Restore / Import</string>
+    <string name="settings_restore_summary">Replace or add to your data from an IronIndex or FitNotes backup</string>
     <string name="settings_export">Spreadsheet Export</string>
-    <string name="settings_export_summary">Save or share your workouts as a CSV file</string>
+    <string name="settings_export_summary">Save your workouts as a CSV file</string>
     <string name="backup_title">Backup</string>
     <string name="backup_notice">Backup files aren\'t encrypted. A backup holds your training and body data, and anyone who has the file can read it.</string>
     <string name="backup_include_timestamp">Include timestamp in file name</string>
@@ -357,19 +359,55 @@
     <string name="backup_working">Making the backup…</string>
     <string name="backup_saved">Backup saved</string>
     <string name="backup_failed">Couldn\'t make or save the backup. Try again.</string>
+    <!-- Restore / Import (Detail §13.2, design "Restore / Import — states 1 and 2") -->
+    <string name="restore_choice_title">Restore backup</string>
+    <string name="import_choice_title">Import FitNotes backup</string>
+    <string name="restore_add">Add workouts</string>
+    <string name="restore_add_text">Add the workouts and body measurements from this file to your log. Sets you already have are skipped. Your settings, routines and goals stay as they are.</string>
+    <string name="restore_replace">Replace all data</string>
+    <string name="restore_replace_text">Replace everything in IronIndex, settings included, with this file.</string>
+    <string name="restore_choice_note">Neither choice can be undone.</string>
     <string name="restore_confirm_title">Restore backup?</string>
-    <string name="restore_confirm_message">Restore %1$s? This will overwrite your existing IronIndex data and can\'t be undone.</string>
+    <string name="import_confirm_title">Import FitNotes backup?</string>
+    <!-- %1$s is the file name, shown in bold. -->
+    <string name="restore_confirm_message">Everything in IronIndex, settings included, will be replaced with %1$s. This can\'t be undone.</string>
     <string name="restore_confirm">Restore</string>
+    <string name="import_confirm">Import</string>
     <string name="restore_working">Restoring…</string>
-    <string name="restore_working_message">IronIndex restarts when the restore is done.</string>
+    <string name="import_working">Importing…</string>
+    <string name="restore_working_message">IronIndex restarts when it\'s done.</string>
+    <string name="restore_adding">Adding workouts…</string>
+    <string name="restore_adding_message">Checking for sets you already have.</string>
     <string name="restore_failed_title">Couldn\'t restore</string>
-    <string name="restore_not_a_backup">This file isn\'t an IronIndex backup. Nothing was changed.</string>
+    <string name="restore_not_a_backup">This file isn\'t an IronIndex or FitNotes backup. Nothing was changed.</string>
     <string name="restore_newer_version">This backup was made by a newer version of IronIndex. Update the app, then restore it again. Nothing was changed.</string>
     <string name="restore_migration_failed">This backup couldn\'t be upgraded to this version of IronIndex (%1$s). Nothing was changed.</string>
     <string name="restore_unreadable">The file couldn\'t be read. Nothing was changed.</string>
-    <string name="restore_fitnotes_missing_column">This FitNotes backup can\'t be read: it has no %1$s column. Nothing was changed.</string>
+    <string name="restore_fitnotes_missing_column">This FitNotes backup can\'t be read: it\'s missing %1$s. Nothing was changed.</string>
     <string name="restore_conversion_failed">This FitNotes backup couldn\'t be converted (%1$s). Nothing was changed.</string>
     <string name="restore_merge_failed">Couldn\'t add the workouts (%1$s). Nothing was added.</string>
+    <string name="import_added_title">Workouts added</string>
+    <string name="import_nothing_title">Nothing to add</string>
+    <string name="import_nothing_message">Every set in this file is already in your log.</string>
+    <string name="import_sets_added">Sets added</string>
+    <string name="import_duplicates_skipped">Duplicate sets skipped</string>
+    <string name="import_exercises_created">Exercises created</string>
+    <string name="import_categories_created">Categories created</string>
+    <string name="import_records_added">Body measurement records added</string>
+    <string name="import_renamed_note">Exercises that share a name with one of a different type were added as “Name (2)”.</string>
+    <string name="import_not_imported">Not imported</string>
+    <string name="import_not_imported_note">Already in your log, or can\'t be stored in IronIndex.</string>
+    <string name="import_workout_comments_kept">Workout comments (date already had one)</string>
+    <string name="import_workout_times_kept">Workout times (date already had one)</string>
+    <string name="import_dropped_exercises">Exercises (FitNotes)</string>
+    <string name="import_dropped_sets">Sets (FitNotes)</string>
+    <string name="import_dropped_comments_on_deleted_sets">Comments on deleted sets (FitNotes)</string>
+    <string name="import_dropped_comments">Set comments (FitNotes)</string>
+    <string name="import_dropped_workout_comments">Workout comments (FitNotes)</string>
+    <string name="import_dropped_workout_times">Workout times (FitNotes)</string>
+    <string name="import_dropped_measurements">Body measurements (FitNotes)</string>
+    <string name="import_dropped_measurement_records">Body measurement records (FitNotes)</string>
+    <string name="import_dropped_workout_groups">Workout groups (FitNotes)</string>
     <string name="export_title">Spreadsheet Export</string>
     <string name="export_workout_data">Workout data: every set you\'ve done, one row per set.</string>
     <string name="export_include_comments">Include comments in export</string>
