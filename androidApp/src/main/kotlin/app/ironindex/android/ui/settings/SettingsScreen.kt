@@ -1,7 +1,5 @@
 package app.ironindex.android.ui.settings
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -36,7 +32,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -113,93 +108,113 @@ fun SettingsScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text(stringResource(R.string.settings_title)) })
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-            SectionHeader(stringResource(R.string.settings_general))
-            ValueRow(
-                title = stringResource(R.string.settings_theme),
-                value = themes.label(settings.theme),
-                onClick = { choice = SettingsChoice.THEME },
-            )
-            ValueRow(
-                title = stringResource(R.string.settings_unit_system),
-                value = units.label(settings.unitSystem),
-                onClick = { choice = SettingsChoice.UNIT_SYSTEM },
-            )
-            ValueRow(
-                title = stringResource(R.string.settings_week_start),
-                value = weekDays.label(weekStart),
-                onClick = { choice = SettingsChoice.WEEK_START },
-            )
-            ValueRow(
-                title = stringResource(R.string.settings_weight_increment),
-                value = increments.label(settings.effectiveIncrement),
-                onClick = { choice = SettingsChoice.INCREMENT },
-            )
-            ValueRow(
-                title = stringResource(R.string.settings_home),
-                value = stringResource(R.string.settings_home_summary),
-                onClick = onOpenHomeSettings,
-            )
-            SwitchRow(
-                title = stringResource(R.string.settings_track_records),
-                summary = stringResource(R.string.settings_track_records_summary),
-                checked = settings.trackPersonalRecords,
-                onChange = { track ->
-                    viewModel.setTrackPersonalRecords(track)
-                    if (track) offerCalculate = true
-                },
-            )
-            SwitchRow(
-                title = stringResource(R.string.settings_mark_complete),
-                summary = stringResource(R.string.settings_mark_complete_summary),
-                checked = settings.markSetsComplete,
-                onChange = viewModel::setMarkSetsComplete,
-            )
-            SwitchRow(
-                title = stringResource(R.string.settings_auto_select),
-                summary = stringResource(R.string.settings_auto_select_summary),
-                checked = settings.autoSelectNextSet,
-                onChange = viewModel::setAutoSelectNextSet,
-            )
-            SwitchRow(
-                title = stringResource(R.string.settings_keep_screen_on),
-                summary = stringResource(R.string.settings_keep_screen_on_summary),
-                checked = settings.keepScreenOn,
-                onChange = viewModel::setKeepScreenOn,
-            )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = IronTheme.spacing.screenMargin)
+                .padding(bottom = 16.dp),
+        ) {
+            SettingsSection(stringResource(R.string.settings_general)) {
+                ValueRow(
+                    title = stringResource(R.string.settings_theme),
+                    value = themes.label(settings.theme),
+                    onClick = { choice = SettingsChoice.THEME },
+                )
+                RowDivider()
+                ValueRow(
+                    title = stringResource(R.string.settings_unit_system),
+                    value = units.label(settings.unitSystem),
+                    onClick = { choice = SettingsChoice.UNIT_SYSTEM },
+                )
+                RowDivider()
+                ValueRow(
+                    title = stringResource(R.string.settings_week_start),
+                    value = weekDays.label(weekStart),
+                    onClick = { choice = SettingsChoice.WEEK_START },
+                )
+                RowDivider()
+                ValueRow(
+                    title = stringResource(R.string.settings_weight_increment),
+                    value = increments.label(settings.effectiveIncrement),
+                    onClick = { choice = SettingsChoice.INCREMENT },
+                )
+                RowDivider()
+                ValueRow(
+                    title = stringResource(R.string.settings_home),
+                    value = stringResource(R.string.settings_home_summary),
+                    onClick = onOpenHomeSettings,
+                )
+                RowDivider()
+                SwitchRow(
+                    title = stringResource(R.string.settings_track_records),
+                    summary = stringResource(R.string.settings_track_records_summary),
+                    checked = settings.trackPersonalRecords,
+                    onChange = { track ->
+                        viewModel.setTrackPersonalRecords(track)
+                        if (track) offerCalculate = true
+                    },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = stringResource(R.string.settings_mark_complete),
+                    summary = stringResource(R.string.settings_mark_complete_summary),
+                    checked = settings.markSetsComplete,
+                    onChange = viewModel::setMarkSetsComplete,
+                )
+                RowDivider()
+                SwitchRow(
+                    title = stringResource(R.string.settings_auto_select),
+                    summary = stringResource(R.string.settings_auto_select_summary),
+                    checked = settings.autoSelectNextSet,
+                    onChange = viewModel::setAutoSelectNextSet,
+                )
+                RowDivider()
+                SwitchRow(
+                    title = stringResource(R.string.settings_keep_screen_on),
+                    summary = stringResource(R.string.settings_keep_screen_on_summary),
+                    checked = settings.keepScreenOn,
+                    onChange = viewModel::setKeepScreenOn,
+                )
+            }
             RestTimerSection(viewModel)
-            SectionHeader(stringResource(R.string.settings_data))
-            DataRow(
-                icon = R.drawable.ic_download,
-                title = stringResource(R.string.settings_backup),
-                summary = stringResource(R.string.settings_backup_summary),
-                onClick = { dataDialog = DataDialog.BACKUP },
-            )
-            DataRow(
-                icon = R.drawable.ic_upload,
-                title = stringResource(R.string.settings_restore),
-                summary = stringResource(R.string.settings_restore_summary),
-                onClick = restore,
-            )
-            DataRow(
-                icon = R.drawable.ic_table,
-                title = stringResource(R.string.settings_export),
-                summary = stringResource(R.string.settings_export_summary),
-                onClick = { dataDialog = DataDialog.EXPORT },
-            )
-            DataRow(
-                icon = R.drawable.ic_emoji_events,
-                title = stringResource(R.string.settings_calculate_records),
-                summary = stringResource(R.string.settings_calculate_records_summary),
-                onClick = { onCalculateRecords(false) },
-            )
-            DataRow(
-                icon = R.drawable.ic_delete,
-                title = stringResource(R.string.delete_history_title),
-                summary = stringResource(R.string.delete_history_summary_row),
-                onClick = onDeleteHistory,
-                destructive = true,
-            )
+            SettingsSection(stringResource(R.string.settings_data)) {
+                DataRow(
+                    icon = R.drawable.ic_download,
+                    title = stringResource(R.string.settings_backup),
+                    summary = stringResource(R.string.settings_backup_summary),
+                    onClick = { dataDialog = DataDialog.BACKUP },
+                )
+                RowDivider()
+                DataRow(
+                    icon = R.drawable.ic_upload,
+                    title = stringResource(R.string.settings_restore),
+                    summary = stringResource(R.string.settings_restore_summary),
+                    onClick = restore,
+                )
+                RowDivider()
+                DataRow(
+                    icon = R.drawable.ic_table,
+                    title = stringResource(R.string.settings_export),
+                    summary = stringResource(R.string.settings_export_summary),
+                    onClick = { dataDialog = DataDialog.EXPORT },
+                )
+                RowDivider()
+                DataRow(
+                    icon = R.drawable.ic_emoji_events,
+                    title = stringResource(R.string.settings_calculate_records),
+                    summary = stringResource(R.string.settings_calculate_records_summary),
+                    onClick = { onCalculateRecords(false) },
+                )
+                RowDivider()
+                DataRow(
+                    icon = R.drawable.ic_delete,
+                    title = stringResource(R.string.delete_history_title),
+                    summary = stringResource(R.string.delete_history_summary_row),
+                    onClick = onDeleteHistory,
+                    destructive = true,
+                )
+            }
         }
     }
 
@@ -273,18 +288,24 @@ fun HomeScreenSettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 }
             },
         )
-        SwitchRow(
-            title = stringResource(R.string.settings_skip_empty),
-            summary = stringResource(R.string.settings_skip_empty_summary),
-            checked = settings.skipEmptyDates,
-            onChange = { confirmSkip = it },
-        )
-        SwitchRow(
-            title = stringResource(R.string.settings_confirm_exit),
-            summary = stringResource(R.string.settings_confirm_exit_summary),
-            checked = settings.confirmExit,
-            onChange = viewModel::setConfirmExit,
-        )
+        SettingsSection(
+            title = null,
+            modifier = Modifier.padding(horizontal = IronTheme.spacing.screenMargin).padding(top = 8.dp),
+        ) {
+            SwitchRow(
+                title = stringResource(R.string.settings_skip_empty),
+                summary = stringResource(R.string.settings_skip_empty_summary),
+                checked = settings.skipEmptyDates,
+                onChange = { confirmSkip = it },
+            )
+            RowDivider()
+            SwitchRow(
+                title = stringResource(R.string.settings_confirm_exit),
+                summary = stringResource(R.string.settings_confirm_exit_summary),
+                checked = settings.confirmExit,
+                onChange = viewModel::setConfirmExit,
+            )
+        }
     }
     confirmSkip?.let { skip ->
         ConfirmDialog(
@@ -309,29 +330,33 @@ fun HomeScreenSettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
 private fun RestTimerSection(viewModel: SettingsViewModel) {
     val settings by viewModel.restTimer.collectAsStateWithLifecycle()
     val askForNotifications = rememberNotificationPermissionRequest(koinInject())
-    SectionHeader(stringResource(R.string.settings_rest_timer))
-    SwitchRow(
-        title = stringResource(R.string.settings_rest_auto_start),
-        summary = stringResource(R.string.settings_rest_auto_start_summary),
-        checked = settings.autoStart,
-        onChange = { on ->
-            viewModel.setRestAutoStart(on)
-            if (on) askForNotifications()
-        },
-    )
-    SwitchRow(
-        title = stringResource(R.string.settings_rest_vibrate),
-        summary = stringResource(R.string.settings_rest_vibrate_summary),
-        checked = settings.vibrate,
-        onChange = viewModel::setRestVibrate,
-    )
-    SwitchRow(
-        title = stringResource(R.string.settings_rest_sound),
-        summary = stringResource(R.string.settings_rest_sound_summary),
-        checked = settings.sound,
-        onChange = viewModel::setRestSound,
-    )
-    VolumeRow(volume = settings.volume, enabled = settings.sound, onChange = viewModel::setRestVolume)
+    SettingsSection(stringResource(R.string.settings_rest_timer)) {
+        SwitchRow(
+            title = stringResource(R.string.settings_rest_auto_start),
+            summary = stringResource(R.string.settings_rest_auto_start_summary),
+            checked = settings.autoStart,
+            onChange = { on ->
+                viewModel.setRestAutoStart(on)
+                if (on) askForNotifications()
+            },
+        )
+        RowDivider()
+        SwitchRow(
+            title = stringResource(R.string.settings_rest_vibrate),
+            summary = stringResource(R.string.settings_rest_vibrate_summary),
+            checked = settings.vibrate,
+            onChange = viewModel::setRestVibrate,
+        )
+        RowDivider()
+        SwitchRow(
+            title = stringResource(R.string.settings_rest_sound),
+            summary = stringResource(R.string.settings_rest_sound_summary),
+            checked = settings.sound,
+            onChange = viewModel::setRestSound,
+        )
+        RowDivider()
+        VolumeRow(volume = settings.volume, enabled = settings.sound, onChange = viewModel::setRestVolume)
+    }
 }
 
 /**
@@ -349,15 +374,15 @@ private fun VolumeRow(volume: Float, enabled: Boolean, onChange: (Float) -> Unit
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = IronTheme.spacing.listRowTwoLines)
-            .padding(horizontal = IronTheme.spacing.screenMargin)
-            .padding(top = 10.dp),
+            .heightIn(min = SETTINGS_ROW_MIN_HEIGHT)
+            .padding(horizontal = ROW_PADDING_HORIZONTAL)
+            .padding(top = ROW_PADDING_VERTICAL),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = content, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.titleMedium, color = content, modifier = Modifier.weight(1f))
             Text(
                 percent.format(shown),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -377,90 +402,6 @@ private fun VolumeRow(volume: Float, enabled: Boolean, onChange: (Float) -> Unit
 }
 
 private fun <T> List<Pair<T, String>>.label(value: T): String = firstOrNull { it.first == value }?.second.orEmpty()
-
-@Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        color = IronTheme.colors.uvText,
-        modifier = Modifier
-            .padding(horizontal = IronTheme.spacing.screenMargin)
-            .padding(top = 16.dp, bottom = 8.dp)
-            .semantics { heading() },
-    )
-}
-
-@Composable
-private fun ValueRow(title: String, value: String, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = IronTheme.spacing.listRowTwoLines)
-            .clickable(onClick = onClick)
-            .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 10.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/**
- * A Settings › Data row (design "Settings › Data — dark"): an icon, a title and what it does. Delete Workout History is
- * [destructive]: its icon and title are in the error colour.
- */
-@Composable
-private fun DataRow(
-    @DrawableRes icon: Int,
-    title: String,
-    summary: String,
-    onClick: () -> Unit,
-    destructive: Boolean = false,
-) {
-    val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = IronTheme.spacing.listRowTwoLines)
-            .clickable(onClick = onClick)
-            .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 10.dp),
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = tint)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = tint)
-            Text(
-                summary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SwitchRow(title: String, summary: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = IronTheme.spacing.listRowTwoLines)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 10.dp),
-    ) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                summary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = null, colors = IronComponentColors.switch())
-    }
-}
 
 @Suppress("LongParameterList")
 @Composable
