@@ -135,7 +135,10 @@ class TimersTest {
         rule.onNodeWithContentDescription(str(R.string.rest_timer_seconds_label)).performTextReplacement("75")
         clickInDialog(str(R.string.rest_timer_start))
 
-        rule.waitUntil(TIMEOUT) { runBlocking { preferences.get(PrefKeys.REST_TIMER_SECONDS) } == 75L }
+        // The start saves the duration before it sets Running: wait for both, or the cancel can come between them, do
+        // nothing, and leave a 75 s rest running into the next test.
+        rule.waitUntil(TIMEOUT) { restTimer.state.value is RestTimerState.Running }
+        assertEquals(75L, runBlocking { preferences.get(PrefKeys.REST_TIMER_SECONDS) })
         restTimer.cancel()
         rule.waitUntil(TIMEOUT) { rule.onAllNodesWithContentDescription(str(R.string.rest_timer_open)).isPresent() }
         rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
@@ -258,6 +261,7 @@ class TimersTest {
     }
 
     private fun startRestFromDialog(seconds: Int) {
+        assertEquals("no rest left running", RestTimerState.Idle, restTimer.state.value)
         rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
         waitFor(hasContentDescription(str(R.string.rest_timer_seconds_label)))
         rule.onNodeWithContentDescription(str(R.string.rest_timer_seconds_label))
