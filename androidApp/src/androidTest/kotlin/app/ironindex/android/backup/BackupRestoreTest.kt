@@ -100,7 +100,7 @@ class BackupRestoreTest {
             listOf(
                 module {
                     single<AppRestarter> { RecordingRestarter }
-                    single { RestoreService(get(), get(), get(), get(), RecordingRestarter) }
+                    single { RestoreService(get(), get(), get(), get(), RecordingRestarter, get()) }
                 },
             ),
             allowOverride = true,
@@ -191,7 +191,7 @@ class BackupRestoreTest {
         val rowsBefore = rows()
         launch()
 
-        restoreThroughSettings(newer)
+        pickThroughSettings(newer)
 
         waitFor(hasText(str(R.string.restore_newer_version)))
         rule.onNodeWithText(str(R.string.action_ok)).performClick()
@@ -207,7 +207,7 @@ class BackupRestoreTest {
         val rowsBefore = rows()
         launch()
 
-        restoreThroughSettings(notes)
+        pickThroughSettings(notes)
 
         waitFor(hasText(str(R.string.restore_not_a_backup)))
         rule.onNodeWithText(str(R.string.action_ok)).performClick()
@@ -293,11 +293,18 @@ class BackupRestoreTest {
         rule.onNodeWithText(str(title)).performScrollTo().performClick()
     }
 
-    /** Settings › Restore with the file picker answering [file], then Restore in the confirmation naming it. */
-    private fun restoreThroughSettings(file: File) {
+    /** Settings › Restore / Import with the file picker answering [file]: a refusal or the choice dialog follows. */
+    private fun pickThroughSettings(file: File) {
         answerOpenPicker(file)
         rule.onNode(hasText(str(R.string.nav_settings)) and navigationItem()).performClick()
         rule.onNodeWithText(str(R.string.settings_restore)).performScrollTo().performClick()
+    }
+
+    /** [pickThroughSettings], then *Replace all data* and *Restore* in the confirmation naming the file. */
+    private fun restoreThroughSettings(file: File) {
+        pickThroughSettings(file)
+        waitFor(hasText(str(R.string.restore_replace)))
+        rule.onNodeWithText(str(R.string.restore_replace)).performClick()
         waitFor(hasText(str(R.string.restore_confirm_message, file.name)))
         rule.onNode(hasText(str(R.string.restore_confirm)) and hasAnyAncestor(isDialog())).performClick()
     }
@@ -317,7 +324,7 @@ class BackupRestoreTest {
 
     /** A restore into [files] by an app whose schema is [schema]. */
     private fun restoreService(files: AndroidDatabaseFiles, schema: SqlSchema<QueryResult.Value<Unit>>) =
-        RestoreService(files, preferences, koin.get(), NoWorkoutTimerNotifier, RecordingRestarter, schema)
+        RestoreService(files, preferences, koin.get(), NoWorkoutTimerNotifier, RecordingRestarter, koin.get(), schema)
 
     /** [backup] with another `PRAGMA user_version`, written straight into the header (4 bytes, big-endian, at 60). */
     private fun withSchemaVersion(backup: ByteArray, version: Int): ByteArray = backup.copyOf().also { bytes ->

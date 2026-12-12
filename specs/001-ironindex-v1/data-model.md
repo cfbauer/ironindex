@@ -199,7 +199,7 @@ from the dialog becomes `rest_timer_seconds` when the exercise has no `default_r
 ```text
 SELECTED → STAGED (copy next to the DB) → IDENTIFYING
    → (unreadable, not a backup, newer IronIndex, FitNotes missing a required column) REFUSED, copy deleted
-   → CHOOSING (IronIndex | FitNotes) → (Cancel) copy deleted
+   → CHOOSING (IronIndex | FitNotes) → (Cancel, here or in REPLACE's confirmation) copy deleted
    → PREPARING: older IronIndex → MIGRATING_COPY; FitNotes → CONVERTING_COPY (Detail §13.5)
        → (fail) FAILED, live DB untouched, copy deleted
    → REPLACE: PRS_RECOMPUTED (in the copy, when its settings track records) → READY

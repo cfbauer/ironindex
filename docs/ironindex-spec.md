@@ -892,11 +892,16 @@ undone." and *Cancel*:
   confirmation: warning icon, title *Restore backup?* or *Import FitNotes backup?*, "Everything in IronIndex, settings
   included, will be replaced with **file name**. This can't be undone.", *Cancel* and a red *Restore* or *Import*
   button, no checkbox. Then Replace, below.
-- *Cancel*, which deletes the staging copy and changes nothing.
+- *Cancel*, which deletes the staging copy and changes nothing. The confirmation's *Cancel* does the same: it ends
+  the restore rather than going back to the choice.
+
+No dialog is shown while the picked file is copied and identified; the choice, or the refusal, opens when it is ready.
 
 **Prepare.** After the choice, the staging copy is brought to the current schema: an older IronIndex backup is migrated
-up (3.5) and a FitNotes backup is converted (13.5). Either way the live database is untouched; a failed migration or
-conversion is refused with the reason and the staging copy is deleted. From here the staging copy is a current-version
+up (3.5) and a FitNotes backup is converted (13.5). The conversion writes a new database file next to the staging
+copy (`<database>.restore-converting`), on one connection with the FitNotes file attached, then moves it over the
+staging copy in one atomic step. Either way the live database is untouched; a failed migration or conversion is
+refused with the reason and the staging copy and any conversion file are deleted. From here the staging copy is a current-version
 IronIndex database with a `settings` row, whatever the source.
 
 **Replace.** Personal records are recomputed in the staging copy, before the swap, when its `track_personal_records` is
@@ -915,7 +920,9 @@ staging copy's `_id` order, so each day keeps its order and added sets follow th
 - **Exercises** match by exact name. A match of the same `exercise_type_id` takes the added sets and keeps its own
   category and settings. A match of a different type is not merged: the imported exercise is created as "Name (2)" (the
   first free number from 2). An unmatched exercise is created with its notes, settings and favourite flag, in its
-  matched or created category; `builtin_key` is copied only when no live row has it.
+  matched or created category; `builtin_key` is copied only when no live row has it. A later add of the same file
+  finds the "Name (2)" exercise again (a live "Name (n)" of the same type, the lowest n), so it creates nothing the
+  second time.
 - **Sets** (`training_log`) are compared per exercise and date with the live sets. A set is a duplicate when its
   weight and distance (both rounded to 2 decimals), reps, distance unit, duration and pending flag equal a live set's;
   each live set can match one imported set, so two identical sets added onto one leave two. Duplicates and all-zero
@@ -929,8 +936,9 @@ staging copy's `_id` order, so each day keeps its order and added sets follow th
   different type (for example kg against %) is not merged: it is created as "Name (2)". A created measurement keeps its
   `builtin_key` only when no live row has it (an unmatched built-in the user deleted); otherwise `builtin_key` is NULL
   and `custom` 1. It keeps its unit, goal and `enabled`, and gets `sort_order` = MAX + 1. **Measurement records** are
-  converted to the live measurement's unit (kg ↔ lbs, cm ↔ in, as in 10); one whose measurement, date, time and value
-  (rounded to 2 decimals) equal a live record's is skipped.
+  converted to the live measurement's unit (kg ↔ lbs, cm ↔ in, as in 10, rounded to 2 decimals; other units of the
+  same type keep the number); one whose measurement, date, time and value (rounded to 2 decimals) equal a live
+  record's is skipped. A "Name (2)" measurement is found again on a later add, as for exercises.
 - Personal records are then recomputed for every exercise that got sets, when the live `track_personal_records` is
   on, in the same transaction.
 
@@ -939,15 +947,21 @@ leaving out zero counts: sets added, duplicate sets skipped, exercises created, 
 measurement records added. When an exercise was created as "Name (2)" it adds "Exercises that share a name with one of
 a different type were added as 'Name (2)'." Then, only when there are any, a *Not imported* group ("Already in your
 log, or can't be stored in IronIndex.") counts workout comments and workout times kept because the date already had
-one, and FitNotes data that IronIndex can't hold (13.5). When no set was added the title is *Nothing to add*, with
-"Every set in this file is already in your log." and the skipped count. The list scrolls and *OK* stays pinned. A
+one, and FitNotes data that IronIndex can't hold (13.5) of the kinds *Add* takes: exercises, sets, set comments,
+comments on deleted sets, workout comments and times, body measurements and their records, and workout groups.
+Dropped routines, goals, plates, bars and favourites aren't listed, since *Add* never takes them. When nothing was
+added (no set, exercise, category or measurement record) the title is *Nothing to add*, with
+"Every set in this file is already in your log." and only the duplicate count. The list scrolls and *OK* stays pinned. A
 failure rolls the transaction back and says "Couldn't add the workouts (reason). Nothing was added." A staging copy
 left without a recovery marker by a crash is deleted at the next launch.
 
 Every refusal (title *Couldn't restore*) says why and that nothing was changed. While the work runs, a dialog that can't
 be dismissed shows a title (*Adding workouts…*, *Restoring…* or *Importing…*), a status line ("Checking for sets you
 already have." for Add, "IronIndex restarts when it's done." for Replace) and a **determinate** progress bar with
-its percentage, announced to screen readers.
+its percentage, announced to screen readers. It moves in whole percents and never goes back: preparing the copy
+takes it to 20%; then *Replace* recalculates records up to 90% and swaps at 95%, while *Add* moves with the rows it
+has processed up to 99%; it shows 100% only when the work succeeded. After a successful *Replace* it stays until the
+app restarts.
 
 ### 13.3 Automatic backup to Google Drive
 
@@ -1007,8 +1021,9 @@ column-by-column mapping, including the settings, is in
 - **One row never fails the import.** A row that would break one of IronIndex's data rules (3.1–3.3, 11, and the
   limits below) is fixed by a stated rule or dropped and counted. Only a missing required column or an unreadable file
   refuses the import.
-- **Names** of categories, exercises, routines and measurements are trimmed. An empty name, or one already taken, gets
-  the first free "Name (2)".
+- **Names** of categories, exercises, routines and measurements are trimmed. A name already taken gets the first free
+  "Name (2)". An empty name takes the table's word in its place ("Category", "Exercise", "Routine", "Measurement") and
+  then gets the first free "Category (2)" and so on, so it never collides with a real "Category".
 - **Enumerations** outside IronIndex's ranges (3.3) reset to the column default: exercise type 0, `weight_unit_id` 0,
   `default_graph_id` NULL, measurement goal type 0, unit type 4 (custom), distance unit 2 (metres) in sets, routine
   sets and goals. A `default_rest_time` outside 1–3600 s, and a `weight_increment` of 0 or less, become NULL. Flags
@@ -1017,13 +1032,17 @@ column-by-column mapping, including the settings, is in
   predefined set, becomes NULL; `is_personal_record_first` is dropped; sets of a missing exercise are dropped. Personal
   records are recomputed before the swap or merge (13.2).
 - **Comments and times:** set comments (`owner_type_id` 1) on a missing set are dropped, and a set with several keeps
-  the newest. Several workout comments on one date are joined in `_id` order, separated by a blank line. Several
+  the newest. Several workout comments on one date are joined in `_id` order, separated by a blank line, into one row
+  that keeps the first comment's `_id`. Several
   workout times on one date keep the newest; an empty start or end becomes NULL.
 - **Built-in rows:** categories and exercises arrive as user-created (`builtin_key` NULL). A measurement with `custom` 0
   whose name equals a seeded measurement's takes its `builtin_key`; any other becomes custom. Measurement units are
   copied as they are (ids 1–6 are the seeded units).
 - **Legacy body weight:** rows in FitNotes' old `BodyWeight` table become Bodyweight records (and Body Fat records when
-  above 0) at `00:00:00`, converted to the measurement's unit, on dates that have no record for that measurement.
+  above 0) at `00:00:00`, on dates that have no record for that measurement. `body_weight_metric` is kg; it is
+  converted to lbs when the Bodyweight measurement's `unit_id` is 3 (the seeded lbs unit) and kept as kg otherwise.
+  These records get new ids after the largest FitNotes `MeasurementRecord._id`, so they never reuse the id of a record
+  that was dropped.
 - **Rows IronIndex can't hold are dropped:** any row with a date not in `yyyy-MM-dd` or a weight, reps, distance or
   duration below 0; set and workout comments that are blank after trimming; measurement records with a value ≤ 0;
   goals of an unknown type, of a missing exercise, or with a field their type shows at 0 (9); routine exercises of a
