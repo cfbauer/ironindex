@@ -10,8 +10,8 @@ package app.ironindex.core.backup
  * or single columns (`"Goal"`, `"training_log.unit"`) and override `settings` columns.
  *
  * The fixture is plain SQL with no driver or file access, so it is shared by the shared module's tests (which write it
- * with `FitNotesFixture.write` and `bytes`) and the app's device tests (ImportTest), whose source sets both include
- * this folder.
+ * with `FitNotesFixture.write` and `bytes`), the app's device tests (ImportTest) and the reference history generator
+ * (tools/refdata, which uses only [DDL]); each of their source sets includes this folder.
  */
 object FitNotesFixture {
     const val USER_VERSION: Long = 22
