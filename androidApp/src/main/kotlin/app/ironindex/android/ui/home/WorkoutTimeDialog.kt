@@ -357,7 +357,11 @@ private fun TimeRow(label: String, value: String, enabled: Boolean = true, onCli
 @Composable
 private fun endLabel(start: LocalDateTime?, end: LocalDateTime): String {
     val time = clockTime(end)
-    return if (start == null || start.date == end.date) time else "$time ${skeletonDate(end.date, "MMMd")}"
+    return if (start == null || start.date == end.date) {
+        time
+    } else {
+        stringResource(R.string.time_on_date, time, skeletonDate(end.date, "MMMd"))
+    }
 }
 
 @Composable

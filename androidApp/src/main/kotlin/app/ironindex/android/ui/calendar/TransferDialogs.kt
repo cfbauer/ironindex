@@ -32,7 +32,7 @@ import app.ironindex.android.ui.components.SetSelectionDialog
 import app.ironindex.android.ui.format.longDate
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.skeletonDate
-import app.ironindex.android.ui.home.setLabel
+import app.ironindex.android.ui.home.numberedSet
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.domain.history.CopyOptions
@@ -69,7 +69,7 @@ fun TransferDialogs(request: TransferRequest, onDone: (TransferRequest) -> Unit,
                 name = exercise.name,
                 sets = exercise.sets.mapIndexed { index, set ->
                     val values = setValues(set.values, exercise.type, exercise.weightUnit, numbers)
-                    SelectableSet(set.id, "${index + 1}.  " + setLabel(values))
+                    SelectableSet(set.id, numberedSet(index, values))
                 },
             )
         }

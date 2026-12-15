@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.format.dayTitle
+import app.ironindex.android.ui.format.dotText
+import app.ironindex.android.ui.format.listText
 import app.ironindex.android.ui.theme.IronShapes
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.LoggedSet
@@ -210,8 +212,9 @@ private fun SheetRow(name: String, item: SheetExercise, selected: Boolean, onCli
             add(pluralStringResource(R.plurals.track_counts_complete, total, item.complete, total))
         }
         if (item.planned > 0) add(pluralStringResource(R.plurals.track_counts_planned, item.planned, item.planned))
-    }.joinToString(" · ")
+    }.let { dotText(it) }
     val currentLabel = stringResource(R.string.workout_sheet_current)
+    val spoken = listText(listOf(name, counts, currentLabel))
     val scheme = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -223,7 +226,7 @@ private fun SheetRow(name: String, item: SheetExercise, selected: Boolean, onCli
             .clickable(onClick = onClick)
             .semantics {
                 this.selected = selected
-                if (selected) contentDescription = "$name, $counts, $currentLabel"
+                if (selected) contentDescription = spoken
             }
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {

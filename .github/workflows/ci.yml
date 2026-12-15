@@ -134,5 +134,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: instrumented-reports-api-${{ matrix.api-level }}
-          path: androidApp/build/reports/androidTests/
+          # The test reports, and the 200 % text screenshots from LargeTextTest (T184) for review.
+          path: |
+            androidApp/build/reports/androidTests/
+            androidApp/build/outputs/connected_android_test_additional_output/
           if-no-files-found: ignore

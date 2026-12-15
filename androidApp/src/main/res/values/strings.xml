@@ -789,4 +789,18 @@
     <string name="notification_channel_rest_timer_description">Counts down your rest between sets. The finish sound and vibration follow the rest timer settings.</string>
     <string name="notification_channel_workout_timer">Workout timer</string>
     <string name="notification_channel_workout_timer_description">Shows how long the current workout has been running.</string>
+    <!-- Joins and separators: kept here so a translation can reorder or re-punctuate them (FR-005). -->
+    <string name="separator_list">", "</string>
+    <string name="separator_dot">" · "</string>
+    <string name="separator_set_values">" × "</string>
+    <string name="value_with_unit">%1$s %2$s</string>
+    <string name="label_with_unit">%1$s (%2$s)</string>
+    <string name="weight_by_reps">%1$s×%2$s</string>
+    <string name="numbered_set">%1$s.  %2$s</string>
+    <string name="time_on_date">%1$s %2$s</string>
+    <string name="time_range">%1$s – %2$s</string>
+    <string name="time_range_open">%1$s –</string>
+    <string name="bullet_line">• %1$s</string>
+    <string name="sentence_then">%1$s. %2$s</string>
+    <string name="list_category_suffix">" · %1$s"</string>
 </resources>

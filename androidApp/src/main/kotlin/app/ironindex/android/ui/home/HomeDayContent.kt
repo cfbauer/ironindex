@@ -65,6 +65,7 @@ import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.totalWeight
 import app.ironindex.android.ui.format.weightIn
 import app.ironindex.android.ui.format.weightUnit
+import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
 import app.ironindex.core.platform.NumberFormatter
@@ -121,10 +122,10 @@ private fun SummaryRow(day: HomeDay, viewModel: HomeViewModel) {
     val units by viewModel.unitSystem.collectAsStateWithLifecycle()
     val unit = units.weightUnit()
     val exercises: @Composable (Modifier) -> Unit = {
-        SummaryTile(day.summary.exerciseCount.toString(), null, stringResource(R.string.home_summary_exercises), it)
+        SummaryTile(wholeNumber(day.summary.exerciseCount), null, stringResource(R.string.home_summary_exercises), it)
     }
     val sets: @Composable (Modifier) -> Unit = {
-        SummaryTile(day.summary.countedSets.toString(), null, stringResource(R.string.home_summary_sets), it)
+        SummaryTile(wholeNumber(day.summary.countedSets), null, stringResource(R.string.home_summary_sets), it)
     }
     val total: @Composable (Modifier) -> Unit = {
         SummaryTile(

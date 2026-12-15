@@ -27,6 +27,7 @@ import app.ironindex.android.ui.components.DestructiveIcon
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.setValues
+import app.ironindex.android.ui.format.valueWithUnit
 import app.ironindex.android.ui.home.setLabel
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -98,9 +99,10 @@ fun UnitChangeDialog(
 ) {
     val numbers = koinInject<NumberFormatter>()
     var chosen by rememberSaveable { mutableStateOf<WeightUnitChangeMode?>(null) }
+    @Composable
     fun example(e: WeightUnitChangePreview.Example) = listOf(
-        "${numbers.format(e.before, 2)} ${preview.from.symbol}",
-        "${numbers.format(e.after, 2)} ${preview.to.symbol}",
+        valueWithUnit(numbers.format(e.before, 2), preview.from.symbol),
+        valueWithUnit(numbers.format(e.after, 2), preview.to.symbol),
     )
     val options = listOf(
         Triple(

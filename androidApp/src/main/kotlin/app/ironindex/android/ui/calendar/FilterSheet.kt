@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.exercises.CategoryDot
+import app.ironindex.android.ui.format.listText
 import app.ironindex.android.ui.format.resolve
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -252,6 +253,7 @@ private fun ExerciseField(viewModel: CalendarViewModel, selectedName: String?, o
     var picking by rememberSaveable { mutableStateOf(false) }
     val label = stringResource(R.string.filter_exercise)
     val shown = selectedName ?: stringResource(R.string.filter_any_exercise)
+    val spoken = listText(listOf(label, shown))
     Box {
         OutlinedTextField(
             value = shown,
@@ -268,7 +270,7 @@ private fun ExerciseField(viewModel: CalendarViewModel, selectedName: String?, o
             Modifier
                 .matchParentSize()
                 .clickable(role = Role.Button) { picking = true }
-                .semantics { contentDescription = "$label, $shown" },
+                .semantics { contentDescription = spoken },
         )
     }
     if (picking) {

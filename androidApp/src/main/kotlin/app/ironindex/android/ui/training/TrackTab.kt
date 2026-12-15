@@ -112,7 +112,7 @@ fun TrackTab(
                 }
             }
         },
-    ) { set, index, handle ->
+    ) { set, index, handle, moveActions ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 4.dp, end = IronTheme.spacing.screenMargin),
@@ -132,7 +132,7 @@ fun TrackTab(
                     null
                 },
                 onClick = { viewModel.select(set) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).then(moveActions),
             )
         }
     }

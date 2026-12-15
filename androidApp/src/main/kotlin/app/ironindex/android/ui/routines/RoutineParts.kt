@@ -43,6 +43,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.exercises.nameProblemText
+import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.CategoryInfo
@@ -97,7 +98,7 @@ fun RoutineExerciseText(label: ExerciseLabel?, type: PopulateSetsType, setCount:
                 )
             }
             Text(
-                text = listOfNotNull(label?.categoryName, how).filter { it.isNotEmpty() }.joinToString(" · "),
+                text = dotText(listOfNotNull(label?.categoryName, how).filter { it.isNotEmpty() }),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -191,7 +191,7 @@ fun RoutineEditMode(viewModel: RoutineEditViewModel, actions: RoutineEditActions
             modifier = Modifier.padding(padding).fillMaxSize(),
             header = { NameFields(viewModel) },
             footer = { AddDayButton(onClick = { dialog = EditDialog.AddDay }) },
-        ) { row, _, handle ->
+        ) { row, _, handle, moveActions ->
             Box(Modifier.padding(horizontal = IronTheme.spacing.screenMargin)) {
                 when (row) {
                     is EditRow.Header -> DayHeaderRow(
@@ -208,6 +208,7 @@ fun RoutineEditMode(viewModel: RoutineEditViewModel, actions: RoutineEditActions
                         row = row,
                         label = labels[row.entry.exerciseId],
                         handle = handle,
+                        moveActions = moveActions,
                         onOpen = { viewModel.openSets(row.entry.key) },
                         onMove = { delta -> viewModel.moveEntryBy(row.day.key, row.entry.key, delta) },
                         onRemove = { viewModel.removeEntry(row.day.key, row.entry.key) },
@@ -407,6 +408,7 @@ private fun EntryRow(
     row: EditRow.Entry,
     label: ExerciseLabel?,
     handle: @Composable () -> Unit,
+    moveActions: Modifier,
     onOpen: () -> Unit,
     onMove: (Int) -> Unit,
     onRemove: () -> Unit,
@@ -432,6 +434,7 @@ private fun EntryRow(
                     .weight(1f)
                     .heightIn(min = 60.dp)
                     .clickable(onClick = onOpen)
+                    .then(moveActions)
                     .padding(horizontal = 4.dp, vertical = 6.dp),
             )
             if (choices.isNotEmpty()) {

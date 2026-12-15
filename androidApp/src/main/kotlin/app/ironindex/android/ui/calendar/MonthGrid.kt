@@ -41,6 +41,8 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.formatLongDate
 import app.ironindex.android.ui.format.formatSkeleton
+import app.ironindex.android.ui.format.listText
+import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.CategoryInfo
 import app.ironindex.core.domain.colour.DisplayColour
@@ -201,7 +203,7 @@ private fun DayCell(
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    date.day.toString(),
+                    wholeNumber(date.day),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Normal,
                     color = numberColour,
@@ -237,7 +239,7 @@ private fun dayDescription(date: LocalDate, day: CalendarDay?, trained: List<Cat
         if (day?.hasTime == true) add(stringResource(R.string.calendar_day_workout_time))
         if (isToday) add(stringResource(R.string.calendar_day_today))
     }
-    return parts.joinToString(", ")
+    return listText(parts)
 }
 
 /** The week's first day: the stored choice (ISO day number), or the locale's when there is none (Detail §14.1). */

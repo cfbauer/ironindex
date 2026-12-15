@@ -239,6 +239,23 @@ corrected (Constitution, Principle IV).
 - Q: What if one FitNotes row breaks an IronIndex data rule? → A: It is fixed by a stated rule or dropped and counted;
   one row never fails the import (Detail §13.5, SC-011)
 
+### Session 2026-12-15
+
+- Q: Where do a reorderable row's Move up / Move down actions live? → A: On the row's own node, the one TalkBack
+  focuses and reads, which takes in the whole row as one stop. TalkBack offers only the focused node's actions, so
+  actions on a wrapper around the row can't be reached (FR-095, FR-096)
+- Q: What does TalkBack say for a button whose text is hidden from it, such as an extended floating button? → A: The
+  same words as its visible text, given as the button's description, so it never reads as just "Button" (FR-095)
+- Q: What happens to a long title in a top app bar at 200% text? → A: It wraps onto as many lines as it needs; it is
+  never cut short or truncated with "…" (FR-097)
+- Q: Which digits can number fields read? → A: Any locale's decimal digits (for example Arabic-Indic and Persian),
+  with the locale's decimal separator, as well as 0–9; numbers are shown in the locale's digits (FR-005)
+- Q: Where does punctuation that joins parts of a label come from (", ", " · ", " – ", "×", "62.5 kg")? → A: From
+  string resources, never from code, so a translation can change or reorder it (FR-005)
+- Q: What if the app is killed while it makes a backup or converts a FitNotes file? → A: The half-written working copy
+  is deleted at the next launch, before the database opens, so no partial file is left in the app's data, which
+  Android cloud backup would upload; the live data is unchanged (SC-007)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)
@@ -582,7 +599,8 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **FR-004**: v1 MUST ship on Android and MUST support Android 10 and every later version; acceptance scenarios are
   run on the oldest and newest supported versions. Backup files MUST be platform-neutral so a later iOS version can restore them.
 - **FR-005**: v1 MUST be in English, with all text translatable later without changing behaviour, and dates and
-  numbers formatted for the device locale.
+  numbers formatted for the device locale. Punctuation that joins parts of a label comes from string resources, and
+  number fields read the locale's digits as well as 0–9.
 
 **Logging (Detail §4)**
 
@@ -704,12 +722,14 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 
 **Accessibility**
 
-- **FR-095**: Every control MUST be labelled and operable with the Android screen reader (TalkBack).
+- **FR-095**: Every control MUST be labelled and operable with the Android screen reader (TalkBack). A control
+  whose visible text is hidden from TalkBack MUST be described with that same text.
 - **FR-096**: Every drag-to-reorder list (exercises, sets, categories, a routine's exercises and planned sets,
   measurements, favourites) MUST also offer a non-drag way to move an item (for example, Move up / Move down
-  actions). A routine's days, which can't be dragged, move with Move up / Move down in their menu.
-- **FR-097**: Text MUST scale up to 200% without being clipped or overlapping, and touch targets MUST be at least
-  48 dp.
+  actions), on the node TalkBack focuses for that item. A routine's days, which can't be dragged, move with Move up /
+  Move down in their menu.
+- **FR-097**: Text MUST scale up to 200% without being clipped or overlapping (long titles wrap rather than truncate),
+  and touch targets MUST be at least 48 dp.
 - **FR-098**: Text MUST have a contrast ratio of at least 4.5:1 against its background in both light and dark themes.
 - **FR-099**: Colour MUST NOT be the only way information is shown. Good/bad measurement changes, personal records,
   completed sets and category dots MUST also carry text, an icon or a screen-reader description.
@@ -759,7 +779,8 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
   including after deletes, moves and restores.
 - **SC-006**: All logging, history, analysis, body tracker and calculator features work with the device in airplane
   mode.
-- **SC-007**: No user data is lost when the app is killed or the phone restarts during any multi-step operation.
+- **SC-007**: No user data is lost when the app is killed or the phone restarts during any multi-step operation, and
+  no partial backup or import file is left behind.
 - **SC-008**: With automatic backup on and a network available, a backup exists on Drive within 4 hours of the first
   change, and no more than 5 backups are ever kept.
 - **SC-009**: CSV exports open in common spreadsheet apps with every row in the right columns, including names that

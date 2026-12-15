@@ -60,6 +60,7 @@ import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.clockText
 import app.ironindex.android.ui.format.currentLocale
+import app.ironindex.android.ui.format.formatWhole
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
 import app.ironindex.core.domain.timers.RestTimer
@@ -312,7 +313,7 @@ private fun SecondsValue(
     val style = IronTheme.numerals.timerDialog.copy(color = scheme.onSurface, textAlign = TextAlign.Center)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         if (running != null) {
-            Text(running.remainingSeconds.toString(), style = style)
+            Text(formatWhole(running.remainingSeconds.toLong(), locale), style = style)
         } else {
             val label = stringResource(R.string.rest_timer_seconds_label)
             BasicTextField(

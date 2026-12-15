@@ -105,6 +105,7 @@ private fun StepperField(
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
     )
+    val spoken = if (unit == null) label else stringResource(R.string.label_with_unit, label, unit)
     Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
         BasicTextField(
             state = state,
@@ -116,7 +117,7 @@ private fun StepperField(
             ),
             modifier = Modifier
                 .weight(1f, fill = false)
-                .semantics { contentDescription = if (unit == null) label else "$label ($unit)" },
+                .semantics { contentDescription = spoken },
         )
         if (unit != null) {
             Text(

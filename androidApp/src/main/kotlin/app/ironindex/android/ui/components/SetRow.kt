@@ -30,6 +30,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
+import app.ironindex.android.ui.format.listText
+import app.ironindex.android.ui.format.valueWithUnit
+import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.theme.IronTheme
 
 /** One value in a set row, already formatted for the locale: "100" + "kg", "5" + "reps", "1:05:09" + null. */
@@ -97,7 +100,7 @@ fun SetRow(
             .padding(horizontal = IronTheme.spacing.setRowInset),
     ) {
         Text(
-            text = number.toString(),
+            text = wholeNumber(number),
             style = IronTheme.numerals.setRow,
             color = if (isPersonalRecord) iron.prText else iron.uvText,
             modifier = Modifier.width(32.dp),
@@ -192,10 +195,10 @@ private fun rowDescription(
 ): String {
     val parts = buildList {
         add(stringResource(R.string.set_row_number, number))
-        values.forEach { add(listOfNotNull(it.number, it.unit).joinToString(" ")) }
+        values.forEach { add(valueWithUnit(it.number, it.unit)) }
         if (isPersonalRecord) add(stringResource(R.string.set_row_pr_description))
         if (isPlanned) add(stringResource(R.string.set_row_planned_description))
         if (isComplete) add(stringResource(R.string.set_row_complete_description))
     }
-    return parts.joinToString(", ")
+    return listText(parts)
 }

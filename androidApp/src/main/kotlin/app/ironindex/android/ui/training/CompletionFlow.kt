@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.LoggedSet
@@ -47,7 +48,7 @@ fun CompletionCounts(sets: List<LoggedSet>, markSetsComplete: Boolean) {
     }
     if (parts.isEmpty()) return
     Text(
-        text = parts.joinToString(" · "),
+        text = dotText(parts),
         style = MaterialTheme.typography.labelMedium,
         color = IronTheme.colors.plannedLabel,
         modifier = Modifier.padding(top = 12.dp),

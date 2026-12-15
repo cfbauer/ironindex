@@ -96,10 +96,12 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
         },
         floatingActionButton = {
             if (full) {
+                val fabLabel = stringResource(R.string.picker_new_exercise)
                 ExtendedFloatingActionButton(
                     onClick = { actions.onNewExercise(viewModel.shownCategoryId(), null) },
-                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-                    text = { Text(stringResource(R.string.picker_new_exercise)) },
+                    // The extended FAB hides its text from TalkBack and is announced by the icon's description.
+                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = fabLabel) },
+                    text = { Text(fabLabel) },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 )

@@ -232,7 +232,7 @@ fun OptionCard(
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(20.dp)
     val hint = if (leadsToConfirmation) stringResource(R.string.option_asks_to_confirm) else null
-    val spoken = listOfNotNull("$title.", text, hint).joinToString(" ")
+    val spoken = stringResource(R.string.sentence_then, title, listOfNotNull(text, hint).joinToString(" "))
     val surface = if (destructive) {
         Modifier.border(1.5.dp, colors.dialogOptionDestructive, shape)
     } else {

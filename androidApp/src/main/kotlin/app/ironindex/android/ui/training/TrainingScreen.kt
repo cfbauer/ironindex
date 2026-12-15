@@ -16,7 +16,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.formatLongDate
 import app.ironindex.android.ui.theme.IronTheme
@@ -99,8 +99,8 @@ fun TrainingScreen(
     Scaffold(
         topBar = {
             Box(Modifier.fillMaxWidth()) {
-                TopAppBar(
-                    title = { Text(exercise?.name.orEmpty(), maxLines = 2) },
+                WrappingTopAppBar(
+                    title = exercise?.name.orEmpty(),
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(
