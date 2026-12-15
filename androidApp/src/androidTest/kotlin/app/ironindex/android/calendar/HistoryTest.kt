@@ -170,6 +170,9 @@ class HistoryTest {
         ).performScrollTo().performClick()
         rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("flat bench")
         rule.onNodeWithText(BENCH_NAME).performClick()
+        // The count is read on Dispatchers.IO, which Compose's idling doesn't wait for; until it arrives the button
+        // reads *Filter*.
+        waitFor(hasText(plural(R.plurals.filter_show, 1)))
         rule.onNodeWithText(plural(R.plurals.filter_show, 1)).performClick()
 
         waitFor(hasText(str(R.string.calendar_filtered, ""), substring = true))

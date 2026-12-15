@@ -37,9 +37,12 @@ style:
       - '**/androidTest/**'
       - '**/androidHostTest/**'
       - '**/commonTest/**'
+      - '**/commonFixtures/**'
       - '**/jvmTest/**'
       - '**/*.kts'
       - '**/ui/theme/**'
+      # The reference history generator is tuned with literal ranges, rates and starting weights (T180).
+      - '**/tools/refdata/**'
   UnusedPrivateMember:
     # @Preview functions are used by the IDE, not by code.
     ignoreAnnotated: ['Preview']

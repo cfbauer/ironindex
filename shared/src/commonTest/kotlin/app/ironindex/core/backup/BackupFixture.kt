@@ -8,6 +8,8 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.ironindex.core.db.DatabaseFactory
+import app.ironindex.core.db.FaultHook
+import app.ironindex.core.db.FaultInjectingDriver
 import app.ironindex.core.db.Transactions
 import app.ironindex.core.db.exec
 import app.ironindex.core.db.openRawTestDriver
@@ -65,8 +67,15 @@ class TestInstall(
 
     fun backupCreator(): BackupCreator = BackupCreator(files, preferences, clock)
 
-    fun restoreService(schema: SqlSchema<QueryResult.Value<Unit>> = DatabaseFactory.Schema): RestoreService =
-        RestoreService(files, preferences, timer, timerNotifier, restarter, schema)
+    /** A restore by an app whose schema is [schema]; [faults] makes *Add workouts* fail part-way (SC-007). */
+    fun restoreService(
+        schema: SqlSchema<QueryResult.Value<Unit>> = DatabaseFactory.Schema,
+        faults: FaultHook? = null,
+    ): RestoreService {
+        val live = DatabaseFactory.open(faults?.let { FaultInjectingDriver(files.driver, it) } ?: files.driver)
+        val merger = MergeImporter(live, Transactions(live, faults))
+        return RestoreService(files, preferences, timer, timerNotifier, restarter, merger, schema)
+    }
 
     fun liveBytes(): ByteArray = FileSystem.SYSTEM.read(files.databasePath.toPath()) { readByteArray() }
 

@@ -22,10 +22,11 @@ object SettingsSnapshot {
         drop(driver)
         val keys = PrefKeys.all
         val columns = keys.joinToString { "\"${it.name}\" ${StoredSetting.sqlType(it)}" }
-        driver.execute(null, "CREATE TABLE $TABLE ($columns)", 0)
+        // Qualified with `main`, so an attached database's own `settings` table (FitNotes has one) is never touched.
+        driver.execute(null, "CREATE TABLE main.$TABLE ($columns)", 0)
         val names = keys.joinToString { "\"${it.name}\"" }
         val placeholders = keys.joinToString { "?" }
-        driver.execute(null, "INSERT INTO $TABLE ($names) VALUES ($placeholders)", keys.size) {
+        driver.execute(null, "INSERT INTO main.$TABLE ($names) VALUES ($placeholders)", keys.size) {
             keys.forEachIndexed { index, key -> StoredSetting.bind(this, index, key, values[key.name]) }
         }
     }
@@ -59,7 +60,7 @@ object SettingsSnapshot {
 
     /** A restored database keeps no `settings` table. */
     fun drop(driver: SqlDriver) {
-        driver.execute(null, "DROP TABLE IF EXISTS $TABLE", 0)
+        driver.execute(null, "DROP TABLE IF EXISTS main.$TABLE", 0)
     }
 
     private fun columnNames(driver: SqlDriver): Set<String> =

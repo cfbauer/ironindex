@@ -19,6 +19,9 @@ object Units {
     /** "Just change unit" to Lbs keeps the displayed number: stored kg × 0.45359… (= 1 ÷ 2.20462, Detail §5). */
     const val KEEP_NUMBER_TO_LBS_FACTOR: Double = 1.0 / LBS_PER_KG
 
+    /** Body measurements convert centimetres to inches with this factor (Detail §10). */
+    const val INCHES_PER_CM: Double = 0.393701
+
     private const val DECIMALS_SCALE = 100.0
     private const val NOISE_SCALE = 1e6
     private const val HALF = 0.5

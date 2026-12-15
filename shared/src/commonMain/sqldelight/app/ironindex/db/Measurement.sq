@@ -43,6 +43,17 @@ insertSeedMeasurement:
 INSERT INTO Measurement (name, builtin_key, unit_id, goal_type, goal_value, custom, enabled, sort_order)
 VALUES (?, ?, ?, 0, 0, 0, ?, 0);
 
+-- *Add workouts* creates a measurement with its unit, goal and enabled flag (Detail §13.2 *Add*).
+insertMeasurement:
+INSERT INTO Measurement (name, builtin_key, unit_id, goal_type, goal_value, custom, enabled, sort_order)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+nextMeasurementSortOrder:
+SELECT coalesce(max(sort_order), 0) + 1 FROM Measurement;
+
 selectMeasurements:
 SELECT * FROM Measurement ORDER BY sort_order, _id;
 

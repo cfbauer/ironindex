@@ -38,6 +38,9 @@ object DatabaseFactory {
     /** The SQLDelight schema, plus seeding when a new database is created (seed-data.md). */
     val Schema: SqlSchema<QueryResult.Value<Unit>> = SeedingSchema(IronIndexDb.Schema)
 
+    /** The same tables and indexes with no seed rows: the copy a FitNotes backup is converted into (Detail §13.5). */
+    val UnseededSchema: SqlSchema<QueryResult.Value<Unit>> = IronIndexDb.Schema
+
     /** Wraps a configured driver in the generated database API. */
     fun open(driver: SqlDriver): IronIndexDb = IronIndexDb(
         driver = driver,

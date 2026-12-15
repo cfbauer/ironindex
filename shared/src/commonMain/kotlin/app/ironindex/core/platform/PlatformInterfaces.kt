@@ -1,6 +1,8 @@
 package app.ironindex.core.platform
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlSchema
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -118,6 +120,13 @@ interface DatabaseFiles {
      * Android `android_metadata` table is added. The caller closes it.
      */
     fun open(path: String): SqlDriver
+
+    /**
+     * Creates a new database file at [path] (it must not exist) by running [schema] once, exactly as given: pass an
+     * unseeded schema for empty tables. Foreign keys are off and the journal is a rollback journal until the caller
+     * changes them. Used for the copy a FitNotes backup is converted into (Detail §13.5). The caller closes it.
+     */
+    fun create(path: String, schema: SqlSchema<QueryResult.Value<Unit>>): SqlDriver
 }
 
 /** Outcome of asking for Drive access. */

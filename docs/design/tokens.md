@@ -67,7 +67,7 @@ contrast is carried by its content.
 | nav.indicator | Active nav item pill | `#C5F23A` (`#15171B`) | `#C5F23A` (`#F7F8FA`) | 0 | Icon on it is onVolt; label is onSurface weight 700 |
 | tab.indicator | Track / History underline | `#C5F23A` (`#0D0E11`) | `#121418` (`#EFF1F4`) | 3 | Light uses onSurface |
 | row.selectedOutline | Set being edited, 2 dp | `#C5F23A` (`#23272E`) | `#121418` (`#E6E9EE`) | 3 | |
-| uv.text | Set numbers, trophy, "PR" | `#A48BFF` (`#1B1E23`) | `#5B3FD6` (`#FFFFFF`) | 4.5 | |
+| uv.text | Set numbers, trophy, "PR", Settings section labels | `#A48BFF` (`#1B1E23`) | `#5B3FD6` (`#FFFFFF`) | 4.5 | |
 | pr.container | PR row fill | `#3A2A85` (`#1B1E23`) | `#E9E3FF` (`#FFFFFF`) | 0 | Never the only signal: trophy + "PR" |
 | pr.text | PR row text and trophy | `#E7E0FF` (`#3A2A85`) | `#23126B` (`#E9E3FF`) | 4.5 | |
 | planned.outline | Dashed planned row, 1.5 dp | `#6E7581` (`#0D0E11`) | `#737A86` (`#EFF1F4`) | 3 | |
@@ -163,7 +163,7 @@ Numeral styles use tabular figures.
 | headlineMedium | 400 | 100 | 28 | 36 | 0 | no | Not used |
 | headlineSmall | 600 | 100 | 24 | 32 | 0 | no | Dialog titles, sheet header |
 | titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title |
-| titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name |
+| titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
 | titleSmall | 600 | 100 | 14 | 20 | 0.1 | no | Tabs |
 | bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field, list titles |
 | bodyMedium | 400 | 100 | 14 | 20 | 0.25 | no | Body text |
@@ -191,7 +191,7 @@ Material 3 Expressive shape steps.
 | medium | 12 dp | Set rows, PR rows, text fields |
 | large | 16 dp | Stepper buttons, menus, FAB, summary tiles |
 | largeIncreased | 20 dp | Small variant frames |
-| ironCard (custom) | 24 dp | Cards. Between largeIncreased and extraLarge; its own token |
+| ironCard (custom) | 24 dp | Cards, Settings sections. Between largeIncreased and extraLarge; its own token |
 | extraLarge | 28 dp | Dialogs, bottom sheets (top corners), primary buttons at 56 dp |
 | full | 50 % | Buttons, search bar, nav indicator, icon buttons, day circles, rest-timer pill |
 
@@ -208,6 +208,7 @@ Material 3 Expressive shape steps.
 | Set row (Home) | 34 dp | Visual only; the whole exercise card is the tap target |
 | List row, one line | 56 dp | |
 | List row, two lines | 68 dp | Exercise list, routine rows |
+| Settings row | 72 dp | Inset 16 dp inside its card, 10 dp top and bottom |
 | App bar | 64 dp | |
 | Tab row | 48 dp | |
 | Navigation bar | 80 dp | |
@@ -231,6 +232,19 @@ Tonal first; shadows only where a surface floats over content.
 | FAB | primary (Volt) | Level 3 shadow |
 | Navigation bar | surfaceContainerLow | Level 0 + 1 dp outlineVariant top edge |
 | Workout bar | surfaceContainerLow | Level 0 + 1 dp outlineVariant top edge |
+
+## Settings sections (design "Settings › Data — dark")
+
+Every Settings section is an uppercase label over one card; the rows of Home Screen Settings form one card with no
+label.
+
+- **Label:** labelMedium, uppercase, `uv.text`, inset 4 dp from the card's edge, 8 dp above and below. Sections are
+  8 dp apart, so 16 dp separates a card from the next label.
+- **Card:** ironCard fill and shape, 4 dp padding at top and bottom, inside the 16 dp screen margin. Rows are
+  separated by 1 dp outlineVariant dividers.
+- **Rows:** at least 72 dp (Settings row), the title in titleMedium and its value or summary in bodySmall
+  onSurfaceVariant, 2 dp apart. A switch sits at the right. Data rows lead with a 24 dp icon, 16 dp before the text;
+  Delete Workout History draws its icon and title in error.
 
 ## Dialog buttons
 
@@ -258,16 +272,20 @@ All are `full` shape (pills), at least 48 dp tall, labelLarge; the app's shared 
 
 - **Option cards.** When each choice needs a sentence, the choices are stacked cards instead of buttons: radius 20 dp,
   padding 16 dp, at least 72 dp tall, a 40 dp icon circle, a title and up to 3 lines of text. The whole card is one
-  target, and its label reads the title and text.
+  target, and its label reads the title and text; a card with a chevron adds "Asks you to confirm next.".
   - **Main:** `dialog.optionMain` fill, onVolt title and text, a `#172000` icon circle with a Volt icon.
   - **Destructive:** `dialog.optionDestructive` 1.5 dp outline, errorContainer icon circle, onSurface title,
     onSurfaceVariant text, and a chevron when it leads to a confirmation.
   - *Cancel* sits below the cards at the right, with any note (such as "Neither choice can be undone.") at the left.
+    When the note wraps, *Cancel* moves to its own line, still at the right.
+  - A dialog of option cards leaves 20 dp at each side of the screen (at most 560 dp wide) instead of the platform's
+    dialog width, so the cards' text has room at 200%.
 - **Scrolling.** A dialog taller than the screen scrolls. Choice dialogs scroll as a whole. List dialogs scroll the list
   between 1 dp dividers and keep their buttons pinned.
 - **Progress dialog.** It can't be dismissed and has no buttons: a title, one status line, then a 6 dp determinate bar
   (`progress.track`, `progress.indicator`) with its percentage at the right, exposed as a progress bar so screen
-  readers announce it.
+  readers announce it. The bar is named by the title; the percentage text is hidden from screen readers, since the
+  bar already reports it.
 
 ## Icons
 
@@ -279,7 +297,7 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | arrow_back | Back (logging, selection, routines, detail) |
 | chevron_left / chevron_right | Previous / next day, previous / next workout, graph detail |
 | more_vert | Day options, row menus, routine menu |
-| add | Add exercise, New exercise, New routine, Add set, Add day |
+| add | Add exercise, New exercise, New routine, Add set, Add day, *Add workouts* |
 | remove | Stepper minus |
 | search | Search field |
 | close | Clear search, exit selection, remove from routine |
@@ -287,14 +305,14 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | star (fill 0 / 1) | Favourite chip, favourite row |
 | edit | Edit, Edit routine |
 | history | History menu item |
-| delete | Delete |
-| swap_horiz | Replace exercise |
+| delete | Delete, Delete Workout History |
+| swap_horiz | Replace exercise, *Replace all data* |
 | drag_indicator | Drag handles |
 | check | Tick, selected |
 | timer | Rest timer |
-| description | Exercise notes, routine notes |
+| description | Exercise notes, routine notes, the file in the restore choice |
 | chat_bubble (fill 0 / 1) | Set comment empty / filled, workout comment |
-| emoji_events | PR trophy |
+| emoji_events | PR trophy, Calculate Personal Records |
 | fitness_center | Today tab, empty day |
 | calendar_month | Calendar tab, Month view |
 | settings | Settings tab |
@@ -306,7 +324,9 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | filter_list | Calendar filter |
 | view_list | Calendar List view |
 | today | Calendar Today action |
-| info | Calendar picking-mode notice |
+| info | Calendar picking-mode notice, "Name (2)" note in the *Add workouts* summary |
+| download / upload | Backup / Restore / Import (Settings › Data) |
+| table | Spreadsheet Export |
 | arrow_upward / arrow_downward | Move up / Move down |
 | arrow_drop_down | Unit and graph-type pickers |
 | bar_chart | Stats (later) |

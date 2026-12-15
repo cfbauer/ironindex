@@ -2,21 +2,27 @@ package app.ironindex.android.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -28,15 +34,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import app.ironindex.android.R
+import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import java.text.NumberFormat
 
 /*
  * Dialog buttons as the design draws them (design "Routines — states 2", History, Calendar and Logging dialogs):
@@ -45,7 +60,8 @@ import app.ironindex.android.ui.theme.IronTheme
  *   in an error-container circle and a centred title ([ConfirmDialog] with `destructive`);
  * - a middle action (Edit, Options, Share) is an outlined pill ([DialogSecondaryButton]);
  * - Cancel, Close and Keep editing are plain on-surface text ([DialogDismissButton]).
- * Every button is at least 48 dp tall (tokens.md touch target).
+ * Every button is at least 48 dp tall (tokens.md touch target). Choices that each need a sentence are [OptionCard]s
+ * instead, and work that must finish shows a [ProgressDialog] (design "Restore / Import — states 1 and 2").
  */
 
 /** The main action of a dialog: a Volt pill, or an Ember pill when it deletes or overwrites something. */
@@ -118,13 +134,14 @@ fun DestructiveIcon(@DrawableRes icon: Int = R.drawable.ic_delete) {
 /**
  * A yes/no confirmation: Cancel and a Volt [confirmLabel]. A [destructive] one (a delete, a restore that overwrites,
  * discarding changes) leads with [icon] in an error-container circle, centres its title and confirms with an Ember
- * pill (design "Delete day confirmation").
+ * pill (design "Delete day confirmation"). [message] is a plain string, or an [AnnotatedString] when part of it is
+ * bold (the file name in *Replace all data*'s confirmation).
  */
 @Suppress("LongParameterList") // The dialog's words, its two answers, and how strongly it warns.
 @Composable
 fun ConfirmDialog(
     title: String,
-    message: String?,
+    message: CharSequence?,
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -136,7 +153,7 @@ fun ConfirmDialog(
         onDismissRequest = onDismiss,
         icon = if (destructive) ({ DestructiveIcon(icon) }) else null,
         title = { Text(title, textAlign = if (destructive) TextAlign.Center else null) },
-        text = message?.let { { Text(it) } },
+        text = message?.let { { if (it is AnnotatedString) Text(it) else Text(it.toString()) } },
         confirmButton = { DialogConfirmButton(confirmLabel, onConfirm, destructive = destructive) },
         dismissButton = { DialogDismissButton(onDismiss, dismissLabel) },
     )
@@ -193,5 +210,120 @@ fun DiscardChangesDialog(onKeepEditing: () -> Unit, onDiscard: () -> Unit) {
         onDismiss = onKeepEditing,
         destructive = true,
         dismissLabel = stringResource(R.string.discard_changes_keep_editing),
+    )
+}
+
+/**
+ * One choice in a dialog whose choices each need a sentence (tokens.md "Option cards", design "Restore / Import —
+ * states 1"). The whole card is one target, and screen readers read its title and text. The main card is filled with
+ * Volt; a [destructive] one is outlined in Ember with an error-container icon circle and, when it
+ * [leadsToConfirmation], ends with a chevron and says that a confirmation comes next.
+ */
+@Composable
+fun OptionCard(
+    title: String,
+    text: String,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+    destructive: Boolean = false,
+    leadsToConfirmation: Boolean = false,
+) {
+    val colors = IronTheme.colors
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(20.dp)
+    val hint = if (leadsToConfirmation) stringResource(R.string.option_asks_to_confirm) else null
+    val spoken = listOfNotNull("$title.", text, hint).joinToString(" ")
+    val surface = if (destructive) {
+        Modifier.border(1.5.dp, colors.dialogOptionDestructive, shape)
+    } else {
+        Modifier.background(colors.dialogOptionMain, shape)
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .clip(shape)
+            .then(surface)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = spoken }
+            .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (leadsToConfirmation) 10.dp else 16.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(40.dp)
+                .background(if (destructive) scheme.errorContainer else colors.onVolt, CircleShape),
+        ) {
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                tint = if (destructive) scheme.onErrorContainer else colors.dialogOptionMain,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = if (destructive) FontWeight.Bold else FontWeight.ExtraBold,
+                ),
+                color = if (destructive) scheme.onSurface else colors.onVolt,
+            )
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (destructive) scheme.onSurfaceVariant else colors.onVolt,
+            )
+        }
+        if (leadsToConfirmation) {
+            Icon(
+                painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = scheme.onSurface,
+                modifier = Modifier.align(Alignment.CenterVertically).size(22.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Work that has to run to its end (tokens.md "Progress dialog"): a [title], one [status] line and a 6 dp determinate
+ * bar with its percentage at the right. It can't be dismissed and has no buttons. The bar is a progress bar to screen
+ * readers, named by [title], so they announce how far the work is; [progress] runs from 0 to 1.
+ */
+@Composable
+fun ProgressDialog(title: String, status: String, progress: Float) {
+    val colors = IronTheme.colors
+    val percent = NumberFormat.getPercentInstance(currentLocale()).format(progress.toDouble())
+    AlertDialog(
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(status)
+                LinearProgressIndicator(
+                    progress = { progress },
+                    color = colors.progressIndicator,
+                    trackColor = colors.progressTrack,
+                    strokeCap = StrokeCap.Round,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .semantics { contentDescription = title },
+                )
+                Text(
+                    percent,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // The bar already tells screen readers the percentage.
+                    modifier = Modifier.align(Alignment.End).clearAndSetSemantics {},
+                )
+            }
+        },
+        confirmButton = {},
     )
 }

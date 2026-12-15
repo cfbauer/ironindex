@@ -26,6 +26,9 @@ internal object Seed {
         }
     }
 
+    /** Names of the built-in measurements, in seed order (a FitNotes import matches them, Detail §13.5). */
+    val measurementNames: List<String> get() = MEASUREMENTS.map { it.first }
+
     /** Stable key for a built-in name: lower snake case (`EZ Bar Curl` → `ez_bar_curl`, seed-data.md). */
     fun builtinKey(name: String): String = name.lowercase().replace(NON_ALPHANUMERIC, "_").trim('_')
 

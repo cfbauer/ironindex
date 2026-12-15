@@ -24,6 +24,13 @@ insert:
 INSERT INTO exercise (name, category_id, exercise_type_id, notes, weight_unit_id)
 VALUES (?, ?, ?, ?, ?);
 
+-- *Add workouts* creates an exercise with every setting it had in the backup (Detail §13.2 *Add*).
+insertImported:
+INSERT INTO exercise (
+    name, builtin_key, category_id, exercise_type_id, notes, weight_increment, default_graph_id, default_rest_time,
+    weight_unit_id, is_favourite
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
 lastInsertedId:
 SELECT last_insert_rowid();
 

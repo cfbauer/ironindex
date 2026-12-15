@@ -5,6 +5,7 @@ import app.ironindex.core.platform.TimerHost
 import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.PreferenceStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 import kotlin.math.ceil
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
@@ -49,6 +51,8 @@ class RestTimer(
     private val current = MutableStateFlow<RestTimerState>(RestTimerState.Idle)
     val state: StateFlow<RestTimerState> = current.asStateFlow()
 
+    // Read by cancel() on the main thread, written by start() off it.
+    @Volatile
     private var countdown: Job? = null
     private val starting = Mutex()
 
@@ -70,9 +74,14 @@ class RestTimer(
                 if (by == StartedBy.USER && exercises.byId(exerciseId)?.defaultRestTime == null) {
                     preferences.set(PrefKeys.REST_TIMER_SECONDS, seconds.toLong())
                 }
-                current.value = RestTimerState.Running(exerciseId, seconds, seconds)
+                // The countdown and the notification exist before Running shows, so a cancel() as soon as it shows
+                // (from the main thread, while this runs off it) finds the job to stop and stops the notification
+                // after it started.
+                val job = scope.launch(start = CoroutineStart.LAZY) { countDown(exerciseId, seconds) }
+                countdown = job
                 host.start(exerciseId, seconds)
-                countdown = scope.launch { countDown(exerciseId, seconds) }
+                current.value = RestTimerState.Running(exerciseId, seconds, seconds)
+                job.start()
                 RestTimerStart.STARTED
             }
         }
@@ -89,27 +98,29 @@ class RestTimer(
 
     private suspend fun countDown(exerciseId: Long, total: Int) {
         val end = timeSource.markNow() + total.seconds
-        var shown = total
-        while (shown > 0) {
+        var shown = RestTimerState.Running(exerciseId, total, total)
+        while (shown.remainingSeconds > 0) {
             val left = -end.elapsedNow()
             val remaining = ceil(left.inWholeMilliseconds / MILLIS_PER_SECOND).toInt().coerceAtLeast(0)
-            if (remaining != shown) {
-                shown = remaining
-                current.value = RestTimerState.Running(exerciseId, total, remaining)
+            if (remaining != shown.remainingSeconds) {
+                val next = RestTimerState.Running(exerciseId, total, remaining)
+                // Only from the state this countdown last set: a cancel() in between has set Idle, which stays.
+                if (!current.compareAndSet(shown, next)) return
+                shown = next
                 host.update(remaining)
             }
             if (remaining > 0) delay(left - (remaining - 1).seconds)
         }
-        finish()
+        finish(shown)
     }
 
-    private suspend fun finish() {
+    private suspend fun finish(atZero: RestTimerState.Running) {
         val sound = preferences.get(PrefKeys.REST_TIMER_SOUND)
         val vibrate = preferences.get(PrefKeys.REST_TIMER_VIBRATE)
+        if (current.value != atZero) return // Cancelled at zero: no alert.
         if (sound || vibrate) host.alert(sound, preferences.get(PrefKeys.REST_TIMER_VOLUME), vibrate)
         countdown = null
-        current.value = RestTimerState.Idle
-        host.stop()
+        if (current.compareAndSet(atZero, RestTimerState.Idle)) host.stop()
     }
 
     companion object {

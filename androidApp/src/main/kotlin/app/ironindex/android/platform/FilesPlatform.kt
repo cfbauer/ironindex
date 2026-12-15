@@ -12,7 +12,9 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
+import app.cash.sqldelight.db.SqlSchema
 import app.ironindex.core.db.DatabaseFactory
+import app.ironindex.core.db.createDatabaseFile
 import app.ironindex.core.db.openDatabaseFile
 import app.ironindex.core.platform.AppRestarter
 import app.ironindex.core.platform.DatabaseFiles
@@ -142,6 +144,9 @@ class AndroidDatabaseFiles(
     }
 
     override fun open(path: String): SqlDriver = openDatabaseFile(context, path)
+
+    override fun create(path: String, schema: SqlSchema<QueryResult.Value<Unit>>): SqlDriver =
+        createDatabaseFile(context, path, schema)
 
     private companion object {
         val SIDE_FILE_SUFFIXES = listOf("-wal", "-shm", "-journal")

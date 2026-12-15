@@ -52,6 +52,12 @@ android {
         compose = true
     }
 
+    sourceSets {
+        // The shared module's driver-free test fixtures (the FitNotes backup builder), so ImportTest builds the same
+        // file the shared tests do.
+        getByName("androidTest").kotlin.directories.add("../shared/src/commonFixtures/kotlin")
+    }
+
     lint {
         lintConfig = file("lint.xml")
         abortOnError = true

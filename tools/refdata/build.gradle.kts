@@ -5,8 +5,9 @@ plugins {
     application
 }
 
-// Generator for the reference history (10 years, about 100,000 sets) written as a `.ironindex` backup, used by the
-// performance gates (plan.md, Performance Goals). Implemented by T180. Run with `./gradlew :tools:refdata:run`.
+// Generator for the reference history (10 years, about 100,000 sets), written as a `.ironindex` backup and the same
+// rows as a FitNotes `.fitnotes` file, for the performance gates (plan.md, Performance Goals; T180). Run with
+// `./gradlew :tools:refdata:run`; the files go to tools/refdata/build/refdata/. Options: see Main.kt.
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -16,6 +17,10 @@ java {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+    }
+    // The FitNotes version 22 schema the shared tests build their fixture from (FitNotesExport).
+    sourceSets.main {
+        kotlin.srcDir("../../shared/src/commonFixtures/kotlin")
     }
 }
 
