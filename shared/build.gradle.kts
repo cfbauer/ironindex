@@ -41,9 +41,13 @@ kotlin {
             // Multiplatform file access for backup, restore and export (copy, atomic rename, delete).
             implementation(libs.okio)
         }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
+        commonTest {
+            // Test fixtures with no driver or file access, also compiled into androidApp's device tests (ImportTest).
+            kotlin.srcDir("src/commonFixtures/kotlin")
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation(libs.kotlinx.coroutines.test)
+            }
         }
         androidMain.dependencies {
             implementation(libs.sqldelight.android.driver)

@@ -1,7 +1,8 @@
 # Quickstart: build and validate IronIndex v1
 
-A run guide that proves the first release (User Stories 1–7) works end to end. The design is in [plan.md](plan.md),
-[data-model.md](data-model.md) and [contracts/](contracts/). The module layout is in the plan's Project Structure.
+A run guide that proves the first release (User Stories 1–7 and 12) works end to end. The design is in
+[plan.md](plan.md), [data-model.md](data-model.md) and [contracts/](contracts/). The module layout is in the plan's
+Project Structure.
 
 ## Prerequisites
 
@@ -9,7 +10,10 @@ A run guide that proves the first release (User Stories 1–7) works end to end.
 - Android Studio (latest stable) with the Android SDK at the compile/target level in `gradle/libs.versions.toml`
 - Two emulators: **API 29** (oldest supported) and the **latest API** (FR-004)
 - For the performance gates, the reference phone: a mid-range Android phone about 4 years old, with USB debugging on
-- Optionally, the `sqlite3` CLI, to inspect backup files
+- Optionally, the `sqlite3` CLI, to inspect backup files (scenarios 10 and 18 use it)
+- For scenarios 18 and 19, a FitNotes backup (`.fitnotes`, made in FitNotes with *Settings › Backup*). Use your own
+  or a test file, copy it to the emulator's Downloads folder (`adb push FitNotes_Backup.fitnotes /sdcard/Download/`),
+  and never commit a real user's backup
 
 ## Build and fast checks
 
@@ -69,12 +73,14 @@ Run each on a fresh install, on both emulators. The full acceptance scenarios ar
 | 15 | Set system font size to the maximum (200%) | No clipped or overlapping text on Home, the training screen or Settings |
 | 16 | Turn on airplane mode and repeat scenarios 3–9 | Everything works (SC-006) |
 | 17 | Log sets, change a setting and export a CSV. Select the local transport (`adb shell bmgr transport com.android.localtransport/.LocalTransport`; wait a minute after boot if it is not listed yet), run `adb shell bmgr backupnow <package>`, then uninstall and reinstall | Restore happens during the reinstall. Sets and the changed setting are back, and the `IronIndex/` export folder is empty (research R14). The app must have been opened once since install, or Android skips it as stopped and the backup is silently empty |
+| 18 | On a fresh install, *Settings › Restore / Import*, pick the FitNotes backup and choose *Replace all data*, then *Import*. After the restart, save a backup and compare counts: `sqlite3 <file> 'SELECT (SELECT count(*) FROM training_log), (SELECT count(DISTINCT owner_id) FROM Comment WHERE owner_type_id = 1), (SELECT count(DISTINCT date) FROM WorkoutComment), (SELECT count(DISTINCT workout_date) FROM WorkoutTime), (SELECT count(*) FROM exercise), (SELECT count(*) FROM Category);'` on the `.fitnotes` file and on the `.ironindex` file | The choice dialog is titled *Import FitNotes backup* and names the file. The red *Import FitNotes backup?* confirmation comes before anything changes, then *Importing…* with a progress bar, then the app restarts. The counts match, except for rows IronIndex can't hold (Detail §13.5): sets of deleted exercises, malformed dates or negative values, and comments on deleted sets. Units and other settings follow the FitNotes file, and PRs are recalculated |
+| 19 | Log a set that is also in the FitNotes file (same exercise name, date, weight and reps). Pick the file, choose *Add workouts*, then do it again | *Adding workouts…* with a progress bar, then no restart. The first summary, *Workouts added*, lists the sets added and 1 duplicate set skipped, plus the exercises and categories created. The second summary is *Nothing to add* and counts every set as a duplicate skipped. The data is the same after the second import, and settings and routines are unchanged both times |
 
 ## Done for the first release
 
 All of the following:
 - The automated checks above pass.
-- Scenarios 1–17 pass on both emulators.
+- Scenarios 1–19 pass on both emulators.
 - The benchmarks pass on the reference phone.
 - Unreleased features (analysis, goals, body tracker screens, plate calculator, Drive backup) are not reachable from
   any menu.

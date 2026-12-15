@@ -37,6 +37,7 @@ style:
       - '**/androidTest/**'
       - '**/androidHostTest/**'
       - '**/commonTest/**'
+      - '**/commonFixtures/**'
       - '**/jvmTest/**'
       - '**/*.kts'
       - '**/ui/theme/**'

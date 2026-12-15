@@ -1,21 +1,17 @@
 package app.ironindex.core.backup
 
-import app.cash.sqldelight.TransacterImpl
-import app.cash.sqldelight.db.SqlDriver
-import app.ironindex.core.db.exec
-import app.ironindex.core.db.openRawTestDriver
-import okio.FileSystem
-import okio.Path.Companion.toPath
-import kotlin.random.Random
-
 /**
  * Builds a FitNotes backup at test time (contracts/fitnotes-import.md, Tests; SC-011). The tables come from the
  * version 22 DDL in the contract's appendix, unchanged; every row is synthetic. A real user's backup is never
  * committed.
  *
  * The rows plant every conversion rule, and [planted] names a row that breaks each `CHECK`, `UNIQUE` and foreign key
- * of the IronIndex schema, so the conversion must fix or drop it. Variants: [write] can leave out whole tables or
- * single columns (`"Goal"`, `"training_log.unit"`) and override `settings` columns.
+ * of the IronIndex schema, so the conversion must fix or drop it. Variants: [statements] can leave out whole tables
+ * or single columns (`"Goal"`, `"training_log.unit"`) and override `settings` columns.
+ *
+ * The fixture is plain SQL with no driver or file access, so it is shared by the shared module's tests (which write it
+ * with `FitNotesFixture.write` and `bytes`) and the app's device tests (ImportTest), whose source sets both include
+ * this folder.
  */
 object FitNotesFixture {
     const val USER_VERSION: Long = 22
@@ -294,88 +290,49 @@ object FitNotesFixture {
     /** Every table of the file. */
     val tables: List<String> get() = columns.keys.toList()
 
+    /** One SQL statement and its arguments, each null, a Long, a Double or a String. */
+    data class Statement(val sql: String, val args: List<Any?> = emptyList())
+
     /**
-     * Writes the fixture to [path]. [without] leaves out tables (`"Goal"`) and columns (`"training_log.unit"`), as an
+     * The statements that build the fixture in an empty database, to run in one transaction: the tables, their rows
+     * and `PRAGMA user_version`. [without] leaves out tables (`"Goal"`) and columns (`"training_log.unit"`), as an
      * older FitNotes would; [settings] overrides `settings` columns (a null value stores NULL).
      */
-    fun write(path: String, without: Set<String> = emptySet(), settings: Map<String, Any?> = emptyMap()) {
-        FileSystem.SYSTEM.delete(path.toPath())
-        val driver = openRawTestDriver(path)
-        try {
-            // One transaction: one connection and one write, instead of one per row.
-            object : TransacterImpl(driver) {}.transaction {
-                DDL.forEach { statement -> createTable(driver, statement, without) }
-                rows(settings).forEach { (table, columns, values) -> insert(driver, table, columns, values, without) }
-                driver.exec("PRAGMA user_version = $USER_VERSION")
-            }
-        } finally {
-            driver.close()
-        }
-    }
+    fun statements(without: Set<String> = emptySet(), settings: Map<String, Any?> = emptyMap()): List<Statement> =
+        DDL.mapNotNull { createTable(it, without) } +
+            rows(settings).flatMap { (table, columns, values) -> inserts(table, columns, values, without) } +
+            Statement("PRAGMA user_version = $USER_VERSION")
 
-    /** The fixture's bytes, written in [folder]. */
-    fun bytes(
-        folder: TempFolder,
-        without: Set<String> = emptySet(),
-        settings: Map<String, Any?> = emptyMap(),
-    ): ByteArray {
-        val path = folder.file("fixture-${Random.nextLong().toULong()}.fitnotes")
-        write(path, without, settings)
-        val file = path.toPath()
-        return FileSystem.SYSTEM.read(file) { readByteArray() }.also { FileSystem.SYSTEM.delete(file) }
-    }
-
-    /** The fixture with some table and column names in other letter cases, which SQLite treats as the same names. */
-    fun shouting(path: String) {
-        write(path)
-        val driver = openRawTestDriver(path)
-        try {
-            driver.exec("ALTER TABLE Category RENAME TO category_renamed")
-            driver.exec("ALTER TABLE category_renamed RENAME TO CATEGORY")
-            driver.exec("ALTER TABLE exercise RENAME COLUMN category_id TO CATEGORY_ID")
-            driver.exec("ALTER TABLE training_log RENAME COLUMN metric_weight TO Metric_Weight")
-            driver.exec("ALTER TABLE Measurement RENAME TO measurement_renamed")
-            driver.exec("ALTER TABLE measurement_renamed RENAME TO MEASUREMENT")
-        } finally {
-            driver.close()
-        }
-    }
-
-    private fun createTable(driver: SqlDriver, statement: String, without: Set<String>) {
+    private fun createTable(statement: String, without: Set<String>): Statement? {
         val table = TABLE_NAME.find(statement)!!.groupValues[1]
-        if (table in without) return
         val kept = definitions(statement).filter { "$table.${it.substringBefore(' ')}" !in without }
-        if (kept.isEmpty()) return // A table needs a column: leaving out its only one leaves out the table.
-        driver.exec("CREATE TABLE $table (${kept.joinToString()})")
+        // A table needs a column: leaving out its only one leaves out the table.
+        val left = table !in without && kept.isNotEmpty()
+        return if (left) Statement("CREATE TABLE $table (${kept.joinToString()})") else null
     }
 
-    private fun insert(
-        driver: SqlDriver,
+    private fun inserts(
         table: String,
         columns: List<String>,
         values: List<List<Any?>>,
         without: Set<String>,
-    ) {
-        if (table in without) return
+    ): List<Statement> {
         val kept = columns.indices.filter { "$table.${columns[it]}" !in without }
-        if (kept.isEmpty()) return
-        val names = kept.joinToString { columns[it] }
-        val placeholders = kept.joinToString { "?" }
-        values.forEach { row ->
-            check(row.size == columns.size) { "$table row $row doesn't match $columns" }
-            driver.execute(null, "INSERT INTO $table ($names) VALUES ($placeholders)", kept.size) {
-                kept.forEachIndexed { index, column ->
-                    when (val value = row[column]) {
-                        null -> bindLong(index, null)
-                        is Int -> bindLong(index, value.toLong())
-                        is Long -> bindLong(index, value)
-                        is Double -> bindDouble(index, value)
-                        is String -> bindString(index, value)
-                        else -> error("Unsupported value $value")
-                    }
-                }
+        val sql = "INSERT INTO $table (${kept.joinToString { columns[it] }}) VALUES (${kept.joinToString { "?" }})"
+        return if (table in without || kept.isEmpty()) {
+            emptyList()
+        } else {
+            values.map { row ->
+                check(row.size == columns.size) { "$table row $row doesn't match $columns" }
+                Statement(sql, kept.map { column -> argument(row[column]) })
             }
         }
+    }
+
+    private fun argument(value: Any?): Any? = when (value) {
+        null, is Long, is Double, is String -> value
+        is Int -> value.toLong()
+        else -> error("Unsupported value $value")
     }
 
     private fun definitions(statement: String): List<String> =

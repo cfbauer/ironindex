@@ -124,7 +124,7 @@ takes each measurement's unit from its own row, never from `metric`.
 
 ## Tests
 
-- **Fixture:** `FitNotesFixture.kt` (shared tests) builds a FitNotes database at test time from the version 22 DDL in
+- **Fixture:** `FitNotesFixture.kt` (shared tests and the device test `ImportTest`) builds a FitNotes database at test time from the version 22 DDL in
   the appendix, with synthetic data. No fixture file is committed. It has a row for every rule in the conversion table: unit 0 sets, routine id
   0, orphaned comments, two workout comments on one date, a `BodyWeight` row, a workout group, an empty `rep_counts`,
   a lbs Bodyweight measurement, and a settings row. A real user's backup is never committed.
