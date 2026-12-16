@@ -241,6 +241,9 @@ corrected (Constitution, Principle IV).
 
 ### Session 2026-12-15
 
+- Q: What does the workout sheet's header say? → A: Only "Today" on the current date, with no date under it; on any
+  other date, that date in the Home title's format (`EEEE, MMMM d`, plus the year when not the current year), never
+  "Yesterday" or "Tomorrow" (Detail §4.1, logging design)
 - Q: Where do a reorderable row's Move up / Move down actions live? → A: On the row's own node, the one TalkBack
   focuses and reads, which takes in the whole row as one stop. TalkBack offers only the focused node's actions, so
   actions on a wrapper around the row can't be reached (FR-095, FR-096)

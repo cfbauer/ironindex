@@ -337,7 +337,9 @@ chain of migrations, one per version step, applied on app upgrade and on restore
 - **Workout bar and sheet** (training screen): a slim bar, about 56 dp tall, is pinned to the bottom of the screen. It
   shows only `Workout · n of m` (the current exercise's position among the day's exercises) with a drag handle. It
   does not show the date. Tapping the bar (the primary way) or dragging the handle up opens a modal bottom sheet:
-  - The header shows the date being logged, using the same rule as the Home title.
+  - The header shows the date being logged on one line: *Today* on the current date, otherwise the date in the Home
+    title's format (`EEEE, MMMM d`, with the year when not the current year). Unlike the Home title it never says
+    *Yesterday* or *Tomorrow*, and *Today* has no date under it.
   - Below it are the day's exercises with set counts (plus completed/pending counts when those apply), with the
     current exercise highlighted. Tapping one switches the training screen to it.
   - *Add exercise* opens the exercise list for that date.
