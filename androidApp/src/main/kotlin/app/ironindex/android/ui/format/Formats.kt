@@ -34,26 +34,19 @@ fun UnitSystem.weightUnit(): WeightUnit = if (this == UnitSystem.IMPERIAL) Weigh
 /** A stored kilogram value in [unit]. */
 fun weightIn(kg: Double, unit: WeightUnit): Double = if (unit == WeightUnit.LBS) Units.kgToLbs(kg) else kg
 
-/** Durations in set rows: `1:05:09`, or `25:00` under an hour. */
-fun clockDuration(totalSeconds: Long): String {
-    val hours = totalSeconds / SECONDS_PER_HOUR
-    val minutes = totalSeconds % SECONDS_PER_HOUR / SECONDS_PER_MINUTE
-    val seconds = totalSeconds % SECONDS_PER_MINUTE
-    fun two(value: Long) = value.toString().padStart(2, '0')
-    return if (hours > 0) "$hours:${two(minutes)}:${two(seconds)}" else "$minutes:${two(seconds)}"
-}
-
-private const val SECONDS_PER_MINUTE = 60L
-private const val SECONDS_PER_HOUR = 3_600L
-
 /** A set's shown values in its exercise type's order: weight, reps, distance, time (Detail §4.2). */
 @Composable
 fun setValues(values: SetValues, type: ExerciseType, unit: WeightUnit, numbers: NumberFormatter): List<SetValue> =
     buildList {
-        if (type.hasWeight) add(SetValue(numbers.format(weightIn(values.metricWeight, unit), 2, 1), unit.symbol))
-        if (type.hasReps) add(SetValue(values.reps.toString(), pluralStringResource(R.plurals.reps_unit, values.reps)))
-        if (type.hasDistance) add(SetValue(numbers.format(values.distance, 2, 1), values.distanceUnit.symbol))
-        if (type.hasTime) add(SetValue(clockDuration(values.durationSeconds), null))
+        if (type.hasWeight) {
+            add(SetValue(numbers.format(weightIn(values.metricWeight, unit), 2, 1), unit.symbol))
+        }
+        if (type.hasReps) {
+            add(SetValue(wholeNumber(values.reps), pluralStringResource(R.plurals.reps_unit, values.reps)))
+        }
+        // Two decimals, as in the logging design (`1.00 km`).
+        if (type.hasDistance) add(SetValue(numbers.format(values.distance, 2, 2), values.distanceUnit.symbol))
+        if (type.hasTime) add(SetValue(clockText(values.durationSeconds, currentLocale()), null))
     }
 
 /** Home's total weight: grouped whole numbers ("4,560"), as in the Home design. */
@@ -65,7 +58,9 @@ fun totalWeight(value: Double): String =
 /** The day's title, its second line, and the full date (Detail §4.1, Home design). */
 data class DayTitleText(val title: String, val subtitle: String, val fullDate: String, val isRelative: Boolean) {
     /** What TalkBack reads: "Today, Sunday, November 29", or just the date. */
-    val spoken: String get() = if (isRelative) "$title, $fullDate" else fullDate
+    val spoken: String
+        @Composable @ReadOnlyComposable
+        get() = if (isRelative) listText(listOf(title, fullDate)) else fullDate
 }
 
 @Composable

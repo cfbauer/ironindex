@@ -34,10 +34,14 @@ fun workoutTimeText(times: WorkoutTimes?, includeDuration: Boolean = true): Stri
     val endText = when {
         end == null -> null
         end.date == start.date -> time(end)
-        else -> "${time(end)} ${formatSkeleton(end.date, "MMMd", locale)}"
+        else -> stringResource(R.string.time_on_date, time(end), formatSkeleton(end.date, "MMMd", locale))
     }
-    val range = "${time(start)} –" + (endText?.let { " $it" } ?: "")
-    return duration?.let { "$range · $it" } ?: range
+    val range = if (endText == null) {
+        stringResource(R.string.time_range_open, time(start))
+    } else {
+        stringResource(R.string.time_range, time(start), endText)
+    }
+    return duration?.let { dotText(listOf(range, it)) } ?: range
 }
 
 /**

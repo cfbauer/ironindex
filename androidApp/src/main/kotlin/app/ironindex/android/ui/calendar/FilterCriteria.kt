@@ -3,6 +3,10 @@ package app.ironindex.android.ui.calendar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.ironindex.android.R
+import app.ironindex.android.ui.format.clockText
+import app.ironindex.android.ui.format.currentLocale
+import app.ironindex.android.ui.format.dotText
+import app.ironindex.android.ui.format.formatWhole
 import app.ironindex.android.ui.format.resolve
 import app.ironindex.android.ui.format.weightIn
 import app.ironindex.core.domain.history.CalendarFilter
@@ -132,10 +136,15 @@ internal fun drafts(criteria: ExerciseCriteria?, units: ShownUnits, numbers: Num
 /** The Filtered chip's text: "Quads, Chest · Barbell Squat · weight ≥ 150 kg" (Calendar design). */
 @Composable
 fun filterSummary(filter: CalendarFilter, ref: DayReference, numbers: NumberFormatter): String {
+    val locale = currentLocale()
+    val unitFormat = stringResource(R.string.value_with_unit)
+    fun withUnit(value: String, unit: String) = String.format(locale, unitFormat, value, unit)
     val parts = mutableListOf<String>()
     val names = ref.categories.filter { it.id in filter.categoryIds }.map { it.displayName }
     if (names.isNotEmpty()) {
-        val join = if (filter.matchAllCategories) stringResource(R.string.calendar_filter_match_all_join) else ", "
+        val join = stringResource(
+            if (filter.matchAllCategories) R.string.calendar_filter_match_all_join else R.string.separator_list,
+        )
         parts += names.joinToString(join)
     }
     val criteria = filter.exercise
@@ -146,13 +155,13 @@ fun filterSummary(filter: CalendarFilter, ref: DayReference, numbers: NumberForm
         val distance = if (ref.unitSystem == UnitSystem.IMPERIAL) DistanceUnit.MILES else DistanceUnit.KILOMETRES
         listOf(
             Triple(Field.WEIGHT, criteria.weightKg) { v: Double ->
-                "${numbers.format(weightIn(v, weight), 2)} ${weight.symbol}"
+                withUnit(numbers.format(weightIn(v, weight), 2), weight.symbol)
             },
-            Triple(Field.REPS, criteria.reps) { v: Double -> v.toLong().toString() },
+            Triple(Field.REPS, criteria.reps) { v: Double -> formatWhole(v.toLong(), locale) },
             Triple(Field.DISTANCE, criteria.distanceMetres) { v: Double ->
-                "${numbers.format(v / distance.metres, 2)} ${distance.symbol}"
+                withUnit(numbers.format(v / distance.metres, 2), distance.symbol)
             },
-            Triple(Field.TIME, criteria.durationSeconds, ::minutesAndSeconds),
+            Triple(Field.TIME, criteria.durationSeconds) { v: Double -> clockText(v.toLong(), locale) },
         ).filter { it.second.comparison != Comparison.ANY }.forEach { (field, criterion, value) ->
             val symbol = stringResource(
                 when (criterion.comparison) {
@@ -165,5 +174,5 @@ fun filterSummary(filter: CalendarFilter, ref: DayReference, numbers: NumberForm
             parts += stringResource(R.string.calendar_criterion, name, symbol, value(criterion.value))
         }
     }
-    return parts.joinToString(" · ")
+    return dotText(parts)
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -129,8 +130,11 @@ class FoundationAccessibilityTest {
                         order.clear()
                         order.addAll(items)
                     },
-                ) { item, _, handle ->
-                    Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+                ) { item, _, handle, moveActions ->
+                    Row(
+                        Modifier.fillMaxWidth().height(56.dp).then(moveActions),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
                             text = item,
                             style = MaterialTheme.typography.bodyLarge,
@@ -145,8 +149,9 @@ class FoundationAccessibilityTest {
         val withActions = SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)
         rule.onAllNodes(withActions).assertCountEquals(3)
 
-        // "Move down" on Bench, through the accessibility action TalkBack uses.
-        val benchRow = rule.onAllNodes(withActions)[0].fetchSemanticsNode()
+        // "Move down" on Bench, through the accessibility action TalkBack uses. TalkBack offers only the focused
+        // node's actions, so they must be on the node that reads the row, not on a wrapper around it.
+        val benchRow = rule.onNode(withActions and hasText("Bench")).fetchSemanticsNode()
         val moveDown = benchRow.config[SemanticsActions.CustomActions].first { it.label == "Move down" }
         assertEquals(listOf("Move down"), benchRow.config[SemanticsActions.CustomActions].map { it.label })
         rule.runOnIdle { moveDown.action() }

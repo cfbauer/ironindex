@@ -158,6 +158,83 @@ same HTML report and the device logs. Put it in `artifacts/` at the repository r
 adb -s emulator-5584 emu kill
 ```
 
+## Design review (screens against the comps)
+
+A design review checks that each screen looks like its design comp. A capture test puts the app into the states the
+comps show, using the comps' own data, and saves a screenshot of each. You then compare those screenshots with the
+comps and record each difference as a task. Phase 15c in
+[tasks.md](../../specs/001-ironindex-v1/tasks.md) holds the method, the list of screens and their states, and the
+tasks found so far.
+
+The comps:
+
+- The **IronIndex** design canvas (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>), page **IronIndex screens**.
+  This is the source to follow. Each board's HTML gives exact sizes, colours and spacing, and wins over the PNGs.
+- PNG exports in [docs/design/IronIndex-png/](../design/IronIndex-png/), for a quick look.
+- [docs/design/tokens.md](../design/tokens.md) maps the comps' colours and sizes to the app's theme tokens.
+
+### 1. Capture the screens
+
+Start `ci_29` and pin the run to it, as in [steps 1 and 2](#1-start-an-emulator) above. Like every instrumented
+test, the capture erases the debug app's data. Then run:
+
+```bash
+ANDROID_SERIAL=emulator-5580 ./gradlew :androidApp:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=app.ironindex.android.design.DesignReviewCapture \
+  -Pandroid.testInstrumentationRunnerArguments.designReview=true
+```
+
+The `designReview=true` argument is required. Without it every capture is skipped, which is how CI's full run leaves
+it out. To capture one state group only, add its method after the class name, for example
+`…DesignReviewCapture#loggingAtDoubleText`.
+
+The screenshots are saved to:
+
+```text
+androidApp/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/ci_29(AVD) - 10/design-review/
+```
+
+Each file is named `<screen>-<theme>-<state>.png`, for example `log-light-track.png` or
+`log-dark-rest-timer-dialog.png`. They show the whole screen, including the status bar, dialogs, sheets and the dimmed
+background. The folder is replaced on the next run, so copy the files elsewhere if you want to keep them.
+
+Use `ci_29` for captures. Its screen is 360 × 640 at 160 dpi, so one pixel in a screenshot is exactly one dp. A size
+or colour you measure in an image viewer can be compared directly with the comp's numbers. The comps are drawn
+390 dp wide, so expect long titles and button labels to wrap a little sooner on the emulator.
+
+### 2. Compare with the comps
+
+Open each screenshot next to its comp frame: the PNG for a first look, then the board on the canvas for exact values.
+Check, in this order:
+
+1. **Layout:** what's on the screen, in what order, grouped into which cards, and aligned to which edge.
+2. **Wording:** labels, capitalisation, and units (for example `WEIGHT (KG)` against `Weight`).
+3. **Size and spacing:** heights, gaps, padding and corner radii, in dp.
+4. **Type:** size, weight and width, against the type scale in tokens.md.
+5. **Colour:** pick a pixel in the screenshot and compare it with the comp's hex value and the token in tokens.md. Do
+   this in both themes.
+6. **200 % text:** where a comp has a 200 % frame, compare it too (what restacks, wraps or moves to its own line).
+
+The comps decide how a screen looks; the detail spec,
+[docs/ironindex-spec.md](../ironindex-spec.md), decides how it behaves. If they disagree (for example the comp leaves
+out something the spec requires), don't pick one. Note the conflict in the task for the owner to decide, and record
+the decision in [spec.md](../../specs/001-ironindex-v1/spec.md) under Clarifications.
+
+### 3. Record what you find
+
+Add a task to Phase 15c for each group of differences, under the screen's heading. Give the comp's values, what the
+app does now, the token to use, and the files to change. The logging tasks (T211–T219) show the level of detail.
+Then fill in the screen's row in the inventory table.
+
+A screen that isn't in the capture test yet (T220–T226) needs its states added first. Add a test method to
+[DesignReviewCapture.kt](../../androidApp/src/androidTest/kotlin/app/ironindex/android/design/DesignReviewCapture.kt)
+that seeds the comp's data, opens each state and calls `capture("<screen>-<theme>-<state>")`.
+
+### 4. Check the fixes
+
+After a screen's tasks are done, capture it again and compare it with the comp a second time. Then tick the screen's
+row in the inventory table, and re-run `LargeTextTest` if anything changed at 200 %.
+
 ## From Android Studio
 
 1. Open the **repository root** folder as the project.

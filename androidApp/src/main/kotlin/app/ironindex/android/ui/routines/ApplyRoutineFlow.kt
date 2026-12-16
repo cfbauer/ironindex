@@ -14,7 +14,7 @@ import app.ironindex.android.ui.components.SetSelection
 import app.ironindex.android.ui.components.SetSelectionDialog
 import app.ironindex.android.ui.format.dayTitle
 import app.ironindex.android.ui.format.setValues
-import app.ironindex.android.ui.home.setLabel
+import app.ironindex.android.ui.home.numberedSet
 import app.ironindex.core.domain.routines.PlannedExercise
 import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.WeightUnit
@@ -89,7 +89,7 @@ fun ApplyRoutineDialog(
     val setLabels = request.exercises.map { exercise ->
         val format = formats[exercise.exerciseId] ?: fallback
         exercise.sets.mapIndexed { index, set ->
-            "${index + 1}.  " + setLabel(setValues(set.values, format.type, format.weightUnit, numbers))
+            numberedSet(index, setValues(set.values, format.type, format.weightUnit, numbers))
         }
     }
     val rows = plan.rows(request.exercises.map { labels[it.exerciseId]?.name.orEmpty() }, setLabels)

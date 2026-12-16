@@ -305,10 +305,13 @@ private fun ReorderContent(reordering: Reordering, viewModel: CategoryListViewMo
                 key = { it.id },
                 onMove = viewModel::move,
                 contentPadding = PaddingValues(bottom = 24.dp),
-            ) { category, _, handle ->
+            ) { category, _, handle, moveActions ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = IronTheme.spacing.listRowOneLine),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = IronTheme.spacing.listRowOneLine)
+                        .then(moveActions),
                 ) {
                     handle()
                     Text(

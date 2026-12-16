@@ -32,7 +32,7 @@ import app.ironindex.android.ui.components.SetSelectionDialog
 import app.ironindex.android.ui.format.longDate
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.skeletonDate
-import app.ironindex.android.ui.home.setLabel
+import app.ironindex.android.ui.home.numberedSet
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.domain.history.CopyOptions
@@ -42,6 +42,7 @@ import app.ironindex.core.platform.NumberFormatter
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Copy or move (Detail §7): the set selection dialog for the source date (every set ticked, planned ones included),
@@ -69,7 +70,7 @@ fun TransferDialogs(request: TransferRequest, onDone: (TransferRequest) -> Unit,
                 name = exercise.name,
                 sets = exercise.sets.mapIndexed { index, set ->
                     val values = setValues(set.values, exercise.type, exercise.weightUnit, numbers)
-                    SelectableSet(set.id, "${index + 1}.  " + setLabel(values))
+                    SelectableSet(set.id, numberedSet(index, values))
                 },
             )
         }
@@ -203,6 +204,7 @@ private fun Confirmation(
 ) {
     var working by remember { mutableStateOf(false) }
     AlertDialog(
+        containerColor = dialogContainerColor(),
         // Once confirmed, the dialog stays until the write has finished.
         onDismissRequest = { if (!working) onDismiss() },
         title = { Text(title) },

@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.SetRow
+import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.skeletonDate
 import app.ironindex.android.ui.format.workoutTimeText
@@ -70,13 +70,8 @@ fun WorkoutDetailScreen(viewModel: WorkoutDetailViewModel, actions: WorkoutDetai
     val date = pages[pager.currentPage]
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                Text(
-                    skeletonDate(date, "EEEEMMMdy"),
-                    modifier = Modifier.semantics { heading() },
-                )
-            },
+        WrappingTopAppBar(
+            title = skeletonDate(date, "EEEEMMMdy"),
             navigationIcon = {
                 IconButton(onClick = actions.onClose) {
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))

@@ -28,6 +28,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,6 +65,17 @@ import java.text.NumberFormat
  * Every button is at least 48 dp tall (tokens.md touch target). Choices that each need a sentence are [OptionCard]s
  * instead, and work that must finish shows a [ProgressDialog] (design "Restore / Import — states 1 and 2").
  */
+
+
+/**
+ * The colour every dialog draws on (tokens.md "Elevation": surfaceContainer in dark, surfaceContainerLow in light),
+ * as in the comps. Material's default, surfaceContainerHigh, is a step too light in dark and too dark in light.
+ */
+@Composable
+@ReadOnlyComposable
+fun dialogContainerColor(): Color = with(MaterialTheme.colorScheme) {
+    if (IronTheme.colors.isDark) surfaceContainer else surfaceContainerLow
+}
 
 /** The main action of a dialog: a Volt pill, or an Ember pill when it deletes or overwrites something. */
 @Composable
@@ -150,6 +163,7 @@ fun ConfirmDialog(
     dismissLabel: String = stringResource(R.string.action_cancel),
 ) {
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         icon = if (destructive) ({ DestructiveIcon(icon) }) else null,
         title = { Text(title, textAlign = if (destructive) TextAlign.Center else null) },
@@ -175,6 +189,7 @@ fun ConfirmWithCheckboxDialog(
 ) {
     var ticked by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         icon = { DestructiveIcon() },
         title = { Text(title, textAlign = TextAlign.Center) },
@@ -232,7 +247,7 @@ fun OptionCard(
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(20.dp)
     val hint = if (leadsToConfirmation) stringResource(R.string.option_asks_to_confirm) else null
-    val spoken = listOfNotNull("$title.", text, hint).joinToString(" ")
+    val spoken = stringResource(R.string.sentence_then, title, listOfNotNull(text, hint).joinToString(" "))
     val surface = if (destructive) {
         Modifier.border(1.5.dp, colors.dialogOptionDestructive, shape)
     } else {
@@ -297,6 +312,7 @@ fun ProgressDialog(title: String, status: String, progress: Float) {
     val colors = IronTheme.colors
     val percent = NumberFormat.getPercentInstance(currentLocale()).format(progress.toDouble())
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { Text(title) },

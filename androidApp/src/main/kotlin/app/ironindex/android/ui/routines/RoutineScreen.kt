@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,16 +41,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.RoutineDay
 import app.ironindex.core.data.RoutineEntry
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * A routine's view mode (Detail §6, design "Routines — states"): its days as cards, each with *Log all*, and their
@@ -84,8 +84,8 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(routine?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            WrappingTopAppBar(
+                title = routine?.name.orEmpty(),
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
@@ -149,6 +149,7 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
     }
     if (showNotes && routine?.notes != null) {
         AlertDialog(
+            containerColor = dialogContainerColor(),
             onDismissRequest = { showNotes = false },
             title = { Text(stringResource(R.string.routine_notes)) },
             text = { Text(routine.notes.orEmpty(), modifier = Modifier.verticalScroll(rememberScrollState())) },

@@ -32,6 +32,7 @@ import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.backup.DroppedKind
 import app.ironindex.core.backup.MergeSummary
 import java.text.NumberFormat
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * What *Add workouts* did (Detail §13.2 *Add*, design "Restore / Import — states 2"). *Workouts added* lists the
@@ -47,6 +48,7 @@ fun ImportSummaryDialog(summary: MergeSummary, onDismiss: () -> Unit) {
     // Before the first layout maxValue is Int.MAX_VALUE; draw the dividers only once the list is known to scroll.
     val scrolls = scroll.maxValue in 1 until Int.MAX_VALUE
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (nothing) R.string.import_nothing_title else R.string.import_added_title)) },
         text = {

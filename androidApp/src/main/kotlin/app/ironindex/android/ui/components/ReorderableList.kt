@@ -1,6 +1,7 @@
 package app.ironindex.android.ui.components
 
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,7 +19,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -29,18 +32,23 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.theme.IronTheme
 
 /**
- * A list the user can reorder by dragging a handle or with *Move up* / *Move down* (FR-096).
+ * A list the user can reorder by dragging a handle, or by pressing and holding a row, or with *Move up* / *Move down*
+ * (FR-096).
  *
- * - Each row carries Move up and Move down as custom accessibility actions, so TalkBack and Switch Access users can
+ * - Each row offers Move up and Move down as custom accessibility actions, so TalkBack and Switch Access users can
  *   reorder without dragging. The first row has no Move up and the last no Move down.
- * - Dragging starts on the handle only, so the rest of the row stays free for taps and scrolling.
+ * - By default dragging starts on the handle only, so the rest of the row stays free for taps and scrolling. With
+ *   [dragOnLongPress] the row has no handle (the Track tab, Detail §4.2): pressing and holding anywhere on it starts
+ *   the drag, a tap still reaches the row, and a quick swipe still scrolls.
  * - [onMove] is called with (from, to) each time the dragged row passes a neighbour; the caller reorders its list.
  *   Persisting the order (for example on Save) is the caller's job.
  *
- * [itemContent] receives the handle to place in the row; it is 48 dp and has no content description of its own,
- * because the row's actions describe the reorder. Optional [header] and [footer] scroll with the list above and below
- * the rows. [canMove] limits where a row may go (for example, only among rows of the same group): a drag stops at a
- * row it can't move to, and Move up / Move down appear only where allowed.
+ * [itemContent] receives the handle to place in the row and `moveActions`, a modifier for the row's main node, the one
+ * TalkBack lands on: it carries the actions and merges the node's content into one stop. TalkBack offers only the
+ * focused node's actions, so they can't sit on a wrapper around the row. The handle is 48 dp and has no content
+ * description of its own, because the row's actions describe the reorder. Optional [header] and [footer] scroll with
+ * the list above and below the rows. [canMove] limits where a row may go (for example, only among rows of the same
+ * group): a drag stops at a row it can't move to, and Move up / Move down appear only where allowed.
  */
 @Composable
 fun <T> ReorderableList(
@@ -53,13 +61,15 @@ fun <T> ReorderableList(
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     canMove: (from: Int, to: Int) -> Boolean = { _, _ -> true },
-    itemContent: @Composable (item: T, index: Int, handle: @Composable () -> Unit) -> Unit,
+    dragOnLongPress: Boolean = false,
+    itemContent: @Composable (item: T, index: Int, handle: @Composable () -> Unit, moveActions: Modifier) -> Unit,
 ) {
     val currentOnMove by rememberUpdatedState(onMove)
     val currentItems by rememberUpdatedState(items)
     val currentCanMove by rememberUpdatedState(canMove)
     var draggedKey by remember { mutableStateOf<Any?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
+    val haptics = LocalHapticFeedback.current
     val moveUp = stringResource(R.string.a11y_move_up)
     val moveDown = stringResource(R.string.a11y_move_down)
 
@@ -104,14 +114,42 @@ fun <T> ReorderableList(
                     add(CustomAccessibilityAction(moveDown) { currentOnMove(index, index + 1); true })
                 }
             }
+            val moveActions = Modifier.semantics(mergeDescendants = true) { customActions = actions }
+            fun startDrag() {
+                draggedKey = itemKey
+                dragOffset = 0f
+            }
+            fun endDrag() {
+                draggedKey = null
+                dragOffset = 0f
+            }
             val rowModifier = Modifier
                 .zIndex(if (isDragged) 1f else 0f)
                 .graphicsLayer { translationY = if (isDragged) dragOffset else 0f }
-                .semantics { customActions = actions }
                 .then(if (isDragged) Modifier else Modifier.animateItem())
+                .then(
+                    if (dragOnLongPress) {
+                        Modifier.pointerInput(itemKey) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    startDrag()
+                                },
+                                onDragEnd = { endDrag() },
+                                onDragCancel = { endDrag() },
+                                onDrag = { change, amount ->
+                                    change.consume()
+                                    onDrag(amount.y)
+                                },
+                            )
+                        }
+                    } else {
+                        Modifier
+                    },
+                )
 
             androidx.compose.foundation.layout.Box(rowModifier) {
-                itemContent(item, index) {
+                val handle: @Composable () -> Unit = {
                     Icon(
                         painter = painterResource(R.drawable.ic_drag_indicator),
                         contentDescription = null,
@@ -120,18 +158,9 @@ fun <T> ReorderableList(
                             .size(IronTheme.spacing.touchTarget)
                             .pointerInput(itemKey) {
                                 detectDragGestures(
-                                    onDragStart = {
-                                        draggedKey = itemKey
-                                        dragOffset = 0f
-                                    },
-                                    onDragEnd = {
-                                        draggedKey = null
-                                        dragOffset = 0f
-                                    },
-                                    onDragCancel = {
-                                        draggedKey = null
-                                        dragOffset = 0f
-                                    },
+                                    onDragStart = { startDrag() },
+                                    onDragEnd = { endDrag() },
+                                    onDragCancel = { endDrag() },
                                     onDrag = { change, amount ->
                                         change.consume()
                                         onDrag(amount.y)
@@ -140,6 +169,7 @@ fun <T> ReorderableList(
                             },
                     )
                 }
+                itemContent(item, index, handle, moveActions)
             }
         }
         if (footer != null) item(key = FOOTER_KEY) { footer() }

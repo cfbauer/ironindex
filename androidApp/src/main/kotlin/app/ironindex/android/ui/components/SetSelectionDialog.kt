@@ -109,6 +109,7 @@ fun SetSelectionDialog(
     selectAllLabel: String? = null,
 ) {
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = {
             Column {

@@ -3,6 +3,7 @@ package app.ironindex.android
 import android.app.Application
 import app.ironindex.android.di.appModule
 import app.ironindex.android.service.TimerNotifications
+import app.ironindex.core.backup.BackupCreator
 import app.ironindex.core.backup.RestoreService
 import app.ironindex.core.db.DatabaseFactory
 import app.ironindex.core.di.coreModule
@@ -41,12 +42,24 @@ class IronIndexApplication : Application() {
 
     /**
      * A restore the last process didn't live through is rolled back or finished before anything opens the database
-     * (Detail §13.2, SC-007). Launch only waits when a restore file was left behind, which almost never happens.
+     * (Detail §13.2, SC-007), and a backup it was making loses its half-made working copy. Launch only waits when a
+     * restore file was left behind, which almost never happens.
      */
     private fun finishInterruptedRestore() {
         val database = getDatabasePath(DatabaseFactory.DATABASE_NAME).absolutePath
-        val leftBehind = listOf(RestoreService.markerPath(database), RestoreService.stagingPath(database))
-            .any { File(it).exists() }
+        val leftBehind = listOf(
+            RestoreService.markerPath(database),
+            RestoreService.stagingPath(database),
+            RestoreService.conversionPath(database), // Alone between a FitNotes conversion's delete and its move.
+        ).any { File(it).exists() }
         if (leftBehind) runBlocking(Dispatchers.IO) { get<RestoreService>().recover() }
+        // The working copy sits in databases/, which Android backup includes (research R14): never leave one there.
+        val copy = BackupCreator.workingCopyPath(database)
+        SQLITE_SIDE_SUFFIXES.forEach { File("$copy$it").delete() }
+    }
+
+    private companion object {
+        /** A database file and the side files SQLite may leave next to it. */
+        val SQLITE_SIDE_SUFFIXES = listOf("", "-journal", "-wal", "-shm")
     }
 }

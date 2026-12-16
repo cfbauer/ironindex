@@ -27,7 +27,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.cash.sqldelight.db.SqlDriver
 import app.ironindex.android.R
 import app.ironindex.android.a11y.setAccessibleContent
+import app.ironindex.android.testing.FitNotesFiles
 import app.ironindex.android.testing.FreshInstall
+import app.ironindex.android.testing.PausingDatabaseFiles
 import app.ironindex.android.ui.AppNavHost
 import app.ironindex.android.ui.CurrentDay
 import app.ironindex.core.backup.BackupCreator
@@ -56,9 +58,6 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import org.koin.dsl.module
 import java.io.File
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Settings › Restore / Import on a device, through the app: User Story 12 scenarios 1–6 (a FitNotes backup replaced or
@@ -436,20 +435,8 @@ class ImportTest {
     // --- Files and data -----------------------------------------------------------------------------------------
 
     /** The FitNotes fixture written as a FitNotes file would be, without Android's `android_metadata` table. */
-    private fun fitNotesFile(name: String = "FitNotes_Backup.fitnotes", without: Set<String> = emptySet()): File {
-        val file = File(documents, name)
-        val flags = SQLiteDatabase.CREATE_IF_NECESSARY or SQLiteDatabase.NO_LOCALIZED_COLLATORS
-        SQLiteDatabase.openDatabase(file.path, null, flags).use { db ->
-            db.beginTransaction()
-            try {
-                FitNotesFixture.statements(without).forEach { db.execSQL(it.sql, it.args.toTypedArray()) }
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
-        }
-        return file
-    }
+    private fun fitNotesFile(name: String = "FitNotes_Backup.fitnotes", without: Set<String> = emptySet()): File =
+        FitNotesFiles.write(File(documents, name), without)
 
     /** A backup of the current data, as Save Backup writes it. */
     private fun ironIndexFile(): File = File(documents, "IronIndex_Backup.ironindex").apply {
@@ -518,50 +505,6 @@ class ImportTest {
     private fun navigationItem(): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
     private fun str(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
-
-    /**
-     * The app's [DatabaseFiles], able to hold the restore at its next file step ([open] or [close]) after
-     * [pauseNextStep], until [release]: the progress dialog then stays up long enough to be checked.
-     */
-    private class PausingDatabaseFiles(private val real: DatabaseFiles) : DatabaseFiles by real {
-        private val armed = AtomicBoolean(false)
-
-        @Volatile
-        private var paused = CountDownLatch(0)
-
-        @Volatile
-        private var gate = CountDownLatch(0)
-
-        fun pauseNextStep() {
-            paused = CountDownLatch(1)
-            gate = CountDownLatch(1)
-            armed.set(true)
-        }
-
-        /** True once the work has reached the step it is held at. */
-        fun awaitPaused(): Boolean = paused.await(TIMEOUT, TimeUnit.MILLISECONDS)
-
-        fun release() {
-            armed.set(false)
-            gate.countDown()
-        }
-
-        override fun open(path: String): SqlDriver {
-            pause()
-            return real.open(path)
-        }
-
-        override fun close() {
-            pause()
-            real.close()
-        }
-
-        private fun pause() {
-            if (!armed.compareAndSet(true, false)) return
-            paused.countDown()
-            gate.await(LONG_TIMEOUT, TimeUnit.MILLISECONDS)
-        }
-    }
 
     /** Counts restarts instead of ending the process, which would end the test. */
     private object RecordingRestarter : AppRestarter {

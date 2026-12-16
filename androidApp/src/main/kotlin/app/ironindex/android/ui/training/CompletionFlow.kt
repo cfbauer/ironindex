@@ -26,9 +26,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.LoggedSet
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * "2 of 4 complete · 1 planned" under the Track form (Detail §4.2, FR-015): completed counts appear with Mark Sets
@@ -47,7 +49,7 @@ fun CompletionCounts(sets: List<LoggedSet>, markSetsComplete: Boolean) {
     }
     if (parts.isEmpty()) return
     Text(
-        text = parts.joinToString(" · "),
+        text = dotText(parts),
         style = MaterialTheme.typography.labelMedium,
         color = IronTheme.colors.plannedLabel,
         modifier = Modifier.padding(top = 12.dp),
@@ -64,6 +66,7 @@ fun NextExerciseDialog(viewModel: TrainingViewModel, suggested: Long, onGo: (Lon
     val order = daySets.sortedBy { it.id }.map { it.exerciseId }.distinct()
     var chosen by rememberSaveable(suggested) { mutableLongStateOf(suggested) }
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.next_exercise_title)) },
         text = {

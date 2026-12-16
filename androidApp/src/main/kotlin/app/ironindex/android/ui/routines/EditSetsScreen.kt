@@ -24,7 +24,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +39,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogDismissButton
@@ -48,12 +46,14 @@ import app.ironindex.android.ui.components.DiscardChangesDialog
 import app.ironindex.android.ui.components.ReorderableList
 import app.ironindex.android.ui.components.SetFields
 import app.ironindex.android.ui.components.SetRow
+import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.PopulateSetsType
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Edit sets for one routine exercise (Detail §6, design "Routines — states"): what applying does (*Use predefined
@@ -75,14 +75,8 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.routine_edit_sets_title, label?.name.orEmpty()),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
+            WrappingTopAppBar(
+                title = stringResource(R.string.routine_edit_sets_title, label?.name.orEmpty()),
                 navigationIcon = {
                     IconButton(onClick = back) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
@@ -170,7 +164,7 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
                     }
                 }
             },
-        ) { set, index, handle ->
+        ) { set, index, handle, moveActions ->
             val shape = plannedRowShape(index, editor.sets.lastIndex)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -185,7 +179,7 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
                     values = setValues(set.values, editor.format.type, editor.format.weightUnit, numbers),
                     isSelected = set.key == editor.selectedKey,
                     onClick = { editor.select(set.key) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(moveActions),
                 )
                 val moveUp = stringResource(R.string.a11y_move_up)
                 val moveDown = stringResource(R.string.a11y_move_down)
@@ -301,6 +295,7 @@ private fun MoveToDayDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.routine_move_to_day_title, exerciseName)) },
         text = {

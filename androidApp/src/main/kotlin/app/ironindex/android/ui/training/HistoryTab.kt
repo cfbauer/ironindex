@@ -54,10 +54,13 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.SetRow
-import app.ironindex.android.ui.format.clockDuration
+import app.ironindex.android.ui.format.clockText
+import app.ironindex.android.ui.format.currentLocale
+import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.format.longDate
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.weightIn
+import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.home.setLabel
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -69,6 +72,7 @@ import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.LoggedSet
 import kotlinx.datetime.LocalDate
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** What a History dialog is showing. */
 private sealed interface HistoryDialog {
@@ -265,8 +269,8 @@ private fun DayStatisticsDialog(
     val unit = exercise.weightUnit
     val distanceUnit = sets.firstOrNull { it.values.distance > 0 }?.values?.distanceUnit
     val stats = buildList {
-        add(Stat(statistics.sets.toString(), null, stringResource(R.string.stat_sets)))
-        if (type.hasReps) add(Stat(statistics.reps.toString(), null, stringResource(R.string.stat_reps)))
+        add(Stat(wholeNumber(statistics.sets), null, stringResource(R.string.stat_sets)))
+        if (type.hasReps) add(Stat(wholeNumber(statistics.reps), null, stringResource(R.string.stat_reps)))
         if (type.hasWeight && type.hasReps) {
             val volume = numbers.format(weightIn(statistics.volumeKg, unit), 1)
             add(Stat(volume, unit.symbol, stringResource(R.string.stat_volume)))
@@ -280,13 +284,15 @@ private fun DayStatisticsDialog(
             add(Stat(best, unit.symbol, stringResource(R.string.stat_best_estimated_1rm)))
         }
         if (type.hasReps) {
-            statistics.maxReps?.let { add(Stat(it.toString(), null, stringResource(R.string.stat_max_reps))) }
+            statistics.maxReps?.let { add(Stat(wholeNumber(it), null, stringResource(R.string.stat_max_reps))) }
         }
         if (type.hasDistance && distanceUnit != null) {
             val distance = statistics.distanceMetres / distanceUnit.metres
             add(Stat(numbers.format(distance, 2), distanceUnit.symbol, stringResource(R.string.stat_distance)))
         }
-        if (type.hasTime) add(Stat(clockDuration(statistics.durationSeconds), null, stringResource(R.string.stat_time)))
+        if (type.hasTime) {
+            add(Stat(clockText(statistics.durationSeconds, currentLocale()), null, stringResource(R.string.stat_time)))
+        }
         if (type.hasDistance && type.hasTime && distanceUnit != null) {
             statistics.bestSpeedMetresPerSecond?.let { addAll(speedStats(it, distanceUnit, viewModel)) }
         }
@@ -343,7 +349,7 @@ private fun SetDetailDialog(
     HistoryDialogFrame(
         title = stringResource(R.string.history_set_title, number, label),
         subtitle = if (set.isPersonalRecord) {
-            "$dateText · ${stringResource(R.string.history_set_record)}"
+            dotText(listOf(dateText, stringResource(R.string.history_set_record)))
         } else {
             dateText
         },
@@ -402,7 +408,7 @@ private fun HistoryDialogFrame(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.padding(horizontal = IronTheme.spacing.screenMargin),
     ) {
-        Surface(shape = AlertDialogDefaults.shape, color = AlertDialogDefaults.containerColor) {
+        Surface(shape = AlertDialogDefaults.shape, color = dialogContainerColor()) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),

@@ -75,10 +75,12 @@ fun RoutineListScreen(viewModel: RoutineListViewModel, actions: RoutineListActio
         },
         floatingActionButton = {
             if (state.routines.isNotEmpty()) {
+                val fabLabel = stringResource(R.string.routines_new)
                 ExtendedFloatingActionButton(
                     onClick = actions.onNew,
-                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-                    text = { Text(stringResource(R.string.routines_new)) },
+                    // The extended FAB hides its text from TalkBack and is announced by the icon's description.
+                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = fabLabel) },
+                    text = { Text(fabLabel) },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 )

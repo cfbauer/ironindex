@@ -51,17 +51,21 @@ object Units {
     /**
      * Reads one non-negative decimal number typed by the user. Accepts the locale's [decimalSeparator] and always
      * `.` too (some number keyboards only offer `.`). Grouping separators, signs and more than one separator are
-     * refused, so `1,000.5` is not silently read as something else. Returns null for anything else.
+     * refused, so `1,000.5` is not silently read as something else. Digits may be any script's decimal digits, as
+     * locales such as `ar-EG` show and type them (`٦٢٫٥`, FR-005). Returns null for anything else.
      */
     fun parseDecimal(text: String, decimalSeparator: Char): Double? {
         val trimmed = text.trim()
         val separators = trimmed.count { it == '.' || it == decimalSeparator }
         val valid = trimmed.isNotEmpty() &&
-            trimmed.any { it.isAsciiDigit() } &&
+            trimmed.any { it.isDecimalDigit() } &&
             separators <= 1 &&
-            trimmed.all { it.isAsciiDigit() || it == '.' || it == decimalSeparator }
+            trimmed.all { it.isDecimalDigit() || it == '.' || it == decimalSeparator }
         if (!valid) return null
-        val normalised = trimmed.replace(decimalSeparator, '.')
+        val normalised = trimmed
+            .map { if (it.isDecimalDigit()) '0' + it.digitToInt() else it }
+            .joinToString("")
+            .replace(decimalSeparator, '.')
         return (if (normalised.startsWith('.')) "0$normalised" else normalised.removeSuffix(".")).toDoubleOrNull()
     }
 
@@ -75,5 +79,6 @@ object Units {
         return if (fraction.isEmpty()) "$sign$whole" else "$sign$whole.$fraction"
     }
 
-    private fun Char.isAsciiDigit(): Boolean = this in '0'..'9'
+    /** A decimal digit in any script (Unicode `Nd`); `digitToInt` gives its value. */
+    private fun Char.isDecimalDigit(): Boolean = digitToIntOrNull() != null
 }

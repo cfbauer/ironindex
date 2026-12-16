@@ -70,6 +70,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** The date's saved workout time once read: [times] is null when the date has none. */
 private data class Saved(val times: WorkoutTimes?)
@@ -133,6 +134,7 @@ fun WorkoutTimeDialog(date: LocalDate, onDismiss: () -> Unit) {
     }
 
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = {
             DialogTitle(
@@ -357,7 +359,11 @@ private fun TimeRow(label: String, value: String, enabled: Boolean = true, onCli
 @Composable
 private fun endLabel(start: LocalDateTime?, end: LocalDateTime): String {
     val time = clockTime(end)
-    return if (start == null || start.date == end.date) time else "$time ${skeletonDate(end.date, "MMMd")}"
+    return if (start == null || start.date == end.date) {
+        time
+    } else {
+        stringResource(R.string.time_on_date, time, skeletonDate(end.date, "MMMd"))
+    }
 }
 
 @Composable
@@ -388,6 +394,7 @@ private fun TimeDialog(title: String, initial: LocalTime, onPick: (LocalTime) ->
     )
     val typed = LocalDensity.current.fontScale >= STEPPER_RESTACK_FONT_SCALE
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -418,6 +425,7 @@ private fun WorkoutTimerSettingsDialog(actions: WorkoutTimeActions, onDismiss: (
     val settings by actions.settings.collectAsStateWithLifecycle(initialValue = null)
     val current = settings ?: return
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.workout_timer_settings_title)) },
         text = {

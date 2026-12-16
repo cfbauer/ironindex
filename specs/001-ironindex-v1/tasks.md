@@ -497,16 +497,97 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 - [ ] T181 Implement Macrobenchmarks for cold start under 2 s (SC-002), day switch / exercise open / set save under 300 ms (SC-003a), and backup, restore, FitNotes import with *Replace all data*, and *Add workouts* of a reference-size file onto the reference history, each under 15 s (SC-003b) in benchmark/src/main/kotlin/app/ironindex/benchmark/Release1Benchmarks.kt
 - [ ] T182 [P] Generate a baseline profile for Home and the training screen in benchmark/src/main/kotlin/app/ironindex/benchmark/BaselineProfileGenerator.kt
 - [ ] T183 Fix any query or composition hot spot the benchmarks expose (indexes per research R4) in shared/src/commonMain/sqldelight/app/ironindex/db/TrainingLog.sq
-- [ ] T184 [P] Add 200% font-scale screenshot tests for Home, the training screen, Calendar, Routines, Settings, and the restore choice and summary dialogs in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/LargeTextTest.kt
-- [ ] T185 [P] Add the end-to-end TalkBack-style tests (semantics-only navigation) for User Stories 1, 2 and 5 (SC-010), including US5 scenarios 5–6: the restore choice option cards, the announced progress and the *Add workouts* summary, in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/ScreenReaderJourneyTest.kt
-- [ ] T186 [P] Add the airplane-mode check for logging, history, routines and timers (SC-006) in androidApp/src/androidTest/kotlin/app/ironindex/android/OfflineTest.kt
-- [ ] T187 [P] Audit for hard-coded strings and locale formatting (FR-005) and fix them in androidApp/src/main/res/values/strings.xml
+- [X] T184 [P] Add 200% font-scale screenshot tests for Home, the training screen, Calendar, Routines, Settings, and the restore choice and summary dialogs in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/LargeTextTest.kt (found: long exercise and routine names were cut off in the top app bar; those screens now use ui/components/WrappingTopAppBar.kt)
+- [X] T185 [P] Add the end-to-end TalkBack-style tests (semantics-only navigation) for User Stories 1, 2 and 5 (SC-010), including US5 scenarios 5–6: the restore choice option cards, the announced progress and the *Add workouts* summary, in androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/ScreenReaderJourneyTest.kt (found: Move up / Move down sat on a wrapper TalkBack never focuses, now on each row's own node through ReorderableList's `moveActions`; the extended FABs had no spoken label)
+- [X] T186 [P] Add the airplane-mode check for logging, history, routines and timers (SC-006) in androidApp/src/androidTest/kotlin/app/ironindex/android/OfflineTest.kt
+- [X] T187 [P] Audit for hard-coded strings and locale formatting (FR-005) and fix them in androidApp/src/main/res/values/strings.xml (joins and numbers now come from string resources and the locale; `Units.parseDecimal` reads native digits such as Arabic-Indic; androidApp/src/test/kotlin/app/ironindex/android/ui/HardcodedTextTest.kt guards against regressions)
 - [ ] T188 [P] Write the privacy policy page linked from Settings › Other in docs/privacy-policy.md. Include that app data (the database and preferences) is part of Android cloud backup and device transfer, end-to-end encrypted when the device has a screen lock, and can be turned off in system settings (research R14)
 - [ ] T189 Confirm the final product name and application id with the owner, then update the application id, launcher label and store listing name (research R13) in androidApp/build.gradle.kts. "IronIndex" is a working title: no build may be uploaded to Google Play, on any track including internal testing, and no Google Cloud OAuth client may be registered for Drive (US11), until this task is done
 - [X] T190 [P] Write the atomicity tests with the harness for every multi-step operation (copy, move, exercise reorder, set reorder, replace exercise, delete set, delete exercise, delete category, delete history, exercise type and unit change, apply routine, copy routine, restore, add workouts): a forced failure partway through leaves every table row-identical (SC-007) in shared/src/commonTest/kotlin/app/ironindex/core/db/AtomicityTest.kt
-- [ ] T191 Write the instrumented process-kill tests: kill the app at each step of restore (after validation, after the swap, after preferences) and during backup creation and *Add workouts* (mid-merge: the relaunch shows the data unchanged and no staging copy), relaunch, and assert the app holds either the complete old data or the complete restored data with matching preferences, never a mix, and that no partial backup file is left (SC-007) in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/ProcessKillTest.kt
+- [X] T191 Write the instrumented process-kill tests: kill the app at each step of restore (after validation, after the swap, after preferences) and during backup creation and *Add workouts* (mid-merge: the relaunch shows the data unchanged and no staging copy), relaunch, and assert the app holds either the complete old data or the complete restored data with matching preferences, never a mix, and that no partial backup file is left (SC-007) in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/ProcessKillTest.kt (found: a killed backup or FitNotes conversion left its working copy in `databases/`, which Android backup would upload; IronIndexApplication now deletes both at launch)
 - [ ] T192 Validate CSV exports in real spreadsheet apps (SC-009). Create the fixture backup tools/refdata/fixtures/csv-edge-cases.ironindex with exercise, category and comment text containing `,`, `"`, a line break, non-ASCII letters (`é`, `ß`, `ü`) and an emoji, plus decimal weights and distances. Restore it, export workout data with comments on, and open the file in Excel (Windows and macOS), Google Sheets and Apple Numbers, with at least Excel and Sheets set to the `de-DE` locale. Check that every row has the header's column count, that text appears unaltered in the right column (line breaks shown as a space, per contracts/csv-export.md), that non-ASCII text is not garbled, and that `62.5` reads as sixty-two and a half. If an app fails (for example Numbers or Sheets showing the BOM as stray characters in the `Date` header), update contracts/csv-export.md, T115 and the exporter before release. Record results in specs/001-ironindex-v1/checklists/release-1.md
 - [ ] T193 Run every quickstart.md scenario on both emulators and the benchmarks on the reference phone, and record results in specs/001-ironindex-v1/checklists/release-1.md
+
+---
+
+## Phase 15c: Design Review Against the Comps
+
+**Purpose**: Check every release-1 screen against the design comps and list each difference as a task. The comps
+decide layout, wording and look; the detail spec decides behaviour; the canvas wins over a PNG. Where a comp and the
+spec disagree, the task says so and the owner decides; nothing is guessed.
+
+**Method**:
+1. Capture the app in each comp state with the comps' own data:
+   `ANDROID_SERIAL=<ci_29 emulator> ./gradlew :androidApp:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.ironindex.android.design.DesignReviewCapture -Pandroid.testInstrumentationRunnerArguments.designReview=true`.
+   The PNGs land in `androidApp/build/outputs/connected_android_test_additional_output/…/design-review/`.
+   ci_29 is 360 × 640 dp at 1 px per dp, so a pixel read off a capture is a dp and an exact colour.
+2. Compare each capture with the board's source on the canvas (`project/<Board>.dc.html`: exact sizes, weights,
+   colours and spacing), not only with the PNG. The comps are 390 dp wide; the emulators are 360 dp.
+3. Add one task per difference group to this phase, naming the comp values and the token from docs/design/tokens.md.
+4. After a screen's fixes, re-capture it and tick its review row below.
+
+**Inventory** (release-1 boards on the "IronIndex screens" page; later-release boards are out of scope):
+
+| Board | States in the comp | Captured | Reviewed |
+|-------|--------------------|----------|----------|
+| Logging — dark; Logging — light, editing, rest timer, workout sheet, distance + time | light track; dark editing set 2; dark rest timer running; dark set rest timer; light workout sheet open; dark and light distance + time (the "later release · Graph tab + ⋮" frame is out of scope) | yes, both themes | yes: T211–T219, fixed and re-captured |
+| Logging at 200% text | dark 100 %; dark 200 % full scroll length | yes | yes: T216, T218, fixed and re-captured |
+| Set list — Mark sets complete on + routine | dark and light | no | T220 |
+| Home — dark; Home — light, day options, empty day, selection mode | light today; light day options (⋮); dark and light empty day; dark selection mode | today only | T221 |
+| Selection — dark; Selection — light, search, no results, row menu | light browse; dark search "bench inc"; light no results; dark row menu | no | T222 |
+| History tab — dark; History — light, day stats, set detail, empty | light history; dark day statistics; light set detail (1RM + volume); dark never logged | no | T223 |
+| Calendar month — dark; Calendar — states | light month; dark workout panel on; light category dots off (rings); dark list view, sets on; light filter sheet; dark copy: pick a date; light workout detail; dark set selection dialog; light new user, no workouts | no | T224 |
+| Routine view mode — dark; Routines — states 1 and 2 | no routines yet; routine list; row menu; view mode; view mode, no days; routine notes; edit mode (and at 360 dp); edit mode day menu; delete day confirmation (both themes); new routine; edit sets (predefined, set selected, copy previous, no sets); move to another day; log all set selection | no | T225 |
+| Settings › Data — dark; Restore / Import — states 1 and 2 | settings › data; choice for an IronIndex and a FitNotes backup; choice at 200 %; replace confirmation (both kinds); progress; summary (typical, nothing new, 200 %); refusal | no | T226 |
+| Color roles, Tokens — both themes | the palette and tokens | n/a | checked against docs/design/tokens.md in each screen's review |
+
+- [X] T210 [P] Add the design-review capture test: it seeds the comps' day (Barbell Squat 8 sets; Barbell Flat Bench Press 80 × 3, 90 × 3 with a comment, 100 × 2 PR, 100 × 2; Cable Rope Pushdown 3 sets; Treadmill Running 1.00 km 6:30 and 5.00 km 27:30), opens each comp state in light and dark, and saves a whole-screen capture (dialogs, sheets and status bar included). It asserts nothing, and it runs only with the runner argument `designReview=true`, so CI's full run skips it. In androidApp/src/androidTest/kotlin/app/ironindex/android/design/DesignReviewCapture.kt
+
+### Logging (LogScreen.dc.html, LogStates.dc.html, LargeText.dc.html)
+
+- [X] T211 Put each training-screen field in its own card, as the comp does, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/NumberStepper.kt and SetFields.kt (done: ui/components/FieldCard.kt holds the card, its label and the value box; Edit sets uses the same fields):
+  - The card: `ironCard` fill (surfaceContainer dark, surfaceContainerLowest light), 24 dp corners, padding 8 dp top and 12 dp at the sides and bottom. Cards are 8 dp apart, and the first starts 12 dp below the tabs.
+  - The label: start-aligned (now centred), uppercase, with the unit in brackets (`WEIGHT (KG)`, `WEIGHT (LBS)`, `REPS`), labelMedium (12 sp, 700, 0.6 tracking) in onSurfaceVariant, with 6 dp of padding and 8 dp below it. Add the bracket pattern as a string resource (FR-005).
+  - The value: in a filled box of the screen's background colour (surface), 12 dp corners, about 62 dp tall (1.4 × the 44 sp stepper numeral), filling the space between − and +.
+  - No unit after the number: the label now carries it. The unit text that drifts to the right of the number (the `kg` / `lbs` in the screenshot) goes. TalkBack keeps "Weight, kg".
+  - − and + stay 64 dp wide but stretch to the row's height (at least 56 dp); 16 dp corners, surfaceVariant fill, 26 dp icons.
+- [X] T212 Show weights in the training screen's fields as the comp does, with at least one decimal (`100.0`, `102.5`, matching the set rows), both when prefilled and after − / +. Distance shows two decimals (`5.00`), in the field and in the set rows (`1.00 km`, now `1.0 km`). Reps stay whole. Use the locale's separator (FR-092). In androidApp/src/main/kotlin/app/ironindex/android/ui/components/SetFields.kt, NumberStepper.kt and ui/format/Formats.kt. Before changing the set-row format, check that the Home and History comps show distance the same way. (done: `fill` and the steppers use `WEIGHT_MIN_DECIMALS` and `DISTANCE_MIN_DECIMALS`; the History stats and calendar filter keep their own formats until their reviews)
+- [X] T213 Redraw the distance and time fields to the "distance + time" frames, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/SetFields.kt (done: minutes also show two digits, `06`, to match `MM`):
+  - Distance card: the label row reads `DISTANCE (KM)`, with the unit picker at its end as an outlined pill: 36 dp tall in a 48 dp target, 18 dp corners, 1 dp `outline` border, 14 sp 700 onSurface, an 18 dp chevron. It replaces the Volt (dark) / black (light) text button under the stepper.
+  - Time card: `TIME · H : MM : SS`. Three filled boxes like T211's value box (40 sp numerals, 800, width 62), each with a caption under it (`h`, `min`, `s`, 12 sp onSurfaceVariant), and `:` separators (32 sp, 800, onSurfaceVariant). These replace the outlined text fields with floating labels and the round-dot colons.
+  - Hours shows `0` as in the comp, not an empty field with a `Hours` placeholder.
+- [X] T214 Match Save / Clear to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrackTab.kt:
+  - Save takes two thirds of the row and Clear one third (now half each). The gap is 8 dp (now 12), and the row sits 10 dp below the last card.
+  - Clear's border is 1 dp `outline` (#6E7581 dark, #737A86 light). It is now outlineVariant (#2D323A / #DCE0E6, measured), which tokens.md keeps for decorative dividers and which fails the 3 : 1 that a button edge needs.
+  - While a set is selected, Delete's border and text are both `error` (ember). Today only the text is.
+- [X] T215 Match the Track tab's set list to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/TrackTab.kt, ui/components/SetRow.kt and ui/components/ReorderableList.kt (done: ReorderableList has a `dragOnLongPress` mode; LogWorkoutTest.pressAndHoldDragsASet covers the drag):
+  - No visible drag handle. Detail §4.2 says "Press and hold drags a row to reorder sets", and the comp shows no handle. Give ReorderableList a long-press-to-drag mode for rows without a handle, and keep Move up / Move down on the row's own node (FR-096, T185).
+  - A 1 dp outlineVariant divider 12 dp below Save / Clear, then the list: 4 dp top, 8 dp at the sides, 16 dp at the bottom, with 4 dp between rows. Rows run the full width (the PR fill now starts after the handle) and keep 12 dp of inset at the start.
+  - Set number: 13 sp, 800, at least 1.2 em wide. It is now the 19 sp set-row numeral in a 32 dp column. Colour stays secondary, and onSecondaryContainer on a PR row.
+  - The selected row also fills with surfaceContainerHigh behind its 2 dp outline (tokens.md: "Selected set row"). It is transparent now.
+- [X] T216 Set the training screen's title to the comp's 19 sp, weight 650, line height 1.2. It is now titleLarge, 22 sp / 600. At 200 % text the title moves to its own full-width line under the back button and actions, with 12 dp padding at the sides and 10 dp below, instead of wrapping into three lines between them. In androidApp/src/main/kotlin/app/ironindex/android/ui/components/WrappingTopAppBar.kt (only the training screen; other screens' titles are checked in their own reviews) and ui/training/TrainingScreen.kt. (done: WrappingTopAppBar takes `titleStyle` and `titleBelowAtLargeText`; other screens are unchanged)
+- [X] T217 Match the workout sheet to the "workout sheet open" frame, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/WorkoutSheet.kt (done: the sheet header for today keeps the full date for TalkBack, "Today, Tuesday, December 15"; LogWorkoutTest now expects the date, not "Yesterday"):
+  - The sheet opens fully expanded (`skipPartiallyExpanded`). On the 360 × 640 dp emulator it now opens part way and cuts off *Add exercise* and *Go to day view* at the bottom of the screen.
+  - The two actions are 48 dp pills that share the row (each at least 140 dp, stacking only when narrower), in 15 sp. They now wrap their labels onto two lines.
+  - Each row is 64 dp, 12 dp from the sheet's sides, with 16 dp corners. Under the exercise name it shows the category: a 10 dp dot in the display-adjusted category colour (as on Home) and the name in 13 sp onSurfaceVariant. The set count is 13 sp, 700.
+  - The current exercise is marked with a surfaceContainerHighest fill and a 2 dp `row.selectedOutline`, not the secondaryContainer (lavender) fill.
+  - The header is one line (headlineSmall). On today it reads only "Today", with no date under it (now "Tuesday, December 15" is added below). On any other day it reads that day's date in the Home title's date format (`EEEE, MMMM d`, with the year when not the current year), so yesterday and tomorrow show their dates, not "Yesterday" / "Tomorrow" (owner decision, spec.md Session 2026-12-15; Detail §4.1).
+- [X] T218 Restack the steppers and the buttons at 200 % text as the "Logging at 200% text" board shows, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/NumberStepper.kt and ui/training/TrackTab.kt:
+  - The number takes the card's full width, with − and + side by side beneath it, each half the card's width. They are now two fixed 64 dp buttons in the centre, and the unit floats at the far right.
+  - Save and Clear stack full width.
+  - Re-run LargeTextTest (T184) afterwards.
+- [X] T219 Draw every AlertDialog on the dialog container from tokens.md, surfaceContainer (#1B1E23) in dark and surfaceContainerLow (#F7F8FA) in light, as the rest timer comp shows. They now use Material's default surfaceContainerHigh (#23272E / #E6E9EE, measured on the rest timer dialog). Set it once in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt and use that in each of the 22 files that call AlertDialog. App-wide; found on the logging screen. (done: 27 AlertDialogs, plus the History statistics and restore choice dialogs, which used Material's default container; full-screen dialogs and the date picker keep their own colours)
+
+### Still to review
+
+- [ ] T220 [P] Review the set list with *Mark sets complete* on and the routine's planned sets (SetListMarks.dc.html) in both themes. Add its states to DesignReviewCapture.kt and its differences as tasks here.
+- [ ] T221 [P] Review Home (HomeScreen.dc.html, HomeStates.dc.html): light today, light day options, dark and light empty day, dark selection mode. Add its states to DesignReviewCapture.kt and its differences as tasks here.
+- [ ] T222 [P] Review exercise selection (SelectScreen.dc.html, SelectStates.dc.html): light browse, dark search, light no results, dark row menu. Add its states to DesignReviewCapture.kt and its differences as tasks here.
+- [ ] T223 [P] Review the History tab (HistoryScreen.dc.html, HistoryStates.dc.html): light list, dark day statistics, light set detail, dark never logged. Add its states to DesignReviewCapture.kt and its differences as tasks here.
+- [ ] T224 [P] Review Calendar (CalendarScreen.dc.html, CalendarStates.dc.html): all nine states in the inventory. Add its states to DesignReviewCapture.kt and its differences as tasks here.
+- [ ] T225 [P] Review Routines (RoutinesScreen.dc.html, RoutinesStates.dc.html, RoutinesStates2.dc.html): all eighteen states in the inventory, including edit mode at 360 dp. Add its states to DesignReviewCapture.kt and its differences as tasks here.
+- [ ] T226 [P] Review Settings › Data and Restore / Import (RestoreScreen.dc.html, RestoreStates.dc.html, RestoreStates2.dc.html): all eleven states in the inventory, including the two 200 % frames. Add its states to DesignReviewCapture.kt and its differences as tasks here.
+- [ ] T227 Once T211–T226 are done, turn the reviewed captures into reference screenshots that fail a test when a screen's look changes, so the app can't drift from the comps again. Pick the tool (Compose screenshot testing or Roborazzi) and run it in CI on one emulator.
 
 ---
 
@@ -518,6 +599,7 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 - **Foundational (Phase 2)**: depends on Setup. Blocks every user story.
 - **Release 1 stories (Phases 3–10)**: depend on Foundational.
 - **Release gates (Phase 15)**: depend on Phases 3–10. The refdata generator can start any time after Phase 2.
+- **Design review (Phase 15c)**: depends on Phases 3–10. Do its fixes before the benchmarks (T181–T183), since they change the screens being measured.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

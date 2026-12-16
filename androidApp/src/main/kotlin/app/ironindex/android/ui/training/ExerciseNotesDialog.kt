@@ -33,9 +33,12 @@ import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
-import app.ironindex.android.ui.format.clockDuration
+import app.ironindex.android.ui.format.clockText
+import app.ironindex.android.ui.format.currentLocale
+import app.ironindex.android.ui.format.valueWithUnit
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.core.prefs.PrefKeys
+import app.ironindex.android.ui.components.dialogContainerColor
 
 private const val MAX_REST_SECONDS = 3600
 
@@ -65,8 +68,9 @@ private fun ReadNotes(
     onEdit: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val increment = "${viewModel.numbers.format(exercise.weightIncrement, 2)} ${exercise.weightUnit.symbol}"
+    val increment = valueWithUnit(viewModel.numbers.format(exercise.weightIncrement, 2), exercise.weightUnit.symbol)
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(exercise.name) },
         text = {
@@ -84,7 +88,7 @@ private fun ReadNotes(
                 )
                 Label(stringResource(R.string.notes_rest_time))
                 Text(
-                    exercise.defaultRestTime?.let { clockDuration(it.toLong()) }
+                    exercise.defaultRestTime?.let { clockText(it.toLong(), currentLocale()) }
                         ?: stringResource(R.string.notes_rest_none),
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -134,6 +138,7 @@ private fun EditNotes(
     val customLabel = stringResource(R.string.notes_increment_custom)
 
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onCancel,
         title = { Text(exercise.name) },
         text = {
@@ -151,7 +156,8 @@ private fun EditNotes(
                     modifier = Modifier.padding(top = 12.dp),
                 ) {
                     OutlinedTextField(
-                        value = choice?.let { "${numbers.format(it, 2)} ${exercise.weightUnit.symbol}" } ?: customLabel,
+                        value = choice?.let { valueWithUnit(numbers.format(it, 2), exercise.weightUnit.symbol) }
+                            ?: customLabel,
                         onValueChange = {},
                         readOnly = true,
                         singleLine = true,
@@ -163,7 +169,7 @@ private fun EditNotes(
                     ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                         PrefKeys.WEIGHT_INCREMENTS.forEach { value ->
                             DropdownMenuItem(
-                                text = { Text("${numbers.format(value, 2)} ${exercise.weightUnit.symbol}") },
+                                text = { Text(valueWithUnit(numbers.format(value, 2), exercise.weightUnit.symbol)) },
                                 onClick = {
                                     choice = value
                                     expanded = false

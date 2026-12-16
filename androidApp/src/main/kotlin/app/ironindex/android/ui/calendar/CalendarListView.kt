@@ -32,9 +32,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.exercises.CategoryDot
+import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.format.longDate
 import app.ironindex.android.ui.format.setValues
+import app.ironindex.android.ui.format.valueWithUnit
 import app.ironindex.android.ui.format.weightIn
+import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.format.workoutTimeText
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.ExerciseType
@@ -129,7 +132,7 @@ private fun ExerciseLine(exercise: DayExercise, settings: CalendarSettings, numb
                 Text(exercise.name, style = MaterialTheme.typography.bodyLarge)
                 if (settings.listCategoryNames && exercise.category != null) {
                     Text(
-                        " · ${exercise.category.displayName}",
+                        stringResource(R.string.list_category_suffix, exercise.category.displayName),
                         style = MaterialTheme.typography.bodyMedium,
                         color = muted,
                     )
@@ -137,7 +140,7 @@ private fun ExerciseLine(exercise: DayExercise, settings: CalendarSettings, numb
             }
             if (settings.listSets) {
                 Text(
-                    exercise.countedSets.map { compactSet(it, exercise, numbers) }.joinToString(" · "),
+                    dotText(exercise.countedSets.map { compactSet(it, exercise, numbers) }),
                     style = MaterialTheme.typography.bodyMedium,
                     color = muted,
                 )
@@ -150,8 +153,13 @@ private fun ExerciseLine(exercise: DayExercise, settings: CalendarSettings, numb
 @Composable
 private fun compactSet(set: LoggedSet, exercise: DayExercise, numbers: NumberFormatter): String =
     if (exercise.type == ExerciseType.WEIGHT_AND_REPS) {
-        "${numbers.format(weightIn(set.values.metricWeight, exercise.weightUnit), 2)}×${set.values.reps}"
+        stringResource(
+            R.string.weight_by_reps,
+            numbers.format(weightIn(set.values.metricWeight, exercise.weightUnit), 2),
+            wholeNumber(set.values.reps),
+        )
     } else {
         setValues(set.values, exercise.type, exercise.weightUnit, numbers)
-            .joinToString(" ") { listOfNotNull(it.number, it.unit).joinToString(" ") }
+            .map { valueWithUnit(it.number, it.unit) }
+            .joinToString(" ")
     }

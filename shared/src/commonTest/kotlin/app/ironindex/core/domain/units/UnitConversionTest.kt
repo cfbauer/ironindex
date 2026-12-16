@@ -60,6 +60,21 @@ class UnitConversionTest {
         assertEquals(5.0, Units.parseDecimal("5,", decimalSeparator = ','))
     }
 
+    /**
+     * Locales such as `ar-EG` and `fa` show numbers in their own digits ("٦٢٫٥"), so a prefilled field and a native
+     * keyboard both give them; they read as the same value (FR-005).
+     */
+    @Test
+    fun parsesTheLocaleDigits() {
+        assertEquals(62.5, Units.parseDecimal("٦٢٫٥", decimalSeparator = '٫'), "Arabic-Indic digits")
+        assertEquals(62.5, Units.parseDecimal("۶۲٫۵", decimalSeparator = '٫'), "Persian digits")
+        assertEquals(100.0, Units.parseDecimal("१००", decimalSeparator = '.'), "Devanagari digits")
+        assertEquals(62.5, Units.parseDecimal("٦٢.٥", decimalSeparator = '٫'), "a '.' key is still accepted")
+        assertEquals(12.0, Units.parseDecimal("1٢", decimalSeparator = '.'), "mixed digits from two keyboards")
+        assertNull(Units.parseDecimal("٫", decimalSeparator = '٫'))
+        assertNull(Units.parseDecimal("½", decimalSeparator = '.'), "a fraction character is not a digit")
+    }
+
     @Test
     fun rejectsTextThatIsNotOneDecimalNumber() {
         assertNull(Units.parseDecimal("", decimalSeparator = '.'))

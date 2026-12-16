@@ -190,10 +190,12 @@ fun HomeScreen(
             }
         }
         if (!selection.active && currentDay?.isEmpty == false) {
+            val fabLabel = stringResource(R.string.home_add_exercise)
             ExtendedFloatingActionButton(
                 onClick = onAddExercise,
-                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-                text = { Text(stringResource(R.string.home_add_exercise)) },
+                // The extended FAB hides its text from TalkBack and is announced by the icon's description.
+                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = fabLabel) },
+                text = { Text(fabLabel) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = MaterialTheme.shapes.large,

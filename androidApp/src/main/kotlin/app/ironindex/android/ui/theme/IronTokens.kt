@@ -165,6 +165,8 @@ object IronSpacing {
     val secondaryButton: Dp = 48.dp
     val stepperButtonWidth: Dp = 64.dp
     val stepperButtonHeight: Dp = 56.dp
+    /** Between a stepper's buttons and its number, and between restacked buttons. */
+    val stepperGap: Dp = 10.dp
     val chipVisual: Dp = 36.dp
     val touchTarget: Dp = 48.dp
     val focusRingWidth: Dp = 3.dp

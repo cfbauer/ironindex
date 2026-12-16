@@ -43,6 +43,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.exercises.nameProblemText
+import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.CategoryInfo
@@ -51,6 +52,7 @@ import app.ironindex.core.data.NameProblem
 import app.ironindex.core.domain.colour.DisplayColour
 import app.ironindex.core.model.PopulateSetsType
 import kotlinx.coroutines.launch
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** How a routine exercise is labelled: its shown name and its category's name and stored colour. */
 data class ExerciseLabel(val name: String, val categoryName: String, val categoryColour: Int?)
@@ -97,7 +99,7 @@ fun RoutineExerciseText(label: ExerciseLabel?, type: PopulateSetsType, setCount:
                 )
             }
             Text(
-                text = listOfNotNull(label?.categoryName, how).filter { it.isNotEmpty() }.joinToString(" · "),
+                text = dotText(listOfNotNull(label?.categoryName, how).filter { it.isNotEmpty() }),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -152,6 +154,7 @@ fun NameDialog(
     var problem by rememberSaveable { mutableStateOf<NameProblem?>(null) }
     val scope = rememberCoroutineScope()
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

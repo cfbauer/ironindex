@@ -54,6 +54,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Share Workout (Detail §4.7, FR-016): pick sets (all ticked), optionally set Options, then hand plain text
@@ -72,7 +73,7 @@ fun ShareWorkoutDialog(day: HomeDay, viewModel: HomeViewModel, onDismiss: () -> 
             name = card.name,
             sets = card.sets.filter { it.set.isCounted }.mapIndexed { index, homeSet ->
                 val values = setValues(homeSet.set.values, card.type, card.weightUnit, numbers)
-                SelectableSet(homeSet.set.id, "${index + 1}.  " + setLabel(values))
+                SelectableSet(homeSet.set.id, numberedSet(index, values))
             },
         )
     }.filter { it.sets.isNotEmpty() }
@@ -144,6 +145,7 @@ private fun ShareOptionsDialog(options: ShareOptions, onChange: (ShareOptions) -
         row(R.string.share_option_total_exercise_reps, options.totalExerciseReps) { copy(totalExerciseReps = it) },
     )
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.share_options_title)) },
         text = {
@@ -189,7 +191,7 @@ class AndroidShareTextLabels(private val context: Context) : ShareTextLabels {
         if (!includeDate) return time
         val day = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
             .format(dateTime.toJavaLocalDateTime())
-        return "$time $day"
+        return context.getString(R.string.time_on_date, time, day)
     }
 
     override fun reps(count: Int): String = context.resources.getQuantityString(R.plurals.reps, count, count)

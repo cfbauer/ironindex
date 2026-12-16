@@ -58,6 +58,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** A file made in the app, ready to hand out. */
 class OutgoingFile(val name: String, val mimeType: String, val bytes: ByteArray)
@@ -221,6 +222,7 @@ fun SaveOrShareDialog(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = { if (!working) onDismiss() },
         properties = DialogProperties(dismissOnBackPress = !working, dismissOnClickOutside = !working),
         title = { Text(title) },

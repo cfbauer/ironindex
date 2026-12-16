@@ -69,6 +69,12 @@ internal val IronTypography = Typography(
 data class IronNumerals(
     /** Weight / reps / distance field in the stepper. */
     val stepper: TextStyle,
+    /** Hours, minutes and seconds in the time card (40 sp, width 62). */
+    val timePart: TextStyle,
+    /** The set's number at the start of a logging set row (13 sp, 800). */
+    val setNumber: TextStyle,
+    /** "4 sets" in the workout sheet's rows (13 sp, 700). */
+    val sheetCount: TextStyle,
     /** Weight and reps in logging set rows. */
     val setRow: TextStyle,
     /** Weight and reps in Home set rows (18 sp). */
@@ -89,6 +95,9 @@ data class IronNumerals(
 
 internal val IronNumeralStyles = IronNumerals(
     stepper = style(weight = 800, size = 44, line = 52, tracking = 0f, width = 62f, tabular = true),
+    timePart = style(weight = 800, size = 40, line = 48, tracking = 0f, width = 62f, tabular = true),
+    setNumber = style(weight = 800, size = 13, line = 18, tracking = 0f, tabular = true),
+    sheetCount = style(weight = 700, size = 13, line = 18, tracking = 0f, tabular = true),
     setRow = style(weight = 750, size = 19, line = 24, tracking = 0f, width = 80f, tabular = true),
     setRowHome = style(weight = 750, size = 18, line = 24, tracking = 0f, width = 80f, tabular = true),
     unit = style(weight = 400, size = 12, line = 16, tracking = 0f),
@@ -98,5 +107,12 @@ internal val IronNumeralStyles = IronNumerals(
     graphReadout = style(weight = 800, size = 32, line = 36, tracking = 0f, width = 62f, tabular = true),
     saveLabel = style(weight = 800, size = 16, line = 20, tracking = 0.6f),
 )
+
+/** The training screen's exercise name in the app bar (19 sp, 650, line 1.2; logging design). */
+internal val TrainingTitleStyle: TextStyle = style(weight = 650, size = 19, line = 23, tracking = 0f)
+
+/** The workout sheet's action buttons (15 sp): *Go to day view* at 700, *Add exercise* at 800 (logging design). */
+internal val SheetActionStyle: TextStyle = style(weight = 700, size = 15, line = 20, tracking = 0f)
+internal val SheetMainActionStyle: TextStyle = style(weight = 800, size = 15, line = 20, tracking = 0f)
 
 internal val LocalIronNumerals = staticCompositionLocalOf { IronNumeralStyles }

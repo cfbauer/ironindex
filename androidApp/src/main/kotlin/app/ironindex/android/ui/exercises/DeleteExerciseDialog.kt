@@ -47,7 +47,8 @@ fun deleteImpactMessage(impact: DeleteImpact, ofCategory: Boolean = false): Stri
         if (impact.goals > 0) add(count(R.plurals.delete_impact_goals, impact.goals))
         if (impact.graphFavourites > 0) add(count(R.plurals.delete_impact_graph_favourites, impact.graphFavourites))
     }
-    return stringResource(R.string.delete_impact_intro) + lines.joinToString("") { "\n• $it" }
+    val bullets = lines.map { stringResource(R.string.bullet_line, it) }
+    return (listOf(stringResource(R.string.delete_impact_intro).trimEnd()) + bullets).joinToString("\n")
 }
 
 @Composable

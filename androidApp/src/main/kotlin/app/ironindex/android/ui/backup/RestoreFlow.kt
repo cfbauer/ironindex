@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** Where Restore / Import is (data-model.md "Restore and import"); each state but [Idle] and [Busy] shows a dialog. */
 sealed interface RestoreState {
@@ -234,7 +235,7 @@ private fun RestoreChoiceDialog(
     ) {
         Surface(
             shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
+            color = dialogContainerColor(),
             tonalElevation = AlertDialogDefaults.TonalElevation,
         ) {
             Column(
@@ -355,6 +356,7 @@ private fun refusalMessage(result: RestoreResult): String = when (result) {
 @Composable
 private fun RefusedDialog(message: String, onDismiss: () -> Unit) {
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.restore_failed_title)) },
         text = { Text(message) },

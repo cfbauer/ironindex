@@ -37,6 +37,8 @@ import app.ironindex.android.ui.components.SetSelection
 import app.ironindex.android.ui.components.SetSelectionDialog
 import app.ironindex.android.ui.components.SetValue
 import app.ironindex.android.ui.format.setValues
+import app.ironindex.android.ui.format.valueWithUnit
+import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
@@ -199,14 +201,14 @@ fun SelectableCards(day: HomeDay, selection: HomeSelection, onReorder: (List<Lon
             end = IronTheme.spacing.screenMargin,
             bottom = IronTheme.spacing.homeListBottomSpace,
         ),
-    ) { card, _, handle ->
+    ) { card, _, handle, moveActions ->
         ExerciseCardView(
             card = card,
             selected = card.exerciseId in selection.selected,
             onClick = { selection.toggle(card.exerciseId) },
             onLongClick = { selection.toggle(card.exerciseId) },
             handle = handle,
-            modifier = Modifier.padding(bottom = IronTheme.spacing.cardGap),
+            modifier = Modifier.padding(bottom = IronTheme.spacing.cardGap).then(moveActions),
         )
     }
 }
@@ -229,7 +231,7 @@ fun ReplaceSetsDialog(request: ReplacementRequest?, day: HomeDay?, viewModel: Ho
         name = card.name,
         sets = card.sets.mapIndexed { index, homeSet ->
             val values = setValues(homeSet.set.values, card.type, card.weightUnit, numbers)
-            SelectableSet(homeSet.set.id, "${index + 1}.  " + setLabel(values))
+            SelectableSet(homeSet.set.id, numberedSet(index, values))
         },
     )
     var selection by remember(request) { mutableStateOf(SetSelection.allSelected(listOf(exercise))) }
@@ -247,5 +249,11 @@ fun ReplaceSetsDialog(request: ReplacementRequest?, day: HomeDay?, viewModel: Ho
 }
 
 /** "100.0 kg × 5 reps": a set's values on one line, for selection dialogs. */
+@Composable
 fun setLabel(values: List<SetValue>): String =
-    values.joinToString(" × ") { listOfNotNull(it.number, it.unit).joinToString(" ") }
+    values.map { valueWithUnit(it.number, it.unit) }.joinToString(stringResource(R.string.separator_set_values))
+
+/** A set in a selection list: "2.  100 kg × 5". */
+@Composable
+fun numberedSet(index: Int, values: List<SetValue>): String =
+    stringResource(R.string.numbered_set, wholeNumber(index + 1), setLabel(values))
