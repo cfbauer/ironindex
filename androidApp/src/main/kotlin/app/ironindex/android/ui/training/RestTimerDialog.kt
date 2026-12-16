@@ -67,6 +67,7 @@ import app.ironindex.core.domain.timers.RestTimer
 import app.ironindex.core.domain.timers.RestTimerState
 import app.ironindex.core.platform.PermissionGate
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** At most "3600": four digits, nothing but digits. */
 private const val MAX_DIGITS = 4
@@ -211,6 +212,7 @@ private fun RestTimerDialog(
     val valid = typed != null && typed in RestTimer.RANGE
 
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rest_timer_title)) },
         text = {

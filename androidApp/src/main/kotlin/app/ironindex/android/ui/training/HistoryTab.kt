@@ -72,6 +72,7 @@ import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.LoggedSet
 import kotlinx.datetime.LocalDate
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** What a History dialog is showing. */
 private sealed interface HistoryDialog {
@@ -407,7 +408,7 @@ private fun HistoryDialogFrame(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.padding(horizontal = IronTheme.spacing.screenMargin),
     ) {
-        Surface(shape = AlertDialogDefaults.shape, color = AlertDialogDefaults.containerColor) {
+        Surface(shape = AlertDialogDefaults.shape, color = dialogContainerColor()) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),

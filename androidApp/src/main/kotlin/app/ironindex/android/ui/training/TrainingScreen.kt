@@ -39,6 +39,7 @@ import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.formatLongDate
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.TrainingTitleStyle
 
 /**
  * The training screen for one exercise on the current date (Detail §4.1): app bar (back, exercise name, exercise notes
@@ -101,6 +102,8 @@ fun TrainingScreen(
             Box(Modifier.fillMaxWidth()) {
                 WrappingTopAppBar(
                     title = exercise?.name.orEmpty(),
+                    titleStyle = TrainingTitleStyle,
+                    titleBelowAtLargeText = true,
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(

@@ -161,8 +161,10 @@ Numeral styles use tabular figures.
 | displaySmall | 400 | 100 | 36 | 44 | 0 | no | Empty-state numbers |
 | headlineLarge | 400 | 100 | 32 | 40 | 0 | no | Not used |
 | headlineMedium | 400 | 100 | 28 | 36 | 0 | no | Not used |
-| headlineSmall | 600 | 100 | 24 | 32 | 0 | no | Dialog titles, sheet header |
-| titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title |
+| headlineSmall | 600 | 100 | 24 | 32 | 0 | no | Dialog titles, sheet headers (the workout sheet uses titleLarge) |
+| titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title, workout sheet header |
+| title.training | 650 | 100 | 19 | 23 | 0 | no | Exercise name in the training screen's app bar |
+| label.sheetAction | 700 / 800 | 100 | 15 | 20 | 0 | no | Workout sheet buttons (*Add exercise* 800) |
 | titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
 | titleSmall | 600 | 100 | 14 | 20 | 0.1 | no | Tabs |
 | bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field, list titles |
@@ -172,7 +174,10 @@ Numeral styles use tabular figures.
 | labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
 | labelSmall | 600 | 100 | 11 | 16 | 0.5 | no | "PLANNED", "PR", tags |
 | num.stepper | 800 | 62 | 44 | 52 | 0 | yes | Weight / reps / distance field |
+| num.stepper.time | 800 | 62 | 40 | 48 | 0 | yes | Hours, minutes and seconds in the time card |
 | num.setRow | 750 | 80 | 19 | 24 | 0 | yes | Weight and reps in set rows (Home uses 18) |
+| num.setNumber | 800 | 100 | 13 | 18 | 0 | yes | Set number in logging set rows |
+| num.sheetCount | 700 | 100 | 13 | 18 | 0 | yes | Set counts in the workout sheet |
 | num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
 | num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
 | num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown (the dialog uses 48 / width 62) |

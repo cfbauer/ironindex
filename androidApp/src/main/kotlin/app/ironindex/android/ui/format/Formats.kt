@@ -44,7 +44,8 @@ fun setValues(values: SetValues, type: ExerciseType, unit: WeightUnit, numbers: 
         if (type.hasReps) {
             add(SetValue(wholeNumber(values.reps), pluralStringResource(R.plurals.reps_unit, values.reps)))
         }
-        if (type.hasDistance) add(SetValue(numbers.format(values.distance, 2, 1), values.distanceUnit.symbol))
+        // Two decimals, as in the logging design (`1.00 km`).
+        if (type.hasDistance) add(SetValue(numbers.format(values.distance, 2, 2), values.distanceUnit.symbol))
         if (type.hasTime) add(SetValue(clockText(values.durationSeconds, currentLocale()), null))
     }
 

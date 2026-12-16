@@ -42,6 +42,7 @@ import app.ironindex.core.platform.NumberFormatter
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Copy or move (Detail §7): the set selection dialog for the source date (every set ticked, planned ones included),
@@ -203,6 +204,7 @@ private fun Confirmation(
 ) {
     var working by remember { mutableStateOf(false) }
     AlertDialog(
+        containerColor = dialogContainerColor(),
         // Once confirmed, the dialog stays until the write has finished.
         onDismissRequest = { if (!working) onDismiss() },
         title = { Text(title) },

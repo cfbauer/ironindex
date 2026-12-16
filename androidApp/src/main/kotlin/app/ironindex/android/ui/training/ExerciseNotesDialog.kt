@@ -38,6 +38,7 @@ import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.valueWithUnit
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.core.prefs.PrefKeys
+import app.ironindex.android.ui.components.dialogContainerColor
 
 private const val MAX_REST_SECONDS = 3600
 
@@ -69,6 +70,7 @@ private fun ReadNotes(
 ) {
     val increment = valueWithUnit(viewModel.numbers.format(exercise.weightIncrement, 2), exercise.weightUnit.symbol)
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(exercise.name) },
         text = {
@@ -136,6 +138,7 @@ private fun EditNotes(
     val customLabel = stringResource(R.string.notes_increment_custom)
 
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onCancel,
         title = { Text(exercise.name) },
         text = {

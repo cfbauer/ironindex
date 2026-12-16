@@ -30,6 +30,7 @@ import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.LoggedSet
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * "2 of 4 complete · 1 planned" under the Track form (Detail §4.2, FR-015): completed counts appear with Mark Sets
@@ -65,6 +66,7 @@ fun NextExerciseDialog(viewModel: TrainingViewModel, suggested: Long, onGo: (Lon
     val order = daySets.sortedBy { it.id }.map { it.exerciseId }.distinct()
     var chosen by rememberSaveable(suggested) { mutableLongStateOf(suggested) }
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.next_exercise_title)) },
         text = {

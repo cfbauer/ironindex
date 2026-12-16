@@ -53,6 +53,7 @@ import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.PopulateSetsType
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Edit sets for one routine exercise (Detail §6, design "Routines — states"): what applying does (*Use predefined
@@ -294,6 +295,7 @@ private fun MoveToDayDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.routine_move_to_day_title, exerciseName)) },
         text = {

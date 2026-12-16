@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -157,9 +158,12 @@ class PersonalRecordsUiTest {
         save()
     }
 
+    /** A part of the time card, by its spoken name ("Minutes"). */
+    private fun timeField(@StringRes name: Int) = hasSetTextAction() and hasContentDescription(str(name))
+
     private fun logTime(minutes: String, seconds: String) {
-        rule.onNode(hasSetTextAction() and hasText(str(R.string.field_minutes))).performTextReplacement(minutes)
-        rule.onNode(hasSetTextAction() and hasText(str(R.string.field_seconds))).performTextReplacement(seconds)
+        rule.onNode(timeField(R.string.field_minutes)).performTextReplacement(minutes)
+        rule.onNode(timeField(R.string.field_seconds)).performTextReplacement(seconds)
         save()
     }
 

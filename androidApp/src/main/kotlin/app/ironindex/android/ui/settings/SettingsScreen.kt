@@ -51,6 +51,7 @@ import app.ironindex.core.prefs.UnitSystem
 import org.koin.compose.koinInject
 import java.text.NumberFormat
 import java.time.temporal.WeekFields
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** Which choice dialog is open. */
 private enum class SettingsChoice { THEME, UNIT_SYSTEM, WEEK_START, INCREMENT }
@@ -414,6 +415,7 @@ private fun <T> ChoiceDialog(
     note: String? = null,
 ) {
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

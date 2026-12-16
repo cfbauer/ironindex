@@ -14,6 +14,8 @@ import app.ironindex.android.ui.components.fill
 import app.ironindex.android.ui.components.values
 import app.ironindex.android.ui.format.resolve
 import app.ironindex.android.ui.format.weightIn
+import app.ironindex.core.data.CategoryInfo
+import app.ironindex.core.data.CategoryRepository
 import app.ironindex.core.data.CommentRepository
 import app.ironindex.core.data.ExerciseInfo
 import app.ironindex.core.data.ExerciseRepository
@@ -35,6 +37,7 @@ import app.ironindex.core.model.SetValues
 import app.ironindex.core.model.WeightUnit
 import app.ironindex.core.platform.NameResolver
 import app.ironindex.core.platform.NumberFormatter
+import app.ironindex.core.prefs.CategorySortOrder
 import app.ironindex.core.prefs.PrefKeys
 import app.ironindex.core.prefs.PreferenceStore
 import app.ironindex.core.prefs.UnitSystem
@@ -78,6 +81,9 @@ data class TrainingExercise(
     val defaultRestTime: Int? = null,
 )
 
+/** An exercise's category in the workout sheet: its shown name and stored colour. */
+data class SheetCategory(val name: String, val colour: Int)
+
 /** One-off things the screen reacts to. */
 sealed interface TrainingEvent {
     data class Saved(val setId: Long, val updated: Boolean) : TrainingEvent
@@ -110,6 +116,7 @@ class TrainingViewModel(
     private val preferences: PreferenceStore,
     private val restTimer: RestTimer,
     private val workoutTimer: WorkoutTimer,
+    categories: CategoryRepository,
 ) : ViewModel(), SetForm {
     val date: StateFlow<LocalDate> = currentDay.date
 
@@ -130,6 +137,12 @@ class TrainingViewModel(
     private val allExercises: StateFlow<Map<Long, ExerciseInfo>> = exercises.observeAll()
         .map { list -> list.associateBy { it.id } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** Every category by id, for the workout sheet's category line. */
+    private val allCategories: StateFlow<Map<Long, CategoryInfo>> =
+        categories.observeAll(CategorySortOrder.ALPHABETICAL)
+            .map { list -> list.associateBy { it.id } }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     val exercise: StateFlow<TrainingExercise?> = combine(allExercises, settings) { all, s ->
         all[exerciseId]?.let { info ->
@@ -217,6 +230,11 @@ class TrainingViewModel(
 
     fun exerciseName(id: Long): String =
         allExercises.value[id]?.let { names.exerciseName(it.name, it.builtinKey) }.orEmpty()
+
+    /** An exercise's category as the workout sheet shows it: its name and stored colour, or null if unknown. */
+    fun exerciseCategory(id: Long): SheetCategory? =
+        allExercises.value[id]?.let { allCategories.value[it.categoryId] }
+            ?.let { SheetCategory(names.categoryName(it.name, it.builtinKey), it.colour) }
 
     /** Tap a set: load it for editing; tap it again to deselect (Detail §4.2). */
     fun select(set: LoggedSet) {

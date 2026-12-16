@@ -1,10 +1,17 @@
 package app.ironindex.android.ui.components
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -13,9 +20,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,15 +29,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.ironindex.android.R
 import app.ironindex.android.ui.format.weightIn
-import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.domain.units.Units
 import app.ironindex.core.model.DistanceUnit
@@ -66,20 +77,32 @@ class SetFormState : SetForm {
     override var distanceUnit by mutableStateOf(DistanceUnit.DEFAULT)
 }
 
-/** Shows [values] in the fields; a 0 shows as an empty field. */
+/**
+ * Shows [values] in the fields as the logging design does: weight with at least one decimal (`100.0`), distance with
+ * two (`5.00`), and time as H : MM : SS (`0`, `27`, `30`). A 0 shows as an empty field.
+ */
 fun SetForm.fill(values: SetValues, weightUnit: WeightUnit, numbers: NumberFormatter) {
     val typed = Units.roundForStorage(weightIn(values.metricWeight, weightUnit))
-    weight.setTextAndPlaceCursorAtEnd(if (values.metricWeight > 0.0) numbers.format(typed) else "")
+    weight.setTextAndPlaceCursorAtEnd(
+        if (values.metricWeight > 0.0) numbers.format(typed, minDecimals = WEIGHT_MIN_DECIMALS) else "",
+    )
     reps.setTextAndPlaceCursorAtEnd(if (values.reps > 0) values.reps.toString() else "")
-    distance.setTextAndPlaceCursorAtEnd(if (values.distance > 0.0) numbers.format(values.distance) else "")
+    distance.setTextAndPlaceCursorAtEnd(
+        if (values.distance > 0.0) numbers.format(values.distance, minDecimals = DISTANCE_MIN_DECIMALS) else "",
+    )
     distanceUnit = values.distanceUnit
     val total = values.durationSeconds
-    hours.setTextAndPlaceCursorAtEnd(if (total >= SECONDS_PER_HOUR) (total / SECONDS_PER_HOUR).toString() else "")
-    val minutePart = (total % SECONDS_PER_HOUR / SECONDS_PER_MINUTE).toString()
+    val hourPart = (total / SECONDS_PER_HOUR).toString()
+    val minutePart = (total % SECONDS_PER_HOUR / SECONDS_PER_MINUTE).toString().padStart(2, '0')
     val secondPart = (total % SECONDS_PER_MINUTE).toString().padStart(2, '0')
+    hours.setTextAndPlaceCursorAtEnd(if (total > 0) hourPart else "")
     minutes.setTextAndPlaceCursorAtEnd(if (total > 0) minutePart else "")
     seconds.setTextAndPlaceCursorAtEnd(if (total > 0) secondPart else "")
 }
+
+/** Weight shows at least one decimal (`100.0`) and distance two (`5.00`), as in the logging design. */
+const val WEIGHT_MIN_DECIMALS = 1
+const val DISTANCE_MIN_DECIMALS = 2
 
 /** Empties every field; the distance unit stays. */
 fun SetForm.clearFields() {
@@ -110,8 +133,8 @@ private const val SECONDS_PER_MINUTE = 60L
 private const val SECONDS_PER_HOUR = 3_600L
 
 /**
- * The fields an exercise type shows (Detail §4.2), stacked: weight and reps steppers (weight by [weightIncrement]),
- * distance with its unit, and time as H : MM : SS.
+ * The fields an exercise type shows (Detail §4.2, logging design), each in its own card: weight and reps steppers
+ * (weight by [weightIncrement]), distance with its unit, and time as H : MM : SS.
  */
 @Composable
 fun SetFields(
@@ -122,7 +145,7 @@ fun SetFields(
     numbers: NumberFormatter,
     modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
+    Column(verticalArrangement = Arrangement.spacedBy(IronTheme.spacing.inCardBlockGap), modifier = modifier) {
         if (type.hasWeight) {
             NumberStepper(
                 state = form.weight,
@@ -130,7 +153,7 @@ fun SetFields(
                 unit = weightUnit.symbol,
                 increment = weightIncrement,
                 formatter = numbers,
-                modifier = Modifier.fillMaxWidth(),
+                minDecimals = WEIGHT_MIN_DECIMALS,
             )
         }
         if (type.hasReps) {
@@ -141,27 +164,21 @@ fun SetFields(
                 increment = 1.0,
                 formatter = numbers,
                 decimal = false,
-                modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (type.hasDistance) DistanceField(form, numbers)
+        if (type.hasDistance) {
+            val unit = form.distanceUnit
+            NumberStepper(
+                state = form.distance,
+                label = stringResource(R.string.field_distance),
+                unit = unit.symbol,
+                increment = distanceStep(unit),
+                formatter = numbers,
+                minDecimals = DISTANCE_MIN_DECIMALS,
+                labelTrailing = { DistanceUnitPicker(unit = unit, onPick = { form.distanceUnit = it }) },
+            )
+        }
         if (type.hasTime) TimeField(form)
-    }
-}
-
-@Composable
-private fun DistanceField(form: SetForm, numbers: NumberFormatter) {
-    val unit = form.distanceUnit
-    Column {
-        NumberStepper(
-            state = form.distance,
-            label = stringResource(R.string.field_distance),
-            unit = unit.symbol,
-            increment = distanceStep(unit),
-            formatter = numbers,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        DistanceUnitPicker(unit = unit, onPick = { form.distanceUnit = it })
     }
 }
 
@@ -174,18 +191,37 @@ private fun distanceStep(unit: DistanceUnit): Double = when (unit) {
 private const val LONG_UNIT_STEP = 0.5
 private const val SHORT_UNIT_STEP = 100.0
 
+/** The distance card's unit: an outlined pill with a chevron at the end of its label row, a 48 dp target. */
 @Composable
 private fun DistanceUnitPicker(unit: DistanceUnit, onPick: (DistanceUnit) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val description = stringResource(R.string.field_distance_unit, unit.symbol)
     Box {
-        TextButton(
+        Surface(
             onClick = { open = true },
-            colors = IronComponentColors.textButton(),
+            shape = IronTheme.shapes.full,
+            color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             modifier = Modifier.semantics { contentDescription = description },
         ) {
-            Text(unit.symbol)
-            Icon(painterResource(R.drawable.ic_arrow_drop_down), contentDescription = null)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .heightIn(min = IronTheme.spacing.chipVisual)
+                    .padding(start = 14.dp, end = 10.dp),
+            ) {
+                Text(
+                    unit.symbol,
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, letterSpacing = 0.sp),
+                )
+                Icon(
+                    painterResource(R.drawable.ic_arrow_drop_down),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DistanceUnit.entries.forEach { option ->
@@ -201,34 +237,66 @@ private fun DistanceUnitPicker(unit: DistanceUnit, onPick: (DistanceUnit) -> Uni
     }
 }
 
-/** Time as H : MM : SS (Detail §4.2, logging design). */
+/** Time as H : MM : SS in its own card: three filled boxes, each with its unit under it (logging design). */
 @Composable
 private fun TimeField(form: SetForm) {
-    Column {
-        Text(
-            stringResource(R.string.field_time),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TimePart(form.hours, stringResource(R.string.field_hours), Modifier.weight(1f))
-            Text(":", style = IronTheme.numerals.stepper)
-            TimePart(form.minutes, stringResource(R.string.field_minutes), Modifier.weight(1f))
-            Text(":", style = IronTheme.numerals.stepper)
-            TimePart(form.seconds, stringResource(R.string.field_seconds), Modifier.weight(1f))
+    val height = valueBoxHeight(IronTheme.numerals.timePart)
+    FieldCard(label = stringResource(R.string.field_time)) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TimePart(form.hours, R.string.field_hours, R.string.field_hours_unit, height, Modifier.weight(1f))
+            TimeSeparator(height)
+            TimePart(form.minutes, R.string.field_minutes, R.string.field_minutes_unit, height, Modifier.weight(1f))
+            TimeSeparator(height)
+            TimePart(form.seconds, R.string.field_seconds, R.string.field_seconds_unit, height, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun TimePart(state: TextFieldState, label: String, modifier: Modifier) {
-    OutlinedTextField(
-        state = state,
-        label = { Text(label) },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        textStyle = IronTheme.numerals.setRow,
-        colors = IronComponentColors.outlinedTextField(),
-        modifier = modifier,
-    )
+private fun TimePart(
+    state: TextFieldState,
+    @StringRes spoken: Int,
+    @StringRes unit: Int,
+    height: Dp,
+    modifier: Modifier,
+) {
+    val label = stringResource(spoken)
+    Column(
+        modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        FieldValueBox(height = height, modifier = Modifier.fillMaxWidth()) {
+            BasicTextField(
+                state = state,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                textStyle = IronTheme.numerals.timePart.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+            )
+        }
+        Text(
+            stringResource(unit),
+            style = IronTheme.numerals.unit,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+/** The `:` between time parts, centred on the boxes rather than on the boxes and their units. */
+@Composable
+private fun TimeSeparator(height: Dp) {
+    Box(Modifier.height(height), contentAlignment = Alignment.Center) {
+        Text(
+            ":",
+            style = IronTheme.numerals.stepper.copy(fontSize = 32.sp, lineHeight = 36.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
 }

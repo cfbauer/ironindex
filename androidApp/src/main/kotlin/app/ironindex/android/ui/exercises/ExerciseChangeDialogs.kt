@@ -37,6 +37,7 @@ import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.SetValues
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * *Edit Exercise Type* (Detail §5): what the change does to logged sets, with the latest one as an example ("100.0 kg
@@ -54,6 +55,7 @@ fun TypeChangeDialog(prompt: EditPrompt.Type, onConfirm: () -> Unit, onDismiss: 
         )
     }
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         icon = { DestructiveIcon(R.drawable.ic_warning) },
         title = { Text(stringResource(R.string.type_change_title), textAlign = TextAlign.Center) },
@@ -113,6 +115,7 @@ fun UnitChangeDialog(
         Triple(WeightUnitChangeMode.JUST_CHANGE_UNIT, R.string.unit_change_keep, example(preview.justChangeExample())),
     )
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.unit_change_title)) },
         text = {

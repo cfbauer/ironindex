@@ -3,6 +3,7 @@ package app.ironindex.android.home
 import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -86,7 +88,7 @@ class LogWorkoutTest {
         launch()
         openFromPicker(BENCH_NAME)
 
-        waitFor(hasContentDescription(weightLabel("kg")) and hasText("80"))
+        waitFor(hasContentDescription(weightLabel("kg")) and hasText("80.0"))
         rule.onNode(hasContentDescription(str(R.string.field_reps)) and hasText("5")).assertExists()
     }
 
@@ -96,7 +98,7 @@ class LogWorkoutTest {
         seed(BENCH, today.minus(DatePeriod(days = 7)), 80.0 to 5, 85.0 to 3)
         launch()
         openFromPicker(BENCH_NAME) // Tap 1 is choosing the exercise.
-        waitFor(hasContentDescription(weightLabel("kg")) and hasText("80"))
+        waitFor(hasContentDescription(weightLabel("kg")) and hasText("80.0"))
 
         rule.onNodeWithText(saveLabel()).performClick() // Tap 2.
 
@@ -159,6 +161,31 @@ class LogWorkoutTest {
         val squatTop = rule.onNodeWithText(SQUAT_NAME).getBoundsInRoot().top
         val benchTop = rule.onNodeWithText(BENCH_NAME).getBoundsInRoot().top
         assertTrue("Squat is listed first", squatTop < benchTop)
+    }
+
+    /**
+     * Detail §4.2: on the Track tab a set has no drag handle; pressing and holding the row drags it, and the new order
+     * is stored.
+     */
+    @Test
+    fun pressAndHoldDragsASet() {
+        seed(BENCH, today, 80.0 to 5, 90.0 to 5, 100.0 to 5)
+        launch()
+        rule.onNodeWithText(BENCH_NAME).performClick()
+        waitFor(setRow(1))
+        rule.onNode(hasScrollToNodeAction() and verticalList()).performScrollToNode(setRow(3))
+
+        rule.onNode(setRow(1)).performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + LONG_PRESS_MARGIN_MS)
+            // One row down, in small steps, so the row passes its neighbour's centre once.
+            repeat(DRAG_STEPS) { moveBy(Offset(0f, height / DRAG_STEPS.toFloat())) }
+            up()
+        }
+
+        rule.waitUntil(TIMEOUT) {
+            log.daySets(today).sortedBy { it.id }.map { it.values.metricWeight } == listOf(90.0, 80.0, 100.0)
+        }
     }
 
     /** Scenario 5: deleting a set deletes its comment. Also covers adding a set comment (Detail §4.4). */
@@ -231,7 +258,11 @@ class LogWorkoutTest {
 
         rule.onNodeWithText(BENCH_NAME).performClick()
         rule.onNodeWithContentDescription(str(R.string.workout_bar_description, 2, 5)).performClick()
-        rule.onAllNodesWithText(str(R.string.yesterday)).assertCountEquals(1)
+        // The sheet's header is the date itself: only the current date is called "Today" (spec 2026-12-15).
+        val locale = context.resources.configuration.locales[0]
+        val date = formatLongDate(yesterday, includeYear = yesterday.year != today.year, locale)
+        rule.onNode(hasText(date) and isHeading()).assertExists()
+        rule.onAllNodesWithText(str(R.string.yesterday)).assertCountEquals(0)
         listOf(PUSHDOWN_NAME, DUMBBELL_BENCH_NAME, SQUAT_NAME, DEADLIFT_NAME).forEach {
             rule.onNodeWithText(it).assertExists()
         }
@@ -339,6 +370,8 @@ class LogWorkoutTest {
 
     private companion object {
         const val TIMEOUT = 5_000L
+        const val LONG_PRESS_MARGIN_MS = 200L
+        const val DRAG_STEPS = 10
         const val EIGHT = 8
 
         // Seeded exercises (docs/seed-data.md).

@@ -51,6 +51,7 @@ import app.ironindex.core.data.RoutineDay
 import app.ironindex.core.data.RoutineEntry
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * A routine's view mode (Detail §6, design "Routines — states"): its days as cards, each with *Log all*, and their
@@ -148,6 +149,7 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
     }
     if (showNotes && routine?.notes != null) {
         AlertDialog(
+            containerColor = dialogContainerColor(),
             onDismissRequest = { showNotes = false },
             title = { Text(stringResource(R.string.routine_notes)) },
             text = { Text(routine.notes.orEmpty(), modifier = Modifier.verticalScroll(rememberScrollState())) },

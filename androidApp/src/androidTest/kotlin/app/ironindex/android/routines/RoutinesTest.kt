@@ -147,11 +147,11 @@ class RoutinesTest {
         launchHome()
 
         rule.onNodeWithText(BENCH_NAME).performClick()
-        waitFor(hasContentDescription(weightLabel()) and hasText("100"))
+        waitFor(hasContentDescription(weightLabel()) and hasText("100.0"))
         rule.onNodeWithContentDescription(weightLabel()).performTextReplacement("102.5")
         rule.onNodeWithText(str(R.string.track_save).uppercase()).performClick()
 
-        waitFor(hasContentDescription(weightLabel()) and hasText("105"))
+        waitFor(hasContentDescription(weightLabel()) and hasText("105.0"))
         rule.onNode(hasContentDescription(str(R.string.field_reps)) and hasText("3")).assertExists()
         val sets = log.daySets(today)
         assertEquals(3, sets.size)

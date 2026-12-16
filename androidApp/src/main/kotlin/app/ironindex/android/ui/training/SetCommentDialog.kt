@@ -27,6 +27,7 @@ import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.DialogSecondaryButton
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * One set's comment (Detail §4.4): an existing comment opens read-only (Edit, Done); a new one opens in edit mode
@@ -45,6 +46,7 @@ fun SetCommentDialog(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.set_comment_title, setNumber)) },
         text = {

@@ -29,6 +29,7 @@ import app.ironindex.android.ui.components.DialogSecondaryButton
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import kotlinx.datetime.LocalDate
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * The workout comment for one date (Detail §4.4). An existing comment opens read-only (Edit, Done); a new one opens in
@@ -59,6 +60,7 @@ fun WorkoutCommentDialog(
     if (!loaded) return
 
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.workout_comment_title)) },
         text = {

@@ -15,6 +15,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
+import app.ironindex.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -24,6 +29,10 @@ import androidx.compose.ui.unit.dp
  * A top app bar for a title that is the user's data or a long date: an exercise or routine name, a workout's day. It
  * looks like Material's small top app bar, but the title wraps onto as many lines as it needs and the bar grows to
  * fit, so at 200 % text nothing is cut off (FR-097). Material's bar has a fixed height, which clips or ellipsizes.
+ *
+ * [titleStyle] defaults to titleLarge. With [titleBelowAtLargeText], at ≥ 150 % font scale the title moves to its own
+ * full-width line under the navigation icon and actions instead of wrapping into a narrow column between them
+ * (the training screen, "Logging at 200% text").
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,28 +41,43 @@ fun WrappingTopAppBar(
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
+    titleStyle: TextStyle = MaterialTheme.typography.titleLarge,
+    titleBelowAtLargeText: Boolean = false,
 ) {
     val colors = TopAppBarDefaults.topAppBarColors()
+    val below = titleBelowAtLargeText && LocalDensity.current.fontScale >= STEPPER_RESTACK_FONT_SCALE
+    val titleText: @Composable (Modifier) -> Unit = { textModifier ->
+        Text(
+            text = title,
+            style = titleStyle,
+            color = colors.titleContentColor,
+            modifier = textModifier.semantics { heading() },
+        )
+    }
     Surface(color = colors.containerColor, modifier = modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                .heightIn(min = TopAppBarDefaults.TopAppBarExpandedHeight)
-                .padding(horizontal = EDGE_PADDING),
-        ) {
-            CompositionLocalProvider(LocalContentColor provides colors.navigationIconContentColor, navigationIcon)
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = colors.titleContentColor,
+        Column(Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = TITLE_INSET, vertical = TITLE_VERTICAL_PADDING)
-                    .semantics { heading() },
-            )
-            CompositionLocalProvider(LocalContentColor provides colors.actionIconContentColor) { actions() }
+                    .fillMaxWidth()
+                    .heightIn(min = TopAppBarDefaults.TopAppBarExpandedHeight)
+                    .padding(horizontal = EDGE_PADDING),
+            ) {
+                CompositionLocalProvider(LocalContentColor provides colors.navigationIconContentColor, navigationIcon)
+                if (below) {
+                    Spacer(Modifier.weight(1f))
+                } else {
+                    titleText(Modifier.weight(1f).padding(horizontal = TITLE_INSET, vertical = TITLE_VERTICAL_PADDING))
+                }
+                CompositionLocalProvider(LocalContentColor provides colors.actionIconContentColor) { actions() }
+            }
+            if (below) {
+                titleText(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = BELOW_INSET, end = BELOW_INSET, bottom = BELOW_BOTTOM),
+                )
+            }
         }
     }
 }
@@ -62,3 +86,7 @@ fun WrappingTopAppBar(
 private val EDGE_PADDING = 4.dp
 private val TITLE_INSET = 12.dp
 private val TITLE_VERTICAL_PADDING = 8.dp
+
+// A title on its own line: 16 dp from the screen's edges and 10 dp above the bar's bottom (logging design at 200 %).
+private val BELOW_INSET = 16.dp
+private val BELOW_BOTTOM = 10.dp

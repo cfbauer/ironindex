@@ -54,6 +54,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Share Workout (Detail §4.7, FR-016): pick sets (all ticked), optionally set Options, then hand plain text
@@ -144,6 +145,7 @@ private fun ShareOptionsDialog(options: ShareOptions, onChange: (ShareOptions) -
         row(R.string.share_option_total_exercise_reps, options.totalExerciseReps) { copy(totalExerciseReps = it) },
     )
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.share_options_title)) },
         text = {

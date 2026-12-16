@@ -52,6 +52,7 @@ import app.ironindex.core.data.NameProblem
 import app.ironindex.core.domain.colour.DisplayColour
 import app.ironindex.core.model.PopulateSetsType
 import kotlinx.coroutines.launch
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** How a routine exercise is labelled: its shown name and its category's name and stored colour. */
 data class ExerciseLabel(val name: String, val categoryName: String, val categoryColour: Int?)
@@ -153,6 +154,7 @@ fun NameDialog(
     var problem by rememberSaveable { mutableStateOf<NameProblem?>(null) }
     val scope = rememberCoroutineScope()
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

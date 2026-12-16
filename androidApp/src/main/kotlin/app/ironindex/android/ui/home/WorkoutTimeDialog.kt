@@ -70,6 +70,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import org.koin.compose.koinInject
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /** The date's saved workout time once read: [times] is null when the date has none. */
 private data class Saved(val times: WorkoutTimes?)
@@ -133,6 +134,7 @@ fun WorkoutTimeDialog(date: LocalDate, onDismiss: () -> Unit) {
     }
 
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = {
             DialogTitle(
@@ -392,6 +394,7 @@ private fun TimeDialog(title: String, initial: LocalTime, onPick: (LocalTime) ->
     )
     val typed = LocalDensity.current.fontScale >= STEPPER_RESTACK_FONT_SCALE
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -422,6 +425,7 @@ private fun WorkoutTimerSettingsDialog(actions: WorkoutTimeActions, onDismiss: (
     val settings by actions.settings.collectAsStateWithLifecycle(initialValue = null)
     val current = settings ?: return
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.workout_timer_settings_title)) },
         text = {

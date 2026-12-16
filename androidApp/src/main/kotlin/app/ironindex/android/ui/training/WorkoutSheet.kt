@@ -1,6 +1,15 @@
 package app.ironindex.android.ui.training
 
 import androidx.compose.foundation.background
+import app.ironindex.android.ui.theme.SheetMainActionStyle
+import app.ironindex.android.ui.theme.SheetActionStyle
+import app.ironindex.android.ui.exercises.CategoryDot
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -145,6 +154,11 @@ fun WorkoutBar(
     }
 }
 
+/**
+ * The workout sheet (Detail §4.1, logging design): opened fully, with the date being logged as its header ("Today" on
+ * the current date, else the date; never "Yesterday" or "Tomorrow"), the day's exercises with their category and set
+ * counts, the current one outlined, then *Add exercise* and *Go to day view*.
+ */
 @Suppress("LongParameterList")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -158,53 +172,100 @@ private fun WorkoutSheet(
     onDismiss: () -> Unit,
 ) {
     val date by viewModel.date.collectAsStateWithLifecycle()
-    val title = dayTitle(date, viewModel.today())
+    val today = viewModel.today()
+    val title = dayTitle(date, today)
+    val isToday = date == today
+    val header = if (isToday) title.title else title.fullDate
+    val spokenHeader = if (isToday) title.spoken else title.fullDate
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = IronShapes.sheet,
         containerColor = with(MaterialTheme.colorScheme) {
             if (IronTheme.colors.isDark) surfaceContainer else surfaceContainerLow
         },
     ) {
-        Column(Modifier.padding(horizontal = IronTheme.spacing.screenMargin).padding(bottom = 16.dp)) {
-            // The header shows the date being logged, using the Home title rule (Detail §4.1).
-            Text(title.title, style = MaterialTheme.typography.headlineSmall)
-            if (title.isRelative) {
-                Text(
-                    title.fullDate,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            LazyColumn(Modifier.padding(vertical = 12.dp).heightIn(max = 420.dp)) {
+        Column(Modifier.padding(bottom = 16.dp)) {
+            Text(
+                header,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier
+                    .padding(start = SHEET_TEXT_INSET, end = SHEET_TEXT_INSET, bottom = 10.dp)
+                    .semantics {
+                        heading()
+                        contentDescription = spokenHeader
+                    },
+            )
+            LazyColumn(Modifier.heightIn(max = 420.dp)) {
                 items(order, key = { it.id }) { item ->
-                    SheetRow(viewModel.exerciseName(item.id), item, selected = item.id == current) { onSwitch(item.id) }
+                    SheetRow(
+                        name = viewModel.exerciseName(item.id),
+                        category = viewModel.exerciseCategory(item.id),
+                        item = item,
+                        selected = item.id == current,
+                    ) { onSwitch(item.id) }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(
-                    onClick = onAddExercise,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                    modifier = Modifier.weight(1f).heightIn(min = IronTheme.spacing.secondaryButton),
-                ) {
-                    Icon(painterResource(R.drawable.ic_add), contentDescription = null)
-                    Text(stringResource(R.string.workout_sheet_add), modifier = Modifier.padding(start = 8.dp))
-                }
-                OutlinedButton(
-                    onClick = onGoToDayView,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                    modifier = Modifier.weight(1f).heightIn(min = IronTheme.spacing.secondaryButton),
-                ) { Text(stringResource(R.string.workout_sheet_day_view)) }
+            HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            SheetActions(onAddExercise = onAddExercise, onGoToDayView = onGoToDayView)
+        }
+    }
+}
+
+/** *Add exercise* and *Go to day view*: 48 dp pills sharing the row, stacked when each would be under 140 dp. */
+@Composable
+private fun SheetActions(onAddExercise: () -> Unit, onGoToDayView: () -> Unit) {
+    val add: @Composable (Modifier) -> Unit = { modifier ->
+        Button(
+            onClick = onAddExercise,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+            contentPadding = SHEET_ACTION_PADDING,
+            modifier = modifier.heightIn(min = IronTheme.spacing.secondaryButton),
+        ) {
+            Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(
+                stringResource(R.string.workout_sheet_add),
+                style = SheetMainActionStyle,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+    }
+    val dayView: @Composable (Modifier) -> Unit = { modifier ->
+        OutlinedButton(
+            onClick = onGoToDayView,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            contentPadding = SHEET_ACTION_PADDING,
+            modifier = modifier.heightIn(min = IronTheme.spacing.secondaryButton),
+        ) { Text(stringResource(R.string.workout_sheet_day_view), style = SheetActionStyle) }
+    }
+    BoxWithConstraints(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
+        val gap = IronTheme.spacing.inCardBlockGap
+        if (maxWidth >= SHEET_ACTION_MIN * 2 + gap) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                add(Modifier.weight(1f))
+                dayView(Modifier.weight(1f))
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                add(Modifier.fillMaxWidth())
+                dayView(Modifier.fillMaxWidth())
             }
         }
     }
 }
 
 @Composable
-private fun SheetRow(name: String, item: SheetExercise, selected: Boolean, onClick: () -> Unit) {
+private fun SheetRow(
+    name: String,
+    category: SheetCategory?,
+    item: SheetExercise,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     val counts = buildList {
         add(pluralStringResource(R.plurals.sets_count, item.counted, item.counted))
         if (item.complete > 0) {
@@ -214,15 +275,26 @@ private fun SheetRow(name: String, item: SheetExercise, selected: Boolean, onCli
         if (item.planned > 0) add(pluralStringResource(R.plurals.track_counts_planned, item.planned, item.planned))
     }.let { dotText(it) }
     val currentLabel = stringResource(R.string.workout_sheet_current)
-    val spoken = listText(listOf(name, counts, currentLabel))
+    val spoken = listText(listOfNotNull(name, category?.name, counts, currentLabel))
     val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
+            .padding(horizontal = 12.dp)
             .fillMaxWidth()
-            .heightIn(min = IronTheme.spacing.listRowOneLine)
-            .clip(MaterialTheme.shapes.medium)
-            .background(if (selected) scheme.secondaryContainer else scheme.surface.copy(alpha = 0f))
+            .heightIn(min = SHEET_ROW_HEIGHT)
+            .clip(shape)
+            .then(
+                if (selected) {
+                    Modifier
+                        .background(scheme.surfaceContainerHighest)
+                        .border(2.dp, IronTheme.colors.rowSelectedOutline, shape)
+                } else {
+                    Modifier
+                },
+            )
             .clickable(onClick = onClick)
             .semantics {
                 this.selected = selected
@@ -230,16 +302,24 @@ private fun SheetRow(name: String, item: SheetExercise, selected: Boolean, onCli
             }
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Text(
-            name,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (selected) scheme.onSecondaryContainer else scheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            counts,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
-        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(name, style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
+            if (category != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    CategoryDot(category.colour)
+                    Text(category.name, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                }
+            }
+        }
+        Text(counts, style = IronTheme.numerals.sheetCount, color = scheme.onSurface)
     }
 }
+
+// Logging design: the header and rows' text 24 dp from the sheet's sides, 64 dp rows, actions at least 140 dp wide.
+private val SHEET_TEXT_INSET = 24.dp
+private val SHEET_ROW_HEIGHT = 64.dp
+private val SHEET_ACTION_MIN = 140.dp
+private val SHEET_ACTION_PADDING = PaddingValues(horizontal = 12.dp, vertical = 8.dp)

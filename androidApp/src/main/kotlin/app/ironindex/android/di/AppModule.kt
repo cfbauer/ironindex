@@ -98,7 +98,9 @@ val appModule = module {
     viewModel { (id: Long) -> RoutineViewModel(id, get(), get(), get(), get(), get(), get()) }
     viewModel { (id: Long?) -> RoutineEditViewModel(id, get(), get(), get(), get(), get(), get()) }
     viewModel { (exerciseId: Long) ->
-        TrainingViewModel(exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+        TrainingViewModel(
+            exerciseId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+        )
     }
     viewModel { SettingsViewModel(get(), get(), get(), get()) }
     viewModel { RecalculateRecordsViewModel(get()) }

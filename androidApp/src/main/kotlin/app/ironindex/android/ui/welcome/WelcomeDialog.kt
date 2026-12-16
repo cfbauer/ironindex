@@ -32,6 +32,7 @@ import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.prefs.AppTheme
 import app.ironindex.core.prefs.UnitSystem
+import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * The first-launch welcome (Detail §14, FR-101): Theme (applies at once) and Unit System. OK is refused until a unit
@@ -41,6 +42,7 @@ import app.ironindex.core.prefs.UnitSystem
 fun WelcomeDialog(currentTheme: AppTheme, onThemeChange: (AppTheme) -> Unit, onConfirm: (UnitSystem) -> Unit) {
     var unitSystem by rememberSaveable { mutableStateOf<UnitSystem?>(null) }
     AlertDialog(
+        containerColor = dialogContainerColor(),
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.welcome_title)) },

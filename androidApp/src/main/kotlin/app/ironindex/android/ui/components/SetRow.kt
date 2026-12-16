@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,7 +77,14 @@ fun SetRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = if (compact) IronTheme.spacing.setRowHome else IronTheme.spacing.setRowLogging)
             .clip(shape)
-            .then(if (isPersonalRecord) Modifier.background(iron.prContainer) else Modifier)
+            .then(
+                when {
+                    // The set being edited: surfaceContainerHigh under its outline, even on a PR row (tokens.md).
+                    isSelected -> Modifier.background(scheme.surfaceContainerHigh)
+                    isPersonalRecord -> Modifier.background(iron.prContainer)
+                    else -> Modifier
+                },
+            )
             .then(if (isSelected) Modifier.border(2.dp, iron.rowSelectedOutline, shape) else Modifier)
             .then(
                 if (isPlanned) {
@@ -97,16 +105,27 @@ fun SetRow(
             )
             .then(if (onClick != null && !compact) Modifier.clickable(onClick = onClick) else Modifier)
             .semantics(mergeDescendants = true) { contentDescription = description }
-            .padding(horizontal = IronTheme.spacing.setRowInset),
+            // The logging row starts 12 dp in and ends on its 48 dp comment button (logging design).
+            .then(
+                if (compact) {
+                    Modifier.padding(horizontal = IronTheme.spacing.setRowInset)
+                } else {
+                    Modifier.padding(start = LOGGING_ROW_START)
+                },
+            ),
     ) {
         Text(
             text = wholeNumber(number),
-            style = IronTheme.numerals.setRow,
+            style = if (compact) IronTheme.numerals.setRow else IronTheme.numerals.setNumber,
             color = if (isPersonalRecord) iron.prText else iron.uvText,
-            modifier = Modifier.width(32.dp),
+            modifier = if (compact) {
+                Modifier.width(32.dp)
+            } else {
+                Modifier.widthIn(min = NUMBER_MIN_WIDTH).padding(end = VALUE_GAP)
+            },
         )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else VALUE_GAP),
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f),
         ) {
@@ -184,6 +203,11 @@ fun SetRow(
         }
     }
 }
+
+// Logging row (logging design): 12 dp start inset, the set number at least 1.2 em wide, 10 dp between values.
+private val LOGGING_ROW_START = 12.dp
+private val NUMBER_MIN_WIDTH = 16.dp
+private val VALUE_GAP = 10.dp
 
 @Composable
 private fun rowDescription(

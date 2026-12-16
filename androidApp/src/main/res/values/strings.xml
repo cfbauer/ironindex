@@ -187,10 +187,13 @@
     <string name="field_weight">Weight</string>
     <string name="field_reps">Reps</string>
     <string name="field_distance">Distance</string>
-    <string name="field_time">Time</string>
+    <string name="field_time">Time · h : mm : ss</string>
     <string name="field_hours">Hours</string>
     <string name="field_minutes">Minutes</string>
     <string name="field_seconds">Seconds</string>
+    <string name="field_hours_unit">h</string>
+    <string name="field_minutes_unit">min</string>
+    <string name="field_seconds_unit">s</string>
     <string name="field_distance_unit">Distance unit, %1$s</string>
     <string name="track_save">Save</string>
     <string name="track_clear">Clear</string>
