@@ -2,35 +2,71 @@ package app.ironindex.android.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import app.ironindex.android.R
-import app.ironindex.android.ui.theme.IronComponentColors
+import app.ironindex.android.ui.format.setLabel
+import app.ironindex.android.ui.format.setValues
+import app.ironindex.android.ui.format.spokenSet
+import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.ListHeadingStyle
+import app.ironindex.android.ui.theme.ListItemStyle
+import app.ironindex.core.model.ExerciseType
+import app.ironindex.core.model.SetValues
+import app.ironindex.core.model.WeightUnit
+import app.ironindex.core.platform.NumberFormatter
 
-/** A set the user can tick: its id and its row text ("100 kg × 5"). */
+/**
+ * A set the user can tick: its id, its number in the exercise, its values as shown ("100.0 kg × 5", without the reps
+ * unit) and what TalkBack reads ("Set 2, 100.0 kg, 5 reps").
+ */
 @Immutable
-data class SelectableSet(val id: Long, val label: String)
+data class SelectableSet(val id: Long, val number: Int, val label: String, val description: String = label)
+
+/** Set [index] (from 0) of an exercise, as a row of the set selection dialog. */
+@Composable
+fun selectableSet(
+    id: Long,
+    index: Int,
+    values: SetValues,
+    type: ExerciseType,
+    unit: WeightUnit,
+    numbers: NumberFormatter,
+): SelectableSet = SelectableSet(
+    id = id,
+    number = index + 1,
+    label = setLabel(setValues(values, type, unit, numbers, repsUnit = false)),
+    description = spokenSet(index + 1, setValues(values, type, unit, numbers)),
+)
 
 /**
  * One exercise heading and its sets, in day order. An exercise with no sets (a routine's *Don't populate* exercise) is
@@ -87,13 +123,17 @@ data class SetSelection(val exercises: List<SelectableExercise>, val selected: S
 }
 
 /**
- * The set selection dialog shared by copy, move, replace-exercise, routine-apply and share (Detail §7). Buttons:
- * Cancel, an optional middle button ([middleLabel]: Edit, or Options when sharing) and the action ([actionLabel]:
- * Copy, Move, Share, OK). The action is disabled while nothing is ticked. [subtitle] goes under the title. The
- * select-all row says how many sets there are ("Select all · 15 sets", design "Calendar — states"), or
+ * The set selection dialog shared by copy, move, replace-exercise, routine-apply and share (Detail §7; Calendar
+ * design, "Set selection dialog"). Buttons: Cancel, an optional middle button ([middleLabel]: Edit, or Options when
+ * sharing) and the action ([actionLabel]: Copy, Move, Share, OK). The action is disabled while nothing is ticked.
+ * [subtitle] goes under the title. The select-all row says how many sets there are ("Select all · 15 sets"), or
  * [selectAllLabel] when given.
+ *
+ * Drawn as the comp: 20 dp from the screen's edges, 8 dp side padding so the rows' ripples reach nearly to the edge,
+ * the heading and rows indented 12 dp, 22 dp ticks, and the buttons under a divider.
  */
-@Suppress("LongParameterList") // Every argument is a separate part of the dialog.
+@Suppress("LongParameterList", "LongMethod") // Every argument is a separate part of the dialog.
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetSelectionDialog(
     title: String,
@@ -107,97 +147,128 @@ fun SetSelectionDialog(
     subtitle: String? = null,
     selectAllLabel: String? = null,
 ) {
-    IronAlertDialog(
+    BasicAlertDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Column {
-                Text(title)
-                if (subtitle != null) {
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = Modifier.padding(DIALOG_INSET),
+    ) {
+        Surface(shape = AlertDialogDefaults.shape, color = dialogContainerColor()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 20.dp, bottom = 16.dp),
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 4.dp),
+                ) {
                     Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
+                        title,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.semantics { heading() },
                     )
+                    if (subtitle != null) {
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-            }
-        },
-        text = {
-            LazyColumn(Modifier.heightIn(max = 480.dp)) {
-                item {
+                Column {
                     CheckRow(
                         label = selectAllLabel
                             ?: pluralStringResource(R.plurals.select_all_sets, selection.setCount, selection.setCount),
+                        style = ListHeadingStyle,
                         state = selection.allState,
-                        heading = true,
                         onToggle = { onSelectionChange(selection.toggleAll()) },
                     )
                     HorizontalDivider()
                 }
-                selection.exercises.forEach { exercise ->
-                    item(key = "exercise-${exercise.id}") {
-                        CheckRow(
-                            label = exercise.name,
-                            state = selection.exerciseState(exercise),
-                            heading = true,
-                            onToggle = { onSelectionChange(selection.toggleExercise(exercise)) },
-                        )
-                    }
-                    items(exercise.sets, key = { "set-${it.id}" }) { set ->
-                        SetCheckRow(set, checked = set.id in selection.selected) {
-                            onSelectionChange(selection.toggleSet(set.id))
+                LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = LIST_MAX_HEIGHT)) {
+                    selection.exercises.forEach { exercise ->
+                        item(key = "exercise-${exercise.id}") {
+                            CheckRow(
+                                label = exercise.name,
+                                style = ListItemStyle,
+                                state = selection.exerciseState(exercise),
+                                onToggle = { onSelectionChange(selection.toggleExercise(exercise)) },
+                            )
+                        }
+                        items(exercise.sets, key = { "set-${it.id}" }) { set ->
+                            SetCheckRow(set, checked = set.id in selection.selected) {
+                                onSelectionChange(selection.toggleSet(set.id))
+                            }
                         }
                     }
                 }
+                Column {
+                    HorizontalDivider()
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                    ) {
+                        DialogDismissButton(onClick = onDismiss, contentPadding = PaddingValues(horizontal = 14.dp))
+                        if (middleLabel != null && onMiddle != null) DialogSecondaryButton(middleLabel, onMiddle)
+                        DialogConfirmButton(
+                            label = actionLabel,
+                            onClick = { onAction(selection.selected) },
+                            enabled = selection.selected.isNotEmpty(),
+                        )
+                    }
+                }
             }
-        },
-        confirmButton = {
-            DialogConfirmButton(
-                label = actionLabel,
-                onClick = { onAction(selection.selected) },
-                enabled = selection.selected.isNotEmpty(),
-            )
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                DialogDismissButton(onClick = onDismiss)
-                if (middleLabel != null && onMiddle != null) DialogSecondaryButton(middleLabel, onMiddle)
-            }
-        },
-    )
-}
-
-@Composable
-private fun CheckRow(label: String, state: ToggleableState, heading: Boolean, onToggle: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = IronTheme.spacing.touchTarget)
-            .triStateToggleable(state = state, role = Role.Checkbox, onClick = onToggle),
-    ) {
-        TriStateCheckbox(state = state, onClick = null, colors = IronComponentColors.checkbox())
-        Text(
-            text = label,
-            style = if (heading) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = 8.dp),
-        )
-    }
-}
-
-@Composable
-private fun SetCheckRow(set: SelectableSet, checked: Boolean, onToggle: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = IronTheme.spacing.touchTarget)
-            .padding(start = 24.dp)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
-    ) {
-        Checkbox(checked = checked, onCheckedChange = null, colors = IronComponentColors.checkbox())
-        Column(Modifier.padding(start = 8.dp)) {
-            Text(set.label, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
+
+/** Select all, or an exercise heading: a 48 dp row whose tick follows the sets under it. */
+@Composable
+private fun CheckRow(label: String, style: TextStyle, state: ToggleableState, onToggle: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ROW_GAP),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = IronTheme.spacing.touchTarget)
+            .triStateToggleable(state = state, role = Role.Checkbox, onClick = onToggle)
+            .padding(horizontal = ROW_INSET),
+    ) {
+        TickMark(state)
+        Text(label, style = style)
+    }
+}
+
+/**
+ * A set: its tick, its number in ultraviolet and its values, indented under the exercise. The comp draws it 44 dp
+ * tall; it keeps the 48 dp touch target the constitution asks of every control.
+ */
+@Composable
+private fun SetCheckRow(set: SelectableSet, checked: Boolean, onToggle: () -> Unit) {
+    val state = if (checked) ToggleableState.On else ToggleableState.Off
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ROW_GAP),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = IronTheme.spacing.touchTarget)
+            .triStateToggleable(state = state, role = Role.Checkbox, onClick = onToggle)
+            .semantics { contentDescription = set.description }
+            .padding(start = SET_INSET, end = ROW_INSET),
+    ) {
+        TickMark(state)
+        Text(
+            wholeNumber(set.number),
+            style = IronTheme.numerals.setNumber,
+            color = IronTheme.colors.uvText,
+            modifier = Modifier.widthIn(min = 14.dp),
+        )
+        Text(set.label, style = ListItemStyle)
+    }
+}
+
+private val DIALOG_INSET = 20.dp
+private val ROW_INSET = 12.dp
+private val ROW_GAP = 12.dp
+private val SET_INSET = 44.dp
+private val LIST_MAX_HEIGHT = 470.dp

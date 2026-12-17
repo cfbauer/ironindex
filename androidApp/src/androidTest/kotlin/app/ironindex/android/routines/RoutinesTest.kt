@@ -96,7 +96,7 @@ class RoutinesTest {
         val selectAll =
             str(R.string.routine_select_all, plural(R.plurals.exercises_count, 2), plural(R.plurals.sets_count, 2))
         waitFor(hasText(selectAll))
-        rule.onNode(hasText("2.", substring = true) and hasAnyAncestor(isDialog())).performClick()
+        rule.onNode(hasText("110", substring = true) and hasAnyAncestor(isDialog())).performClick()
         rule.onNode(hasText(str(R.string.routine_log)) and hasAnyAncestor(isDialog())).performClick()
 
         waitFor(hasText(str(R.string.track_save).uppercase()))

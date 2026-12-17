@@ -31,10 +31,9 @@ import app.ironindex.android.ReleaseFeatures
 import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.SelectableExercise
-import app.ironindex.android.ui.components.SelectableSet
+import app.ironindex.android.ui.components.selectableSet
 import app.ironindex.android.ui.components.SetSelection
 import app.ironindex.android.ui.components.SetSelectionDialog
-import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.weightUnit
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -71,8 +70,7 @@ fun ShareWorkoutDialog(day: HomeDay, viewModel: HomeViewModel, onDismiss: () -> 
             id = card.exerciseId,
             name = card.name,
             sets = card.sets.filter { it.set.isCounted }.mapIndexed { index, homeSet ->
-                val values = setValues(homeSet.set.values, card.type, card.weightUnit, numbers)
-                SelectableSet(homeSet.set.id, numberedSet(index, values))
+                selectableSet(homeSet.set.id, index, homeSet.set.values, card.type, card.weightUnit, numbers)
             },
         )
     }.filter { it.sets.isNotEmpty() }

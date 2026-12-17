@@ -34,20 +34,40 @@ fun UnitSystem.weightUnit(): WeightUnit = if (this == UnitSystem.IMPERIAL) Weigh
 /** A stored kilogram value in [unit]. */
 fun weightIn(kg: Double, unit: WeightUnit): Double = if (unit == WeightUnit.LBS) Units.kgToLbs(kg) else kg
 
-/** A set's shown values in its exercise type's order: weight, reps, distance, time (Detail §4.2). */
+/**
+ * A set's shown values in its exercise type's order: weight, reps, distance, time (Detail §4.2). Without [repsUnit] the
+ * reps are a bare number, as the set selection dialog and History's set detail show them ("100.0 kg × 5").
+ */
 @Composable
-fun setValues(values: SetValues, type: ExerciseType, unit: WeightUnit, numbers: NumberFormatter): List<SetValue> =
+fun setValues(
+    values: SetValues,
+    type: ExerciseType,
+    unit: WeightUnit,
+    numbers: NumberFormatter,
+    repsUnit: Boolean = true,
+): List<SetValue> =
     buildList {
         if (type.hasWeight) {
             add(SetValue(numbers.format(weightIn(values.metricWeight, unit), 2, 1), unit.symbol))
         }
         if (type.hasReps) {
-            add(SetValue(wholeNumber(values.reps), pluralStringResource(R.plurals.reps_unit, values.reps)))
+            val shownUnit = if (repsUnit) pluralStringResource(R.plurals.reps_unit, values.reps) else null
+            add(SetValue(wholeNumber(values.reps), shownUnit))
         }
         // Two decimals, as in the logging design (`1.00 km`).
         if (type.hasDistance) add(SetValue(numbers.format(values.distance, 2, 2), values.distanceUnit.symbol))
         if (type.hasTime) add(SetValue(clockText(values.durationSeconds, currentLocale()), null))
     }
+
+/** "100.0 kg × 5 reps": a set's values on one line. */
+@Composable
+fun setLabel(values: List<SetValue>): String =
+    values.map { valueWithUnit(it.number, it.unit) }.joinToString(stringResource(R.string.separator_set_values))
+
+/** What TalkBack reads for set [number] (from 1): "Set 2, 100.0 kg, 5 reps". Give it the values with their units. */
+@Composable
+fun spokenSet(number: Int, values: List<SetValue>): String =
+    listText(listOf(stringResource(R.string.set_row_number, number)) + values.map { valueWithUnit(it.number, it.unit) })
 
 /** Home's total weight: grouped whole numbers ("4,560"), as in the Home design. */
 @Composable

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -196,25 +197,31 @@ fun CalendarPickScreen(viewModel: CalendarPickViewModel, actions: CalendarPickAc
     }
 }
 
-/** The notice line: what to tap in this mode. */
+/** What to tap in this mode, in a 48 dp card under the title (Calendar design, "Copy: pick a date"). */
 @Composable
 private fun Notice(text: String) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = IronTheme.shapes.largeIncreased,
+        shape = IronTheme.shapes.notice,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .heightIn(min = IronTheme.spacing.touchTarget)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+        ) {
             Icon(
                 painterResource(R.drawable.ic_info),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
-            Spacer(Modifier.size(12.dp))
-            Text(text, style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.size(10.dp))
+            Text(text, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

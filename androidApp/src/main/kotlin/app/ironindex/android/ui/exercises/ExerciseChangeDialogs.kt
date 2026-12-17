@@ -28,7 +28,7 @@ import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.valueWithUnit
-import app.ironindex.android.ui.home.setLabel
+import app.ironindex.android.ui.format.setLabel
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.domain.exercises.WeightUnitChangeMode

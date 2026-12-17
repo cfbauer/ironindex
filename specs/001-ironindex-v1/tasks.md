@@ -710,7 +710,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### History (HistoryScreen.dc.html, HistoryStates.dc.html)
 
-- [ ] T247 Match the History tab to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt (T241 covers the dialogs' type and buttons; T242 the empty state):
+- [X] T247 Match the History tab to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt (T241 covers the dialogs' type and buttons; T242 the empty state):
   - Day header: the date at 15 sp, 700. It is now titleSmall (14 sp, 600, 0.1 tracking). The set count and the padding already match.
   - Dialog spacing: 16 dp between the heading, the tiles, the note and the buttons (now 12).
   - Tiles:
@@ -720,6 +720,12 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - The 26 sp value numeral already matches.
   - Note: 12 sp with a 1.45 line height (now bodySmall, 13 sp). The comp's wording is "Copy sets adds these as planned sets on the day being logged." (now "Copy adds…"; `history_copy_note`).
   - Set detail title: "Set 3 · 100.0 kg × 2", with no "reps" (now "… × 2 reps"). TalkBack still says reps.
+  - (done:
+    - New styles `ListHeadingStyle` (15 sp, 700), `StatUnitStyle` (13 sp, 500) and `NoteStyle` (12 sp, line 17.4) in
+      Type.kt; tokens.md has list.heading, num.statUnit and body.note.
+    - `setValues(…, repsUnit = false)` leaves the reps bare. The title's TalkBack label is `spokenSet` ("Set 3,
+      100.0 kg, 2 reps"); `setLabel` moved from ui/home to ui/format/Formats.kt.
+    - Checked in the design-review captures, both themes.)
 
 ### Calendar (CalendarScreen.dc.html, CalendarStates.dc.html)
 
@@ -751,19 +757,24 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - At least 36 dp tall, with 8 dp corners.
     - 13 sp, 650.
     - Padding: 12 dp at the start, 6 dp at the end.
-    - A 32 dp clear button inside the 48 dp target.
-    - Today: labelLarge, shapes.medium and a full 48 dp IconButton.
+    - The clear button: a full 48 × 48 dp target with a 16 dp ×, centred. The comp (updated 2026-12-17, see T260) lets it overhang the 36 dp chip by 6 dp above and below and 8 dp into the chip's end padding, so the chip still looks 36 dp tall. Keep the chip's look and the 48 dp target. The old note, a 32 dp button inside a 48 dp target, no longer applies.
+    - Today: labelLarge, shapes.medium and a full 48 dp IconButton (24 dp icon), which makes the chip 48 dp tall.
 - [ ] T250 Match the filter sheet to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/FilterSheet.kt:
   - Sheet: 8 dp padding at the top, 16 dp at the sides and 20 dp at the bottom, 10 dp between sections. The title is 22 sp, 600 (now headlineSmall).
   - Section labels (CATEGORIES, EXERCISE): 12 sp, 700, 0.6 tracking (labelMedium). They are now labelLarge (16 sp).
   - Category chips:
-    - Size: a 32 dp chip in a 44 dp target, with 10 dp side padding and 8 dp corners. Rows wrap with 6 dp between chips and no gap between rows.
+    - Size: a 32 dp chip in a 48 dp target (the comp draws 44 dp; see T260), with 10 dp side padding and 8 dp corners. Rows wrap with 6 dp between chips and no gap between rows.
     - Label: 13 sp, 600, 6 dp from an 8 dp dot.
     - A selected chip is secondaryContainer with a tick.
     - Today they are FilterChips about 47 dp tall in labelLarge, so the 11 categories take five rows at 360 dp.
-  - Match any / Match all: 44 dp tall, with a 1 dp `outline` border and 24 dp corners. The selected half is secondaryContainer at 14 sp, 700; the other is 14 sp, 600.
+  - Match any / Match all: 48 dp tall (the comp draws 44 dp; see T260), with a 1 dp `outline` border and 24 dp corners. The selected half is secondaryContainer at 14 sp, 700; the other is 14 sp, 600.
   - Exercise: a 48 dp field with a 1 dp `outline` border and 12 dp corners, 15 sp, 600. Its section label names it, so it has no floating label (now a 56 dp outlined field labelled "Exercise").
   - Condition rows: a 72 dp name column (14 sp, 600; now bodyLarge), then the condition menu (48 dp, 12 dp corners), then a 90 dp value box. The box is 48 dp tall with 12 dp corners, 15 sp, 700. Today they are 56 dp outlined fields with floating labels ("Weight value").
+- [ ] T260 Make every touch target in Calendar's filter sheet at least 48 dp, in the comp and the app. The constitution and spec.md require 48 dp targets with no exception; the comp draws 44 dp for the category chips and *Match any* / *Match all*. The comp's set selection rows (Calendar and Routines' *Log all*) had the same problem; they are already 48 dp in the app (T252) and the comp brief covered them.
+  - Comp: in CalendarScreen.dc.html, state "filter", the category chip button and both *Match any* / *Match all* buttons go from `min-height: 44px` to `48px`. The chip itself stays 32 dp, centred in its target. Re-export "Calendar — states" to docs/design/IronIndex-png/.
+    - (comp done 2026-12-17, checked against the source and the PNG: the chips and both Match buttons are 48 dp. The filtered chip's clear button also went from 32 to 48 dp; T249 builds it. The set selection rows are 48 dp, with "60.0 kg"-style weights, in Calendar and Routines' *Log all*.)
+  - App: built by T250, which now asks for 48 dp. Check that both meet 48 dp, with the chip rows wrapping on a 48 dp pitch.
+  - Done when the comp and the app agree and FoundationAccessibilityTest or an accessibility check covers the filter sheet's targets.
 - [ ] T251 Match the workout detail to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt:
   - Title: 19 sp, 650 (`TrainingTitleStyle`), as the training screen's title is.
   - Time and comment cards: 14 dp corners, 14 dp side padding, a 10 dp gap after the icon, and text at 14 sp (now bodyLarge, 16 sp). The duration is in onSurfaceVariant. Fill and height already match.
@@ -771,7 +782,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - Gaps: 10 dp between the cards (now 12).
   - Exercise card: 8 dp padding. The title is 16 sp, 650 in a 40 dp row with 10 dp side padding (now titleMedium, 17 sp). The set rows already match T230's grid.
   - Bottom bar: 12 dp padding at the top, 16 dp at the sides and 20 dp at the bottom, with a 1 dp divider above. The labels are 16 sp, no tracking: *OK* at 700, *Go to* at 800.
-- [ ] T252 Match the copy flow to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarModes.kt and ui/components/SetSelectionDialog.kt. Routines' *Log all* uses the same dialog.
+- [X] T252 Match the copy flow to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarModes.kt and ui/components/SetSelectionDialog.kt. Routines' *Log all* uses the same dialog.
   - The "Choose a date…" notice: 14 sp text in a surfaceContainerHigh card, 48 dp tall, with 14 dp corners, 14 dp side padding and 10 dp after the icon.
   - Set selection dialog:
     - Padding: 20 dp at the top, 8 dp at the sides, 16 dp at the bottom, 6 dp gaps. The heading is indented 12 dp, with a 13 sp subtitle.
@@ -780,6 +791,19 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Exercise rows: 48 dp, 15 sp, 650 (now titleSmall).
     - Set rows: at least 44 dp, indented 44 dp. The set number is 13 sp, 800 in ultraviolet, then "60 kg × 5" at 15 sp, 650, with no "reps". Today: "1. 60.0 kg × 5 reps" in bodyMedium. TalkBack still says reps.
     - Footer: a 1 dp divider above, 8 dp padding. *Cancel* is 15 sp, 700; *Copy* is 15 sp, 800, with 22 dp side padding.
+  - (done:
+    - The notice uses the new `IronTheme.shapes.notice` (14 dp), which T251's cards can share.
+    - SetSelectionDialog.kt draws its own frame (`BasicAlertDialog`, 20 dp from the screen's edges); *Select all*
+      sits above the scrolling list, as in the comp.
+    - `TickMark` (TickBox.kt) is the 22 dp box alone, with a dash for a part-ticked heading; the rows stay one toggle
+      each.
+    - `selectableSet` builds each row: its number, "60.0 kg × 5" and the spoken "Set 1, 60.0 kg, 5 reps". The four
+      callers use it; `numberedSet` and the `numbered_set` string are gone.
+    - New styles `ListHeadingStyle` and `ListItemStyle` (15 sp, 700 and 650).
+    - Kept as they were, against the comp:
+      - Set rows stay 48 dp, not 44: the constitution and spec.md ask for 48 dp targets.
+      - Weights keep the app's format ("60.0 kg"), as every other comp draws them; this comp alone shows "60 kg".
+    - RoutinesTest found the set by its old "2." prefix; it now finds it by its weight.)
 - [X] T253 Add a pencil to the workout detail's time card that opens the workout time dialog for that date, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt. Its label reads as the comp's ("Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit"). Owner decision, spec.md Session 2026-12-16; Detail §7.1 updated. Background:
   - The comp: a trailing pencil, with the label "Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit".
   - The detail spec's clarifications, Session 2026-12-04 (Q: "Can the workout time be edited in workout detail?"): the time stays read-only "until the workout timer (4.6) adds editing".

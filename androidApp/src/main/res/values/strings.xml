@@ -240,7 +240,7 @@
     <string name="history_edit_set">Edit set</string>
     <string name="history_copy_set">Copy set</string>
     <string name="history_day_totals">%1$s · day totals</string>
-    <string name="history_copy_note">Copy adds these as planned sets on the day being logged.</string>
+    <string name="history_copy_note">Copy sets adds these as planned sets on the day being logged.</string>
     <string name="history_copied">Copied to %1$s</string>
     <string name="history_set_title">Set %1$d · %2$s</string>
     <string name="history_set_record">personal record</string>
@@ -805,7 +805,6 @@
     <string name="value_with_unit">%1$s %2$s</string>
     <string name="label_with_unit">%1$s (%2$s)</string>
     <string name="weight_by_reps">%1$s×%2$s</string>
-    <string name="numbered_set">%1$s.  %2$s</string>
     <string name="time_on_date">%1$s %2$s</string>
     <string name="time_range">%1$s – %2$s</string>
     <string name="time_range_open">%1$s –</string>

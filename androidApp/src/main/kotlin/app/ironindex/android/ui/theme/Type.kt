@@ -174,6 +174,19 @@ internal val SelectionTitleStyle: TextStyle = style(weight = 600, size = 20, lin
 /** Home's summary tile labels, "Exercises", "Sets", "Total weight" (12 sp, 400; Home design). */
 internal val SummaryLabelStyle: TextStyle = style(weight = 400, size = 12, line = 16, tracking = 0f)
 
+/**
+ * A heading in a list (15 sp, no tracking): History's day headers and the set selection dialog's *Select all* at 700;
+ * the set selection dialog's exercise names and set values at 650 (History and Calendar designs).
+ */
+internal val ListHeadingStyle: TextStyle = style(weight = 700, size = 15, line = 20, tracking = 0f)
+internal val ListItemStyle: TextStyle = style(weight = 650, size = 15, line = 20, tracking = 0f)
+
+/** The unit after a History statistic's value, "kg" (13 sp, 500; History design). */
+internal val StatUnitStyle: TextStyle = style(weight = 500, size = 13, line = 18, tracking = 0f)
+
+/** A dialog's small print, such as History's note on what Copy does (12 sp, line height 1.45; History design). */
+internal val NoteStyle: TextStyle = style(weight = 400, size = 12, line = 17.4f, tracking = 0f)
+
 /** The empty day's *Copy Previous Workout* title (16 sp, 700, no tracking; Home design). */
 internal val CopyPreviousTitleStyle: TextStyle = style(weight = 700, size = 16, line = 20, tracking = 0f)
 

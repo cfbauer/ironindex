@@ -170,6 +170,8 @@ Numeral styles use tabular figures.
 | label.action | 700 / 800 | 100 | 15 | 20 | 0 | no | Dialog, workout sheet and 48 dp empty-state buttons (filled ones 800) |
 | label.actionLarge | 800 | 100 | 16 | 20 | 0 | no | A 56 dp empty-state button (*New routine*, *Create "…"*) |
 | label.timerStep | 800 | 100 | 14 | 20 | 0 | no | The rest timer's −10 and +10 |
+| list.heading | 700 | 100 | 15 | 20 | 0 | no | History's day headers, the set selection dialog's *Select all* |
+| list.item | 650 | 100 | 15 | 20 | 0 | no | The set selection dialog's exercise names and set values |
 | titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
 | titleSmall | 600 | 100 | 14 | 20 | 0.1 | no | Tabs |
 | bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field, list titles |
@@ -177,11 +179,12 @@ Numeral styles use tabular figures.
 | bodySmall | 400 | 100 | 13 | 18 | 0.25 | no | Subtitles, last-performed line |
 | body.dialog | 400 | 100 | 15 | 22.5 | 0 | no | Dialog body text (onSurfaceVariant; a person's own notes and comments onSurface) |
 | body.empty | 400 | 100 | 14 | 21 | 0 | no | Empty-state messages |
+| body.note | 400 | 100 | 12 | 17.4 | 0 | no | A dialog's small print (History's note on what Copy does) |
 | labelLarge | 700 | 100 | 16 | 20 | 0.6 | no | Buttons (SAVE uses 800) |
 | labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
 | label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
 | label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
-| label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels |
+| label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels, History statistic labels |
 | label.copyPrevious | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title |
 | labelSmall | 800 | 100 | 11 | 16 | 0.5 | no | "PLANNED", tags |
 | num.stepper | 800 | 62 | 44 | 52 | 0 | yes | Weight / reps / distance field |
@@ -190,6 +193,7 @@ Numeral styles use tabular figures.
 | num.setNumber | 800 | 100 | 13 | 18 | 0 | yes | Set number in logging and Home set rows |
 | num.sheetCount | 700 | 100 | 13 | 18 | 0 | yes | Set counts in the workout sheet |
 | num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
+| num.statUnit | 500 | 100 | 13 | 18 | 0 | no | The unit after a History statistic ("910 kg") |
 | num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
 | num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown (the dialog uses 48 / width 62) |
 | num.graphReadout | 800 | 62 | 32 | 36 | 0 | yes | Graph detail panel value |
@@ -205,7 +209,8 @@ Material 3 Expressive shape steps.
 | extraSmall | 4 dp | Not used |
 | small | 8 dp | Chips, wordmark badge, unit picker |
 | medium | 12 dp | Set rows, PR rows, text fields |
-| large | 16 dp | Stepper buttons, menus, FAB, summary tiles |
+| notice (custom) | 14 dp | Notices on a filled card (the copy flow's "Choose a date…") |
+| large | 16 dp | Stepper buttons, menus, FAB, summary tiles, History statistic tiles |
 | largeIncreased | 20 dp | Small variant frames |
 | ironCard (custom) | 24 dp | Cards, Settings sections. Between largeIncreased and extraLarge; its own token |
 | extraLarge | 28 dp | Dialogs, bottom sheets (top corners), primary buttons at 56 dp |
@@ -284,6 +289,11 @@ in `androidApp/.../ui/components/Dialogs.kt`. Every dialog's title is titleLarge
 - A dialog with only a dismiss button (a picker) shows just the text button. Dismiss text is onSurface in both
   themes, not the Volt that other dark-theme text buttons use.
 - A destructive action that opens a confirmation, such as Delete inside the comment dialogs, stays error-coloured text.
+- The **set selection dialog** (copy, move, replace, share, *Log all*) is drawn 20 dp from the screen's edges with
+  20 dp padding at the top, 8 dp at the sides and 16 dp at the bottom, 6 dp gaps, and the heading indented 12 dp. Its
+  rows use the 22 dp tick (a dash when part ticked): *Select all* in list.heading over a divider, exercise headings
+  and sets in list.item, sets indented 44 dp after their num.setNumber in ultraviolet. Set rows keep the 48 dp
+  target, where the comp draws 44 dp. The buttons sit under a divider, with 8 dp padding.
 
 ### Option cards, scrolling and progress (design "Restore / Import — states 1 and 2")
 
