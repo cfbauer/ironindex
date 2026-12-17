@@ -286,6 +286,13 @@ corrected (Constitution, Principle IV).
   "be simple and get out of the way", and the list starts about 56 dp higher. Selection mode keeps its own bar
   (Detail §4.1, Home design)
 
+### Session 2026-12-17
+
+- Q: In workout detail, is the time or comment card's pencil a separate button? → A: No. Each card is one button, as
+  the Workout detail comp draws it; the pencil only marks it as editable, and the spoken label ends in the action
+  ("Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit"). This refines Session 2026-12-16's answer: the time card,
+  not its pencil, opens the workout time dialog (Detail §7.1, design review T251)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)

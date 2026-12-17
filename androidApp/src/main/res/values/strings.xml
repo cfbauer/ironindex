@@ -619,10 +619,10 @@
     <string name="workout_detail_next">Next date</string>
     <string name="workout_detail_go_to">Go to</string>
     <string name="workout_detail_select">Select</string>
-    <string name="workout_detail_add_comment">Add workout comment</string>
-    <string name="workout_detail_edit_comment">Edit workout comment</string>
-    <string name="workout_detail_edit_time">Edit workout time</string>
-    <string name="workout_detail_time">Workout time, %1$s</string>
+    <string name="workout_detail_add_comment">Add a comment</string>
+    <!-- Workout detail's time and comment cards are one button each; the label ends in the action (design). -->
+    <string name="workout_detail_time">Workout time %1$s. Edit</string>
+    <string name="workout_detail_comment">Workout comment: %1$s. Edit</string>
 
     <!-- Copy and move (Detail §7) -->
     <string name="copy_menu_copy_this">Copy this workout</string>

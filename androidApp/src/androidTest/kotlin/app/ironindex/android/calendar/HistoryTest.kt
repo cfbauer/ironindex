@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -227,8 +226,8 @@ class HistoryTest {
     }
 
     /**
-     * Workout detail's time card reads the time in words and opens the workout time dialog for its date (Detail §7.1,
-     * Workout detail design).
+     * Workout detail's time card is one button: it reads the time in words, ends in the action ("Workout time 18:02 to
+     * 19:10, 1 hour. Edit") and opens the workout time dialog for its date (Detail §7.1, Workout detail design).
      */
     @Test
     fun theWorkoutTimeCardOpensTheWorkoutTimeDialog() {
@@ -240,13 +239,17 @@ class HistoryTest {
         rule.onNode(hasScrollToNodeAction()).performScrollToNode(dayCell(day))
         rule.onNode(dayCell(day)).performClick()
 
-        val card = hasContentDescription(str(R.string.workout_detail_time, ""), substring = true) and hasClickAction()
+        val (prefix, suffix) = str(R.string.workout_detail_time, "|").split("|")
+        val card = hasContentDescription(prefix, substring = true) and hasClickAction()
         waitFor(card)
         val node = rule.onNode(card).fetchSemanticsNode()
         val label = node.config[SemanticsProperties.ContentDescription].joinToString()
         val hour = context.resources.getQuantityString(R.plurals.duration_hours_spoken, 1, 1)
-        assertTrue("\"$label\" ends with the duration in words", label.endsWith(hour))
-        assertEquals(str(R.string.workout_detail_edit_time), node.config[SemanticsActions.OnClick].label)
+        assertTrue("\"$label\" reads the time", label.startsWith(prefix))
+        assertTrue("\"$label\" ends with the duration, then the action", label.endsWith(hour + suffix))
+        assertEquals(Role.Button, node.config[SemanticsProperties.Role])
+        // The pencil is decorative: the card is the only target.
+        assertEquals(0, rule.onAllNodes(hasClickAction() and hasAnyAncestor(card)).fetchSemanticsNodes().size)
 
         rule.onNode(card).performClick()
         waitFor(hasText(str(R.string.workout_time_title)) and hasAnyAncestor(isDialog()))

@@ -36,14 +36,14 @@ update this file in the same change; the Compose theme (`androidApp/.../ui/theme
 | onBackground | Neutral | `#F1F2F4` | `#121418` | |
 | surface | Neutral | `#0D0E11` | `#EFF1F4` | Screen background |
 | onSurface | Neutral | `#F1F2F4` | `#121418` | Body text; also every text accent in light |
-| surfaceVariant | Neutral | `#2D323A` | `#DCE0E6` | Stepper buttons, search bar |
+| surfaceVariant | Neutral | `#2D323A` | `#DCE0E6` | Stepper buttons |
 | onSurfaceVariant | Neutral | `#A8AEB9` | `#4A505B` | vs surfaceContainerHighest (4.5). Secondary text, inactive icons |
 | surfaceDim | Neutral | `#0D0E11` | `#DCE0E6` | |
 | surfaceBright | Neutral | `#2D323A` | `#F7F8FA` | |
 | surfaceContainerLowest | Neutral | `#08090B` | `#FFFFFF` | Non-standard use: light cards and menus sit here (white) |
 | surfaceContainerLow | Neutral | `#15171B` | `#F7F8FA` | Summary tiles, navigation bar, workout bar |
 | surfaceContainer | Neutral | `#1B1E23` | `#ECEEF1` | Non-standard use: dark cards sit here. Use token `ironCard` |
-| surfaceContainerHigh | Neutral | `#23272E` | `#E6E9EE` | Selected set row, contextual app bar |
+| surfaceContainerHigh | Neutral | `#23272E` | `#E6E9EE` | Selected set row, contextual app bar, Selection's search bar |
 | surfaceContainerHighest | Neutral | `#2D323A` | `#DCE0E6` | Menus (dark), stepper buttons. Category colours are checked against this |
 | outline | Neutral | `#6E7581` | `#737A86` | vs surface (3 : 1). Unticked boxes, planned-set dashes, chip and button borders |
 | outlineVariant | Neutral | `#2D323A` | `#DCE0E6` | Decorative dividers and edges only (summary tiles) |
@@ -168,7 +168,7 @@ Numeral styles use tabular figures.
 | title.selection | 600 | 100 | 20 | 24 | 0 | no | Selection bar count ("1 selected") |
 | title.training | 650 | 100 | 19 | 23 | 0 | no | Exercise name in the training screen's app bar |
 | label.action | 700 / 800 | 100 | 15 | 20 | 0 | no | Dialog, workout sheet and 48 dp empty-state buttons (filled ones 800) |
-| label.actionLarge | 800 | 100 | 16 | 20 | 0 | no | A 56 dp empty-state button (*New routine*, *Create "…"*) |
+| label.actionLarge | 700 / 800 | 100 | 16 | 20 | 0 | no | 56 dp buttons: workout detail's *OK* and *Cancel* (700); the main action (800), such as *New routine*, *Create "…"*, *Show N workouts*, *Go to* |
 | label.timerStep | 800 | 100 | 14 | 20 | 0 | no | The rest timer's −10 and +10 |
 | cal.weekday | 700 | 100 | 12 | 16 | 0 | no | The month grid's weekday letters (onSurfaceVariant) |
 | cal.monthTitle | 800 | 100 | 13 | 18 | 1 | no | Month titles in the grid ("DECEMBER 2026") |
@@ -177,7 +177,7 @@ Numeral styles use tabular figures.
 | list.item | 650 | 100 | 15 | 20 | 0 | no | The set selection dialog's exercise names and set values |
 | titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
 | titleSmall | 600 | 100 | 14 | 20 | 0.1 | no | Tabs |
-| bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field, list titles |
+| bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field text, list titles |
 | bodyMedium | 400 | 100 | 14 | 20 | 0.25 | no | Body text |
 | bodySmall | 400 | 100 | 13 | 18 | 0.25 | no | Subtitles, last-performed line |
 | body.dialog | 400 | 100 | 15 | 22.5 | 0 | no | Dialog body text (onSurfaceVariant; a person's own notes and comments onSurface) |
@@ -188,8 +188,10 @@ Numeral styles use tabular figures.
 | label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
 | label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
 | label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels, History statistic labels |
-| title.card | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title; the workout panel's and list view's dates |
-| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, the workout strip's count (700) |
+| title.card | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title; the workout panel's and list view's dates; workout detail's exercise names at 650 |
+| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, Selection's category chips, the workout strip's count (700) |
+| list.exerciseName | 500 | 100 | 16 | 22 | 0 | no | Selection's exercise names; while searching 400, with the matched letters 800 |
+| label.section | 700 | 100 | 12 | 16 | 0.8 | no | Selection's section label ("ALL EXERCISES · A–Z", "3 MATCHES"), in ultraviolet |
 | label.chip | 600 / 650 | 100 | 13 | 18 | 0 | no | Filter category chips; the "Filtered · …" chip at 650 |
 | field.value | 600 / 700 | 100 | 15 | 20 | 0 | no | The filter's exercise field; typed criterion values at 700 |
 | labelSmall | 800 | 100 | 11 | 16 | 0.5 | no | "PLANNED", tags |
@@ -244,7 +246,7 @@ Material 3 Expressive shape steps.
 | Primary button | 56 dp | Save, Start New Workout |
 | Secondary button | 48 dp | |
 | Stepper button | 64 × 56 dp | Restacks below the number at ≥ 150 % font scale |
-| Chip | 36 dp visual / 48 dp target | The filter sheet's category chips are 32 dp visual; the "Filtered" chip's clear button is a 48 dp target overhanging the 36 dp chip |
+| Chip | 36 dp visual / 48 dp target | Selection's category chips: 10 dp corners, 14 dp at the sides, 8 dp apart, outlined or secondaryContainer. The filter sheet's category chips are 32 dp visual; the "Filtered" chip's clear button is a 48 dp target overhanging the 36 dp chip |
 | Workout strip | 52 dp | ‹ N workouts ›: menu colours, 1 dp outline border, level 2 shadow |
 | Touch target | 48 × 48 dp minimum | Small visuals (checkbox 22, dots, chips) get transparent padding to 48 |
 

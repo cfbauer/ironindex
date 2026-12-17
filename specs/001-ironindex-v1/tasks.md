@@ -686,7 +686,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### Selection (SelectScreen.dc.html, SelectStates.dc.html)
 
-- [ ] T244 Match the search field and the category chips to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
+- [X] T244 Match the search field and the category chips to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
   - Search field:
     - 4 dp above and below (now 8). The 56 dp pill, its 20 dp start padding and 16 sp text already match.
     - Search and clear icons 22 dp (now 24).
@@ -697,11 +697,18 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Today they are Material's FilterChip defaults: 32 dp, 8 dp corners, an outlineVariant border, labelLarge (16 sp, 700, 0.6 tracking) and an onSurfaceVariant label.
   - The chip row: 8 dp between chips, 16 dp at the ends, 4 dp below (now 8).
   - The divider under the chips: draw it in the rows' divider colour (surfaceContainer), since the comp uses one colour for both. It is now outlineVariant.
-- [ ] T245 Match the exercise rows and the section header to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
+  - (done:
+    - Search field: 4 dp above and below, 22 dp icons, the clear icon in onSurface. tokens.md lists the search bar under surfaceContainerHigh now, not surfaceVariant.
+    - Chips: Material's FilterChip is gone. A 48 × 48 dp box is the radio button (the row is a selectable group, one choice at a time); the 36 dp chip and its ripple sit inside. Text is label.compact (14 sp, 600).
+    - Kept, against the comp: a target at least 48 dp wide. The comp sets only a minimum height, so *All* would be a 45 dp target; its chip still draws at 45 dp.
+    - Divider: changed since this task was written. The comps now draw every edge in outlineVariant (`line`), so the chip divider stays outlineVariant and the row dividers change to it (T245's rows), instead of both becoming surfaceContainer.
+    - ManageExercisesTest's `theCategoryChipsAreOneChoiceAndTouchTargets` checks the role, the selection moving from *All* and the 48 dp targets.)
+- [X] T245 Match the exercise rows and the section header to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
   - Name: 16 sp, 500, no tracking. It is now bodyLarge (400, 0.5 tracking).
   - While searching, the matched letters are 800 and the rest 400. The matches are already 800 (T243).
   - Favourite star: 18 dp (now 20).
   - Section header ("ALL EXERCISES · A–Z", "3 MATCHES"): 12 sp, 700, 0.8 tracking, ultraviolet. It is now labelMedium, with 0.6 tracking. Its padding already matches.
+  - (done: new styles `ExerciseNameStyle` (list.exerciseName) and `SectionLabelStyle` (label.section) in Type.kt and tokens.md. While searching, the name is at 400 with the matches at 800, as the comp draws it; otherwise 500. The 18 dp star keeps its tint. Row dividers are outlineVariant, matching the comp's `line`; see T244.)
 - [X] T246 Show "Never logged" for an exercise never logged, in place of "Never" (the `last_used_never` string, used by `relativeAge` in ui/format/Formats.kt; check its other callers read well with it). Owner decision, spec.md Session 2026-12-16: keep the spec's detail line, take only the comp's wording; Detail §5 updated. Background:
   - The comp: category · date of the last log · that day's top set ("Quads · Nov 24 · 160 kg × 1"), or "Never logged".
   - Detail §5: an optional detail chosen by the `exercise_list_show_details_type` preference (workout count, last used or both, joined with " • "). Last used is *Never* or a relative date. The app shows the category and the relative date ("Quads · 3 days ago").
@@ -797,13 +804,18 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - App: built by T250, which now asks for 48 dp. Check that both meet 48 dp, with the chip rows wrapping on a 48 dp pitch.
   - Done when the comp and the app agree and FoundationAccessibilityTest or an accessibility check covers the filter sheet's targets.
   - (done: HistoryTest's `theFilterSheetsTargetsAreAtLeast48Dp` checks that every category chip, both *Match* options, the exercise field, the condition menu, the value box and the filtered chip's clear button are at least 48 × 48 dp. HistoryTest's accessibility checks also run on each step.)
-- [ ] T251 Match the workout detail to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt:
+- [X] T251 Match the workout detail to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt:
   - Title: 19 sp, 650 (`TrainingTitleStyle`), as the training screen's title is.
   - Time and comment cards: 14 dp corners, 14 dp side padding, a 10 dp gap after the icon, and text at 14 sp (now bodyLarge, 16 sp). The duration is in onSurfaceVariant. Fill and height already match.
   - Both cards are one target, as the comp draws them: the pencil is decorative and the label ends in the action ("Workout comment: Grip held on the 180s. Edit"). Today the pencil is a second button with the same action; T253 gave the time card the comment card's form.
   - Gaps: 10 dp between the cards (now 12).
   - Exercise card: 8 dp padding. The title is 16 sp, 650 in a 40 dp row with 10 dp side padding (now titleMedium, 17 sp). The set rows already match T230's grid.
   - Bottom bar: 12 dp padding at the top, 16 dp at the sides and 20 dp at the bottom, with a 1 dp divider above. The labels are 16 sp, no tracking: *OK* at 700, *Go to* at 800.
+  - (done:
+    - Cards: `IronTheme.shapes.notice`, 18 dp icons, bodyMedium text; the time card's duration ("· 1 h 8 min") in onSurfaceVariant. Each card is one button with a decorative pencil, read as "Workout time 6:02 PM to 7:10 PM, 1 hour 8 minutes. Edit" or "Workout comment: …. Edit" (new `workout_detail_comment`; `workout_detail_edit_time` and `workout_detail_edit_comment` are gone). An empty comment reads "Add a comment", as Detail §7.1 words it.
+    - Also from the comp: 4 dp above the first card, 24 dp exercise card corners (`ironCard`), 8 dp between the bottom buttons.
+    - Exercise names use title.card at 650. New `LargeActionStyle` (16 sp, 700) for *OK* and *Cancel*; label.actionLarge in tokens.md now covers both weights.
+    - HistoryTest's `theWorkoutTimeCardOpensTheWorkoutTimeDialog` checks the new label, the button role and that the pencil is no second target.)
 - [X] T252 Match the copy flow to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarModes.kt and ui/components/SetSelectionDialog.kt. Routines' *Log all* uses the same dialog.
   - The "Choose a date…" notice: 14 sp text in a surfaceContainerHigh card, 48 dp tall, with 14 dp corners, 14 dp side padding and 10 dp after the icon.
   - Set selection dialog:

@@ -4,6 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -72,6 +78,25 @@ class ManageExercisesTest {
         rule.onNode(collection(rows = 1, columns = 12)).assertExists() // All + 11 category chips
         rule.onNode(collection(rows = 103, columns = 1)).assertExists() // the A–Z header + 102 exercises
         rule.onNodeWithText(str(R.string.picker_section_all)).assertExists()
+    }
+
+    /**
+     * Selection design: the category chips are one choice at a time, each a radio button and a 48 dp target around
+     * its 36 dp chip. Choosing a category moves the selection from *All*.
+     */
+    @Test
+    fun theCategoryChipsAreOneChoiceAndTouchTargets() {
+        openExerciseList()
+        val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+        val all = hasText(str(R.string.picker_all)) and radio
+        val abs = hasText(ABS) and radio
+        rule.onNode(all).assertIsSelected().assertHeightIsAtLeast(TOUCH_TARGET).assertWidthIsAtLeast(TOUCH_TARGET)
+        rule.onNode(abs).assertIsNotSelected().performClick()
+
+        rule.onNode(abs).assertIsSelected().assertHeightIsAtLeast(TOUCH_TARGET)
+        rule.onNode(all).assertIsNotSelected()
+        val section = str(R.string.picker_section_filtered, ABS.uppercase(), 0).substringBefore("0")
+        rule.onNodeWithText(section, substring = true).assertExists()
     }
 
     /** Scenario 2: "bench inc" shows only names containing both words, in any order and case. */
@@ -209,6 +234,8 @@ class ManageExercisesTest {
 
     private companion object {
         const val TIMEOUT = 5_000L
+        const val ABS = "Abs"
+        val TOUCH_TARGET = 48.dp
 
         // Seeded rows (docs/seed-data.md).
         const val BENCH = 37L

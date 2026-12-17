@@ -143,7 +143,11 @@ internal val TrainingTitleStyle: TextStyle = style(weight = 650, size = 19, line
 internal val ActionStyle: TextStyle = style(weight = 700, size = 15, line = 20, tracking = 0f)
 internal val MainActionStyle: TextStyle = style(weight = 800, size = 15, line = 20, tracking = 0f)
 
-/** The label of a 56 dp main action, such as an empty state's *New routine* (16 sp, 800, no tracking). */
+/**
+ * The labels of 56 dp buttons (16 sp, no tracking): outlined ones at 700, such as workout detail's *OK*; the main
+ * action at 800, such as an empty state's *New routine*, *Show N workouts* and workout detail's *Go to*.
+ */
+internal val LargeActionStyle: TextStyle = style(weight = 700, size = 16, line = 20, tracking = 0f)
 internal val LargeMainActionStyle: TextStyle = style(weight = 800, size = 16, line = 20, tracking = 0f)
 
 /** The rest timer's −10 and +10 (14 sp, 800; logging design). */
@@ -200,13 +204,14 @@ internal val CalendarDayStyle: TextStyle = style(weight = 400, size = 14, line =
 
 /**
  * A card's title (16 sp, 700, no tracking): the empty day's *Copy Previous Workout* (Home design), and the workout
- * panel's and list view's dates (Calendar design).
+ * panel's and list view's dates (Calendar design). Workout detail's exercise names use it at 650.
  */
 internal val CardTitleStyle: TextStyle = style(weight = 700, size = 16, line = 20, tracking = 0f)
 
 /**
- * Compact 14 sp labels at 600 (Calendar design): the filter sheet's condition names and *Match* options, the list
- * view's exercise names. The selected *Match* option and the workout strip's count use it at 700.
+ * Compact 14 sp labels at 600: the filter sheet's condition names and *Match* options, the list view's exercise names
+ * (Calendar design), Selection's category chips (Selection design). The selected *Match* option and the workout
+ * strip's count use it at 700.
  */
 internal val CompactLabelStyle: TextStyle = style(weight = 600, size = 14, line = 20, tracking = 0f)
 
@@ -215,5 +220,14 @@ internal val ChipLabelStyle: TextStyle = style(weight = 600, size = 13, line = 1
 
 /** The value in a filter field, such as the chosen exercise (15 sp, 600; Calendar design). Typed values use 700. */
 internal val FieldValueStyle: TextStyle = style(weight = 600, size = 15, line = 20, tracking = 0f)
+
+/**
+ * An exercise's name in Selection's list (16 sp, 500, no tracking; Selection design). While searching the name is at
+ * 400 with the matched letters at 800.
+ */
+internal val ExerciseNameStyle: TextStyle = style(weight = 500, size = 16, line = 22, tracking = 0f)
+
+/** A list's section label, "ALL EXERCISES · A–Z" or "3 MATCHES" (12 sp, 700, 0.8 sp tracking; Selection design). */
+internal val SectionLabelStyle: TextStyle = style(weight = 700, size = 12, line = 16, tracking = 0.8f)
 
 internal val LocalIronNumerals = staticCompositionLocalOf { IronNumeralStyles }

@@ -630,12 +630,13 @@ Plate calculator: section 11.
 
 - **Workout detail** (read-only view of one day): a full screen, not a dialog, titled `EEEE, MMM d yyyy`, with a back
   arrow and previous / next arrows in the app bar and a swipeable page per date. Each page shows the workout time
-  (only when the day has one; its pencil opens the workout time dialog, 4.6, for that date), the workout comment (*Add a
+  (only when the day has one; tapping it opens the workout time dialog, 4.6, for that date), the workout comment (*Add a
   comment* when there is none; tap to edit) and the measurement strip, then every set grouped under exercise headings
   (the exercise the view was opened for is in the accent colour; sets with a comment show a comment icon that opens
-  the comment dialog). Buttons by mode: **OK**, **Go to** (opens the home screen on that date) or **Select** (returns
-  the date to the calendar's select mode), each with Cancel where it applies. *Go to* also takes workout detail off
-  the back stack, so returning to the Calendar tab shows the calendar.
+  the comment dialog). The time and comment are each one button, marked with a decorative pencil, whose spoken label
+  ends in the action ("Workout comment: … Edit"). Buttons by mode: **OK**, **Go to** (opens the home screen on that
+  date) or **Select** (returns the date to the calendar's select mode), each with Cancel where it applies. *Go to*
+  also takes workout detail off the back stack, so returning to the Calendar tab shows the calendar.
 - **Day tap** by mode: copy from or to the current date, move to the tapped date, select, or (browsing) update the
   workout panel if it is showing (`calendar_detail_visible`, default off) or open the detail view in Go to mode. The
   dates offered to the pager are the dates with events plus the tapped date.
