@@ -451,7 +451,7 @@ Plate calculator: section 11.
   longer word); results keep the list's order. Every occurrence of every word is bolded, with overlapping or touching
   matches joined into one bold run. Subtitle = category name (Favourites view only) and an optional detail
   from the `exercise_list_show_details_type` preference (0 none, 1 workout count, 2 last used, 3 both; two independent
-  menu toggles; parts joined with " • "). Last used is *Never* or a relative date (Today, Yesterday, N days, weeks of 7
+  menu toggles; parts joined with " • "). Last used is *Never logged* or a relative date (Today, Yesterday, N days, weeks of 7
   days, months of 30 days, years of 365 days, all "ago"). The *Favourites* pseudo-category (id -1) appears at the top of
   the category list only while at least one exercise is a favourite.
 - Item actions: tap opens the training screen for that exercise; the overflow menu has Edit, Delete,
@@ -630,7 +630,7 @@ Plate calculator: section 11.
 
 - **Workout detail** (read-only view of one day): a full screen, not a dialog, titled `EEEE, MMM d yyyy`, with a back
   arrow and previous / next arrows in the app bar and a swipeable page per date. Each page shows the workout time
-  (only when the day has one; read-only until the workout timer, 4.6, adds editing), the workout comment (*Add a
+  (only when the day has one; its pencil opens the workout time dialog, 4.6, for that date), the workout comment (*Add a
   comment* when there is none; tap to edit) and the measurement strip, then every set grouped under exercise headings
   (the exercise the view was opened for is in the accent colour; sets with a comment show a comment icon that opens
   the comment dialog). Buttons by mode: **OK**, **Go to** (opens the home screen on that date) or **Select** (returns

@@ -272,6 +272,13 @@ corrected (Constitution, Principle IV).
   barbell and sliders are not followed (tokens.md, Icons)
 - Q: Do the items in selection mode's overflow menu have icons? → A: No. *Select all*, *Move up* and *Move down* are
   text only, so their labels line up (Home design)
+- Q: What does an exercise row's detail line show in the exercise list? → A: What Detail §5 gives: the
+  `exercise_list_show_details_type` preference's workout count and/or last used, with last used as a relative date. An
+  exercise never logged reads *Never logged*. The Selection comp's date and top set ("Nov 24 · 160 kg × 1") are not
+  followed (Detail §5, design review T246)
+- Q: Can the workout time be edited in workout detail? → A: Yes. The time card has a pencil that opens the workout
+  time dialog for that date; this replaces Session 2026-12-04's read-only answer, now that the workout time dialog
+  exists (Detail §7.1, design review T253)
 - Q: How heavy is the small label style ("PLANNED", tags)? → A: Weight 800 at 11 sp, as the comps draw it; labelSmall
   is raised from 600 (tokens.md, Type)
 - Q: Does Home show the IRONINDEX badge? → A: No. Home has no app bar: the date bar is the top row, with ⋮ day options
