@@ -10,7 +10,7 @@ update this file in the same change; the Compose theme (`androidApp/.../ui/theme
   token sits on ("vs"). Ratios use the WCAG 2 relative-luminance formula.
 - Light theme uses Volt (`primary`) only as a fill, never as text or lines. Components that draw `primary` as text or
   lines (text buttons, focus ring, switch, radio, slider, text-field focus, date and time pickers) use `onSurface`
-  in light.
+  in light. A chosen radio is `onSurface` in dark too, as the Routines comp draws Edit sets' options.
 
 ## Colour · Material 3 roles
 
@@ -165,7 +165,7 @@ Numeral styles use tabular figures.
 | titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title, dialog titles, workout sheet header |
 | title.day | 700 | 100 | 20 | 24 | 0 | no | Home's date title, the empty day's "Nothing logged", empty-state titles |
 | title.emptyCard | 700 | 100 | 18 | 24 | 0 | no | Calendar's empty-state card, "No workouts yet" |
-| title.selection | 600 | 100 | 20 | 24 | 0 | no | Selection bar count ("1 selected") |
+| title.selection | 600 | 100 | 20 | 24 | 0 | no | Selection bar count ("1 selected"); the routine screens' titles (list, routine, *Edit routine*, *… · Edit sets*) |
 | title.training | 650 | 100 | 19 | 23 | 0 | no | Exercise name in the training screen's app bar |
 | label.action | 700 / 800 | 100 | 15 | 20 | 0 | no | Dialog, workout sheet and 48 dp empty-state buttons (filled ones 800) |
 | label.actionLarge | 700 / 800 | 100 | 16 | 20 | 0 | no | 56 dp buttons: workout detail's *OK* and *Cancel* (700); the main action (800), such as *New routine*, *Create "…"*, *Show N workouts*, *Go to* |
@@ -174,22 +174,24 @@ Numeral styles use tabular figures.
 | cal.monthTitle | 800 | 100 | 13 | 18 | 1 | no | Month titles in the grid ("DECEMBER 2026") |
 | cal.day | 400 / 800 | 100 | 14 | 20 | 0 | yes | Day numbers in the grid (today 800) |
 | list.heading | 700 | 100 | 15 | 20 | 0 | no | History's day headers, the set selection dialog's *Select all* |
-| list.item | 650 | 100 | 15 | 20 | 0 | no | The set selection dialog's exercise names and set values |
+| list.item | 650 / 600 | 100 | 15 | 20 | 0 | no | The set selection dialog's exercise names and set values; at 600, routine exercise names and Edit sets' options |
 | titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
 | titleSmall | 600 | 100 | 14 | 20 | 0.1 | no | Tabs |
 | bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field text, list titles |
 | bodyMedium | 400 | 100 | 14 | 20 | 0.25 | no | Body text |
 | bodySmall | 400 | 100 | 13 | 18 | 0.25 | no | Subtitles, last-performed line |
-| body.dialog | 400 | 100 | 15 | 22.5 | 0 | no | Dialog body text (onSurfaceVariant; a person's own notes and comments onSurface) |
+| body.dialog | 400 | 100 | 15 | 22.5 | 0 | no | Dialog body text (onSurfaceVariant; a person's own notes and comments onSurface); a routine with no days |
 | body.empty | 400 | 100 | 14 | 21 | 0 | no | Empty-state messages |
 | body.note | 400 | 100 | 12 | 17.4 | 0 | no | A dialog's small print (History's note on what Copy does) |
 | labelLarge | 700 | 100 | 16 | 20 | 0.6 | no | Buttons (SAVE uses 800) |
 | labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
 | label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
 | label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
-| label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels, History statistic labels |
-| title.card | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title; the workout panel's and list view's dates; workout detail's exercise names at 650 |
-| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, Selection's category chips, the workout strip's count (700) |
+| label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels, History statistic labels, what each Edit sets option does |
+| title.card | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title; the workout panel's and list view's dates; at 650: workout detail's exercise names, the routine list's names, the days in *Move to another day* |
+| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, Selection's category chips, the workout strip's count (700), a routine day's *Add exercise* (700), *Log all* (800) |
+| routine.day | 800 | 100 | 13 | 18 | 0.8 | no | A routine day's heading ("DAY 1 · SQUAT"), in ultraviolet |
+| label.fieldCompact | 700 | 100 | 11 | 16 | 0.6 | no | A compact field card's label in Edit sets ("WEIGHT (KG)"), onSurfaceVariant |
 | list.exerciseName | 500 | 100 | 16 | 22 | 0 | no | Selection's exercise names; while searching 400, with the matched letters 800 |
 | label.section | 700 | 100 | 12 | 16 | 0.8 | no | Selection's section label ("ALL EXERCISES · A–Z", "3 MATCHES"), in ultraviolet |
 | label.chip | 600 / 650 | 100 | 13 | 18 | 0 | no | Filter category chips; the "Filtered · …" chip at 650 |
@@ -197,6 +199,7 @@ Numeral styles use tabular figures.
 | labelSmall | 800 | 100 | 11 | 16 | 0.5 | no | "PLANNED", tags |
 | num.stepper | 800 | 62 | 44 | 52 | 0 | yes | Weight / reps / distance field |
 | num.stepper.time | 800 | 62 | 40 | 48 | 0 | yes | Hours, minutes and seconds in the time card |
+| num.stepper.compact | 800 | 62 | 30 | 36 | 0 | yes | Edit sets' compact steppers and time parts |
 | num.setRow | 750 | 80 | 19 | 24 | 0 | yes | Weight and reps in set rows (Home uses 18) |
 | num.setNumber | 800 | 100 | 13 | 18 | 0 | yes | Set number in logging and Home set rows |
 | num.sheetCount | 700 | 100 | 13 | 18 | 0 | yes | Set counts in the workout sheet |
@@ -247,6 +250,7 @@ Material 3 Expressive shape steps.
 | Secondary button | 48 dp | |
 | Stepper button | 64 × 56 dp | Restacks below the number at ≥ 150 % font scale |
 | Chip | 36 dp visual / 48 dp target | Selection's category chips: 10 dp corners, 14 dp at the sides, 8 dp apart, outlined or secondaryContainer. The filter sheet's category chips are 32 dp visual; the "Filtered" chip's clear button is a 48 dp target overhanging the 36 dp chip |
+| Compact field card | 48 dp controls | Edit sets' fields: 20 dp corners, 8 dp padding, label indented 4 dp and 6 dp above; − / + 48 × 48 dp with 14 dp corners in surfaceContainerHighest, 4 dp apart; the value box at least 48 dp with 10 dp corners in surface. 8 dp between cards |
 | Workout strip | 52 dp | ‹ N workouts ›: menu colours, 1 dp outline border, level 2 shadow |
 | Touch target | 48 × 48 dp minimum | Small visuals (checkbox 22, dots, chips) get transparent padding to 48 |
 
@@ -373,6 +377,7 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | share | Share |
 | content_copy | Copy |
 | expand_less | Workout bar chevron |
+| error | Edit sets' "Add at least one planned set" error |
 | filter_list | Calendar filter |
 | view_list | Calendar List view |
 | today | Calendar Today action |

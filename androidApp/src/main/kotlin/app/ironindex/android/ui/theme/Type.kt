@@ -96,6 +96,8 @@ data class IronNumerals(
     val stepper: TextStyle,
     /** Hours, minutes and seconds in the time card (40 sp, width 62). */
     val timePart: TextStyle,
+    /** A compact stepper's number and time parts, as in Edit sets (30 sp, width 62; Routines design). */
+    val stepperCompact: TextStyle,
     /** The set's number at the start of a logging set row (13 sp, 800). */
     val setNumber: TextStyle,
     /** "4 sets" in the workout sheet's rows (13 sp, 700). */
@@ -121,6 +123,7 @@ data class IronNumerals(
 internal val IronNumeralStyles = IronNumerals(
     stepper = style(weight = 800, size = 44, line = 52, tracking = 0f, width = 62f, tabular = true),
     timePart = style(weight = 800, size = 40, line = 48, tracking = 0f, width = 62f, tabular = true),
+    stepperCompact = style(weight = 800, size = 30, line = 36, tracking = 0f, width = 62f, tabular = true),
     setNumber = style(weight = 800, size = 13, line = 18, tracking = 0f, tabular = true),
     sheetCount = style(weight = 700, size = 13, line = 18, tracking = 0f, tabular = true),
     setRow = style(weight = 750, size = 19, line = 24, tracking = 0f, width = 80f, tabular = true),
@@ -153,7 +156,10 @@ internal val LargeMainActionStyle: TextStyle = style(weight = 800, size = 16, li
 /** The rest timer's −10 and +10 (14 sp, 800; logging design). */
 internal val TimerStepStyle: TextStyle = style(weight = 800, size = 14, line = 20, tracking = 0f)
 
-/** A dialog's body text (15 sp, line height 1.5, no tracking; Routines and Restore designs). */
+/**
+ * A dialog's body text (15 sp, line height 1.5, no tracking; Routines and Restore designs), and a routine with no
+ * days ("No days yet. Tap the pencil to add one.").
+ */
 internal val DialogBodyStyle: TextStyle = style(weight = 400, size = 15, line = 22.5f, tracking = 0f)
 
 /** An empty state's message (14 sp, line height 1.5, no tracking; Selection, History, Routines, Calendar designs). */
@@ -172,18 +178,22 @@ internal val NavLabelStyle: TextStyle = style(weight = 500, size = 12, line = 16
 /** Home's date title, the empty day's "Nothing logged" and the empty states' titles (20 sp, 700; Home design). */
 internal val DayTitleStyle: TextStyle = style(weight = 700, size = 20, line = 24, tracking = 0f)
 
-/** The selection bar's count, "1 selected" (20 sp, 600; Home design). */
+/**
+ * The selection bar's count, "1 selected" (20 sp, 600; Home design), and the routine screens' titles: the list, a
+ * routine, *Edit routine* and *… · Edit sets* (Routines design).
+ */
 internal val SelectionTitleStyle: TextStyle = style(weight = 600, size = 20, line = 24, tracking = 0f)
 
 /**
  * Home's summary tile labels, "Exercises", "Sets", "Total weight" (12 sp, 400; Home design); History's statistic
- * labels; the time range on the calendar list view's cards.
+ * labels; the time range on the calendar list view's cards; what each of Edit sets' options does.
  */
 internal val SummaryLabelStyle: TextStyle = style(weight = 400, size = 12, line = 16, tracking = 0f)
 
 /**
  * A heading in a list (15 sp, no tracking): History's day headers and the set selection dialog's *Select all* at 700;
- * the set selection dialog's exercise names and set values at 650 (History and Calendar designs).
+ * the set selection dialog's exercise names and set values at 650 (History and Calendar designs). Routines' exercise
+ * names and Edit sets' options use [ListItemStyle] at 600 (Routines design).
  */
 internal val ListHeadingStyle: TextStyle = style(weight = 700, size = 15, line = 20, tracking = 0f)
 internal val ListItemStyle: TextStyle = style(weight = 650, size = 15, line = 20, tracking = 0f)
@@ -204,14 +214,15 @@ internal val CalendarDayStyle: TextStyle = style(weight = 400, size = 14, line =
 
 /**
  * A card's title (16 sp, 700, no tracking): the empty day's *Copy Previous Workout* (Home design), and the workout
- * panel's and list view's dates (Calendar design). Workout detail's exercise names use it at 650.
+ * panel's and list view's dates (Calendar design). At 650: workout detail's exercise names, the routine list's names
+ * and the days in *Move to another day* (Routines design).
  */
 internal val CardTitleStyle: TextStyle = style(weight = 700, size = 16, line = 20, tracking = 0f)
 
 /**
  * Compact 14 sp labels at 600: the filter sheet's condition names and *Match* options, the list view's exercise names
- * (Calendar design), Selection's category chips (Selection design). The selected *Match* option and the workout
- * strip's count use it at 700.
+ * (Calendar design), Selection's category chips (Selection design). At 700: the selected *Match* option, the workout
+ * strip's count and a routine day's *Add exercise*; at 800, *Log all* (Routines design).
  */
 internal val CompactLabelStyle: TextStyle = style(weight = 600, size = 14, line = 20, tracking = 0f)
 
@@ -229,5 +240,11 @@ internal val ExerciseNameStyle: TextStyle = style(weight = 500, size = 16, line 
 
 /** A list's section label, "ALL EXERCISES · A–Z" or "3 MATCHES" (12 sp, 700, 0.8 sp tracking; Selection design). */
 internal val SectionLabelStyle: TextStyle = style(weight = 700, size = 12, line = 16, tracking = 0.8f)
+
+/** A routine day's heading, "DAY 1 · SQUAT" (13 sp, 800, 0.8 sp tracking, ultraviolet; Routines design). */
+internal val RoutineDayStyle: TextStyle = style(weight = 800, size = 13, line = 18, tracking = 0.8f)
+
+/** A compact field card's label, "WEIGHT (KG)" in Edit sets (11 sp, 700, 0.6 sp tracking; Routines design). */
+internal val CompactFieldLabelStyle: TextStyle = style(weight = 700, size = 11, line = 16, tracking = 0.6f)
 
 internal val LocalIronNumerals = staticCompositionLocalOf { IronNumeralStyles }

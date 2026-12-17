@@ -851,7 +851,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### Routines (RoutinesScreen.dc.html, RoutinesStates.dc.html, RoutinesStates2.dc.html)
 
-- [ ] T254 Match the routine list and view mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt, RoutineScreen.kt and RoutineParts.kt:
+- [X] T254 Match the routine list and view mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt, RoutineScreen.kt and RoutineParts.kt:
   - Screen titles below the top level ("Meet Prep · Block 2", "Edit routine", "Barbell Squat · Edit sets"): 20 sp, 600, line height 1.2 (`SelectionTitleStyle`). They are now titleLarge (22 sp).
   - Routine rows: the name at 16 sp, 650 (now titleMedium, 17 sp).
   - Day headers: 13 sp, 800, 0.8 tracking, ultraviolet. They are now labelLarge at 800 (16 sp; T243).
@@ -861,7 +861,16 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - 14 dp side padding and 20 dp corners.
     - The label: 14 sp, 800. It is now labelLarge at 800 (16 sp; T243).
   - The view with no days: "No days yet. Tap the pencil to add one." at 15 sp with a 1.5 line height (now bodyMedium).
-- [ ] T255 Match edit mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt and EditSetsScreen.kt:
+  - (done:
+    - The routine, edit mode and Edit sets titles use `SelectionTitleStyle`. So does the Routines list title, which the
+      comp gives the same 20 sp, 600 header.
+    - Routine names are `CardTitleStyle` at 650 and exercise names `ListItemStyle` at 600. Day headers use the new
+      `RoutineDayStyle` (13 sp, 800, 0.8 tracking).
+    - *Log all* is a tonal button with 20 dp corners and 14 dp side padding, its label `CompactLabelStyle` at 800.
+      Material's 40 dp button keeps its 48 dp target.
+    - The no-days text is `DialogBodyStyle` (15 sp, 1.5), with 20 dp at the sides and 16 dp above and below. The day
+      header row has 2 dp above and below. Both spacings are from the comp.)
+- [X] T255 Match edit mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt and EditSetsScreen.kt:
   - Name and notes:
     - Each label sits above its field: ROUTINE NAME, NOTES; 12 sp, 700, 0.6 tracking, onSurfaceVariant.
     - Fields: 52 dp, with 12 dp corners and a 1 dp `outline` border.
@@ -872,7 +881,19 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - *Add day*: 15 sp, 700 (now labelLarge, 16 sp).
   - Delete day: the title is centred under its icon, as now; the type is T241's.
   - Move to another day: each day's name is 16 sp, 650 (now bodyLarge, 400). Its note ("Already has this exercise") is 13 sp, onSurfaceVariant.
-- [ ] T256 Match Edit sets to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/EditSetsScreen.kt and SetsEditor.kt:
+  - (done:
+    - `LabelledField` (RoutineParts.kt) draws the name and notes fields. The label sits above in labelMedium (12 sp,
+      700, 0.6 tracking). The field is a `BasicTextField` at least 52 dp tall with 12 dp corners, a 1 dp outline
+      border and 14 dp padding. Notes have a 22 sp line height and show up to 4 lines.
+    - An empty name draws a 2 dp error border with the message below it. TalkBack reads each field by its label, and
+      the error through the field's `error` semantics.
+    - *Done* uses `MainActionStyle` (15 sp, 800) with 18 dp side padding, from the comp. *Add exercise* uses
+      `CompactLabelStyle` at 700, with 14 dp side padding and 10 dp after the icon. *Add day* uses `ActionStyle`
+      (15 sp, 700).
+    - The move dialog's day names are `CardTitleStyle` at 650. Its note was already 13 sp in onSurfaceVariant.
+      Delete day is unchanged.
+    - RoutineEditingTest's `theNameFieldsAreLabelledAndAnEmptyNameIsAnError` checks the labels and the error.)
+- [X] T256 Match Edit sets to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/EditSetsScreen.kt and SetsEditor.kt:
   - When applied:
     - Each option's radio is onSurface, not Volt (`IronComponentColors.radioButton()`).
     - Its label is 15 sp, 600 (now titleSmall, 14 sp).
@@ -887,6 +908,19 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - The error follows it: an error icon, then the text in `error` at 14 sp with a 1.4 line height, 8 dp after the icon.
     - Today the error sits above PLANNED SETS without an icon, and the message is plain text.
   - The section labels already match (T243 removed their Bold copy).
+  - (done:
+    - `IronComponentColors.radioButton()` is now onSurface when chosen and outline when not, in both themes. This
+      changes every radio in dark, not only Edit sets: Settings, Delete history, the completion flow, Welcome and the
+      exercise dialogs. The Routines comp is the only comp that draws a radio, and it draws it in onSurface.
+      tokens.md's radio rule is updated.
+    - Option labels are `ListItemStyle` at 600. Their descriptions are `SummaryLabelStyle` (12 sp).
+    - Compact cards come from `FieldCard`, `NumberStepper` and `SetFields` with `compact = true`, which covers the
+      time field too. New styles: `CompactFieldLabelStyle` (11 sp, 700, 0.6 tracking) and `IronNumerals.stepperCompact`
+      (30 sp, 800, 62 % width). The training screen keeps the full stepper.
+    - `NoPlannedSets` puts the message (`EmptyMessageStyle`) in a 20 dp card. The error sits under it with the new
+      18 dp `ic_error` icon, and TalkBack announces it as an assertive live region.
+    - The footer has 10 dp gaps, and *Move to another day* uses `ActionStyle` (15 sp, 700), both from the comp.
+    - SetsEditor.kt needed no change.)
 
 ### Settings › Data and Restore / Import (RestoreScreen.dc.html, RestoreStates.dc.html, RestoreStates2.dc.html)
 

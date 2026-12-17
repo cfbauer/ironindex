@@ -35,13 +35,17 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.EmptyState
 import app.ironindex.android.ui.components.EmptyStateButton
+import app.ironindex.android.ui.theme.CardTitleStyle
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.SelectionTitleStyle
+import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.RoutineSummary
 
 /**
@@ -61,7 +65,7 @@ fun RoutineListScreen(viewModel: RoutineListViewModel, actions: RoutineListActio
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.routines_title)) },
+                title = { Text(stringResource(R.string.routines_title), style = SelectionTitleStyle) },
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
@@ -168,7 +172,7 @@ private fun RoutineRow(routine: RoutineSummary, onOpen: () -> Unit, menu: List<M
                     .padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
             ) {
-                Text(routine.name, style = MaterialTheme.typography.titleMedium)
+                Text(routine.name, style = CardTitleStyle.withWeight(FontWeight(NAME_WEIGHT)))
                 Text(
                     stringResource(R.string.routine_summary, days, exercises),
                     style = MaterialTheme.typography.bodySmall,
@@ -179,6 +183,8 @@ private fun RoutineRow(routine: RoutineSummary, onOpen: () -> Unit, menu: List<M
         }
     }
 }
+
+private const val NAME_WEIGHT = 650
 
 @Composable
 private fun EmptyRoutines(onNew: () -> Unit, modifier: Modifier = Modifier) {

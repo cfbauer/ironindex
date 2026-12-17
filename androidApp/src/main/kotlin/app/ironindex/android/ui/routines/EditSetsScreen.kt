@@ -1,9 +1,5 @@
 package app.ironindex.android.ui.routines
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import app.ironindex.android.ui.components.IronAlertDialog
-import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,8 +25,10 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -39,17 +38,27 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.DiscardChangesDialog
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.ReorderableList
 import app.ironindex.android.ui.components.SetFields
 import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.components.WrappingTopAppBar
+import app.ironindex.android.ui.components.outlinedButtonBorder
 import app.ironindex.android.ui.format.setValues
+import app.ironindex.android.ui.theme.ActionStyle
+import app.ironindex.android.ui.theme.CardTitleStyle
+import app.ironindex.android.ui.theme.EmptyMessageStyle
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.ListItemStyle
+import app.ironindex.android.ui.theme.SelectionTitleStyle
+import app.ironindex.android.ui.theme.SummaryLabelStyle
+import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.model.PopulateSetsType
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
@@ -76,6 +85,7 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
         topBar = {
             WrappingTopAppBar(
                 title = stringResource(R.string.routine_edit_sets_title, label?.name.orEmpty()),
+                titleStyle = SelectionTitleStyle,
                 navigationIcon = {
                     IconButton(onClick = back) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
@@ -95,33 +105,17 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
                 Column(Modifier.padding(horizontal = IronTheme.spacing.screenMargin)) {
                     SectionLabel(stringResource(R.string.routine_when_applied))
                     PopulateChoice(selected = editor.type, onChoose = editor::choose)
-                    if (editor.showSetsRequired) {
-                        Text(
-                            stringResource(R.string.routine_sets_required),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier
-                                .padding(top = 8.dp)
-                                .semantics { liveRegion = LiveRegionMode.Assertive },
-                        )
-                    }
                     if (predefined) {
                         SectionLabel(stringResource(R.string.routine_planned_sets))
-                        if (editor.sets.isEmpty()) {
-                            Text(
-                                stringResource(R.string.routine_no_planned_sets_yet),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 8.dp),
-                            )
-                        }
+                        if (editor.sets.isEmpty()) NoPlannedSets(showRequired = editor.showSetsRequired)
                     }
                 }
             },
             footer = {
+                // Routines design: 10 dp between the blocks, the field cards compact and 8 dp apart.
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(horizontal = IronTheme.spacing.screenMargin).padding(top = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(horizontal = IronTheme.spacing.screenMargin).padding(top = 10.dp),
                 ) {
                     if (predefined) {
                         SetFields(
@@ -130,6 +124,7 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
                             weightUnit = editor.format.weightUnit,
                             weightIncrement = editor.format.weightIncrement,
                             numbers = numbers,
+                            compact = true,
                         )
                         Button(
                             onClick = editor::addOrUpdate,
@@ -156,10 +151,7 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
                             border = outlinedButtonBorder(),
                             modifier = Modifier.fillMaxWidth().heightIn(min = IronTheme.spacing.secondaryButton),
                         ) {
-                            Text(
-                                stringResource(R.string.routine_move_to_day),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
+                            Text(stringResource(R.string.routine_move_to_day), style = ActionStyle)
                         }
                     }
                 }
@@ -239,6 +231,47 @@ private fun SectionLabel(text: String) {
     )
 }
 
+/**
+ * Planned sets' empty state (Routines design): the message in a card, then, after Done was tapped with none, the
+ * error with its icon, announced as it appears.
+ */
+@Composable
+private fun NoPlannedSets(showRequired: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 2.dp)) {
+        Text(
+            stringResource(R.string.routine_no_planned_sets_yet),
+            style = EmptyMessageStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(IronTheme.colors.ironCard, RoundedCornerShape(ROW_CORNER))
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        )
+        if (showRequired) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .padding(horizontal = 4.dp)
+                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Assertive },
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_error),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 1.dp).size(ERROR_ICON),
+                )
+                Text(
+                    stringResource(R.string.routine_sets_required),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
+private val ERROR_ICON = 18.dp
+
 /** The three populate types, each with what it does (design "Routines — states"). */
 @Composable
 private fun PopulateChoice(selected: PopulateSetsType, onChoose: (PopulateSetsType) -> Unit) {
@@ -274,10 +307,10 @@ private fun PopulateChoice(selected: PopulateSetsType, onChoose: (PopulateSetsTy
             ) {
                 RadioButton(selected = type == selected, onClick = null, colors = IronComponentColors.radioButton())
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(label), style = ListItemStyle.withWeight(FontWeight.SemiBold))
                     Text(
                         stringResource(sub),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = SummaryLabelStyle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -311,7 +344,7 @@ private fun MoveToDayDialog(
                             .padding(vertical = 6.dp),
                     ) {
                         val colour = MaterialTheme.colorScheme.onSurface.copy(alpha = if (hasExercise) DISABLED else 1f)
-                        Text(day.name, style = MaterialTheme.typography.bodyLarge, color = colour)
+                        Text(day.name, style = CardTitleStyle.withWeight(FontWeight(DAY_WEIGHT)), color = colour)
                         if (hasExercise) {
                             Text(
                                 stringResource(R.string.routine_day_has_exercise),
@@ -329,3 +362,4 @@ private fun MoveToDayDialog(
 }
 
 private const val DISABLED = 0.38f
+private const val DAY_WEIGHT = 650

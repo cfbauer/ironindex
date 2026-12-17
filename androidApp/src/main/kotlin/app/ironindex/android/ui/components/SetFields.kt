@@ -1,7 +1,5 @@
 package app.ironindex.android.ui.components
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -23,17 +22,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -132,8 +135,10 @@ private const val SECONDS_PER_HOUR = 3_600L
 
 /**
  * The fields an exercise type shows (Detail §4.2, logging design), each in its own card: weight and reps steppers
- * (weight by [weightIncrement]), distance with its unit, and time as H : MM : SS.
+ * (weight by [weightIncrement]), distance with its unit, and time as H : MM : SS. [compact] draws Edit sets' smaller
+ * cards (Routines design).
  */
+@Suppress("LongParameterList") // The form, how the exercise is typed and shown, and the card size.
 @Composable
 fun SetFields(
     form: SetForm,
@@ -142,6 +147,7 @@ fun SetFields(
     weightIncrement: Double,
     numbers: NumberFormatter,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(IronTheme.spacing.inCardBlockGap), modifier = modifier) {
         if (type.hasWeight) {
@@ -152,6 +158,7 @@ fun SetFields(
                 increment = weightIncrement,
                 formatter = numbers,
                 minDecimals = WEIGHT_MIN_DECIMALS,
+                compact = compact,
             )
         }
         if (type.hasReps) {
@@ -162,6 +169,7 @@ fun SetFields(
                 increment = 1.0,
                 formatter = numbers,
                 decimal = false,
+                compact = compact,
             )
         }
         if (type.hasDistance) {
@@ -174,9 +182,10 @@ fun SetFields(
                 formatter = numbers,
                 minDecimals = DISTANCE_MIN_DECIMALS,
                 labelTrailing = { DistanceUnitPicker(unit = unit, onPick = { form.distanceUnit = it }) },
+                compact = compact,
             )
         }
-        if (type.hasTime) TimeField(form)
+        if (type.hasTime) TimeField(form, compact)
     }
 }
 
@@ -237,25 +246,32 @@ private fun DistanceUnitPicker(unit: DistanceUnit, onPick: (DistanceUnit) -> Uni
 
 /** Time as H : MM : SS in its own card: three filled boxes, each with its unit under it (logging design). */
 @Composable
-private fun TimeField(form: SetForm) {
-    val height = valueBoxHeight(IronTheme.numerals.timePart)
-    FieldCard(label = stringResource(R.string.field_time)) {
+private fun TimeField(form: SetForm, compact: Boolean) {
+    val style = if (compact) IronTheme.numerals.stepperCompact else IronTheme.numerals.timePart
+    val height = if (compact) valueBoxHeight(style, IronTheme.spacing.touchTarget) else valueBoxHeight(style)
+    val part = TimePartLook(style, height, if (compact) RoundedCornerShape(COMPACT_BOX_CORNER) else null)
+    FieldCard(label = stringResource(R.string.field_time), compact = compact) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TimePart(form.hours, R.string.field_hours, R.string.field_hours_unit, height, Modifier.weight(1f))
+            TimePart(form.hours, R.string.field_hours, R.string.field_hours_unit, part, Modifier.weight(1f))
             TimeSeparator(height)
-            TimePart(form.minutes, R.string.field_minutes, R.string.field_minutes_unit, height, Modifier.weight(1f))
+            TimePart(form.minutes, R.string.field_minutes, R.string.field_minutes_unit, part, Modifier.weight(1f))
             TimeSeparator(height)
-            TimePart(form.seconds, R.string.field_seconds, R.string.field_seconds_unit, height, Modifier.weight(1f))
+            TimePart(form.seconds, R.string.field_seconds, R.string.field_seconds_unit, part, Modifier.weight(1f))
         }
     }
 }
+
+/** A time part's number style and box: the time card's 40 sp, or a compact card's 30 sp with 10 dp corners. */
+private class TimePartLook(val style: TextStyle, val height: Dp, val shape: Shape?)
+
+private val COMPACT_BOX_CORNER = 10.dp
 
 @Composable
 private fun TimePart(
     state: TextFieldState,
     @StringRes spoken: Int,
     @StringRes unit: Int,
-    height: Dp,
+    look: TimePartLook,
     modifier: Modifier,
 ) {
     val label = stringResource(spoken)
@@ -264,11 +280,15 @@ private fun TimePart(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        FieldValueBox(height = height, modifier = Modifier.fillMaxWidth()) {
+        FieldValueBox(
+            height = look.height,
+            modifier = Modifier.fillMaxWidth(),
+            shape = look.shape ?: MaterialTheme.shapes.medium,
+        ) {
             BasicTextField(
                 state = state,
                 lineLimits = TextFieldLineLimits.SingleLine,
-                textStyle = IronTheme.numerals.timePart.copy(
+                textStyle = look.style.copy(
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                 ),

@@ -1,6 +1,7 @@
 package app.ironindex.android.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -9,18 +10,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.ui.format.currentLocale
+import app.ironindex.android.ui.theme.CompactFieldLabelStyle
 import app.ironindex.android.ui.theme.IronShapes
 import app.ironindex.android.ui.theme.IronTheme
 
@@ -28,14 +32,22 @@ import app.ironindex.android.ui.theme.IronTheme
  * One field of the training screen's form in its own card (logging design): an uppercase label such as
  * `WEIGHT (KG)` at the top, with an optional control at its end (the distance unit), then [content]. The label is
  * visual only: each field carries its own spoken label, so TalkBack doesn't read it twice.
+ *
+ * [compact] is Edit sets' smaller card (Routines design): 20 dp corners, 8 dp padding, an 11 sp label indented 4 dp
+ * and 6 dp above the content.
  */
 @Composable
 fun FieldCard(
     label: String,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
+    compact: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (compact) {
+        CompactFieldCard(label, modifier, trailing, content)
+        return
+    }
     Column(
         modifier
             .fillMaxWidth()
@@ -67,13 +79,49 @@ fun FieldCard(
     }
 }
 
-/** The filled box a field's number sits in: the screen's background colour inside the card, 12 dp corners. */
 @Composable
-fun FieldValueBox(height: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+private fun CompactFieldCard(
+    label: String,
+    modifier: Modifier,
+    trailing: (@Composable () -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(COMPACT_GAP),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(COMPACT_CORNER))
+            .background(IronTheme.colors.ironCard)
+            .padding(COMPACT_PADDING),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = COMPACT_INSET)) {
+            Text(
+                text = label.uppercase(currentLocale()),
+                style = CompactFieldLabelStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f).clearAndSetSemantics {},
+            )
+            trailing?.invoke()
+        }
+        content()
+    }
+}
+
+/**
+ * The filled box a field's number sits in: the screen's background colour inside the card, 12 dp corners ([shape]
+ * 10 dp in a compact card).
+ */
+@Composable
+fun FieldValueBox(
+    height: Dp,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.medium,
+    content: @Composable BoxScope.() -> Unit,
+) {
     Box(
         modifier = modifier
             .heightIn(min = height)
-            .clip(MaterialTheme.shapes.medium)
+            .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 4.dp, vertical = VALUE_BOX_PADDING),
         contentAlignment = Alignment.Center,
@@ -86,9 +134,9 @@ fun FieldValueBox(height: Dp, modifier: Modifier = Modifier, content: @Composabl
  * design, and never under the 56 dp stepper button. It grows with the font scale.
  */
 @Composable
-fun valueBoxHeight(style: TextStyle): Dp {
+fun valueBoxHeight(style: TextStyle, minimum: Dp = IronTheme.spacing.stepperButtonHeight): Dp {
     val line = with(LocalDensity.current) { style.lineHeight.toDp() }
-    return maxOf(IronTheme.spacing.stepperButtonHeight, line + VALUE_BOX_PADDING * 2)
+    return maxOf(minimum, line + VALUE_BOX_PADDING * 2)
 }
 
 private val CARD_SIDE = 12.dp
@@ -96,3 +144,7 @@ private val CARD_TOP = 8.dp
 private val LABEL_INSET = 6.dp
 private val LABEL_BELOW = 8.dp
 private val VALUE_BOX_PADDING = 5.dp
+private val COMPACT_CORNER = 20.dp
+private val COMPACT_PADDING = 8.dp
+private val COMPACT_GAP = 6.dp
+private val COMPACT_INSET = 4.dp

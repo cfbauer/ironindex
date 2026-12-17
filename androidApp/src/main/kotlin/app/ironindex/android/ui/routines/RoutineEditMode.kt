@@ -24,7 +24,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -48,17 +47,18 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DiscardChangesDialog
 import app.ironindex.android.ui.components.ReorderableList
 import app.ironindex.android.ui.exercises.nameProblemText
-import app.ironindex.android.ui.theme.IronComponentColors
+import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.android.ui.theme.withWeight
+import app.ironindex.android.ui.theme.MainActionStyle
+import app.ironindex.android.ui.theme.SelectionTitleStyle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -142,7 +142,7 @@ fun RoutineEditMode(viewModel: RoutineEditViewModel, actions: RoutineEditActions
             TopAppBar(
                 title = {
                     val title = if (viewModel.isNew) R.string.routine_new_title else R.string.routine_edit_title
-                    Text(stringResource(title))
+                    Text(stringResource(title), style = SelectionTitleStyle)
                 },
                 navigationIcon = {
                     IconButton(onClick = close) {
@@ -322,7 +322,7 @@ private fun EditDialogs(
     }
 }
 
-/** The Done pill in the app bar (design "Routines — states"). */
+/** The Done pill in the app bar (design "Routines — states"): 40 dp, 18 dp at the sides, 15 sp at 800. */
 @Composable
 fun DoneButton(enabled: Boolean, onClick: () -> Unit) {
     Button(
@@ -332,44 +332,39 @@ fun DoneButton(enabled: Boolean, onClick: () -> Unit) {
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
+        contentPadding = PaddingValues(horizontal = 18.dp),
         modifier = Modifier.padding(horizontal = 4.dp),
     ) {
-        Text(
-            stringResource(R.string.action_done),
-            style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold),
-        )
+        Text(stringResource(R.string.action_done), style = MainActionStyle)
     }
 }
 
+/** The routine's name and notes, each under its label (Routines design), 12 dp above the first day. */
 @Composable
 private fun NameFields(viewModel: RoutineEditViewModel) {
-    val problem = viewModel.nameProblem
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .padding(horizontal = IronTheme.spacing.screenMargin)
             .padding(top = 4.dp, bottom = 12.dp),
     ) {
-        OutlinedTextField(
+        LabelledField(
+            label = stringResource(R.string.routine_name),
             state = viewModel.name,
-            label = { Text(stringResource(R.string.routine_name)) },
             lineLimits = TextFieldLineLimits.SingleLine,
-            isError = problem != null,
-            supportingText = problem?.let { { Text(nameProblemText(it)) } },
-            colors = IronComponentColors.outlinedTextField(),
-            modifier = Modifier.fillMaxWidth(),
+            problem = viewModel.nameProblem?.let { nameProblemText(it) },
         )
-        OutlinedTextField(
+        LabelledField(
+            label = stringResource(R.string.routine_notes),
             state = viewModel.notes,
-            label = { Text(stringResource(R.string.routine_notes)) },
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = NOTES_LINES),
-            colors = IronComponentColors.outlinedTextField(),
-            modifier = Modifier.fillMaxWidth(),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = NOTES_LINE_HEIGHT, letterSpacing = 0.sp),
         )
     }
 }
 
 private const val NOTES_LINES = 4
+private val NOTES_LINE_HEIGHT = 22.sp
 private val CardCorner = 24.dp
 
 @Composable
@@ -497,10 +492,7 @@ private fun AddDayButton(onClick: () -> Unit) {
             .clickable(onClick = onClick),
     ) {
         Icon(painterResource(R.drawable.ic_add), contentDescription = null)
-        Text(
-            stringResource(R.string.routine_add_day),
-            style = MaterialTheme.typography.labelLarge,
-        )
+        Text(stringResource(R.string.routine_add_day), style = ActionStyle)
     }
 }
 
