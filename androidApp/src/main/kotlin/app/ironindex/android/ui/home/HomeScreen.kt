@@ -1,15 +1,14 @@
 package app.ironindex.android.ui.home
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,23 +18,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
@@ -44,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -59,20 +51,13 @@ import app.ironindex.android.ui.calendar.CalendarMode
 import app.ironindex.android.ui.calendar.TransferDialogs
 import app.ironindex.android.ui.calendar.TransferRequest
 import app.ironindex.android.ui.calendar.transferredMessage
-import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.format.dayTitle
-import app.ironindex.android.ui.format.setValues
-import app.ironindex.android.ui.format.totalWeight
-import app.ironindex.android.ui.format.weightIn
-import app.ironindex.android.ui.format.weightUnit
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.core.platform.NumberFormatter
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
-import org.koin.compose.koinInject
 
 private const val PAGE_COUNT = 1000
 private const val MIDDLE_PAGE = PAGE_COUNT / 2
@@ -153,7 +138,6 @@ fun HomeScreen(
                     date = date,
                     day = currentDay,
                     viewModel = viewModel,
-                    onAddExercise = onAddExercise,
                     onCalendarMode = { mode -> onOpenCalendarMode(mode, date) },
                     onRoutines = onOpenRoutines,
                 )
@@ -249,7 +233,6 @@ private fun HomeTopBar(
     date: LocalDate,
     day: HomeDay?,
     viewModel: HomeViewModel,
-    onAddExercise: () -> Unit,
     onCalendarMode: (CalendarMode) -> Unit,
     onRoutines: () -> Unit,
 ) {
@@ -265,7 +248,6 @@ private fun HomeTopBar(
             date = date,
             day = day,
             viewModel = viewModel,
-            onAddExercise = onAddExercise,
             onCalendarMode = onCalendarMode,
             onRoutines = onRoutines,
         )

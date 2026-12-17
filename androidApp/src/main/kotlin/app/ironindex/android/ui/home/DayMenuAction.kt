@@ -5,12 +5,11 @@ import androidx.annotation.StringRes
 import app.ironindex.android.R
 
 /**
- * Home's ⋮ actions for the day (Detail §4.1), in menu order. [available] turns each on as its user story ships;
- * an unavailable action is hidden, never shown disabled (spec Assumptions).
+ * Home's ⋮ actions for the day (Detail §4.1), in menu order. There is no add item: the floating *Add exercise*
+ * button and an empty day's *Start New Workout* open the exercise list (spec.md Session 2026-12-16). [available]
+ * turns each on as its user story ships; an unavailable action is hidden, never shown disabled (spec Assumptions).
  */
 enum class DayMenuAction(@StringRes val label: Int, @DrawableRes val icon: Int, val available: Boolean) {
-    ADD(R.string.day_menu_add, R.drawable.ic_add, true),
-
     /** The routine list, to apply a routine to the day (User Story 6, FR-010a). */
     ROUTINES(R.string.day_menu_routines, R.drawable.ic_checklist, true),
 

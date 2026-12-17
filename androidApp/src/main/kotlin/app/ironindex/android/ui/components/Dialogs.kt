@@ -1,5 +1,7 @@
 package app.ironindex.android.ui.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,10 +32,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -102,6 +102,7 @@ fun DialogSecondaryButton(label: String, onClick: () -> Unit, enabled: Boolean =
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        border = outlinedButtonBorder(enabled),
         contentPadding = PaddingValues(horizontal = 18.dp),
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {

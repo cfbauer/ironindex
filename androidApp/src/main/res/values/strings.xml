@@ -96,7 +96,6 @@
     <string name="replace_action">Replace</string>
 
     <!-- Day menu (Detail §4.1) -->
-    <string name="day_menu_add">Add exercise</string>
     <string name="day_menu_workout_comment">Workout comment</string>
     <string name="day_menu_share">Share</string>
     <string name="day_menu_routines">Routines</string>

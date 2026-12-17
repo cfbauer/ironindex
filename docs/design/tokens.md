@@ -172,6 +172,8 @@ Numeral styles use tabular figures.
 | bodySmall | 400 | 100 | 13 | 18 | 0.25 | no | Subtitles, last-performed line |
 | labelLarge | 700 | 100 | 16 | 20 | 0.6 | no | Buttons (SAVE uses 800) |
 | labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
+| label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
+| label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
 | labelSmall | 800 | 100 | 11 | 16 | 0.5 | no | "PLANNED", tags |
 | num.stepper | 800 | 62 | 44 | 52 | 0 | yes | Weight / reps / distance field |
 | num.stepper.time | 800 | 62 | 40 | 48 | 0 | yes | Hours, minutes and seconds in the time card |
@@ -231,7 +233,7 @@ Tonal first; shadows only where a surface floats over content.
 | Surface | Colour role | Elevation |
 |---|---|---|
 | Cards | ironCard | Level 0, no shadow |
-| Menus | surfaceContainerHighest (dark) / surfaceContainerLowest (light) | Level 2 shadow |
+| Menus | surfaceContainerHighest (dark) / surfaceContainerLowest (light) | Level 2 shadow, 16 dp corners. The ⋮ button that opened one sits on a surfaceContainerHighest circle while it is open |
 | Dialogs | surfaceContainer (dark) / surfaceContainerLow (light) | Level 3 shadow over scrim |
 | Bottom sheets | surfaceContainer (dark) / surfaceContainerLow (light) | Level 1 over scrim |
 | FAB | primary (Volt) | Level 3 shadow |

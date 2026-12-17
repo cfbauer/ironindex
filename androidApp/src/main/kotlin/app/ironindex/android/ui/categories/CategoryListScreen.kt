@@ -1,5 +1,10 @@
 package app.ironindex.android.ui.categories
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.MoreButton
+import app.ironindex.android.ui.components.IronMenuItem
+import app.ironindex.android.ui.components.IronDropdownMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,8 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -29,11 +32,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -148,12 +149,10 @@ private fun ListActions(state: CategoryListState, viewModel: CategoryListViewMod
         Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.categories_reorder))
     }
     Box {
-        IconButton(onClick = { menu = true }) {
-            Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.categories_more))
-        }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.categories_colours)) },
+        MoreButton(description = stringResource(R.string.categories_more), open = menu, onClick = { menu = true })
+        IronDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            IronMenuItem(
+                text = stringResource(R.string.categories_colours),
                 trailingIcon = {
                     Checkbox(
                         checked = state.showColours,
@@ -238,26 +237,24 @@ private fun CategoryRowView(
             )
         }
         Box {
-            IconButton(onClick = { menu = true }) {
-                Icon(
-                    painterResource(R.drawable.ic_more_vert),
-                    stringResource(R.string.picker_row_options, row.category.displayName),
-                )
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_edit)) },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_edit), null) },
+            MoreButton(
+                description = stringResource(R.string.picker_row_options, row.category.displayName),
+                open = menu,
+                onClick = { menu = true },
+            )
+            IronDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                IronMenuItem(
+                    text = stringResource(R.string.action_edit),
+                    icon = R.drawable.ic_edit,
                     onClick = {
                         menu = false
                         onEdit()
                     },
                 )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.ic_delete), null, tint = MaterialTheme.colorScheme.error)
-                    },
+                IronMenuItem(
+                    text = stringResource(R.string.action_delete),
+                    icon = R.drawable.ic_delete,
+                    destructive = true,
                     onClick = {
                         menu = false
                         onDelete()

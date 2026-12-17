@@ -1,5 +1,10 @@
 package app.ironindex.android.ui.routines
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.MoreButton
+import app.ironindex.android.ui.components.IronMenuItem
+import app.ironindex.android.ui.components.IronDropdownMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,20 +19,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -115,17 +115,13 @@ data class MenuChoice(val label: String, val icon: Int?, val destructive: Boolea
 fun OverflowMenu(description: String, choices: List<MenuChoice>, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        IconButton(onClick = { open = true }) {
-            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = description)
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        MoreButton(description = description, open = open, onClick = { open = true })
+        IronDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             choices.forEach { choice ->
-                val colour = with(MaterialTheme.colorScheme) { if (choice.destructive) error else onSurface }
-                DropdownMenuItem(
-                    text = { Text(choice.label, color = colour) },
-                    leadingIcon = choice.icon?.let { icon ->
-                        { Icon(painterResource(icon), contentDescription = null, tint = colour) }
-                    },
+                IronMenuItem(
+                    text = choice.label,
+                    icon = choice.icon,
+                    destructive = choice.destructive,
                     onClick = {
                         open = false
                         choice.onClick()

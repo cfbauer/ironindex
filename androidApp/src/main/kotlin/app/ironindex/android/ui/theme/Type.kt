@@ -115,4 +115,14 @@ internal val TrainingTitleStyle: TextStyle = style(weight = 650, size = 19, line
 internal val SheetActionStyle: TextStyle = style(weight = 700, size = 15, line = 20, tracking = 0f)
 internal val SheetMainActionStyle: TextStyle = style(weight = 800, size = 15, line = 20, tracking = 0f)
 
+/** A menu item's label (15 sp, 400; "day options" design). Material's default is labelLarge, a bold button label. */
+internal val MenuItemStyle: TextStyle = style(weight = 400, size = 15, line = 20, tracking = 0f)
+
+/**
+ * Navigation bar labels (12 sp, no tracking; Home design): 700 for the current destination, 500 for the others. Each
+ * weight needs its own style: copying fontWeight onto a Roboto Flex style doesn't change its weight axis.
+ */
+internal val NavLabelSelectedStyle: TextStyle = style(weight = 700, size = 12, line = 16, tracking = 0f)
+internal val NavLabelStyle: TextStyle = style(weight = 500, size = 12, line = 16, tracking = 0f)
+
 internal val LocalIronNumerals = staticCompositionLocalOf { IronNumeralStyles }

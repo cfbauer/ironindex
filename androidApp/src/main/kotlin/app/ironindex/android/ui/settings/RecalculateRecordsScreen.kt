@@ -1,5 +1,7 @@
 package app.ironindex.android.ui.settings
 
+import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -153,6 +154,7 @@ private fun Calculated(onDone: () -> Unit) {
     OutlinedButton(
         onClick = onDone,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        border = outlinedButtonBorder(),
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) { Text(stringResource(R.string.action_done)) }
 }

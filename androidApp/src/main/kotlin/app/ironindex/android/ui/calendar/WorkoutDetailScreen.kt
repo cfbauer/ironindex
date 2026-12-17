@@ -1,5 +1,8 @@
 package app.ironindex.android.ui.calendar
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,12 +31,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -255,6 +256,7 @@ private fun DetailButtons(mode: WorkoutDetailMode, date: LocalDate, actions: Wor
         OutlinedButton(
             onClick = actions.onClose,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            border = outlinedButtonBorder(),
             modifier = Modifier.weight(1f).heightIn(min = IronTheme.spacing.primaryButton),
         ) { Text(secondary) }
         if (mode != WorkoutDetailMode.OK) {
