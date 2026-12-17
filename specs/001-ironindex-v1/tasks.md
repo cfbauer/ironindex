@@ -532,8 +532,8 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 |-------|--------------------|----------|----------|
 | Logging — dark; Logging — light, editing, rest timer, workout sheet, distance + time | light track; dark editing set 2; dark rest timer running; dark set rest timer; light workout sheet open; dark and light distance + time (the "later release · Graph tab + ⋮" frame is out of scope) | yes, both themes | yes: T211–T219, fixed and re-captured |
 | Logging at 200% text | dark 100 %; dark 200 % full scroll length | yes | yes: T216, T218, fixed and re-captured |
-| Set list — Mark sets complete on + routine | dark and light | no | T220 |
-| Home — dark; Home — light, day options, empty day, selection mode | light today; light day options (⋮); dark and light empty day; dark selection mode | today only | T221 |
+| Set list — Mark sets complete on + routine | dark and light | yes, both themes, plus the list scrolled to the planned sets | yes: T220; fixes T228–T229 |
+| Home — dark; Home — light, day options, empty day, selection mode | light today; light day options (⋮); dark and light empty day; dark selection mode | yes, every state in both themes, plus selection mode with the selected card in view | yes: T221; fixes T230–T240 |
 | Selection — dark; Selection — light, search, no results, row menu | light browse; dark search "bench inc"; light no results; dark row menu | no | T222 |
 | History tab — dark; History — light, day stats, set detail, empty | light history; dark day statistics; light set detail (1RM + volume); dark never logged | no | T223 |
 | Calendar month — dark; Calendar — states | light month; dark workout panel on; light category dots off (rings); dark list view, sets on; light filter sheet; dark copy: pick a date; light workout detail; dark set selection dialog; light new user, no workouts | no | T224 |
@@ -541,7 +541,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 | Settings › Data — dark; Restore / Import — states 1 and 2 | settings › data; choice for an IronIndex and a FitNotes backup; choice at 200 %; replace confirmation (both kinds); progress; summary (typical, nothing new, 200 %); refusal | no | T226 |
 | Color roles, Tokens — both themes | the palette and tokens | n/a | checked against docs/design/tokens.md in each screen's review |
 
-- [X] T210 [P] Add the design-review capture test: it seeds the comps' day (Barbell Squat 8 sets; Barbell Flat Bench Press 80 × 3, 90 × 3 with a comment, 100 × 2 PR, 100 × 2; Cable Rope Pushdown 3 sets; Treadmill Running 1.00 km 6:30 and 5.00 km 27:30), opens each comp state in light and dark, and saves a whole-screen capture (dialogs, sheets and status bar included). It asserts nothing, and it runs only with the runner argument `designReview=true`, so CI's full run skips it. In androidApp/src/androidTest/kotlin/app/ironindex/android/design/DesignReviewCapture.kt
+- [X] T210 [P] Add the design-review capture test: it seeds the comps' day (Barbell Squat 8 sets; Barbell Flat Bench Press 80 × 3, 90 × 3 with a comment, 100 × 2 PR, 100 × 2; Cable Rope Pushdown 3 sets; Treadmill Running 1.00 km 6:30 and 5.00 km 27:30), opens each comp state in light and dark, and saves a whole-screen capture (dialogs, sheets and status bar included). It asserts nothing, and it runs only with the runner argument `designReview=true`, so CI's full run skips it. In androidApp/src/androidTest/kotlin/app/ironindex/android/design/DesignReviewCapture.kt (T220–T221 added `setListMarks()` and `home()`, and set the Squat and Pushdown sets to the Home comp's)
 
 ### Logging (LogScreen.dc.html, LogStates.dc.html, LargeText.dc.html)
 
@@ -578,16 +578,68 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - Re-run LargeTextTest (T184) afterwards.
 - [X] T219 Draw every AlertDialog on the dialog container from tokens.md, surfaceContainer (#1B1E23) in dark and surfaceContainerLow (#F7F8FA) in light, as the rest timer comp shows. They now use Material's default surfaceContainerHigh (#23272E / #E6E9EE, measured on the rest timer dialog). Set it once in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt and use that in each of the 22 files that call AlertDialog. App-wide; found on the logging screen. (done: 27 AlertDialogs, plus the History statistics and restore choice dialogs, which used Material's default container; full-screen dialogs and the date picker keep their own colours)
 
+### Set list with Mark sets complete (SetListMarks.dc.html)
+
+- [ ] T228 Move the completion checkbox to the start of the logging set row and draw it as the comp does, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/SetRow.kt (and a new `TickBox` in ui/components; other screens' checkboxes are checked in their own reviews):
+  - Order: checkbox, set number, values, comment button. The checkbox's 48 dp target takes the row's start, replacing the 12 dp inset. It is now the last thing in the row, after the comment button.
+  - The box: 22 dp, 6 dp corners. Ticked: `tick.fill` with a 1.5 dp `tick.outline` edge (Volt in dark, #172000 in light) and a 16 dp `tick.check` mark. Unticked: a 2 dp `tick.unticked` edge. It is now Material's Checkbox: a 20 dp box with 2 dp corners and no edge when ticked. In light, the ticked box is Volt on #EFF1F4, 1.15 : 1; tokens.md gives light the dark edge to reach 3 : 1.
+  - TalkBack keeps the checkbox's own "Set complete" node, and the row still reads "complete" (FR-099).
+- [ ] T229 Fix the planned row's dashed edge and label, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/SetRow.kt:
+  - The 1.5 dp dash is drawn centred on the row's edge, so half of it is cut off. It measures #565C65 on #0D0E11 (2.9 : 1) and #9297A1 on #EFF1F4 (2.6 : 1), short of `planned.outline`'s 3 : 1. Inset the stroke by half its width so the full `planned.outline` colour shows (#6E7581 / #737A86, 4.2 / 3.8 : 1).
+  - "PLANNED" sits right after the values, 10 dp from the reps, as part of the same line. It is now pushed to the row's end beside the comment button. Draw it in labelSmall, now weight 800 (owner decision, spec.md Session 2026-12-16): update the style in androidApp/src/main/kotlin/app/ironindex/android/ui/theme/Type.kt, which raises every labelSmall use.
+
+### Home (HomeScreen.dc.html, HomeStates.dc.html)
+
+- [ ] T230 Lay out Home's set rows on the comp's grid, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/SetRow.kt (the `compact` row; the Calendar workout detail uses it too and is checked again in T224):
+  - Four columns with 4 dp gaps and 10 dp padding at the sides (now 8): the set number in 22 dp, the weight right-aligned in the flexible column, the reps right-aligned in 78 dp, and 52 dp at the end for the comment and trophy icons. The values now flow left-aligned with 12 dp between them, so the numbers don't line up from row to row.
+  - Set number: 13 sp, 800 (the `setNumber` style), `uv.text`, and `pr.text` on a PR row. It is now the 19 sp set-row numeral in a 32 dp column.
+  - Comment: a 16 dp filled bubble in the row's text colour (onSurface, or `pr.text` on a PR row). It is now 18 dp in `comment.filled` (ultraviolet). Trophy: 18 dp.
+  - At 150 % text and above, keep the current wrapping row so nothing clips (FR-097).
+  - A PR row shows the trophy alone, with no "PR" text (owner decision, spec.md Session 2026-12-16; T239 does the same on the logging rows).
+- [ ] T231 Match the summary tiles to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/home/HomeDayContent.kt:
+  - A 1 dp outlineVariant border on each tile. Today they have none. The comp draws #23272E / #E1E4E9, which aren't tokens; outlineVariant is tokens.md's decorative edge.
+  - Three equal tiles. Total weight is now 1.4 × wider. Its unit still wraps below a number too long for the tile (FR-097).
+  - The label in 12 sp, weight 400, onSurfaceVariant. It is now labelMedium (12 sp, 700, 0.6 tracking). No existing style matches: add one to Type.kt and tokens.md.
+- [ ] T232 Set the Home bars' type as the comp does, in androidApp/src/main/kotlin/app/ironindex/android/ui/home/HomeScreen.kt and HomeSelectionMode.kt:
+  - Date title: 20 sp, 700. It is now titleLarge (22 sp, 600).
+  - Selection title ("1 selected"): 20 sp, 600. It is now titleLarge.
+- [ ] T233 Match the empty day to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/home/HomeDayContent.kt:
+  - "Nothing logged": 20 sp, 700. It is now headlineSmall (24 sp, 600).
+  - Spacing: 14 dp between the icon, the title and the date. The date now sits right under the title. Then 26 dp before *Start New Workout*, and 14 dp between the two buttons (now 12).
+  - *Copy Previous Workout*: at least 64 dp tall. Its title is 16 sp, 700, with a 20 dp icon (now titleMedium and an 18 dp icon), and its detail line is 13 sp, bodySmall (now bodyMedium, 14 sp). For its border, see T234.
+- [ ] T234 Draw every outlined button's border in `outline` (#6E7581 dark, #737A86 light), as tokens.md gives for "chip and button borders" and for a dialog's middle action. Material's default is outlineVariant: *Copy Previous Workout* measures #2D323A / #DCE0E6 (1.5 / 1.2 : 1). Add one border helper next to `dialogContainerColor()` in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt and use it in each of the 9 OutlinedButtons that use the default: CalendarScreen, WorkoutDetailScreen, Dialogs, ExerciseEditScreen, HomeDayContent, EditSetsScreen, RecalculateRecordsScreen and HistoryTab (2). Clear (T214) and the workout sheet (T217) already set it. App-wide; found on Home.
+- [ ] T235 Draw every dropdown menu as tokens.md and the "day options" frame do. Today all 13 menus, in 12 files, use Material's defaults. Add one `IronDropdownMenu` (and a menu-item helper) in androidApp/src/main/kotlin/app/ironindex/android/ui/components/ and use it everywhere:
+  - Container: surfaceContainerHighest (#2D323A) in dark and surfaceContainerLowest (#FFFFFF) in light, 16 dp corners (shapes.large), level 2 shadow. It is now surfaceContainer (#1B1E23 / #ECEEF1, measured) with 4 dp corners.
+  - Items: 48 dp tall, 15 sp, weight 400, onSurface, with 20 dp icons (tokens.md: 18–20 dp inside menus). They are now labelLarge (16 sp, 700, 0.6 tracking) with 24 dp icons. Add the item style to Type.kt and tokens.md.
+  - While its menu is open, the ⋮ button that opened it sits on a surfaceContainerHighest circle (Day options, selection mode's ⋮). Today it doesn't change.
+  - Remove *Add exercise* from the Day options menu, leaving Routines, Workout comment, Workout time, Share and Copy, as the comp shows (owner decision; Detail §4.1 updated). Delete `DayMenuAction.ADD`, its branch in DayMenu.kt and the `day_menu_add` string if nothing else uses it.
+  - Selection mode's ⋮ menu is text only: drop the arrows on Move up and Move down (owner decision; tokens.md updated).
+- [ ] T236 Draw drag handles at 20 dp inside their 48 dp target, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/ReorderableList.kt. The icon is now sized to the whole 48 dp target, so its six dots fill it: on Home's selection-mode cards they are larger than the card title. The comp draws a 20 dp onSurfaceVariant glyph. This applies to every list with handles (Home, routine exercises, Edit sets).
+- [ ] T237 Set the navigation bar's labels as the comp does: 12 sp, weight 700 for the current destination and 500 for the others, with no tracking. In androidApp/src/main/kotlin/app/ironindex/android/ui/AppNavHost.kt. All three are now labelMedium (700, 0.6 tracking). `fontWeight = Bold` has no effect on a Roboto Flex style (see Type.kt), so add two styles.
+- [X] T238 Owner decision first: the Home comp draws the Today tab's icon and the empty day's icon as a horizontal barbell, and the Settings tab's as sliders (`tune`). The tokens board's icon list names fitness_center (a diagonal dumbbell) and settings (a gear), which the app uses. (done: the owner kept fitness_center and the gear, as the tokens board names them, spec.md Session 2026-12-16; the app already uses them, so nothing changes. The updated comps draw them by hand in the boards' stroke style; the app keeps the real Material Symbols)
+- [ ] T240 Remove Home's app bar and IRONINDEX badge and move ⋮ into the date bar, as the updated Home comp does (owner decision, spec.md Session 2026-12-16; Detail §4.1), in androidApp/src/main/kotlin/app/ironindex/android/ui/home/HomeScreen.kt and DayMenu.kt:
+  - One row, at least 64 dp, 4 dp padding all round, five columns: an empty 48 dp slot, ‹ (48 dp), the date (the rest, centred), › (48 dp), ⋮ Day options (48 dp). The empty slot balances ⋮ so the date stays centred between the arrows. Today the badge and ⋮ sit in a 64 dp bar above a separate 56 dp date bar.
+  - The day options menu opens just below ⋮ (60 dp from the row's top, 8 dp from the screen's right edge).
+  - The date becomes the screen's heading for TalkBack: the badge was the only heading on Home.
+  - At 150 % text and above, the date wraps and is never cut short (FR-097); check it in LargeTextTest.
+  - Delete `Wordmark`, the `wordmark` string and the `wordmarkFill` / `wordmarkInk` colours if nothing else uses them; tokens.md keeps them for the foundation boards.
+  - Selection mode keeps its own 64 dp bar.
+- [ ] T239 Remove the "PR" text from every set row, leaving the trophy (owner decision, spec.md Session 2026-12-16; Detail §12 and tokens.md updated), in androidApp/src/main/kotlin/app/ironindex/android/ui/components/SetRow.kt. The row keeps the PR fill and "personal record" in its spoken description (FR-099). Update the tests that look for the text: PersonalRecordsUiTest (line 195) and RoutinesTest (lines 179 and 183) should find the row by its description instead. Delete the `set_row_pr` string if nothing else uses it.
+
 ### Still to review
 
-- [ ] T220 [P] Review the set list with *Mark sets complete* on and the routine's planned sets (SetListMarks.dc.html) in both themes. Add its states to DesignReviewCapture.kt and its differences as tasks here.
-- [ ] T221 [P] Review Home (HomeScreen.dc.html, HomeStates.dc.html): light today, light day options, dark and light empty day, dark selection mode. Add its states to DesignReviewCapture.kt and its differences as tasks here.
+- [X] T220 [P] Review the set list with *Mark sets complete* on and the routine's planned sets (SetListMarks.dc.html) in both themes. Add its states to DesignReviewCapture.kt and its differences as tasks here. (done: `setListMarks()` captures the Track tab and its set list scrolled to the planned sets; differences in T228–T229. Rows, gaps, the set number, values and the comment button already match. The comp board shows only the list, so the "1 of 4 complete · 2 planned" line, from Detail §4.2, stays.)
+- [X] T221 [P] Review Home (HomeScreen.dc.html, HomeStates.dc.html): light today, light day options, dark and light empty day, dark selection mode. Add its states to DesignReviewCapture.kt and its differences as tasks here. (done:
+  - `home()` captures each state in both themes, plus the selected card scrolled into view, since the 640 dp screen can't show it under the 8-set Squat card.
+  - The comps' day is now seeded exactly: Squat 60–160 kg, Pushdown 25 kg, 4,560 kg in all. Last week's sets leave only the comp's two PRs.
+  - Differences are in T230–T240.
+  - Already matching: the date subtitle rules, card fill and corners, the card title (titleMedium is the comp's 17 sp / 650), the FAB, the selection bar's fill (surfaceContainerHigh), its hint line, the selected card's outline and tick, and the navigation bar's fill, height and top edge.)
 - [ ] T222 [P] Review exercise selection (SelectScreen.dc.html, SelectStates.dc.html): light browse, dark search, light no results, dark row menu. Add its states to DesignReviewCapture.kt and its differences as tasks here.
 - [ ] T223 [P] Review the History tab (HistoryScreen.dc.html, HistoryStates.dc.html): light list, dark day statistics, light set detail, dark never logged. Add its states to DesignReviewCapture.kt and its differences as tasks here.
 - [ ] T224 [P] Review Calendar (CalendarScreen.dc.html, CalendarStates.dc.html): all nine states in the inventory. Add its states to DesignReviewCapture.kt and its differences as tasks here.
 - [ ] T225 [P] Review Routines (RoutinesScreen.dc.html, RoutinesStates.dc.html, RoutinesStates2.dc.html): all eighteen states in the inventory, including edit mode at 360 dp. Add its states to DesignReviewCapture.kt and its differences as tasks here.
 - [ ] T226 [P] Review Settings › Data and Restore / Import (RestoreScreen.dc.html, RestoreStates.dc.html, RestoreStates2.dc.html): all eleven states in the inventory, including the two 200 % frames. Add its states to DesignReviewCapture.kt and its differences as tasks here.
-- [ ] T227 Once T211–T226 are done, turn the reviewed captures into reference screenshots that fail a test when a screen's look changes, so the app can't drift from the comps again. Pick the tool (Compose screenshot testing or Roborazzi) and run it in CI on one emulator.
+- [ ] T227 Once T211–T226 and the fix tasks they add (T228 onward) are done, turn the reviewed captures into reference screenshots that fail a test when a screen's look changes, so the app can't drift from the comps again. Pick the tool (Compose screenshot testing or Roborazzi) and run it in CI on one emulator.
 
 ---
 

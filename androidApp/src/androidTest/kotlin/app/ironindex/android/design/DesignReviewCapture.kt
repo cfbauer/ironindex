@@ -18,10 +18,12 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -36,6 +38,9 @@ import app.ironindex.core.domain.records.Recompute
 import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.SetValues
 import app.ironindex.core.domain.timers.RestTimer
+import app.ironindex.core.prefs.PrefKeys
+import app.ironindex.core.prefs.PreferenceStore
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
@@ -64,6 +69,7 @@ class DesignReviewCapture {
     private val log: TrainingLogRepository = koin.get()
     private val comments: CommentRepository = koin.get()
     private val restTimer: RestTimer = koin.get()
+    private val preferences: PreferenceStore = koin.get()
     private val today: LocalDate = koin.get<CurrentDay>().today()
 
     @Before
@@ -79,15 +85,24 @@ class DesignReviewCapture {
         restTimer.cancel()
     }
 
-    /** The comps' day: Barbell Squat (8 sets), Barbell Flat Bench Press (4 sets, set 3 a PR), Cable Rope Pushdown. */
+    /**
+     * The comps' day (HomeScreen.dc.html): Barbell Squat (8 sets, set 5 with a comment, set 7 a PR), Barbell Flat Bench
+     * Press (4 sets, set 2 with a comment, set 3 a PR) and Cable Rope Pushdown (3 sets): 15 sets, 4,560 kg. Last week's
+     * sets keep every other set from being a record.
+     */
     private fun seedLoggingDay(withTreadmill: Boolean = false) {
-        log.insert(BENCH, today.minus(DatePeriod(days = 7)), SetValues(95.0, 3))
-        repeat(8) { log.insert(SQUAT, today, SetValues(120.0, 5)) }
+        val lastWeek = today.minus(DatePeriod(days = 7))
+        log.insert(SQUAT, lastWeek, SetValues(150.0, 5))
+        log.insert(BENCH, lastWeek, SetValues(95.0, 3))
+        log.insert(PUSHDOWN, lastWeek, SetValues(30.0, 12))
+        val squat = listOf(60.0 to 5, 80.0 to 3, 100.0 to 3, 120.0 to 3, 130.0 to 3, 150.0 to 2, 160.0 to 1, 140.0 to 5)
+            .map { (weight, reps) -> log.insert(SQUAT, today, SetValues(weight, reps)) }
         log.insert(BENCH, today, SetValues(80.0, 3))
         val second = log.insert(BENCH, today, SetValues(90.0, 3))
         log.insert(BENCH, today, SetValues(100.0, 2))
         log.insert(BENCH, today, SetValues(100.0, 2))
-        repeat(3) { log.insert(PUSHDOWN, today, SetValues(30.0, 12)) }
+        repeat(3) { log.insert(PUSHDOWN, today, SetValues(25.0, 12)) }
+        comments.saveSetComment(squat[4], "Felt heavy")
         comments.saveSetComment(second, "Slow on the way down")
         if (withTreadmill) {
             val km = DistanceUnit.KILOMETRES
@@ -103,7 +118,6 @@ class DesignReviewCapture {
         for (dark in listOf(false, true)) {
             val theme = if (dark) "dark" else "light"
             launch(dark)
-            capture("home-$theme-day")
             openFromHome(BENCH_NAME)
             capture("log-$theme-track")
 
@@ -149,6 +163,68 @@ class DesignReviewCapture {
         rule.onAllNodes(verticalList())[0].performScrollToNode(setRow(2))
         settle()
         capture("log-dark-200-sets")
+    }
+
+    /** The Home boards: today in both themes, the ⋮ day options, an empty day, and selection mode with its ⋮ menu. */
+    @Test
+    fun home() {
+        seedLoggingDay()
+        for (dark in listOf(false, true)) {
+            val theme = if (dark) "dark" else "light"
+            launch(dark)
+            capture("home-$theme-day")
+
+            rule.onNodeWithContentDescription(str(R.string.home_day_options)).performClick()
+            settle()
+            capture("home-$theme-day-options")
+            Espresso.pressBack()
+            settle()
+
+            rule.onAllNodes(verticalList())[0].performScrollToNode(hasText(BENCH_NAME))
+            rule.onNodeWithText(BENCH_NAME).performTouchInput { longClick() }
+            waitFor(hasContentDescription(str(R.string.selection_exit)))
+            settle()
+            capture("home-$theme-selection")
+            rule.onAllNodes(verticalList())[0].performScrollToNode(hasText(BENCH_NAME))
+            settle()
+            capture("home-$theme-selection-card")
+            rule.onNodeWithContentDescription(str(R.string.selection_more)).performClick()
+            settle()
+            capture("home-$theme-selection-menu")
+            Espresso.pressBack()
+            rule.onNodeWithContentDescription(str(R.string.selection_exit)).performClick()
+            settle()
+
+            rule.onNodeWithContentDescription(str(R.string.home_next_day)).performClick()
+            waitFor(hasText(str(R.string.home_nothing_logged)))
+            settle()
+            capture("home-$theme-empty")
+            koin.get<CurrentDay>().goToToday()
+        }
+    }
+
+    /**
+     * The "Set list — Mark sets complete on + routine" board: Bench Press set 1 logged and ticked, set 2 logged, sets 3
+     * and 4 planned by a routine.
+     */
+    @Test
+    fun setListMarks() {
+        runBlocking { preferences.set(PrefKeys.MARK_SETS_COMPLETE, true) }
+        log.insert(BENCH, today.minus(DatePeriod(days = 7)), SetValues(95.0, 3))
+        log.setComplete(log.insert(BENCH, today, SetValues(80.0, 3)), complete = true)
+        log.insert(BENCH, today, SetValues(90.0, 3))
+        repeat(2) { log.insert(BENCH, today, SetValues(100.0, 2), isPending = true) }
+        koin.get<Recompute>().all()
+        for (dark in listOf(false, true)) {
+            launch(dark)
+            openFromHome(BENCH_NAME)
+            settle()
+            val theme = if (dark) "dark" else "light"
+            capture("marks-$theme-track")
+            rule.onAllNodes(verticalList())[0].performScrollToNode(setRow(4))
+            settle()
+            capture("marks-$theme-sets")
+        }
     }
 
     private var fontScale = 1f

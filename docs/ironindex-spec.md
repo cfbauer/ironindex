@@ -313,6 +313,8 @@ chain of migrations, one per version step, applied on app upgrade and on restore
   exercises with sets and optional measurements. Each exercise shows only its name and every one of its sets, in
   order: no category, no set count, and no limit or "+N more". The workout comment and workout time are not shown on Home; they
   are opened from the overflow menu (comment / time workout) and shown in the calendar's workout detail and list view.
+- Home has no app bar and no IRONINDEX badge. The date bar is the top row and holds the overflow menu (⋮) at its
+  right end.
 - Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
   *Yesterday*, *Tomorrow* or the date (`EEEE, MMMM d`, with the year when not the current year). Tapping the title returns
   to today.
@@ -324,8 +326,9 @@ chain of migrations, one per version step, applied on app upgrade and on restore
     Today, Calendar, Progress, Body, Settings. Unreleased destinations are hidden.
   - Every destination has an icon and a visible label.
   - Selecting Today while Home is already showing returns Home to today's date.
-- Overflow menu: actions for the day. These are add (exercise list), *Routines* (opens the routine list to apply a
-  routine to the day) and comment/copy/share/time workout. Optional exit confirmation.
+- Overflow menu: actions for the day. These are *Routines* (opens the routine list to apply a routine to the day) and
+  comment/copy/share/time workout. It has no add item: the floating *Add exercise* button and an empty day's *Start
+  New Workout* open the exercise list. Optional exit confirmation.
 - Empty dates show *Start New Workout* and, when an earlier workout exists, *Copy Previous Workout*. That button names
   the latest earlier workout (a date with counted sets), for example "Tue, Nov 24 · 3 exercises · 15 sets", and opens
   its set selection dialog straight away (section 7). In the day summary, exercises can be selected
@@ -841,8 +844,8 @@ the earliest (lower id) is shown, and dates whose best value is 0 are not plotte
   weight and reps sort by reps asc, weight desc, date, id; first row per rep count; then walk reps descending keeping
   only strictly heavier (2 decimals). Single-field types flag the set with the highest value, the earliest (date, then
   lower id) among ties. The recalculation screen shows *Tap To Calculate*, progress, then *Records Calculated*.
-- Where records show: every flagged set gets the trophy and *PR* label on set rows (Home, Track, History) and
-  "personal record" in the History set detail. The Records tab, the Personal Records graph, the personal-record
+- Where records show: every flagged set gets the trophy on set rows (Home, Track, History), with no *PR* text, and
+  "personal record" in the row's screen-reader description and in the History set detail. The Records tab, the Personal Records graph, the personal-record
   history dialog and estimated 1RM are weight and reps only.
 - **Estimated 1RM** (kg): reps ≤ 10 → `w / (1.0278 − 0.0278·reps)` (Brzycki); reps > 10 → `w · (1 + reps/30)` (Epley);
   0 if w ≤ 0 or reps ≤ 0. Weight for reps from a 1RM is the inverse. Rep table 1..15 in 0.5 steps with percent of 1RM.
