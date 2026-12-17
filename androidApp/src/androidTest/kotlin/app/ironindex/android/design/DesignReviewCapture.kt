@@ -49,6 +49,7 @@ import app.ironindex.android.R
 import app.ironindex.android.testing.FitNotesFiles
 import app.ironindex.android.testing.FreshInstall
 import app.ironindex.android.testing.PausingDatabaseFiles
+import app.ironindex.android.testing.SystemFontScale
 import app.ironindex.android.ui.AppNavHost
 import app.ironindex.android.ui.CurrentDay
 import app.ironindex.android.ui.format.formatLongDate
@@ -81,14 +82,10 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TestRule
-import org.junit.runner.Description
 import org.junit.runner.RunWith
-import org.junit.runners.model.Statement
 import org.koin.core.context.GlobalContext
 import org.koin.dsl.module
 import java.io.File
-import java.io.FileInputStream
 
 /**
  * Captures the app in the states the design comps show (docs/design/IronIndex-png/, the "IronIndex screens" canvas
@@ -100,7 +97,9 @@ import java.io.FileInputStream
 @Suppress("LargeClass") // One test per comp board, sharing the launch and capture helpers; T227 replaces it.
 class DesignReviewCapture {
     @get:Rule(order = 0)
-    val systemFontScale = SystemFontScale(mapOf("restoreAtDoubleText" to 2f))
+    val systemFontScale = SystemFontScale { test ->
+        DOUBLE_TEXT.takeIf { test == "restoreAtDoubleText" && reviewing() }
+    }
 
     @get:Rule(order = 1)
     val intents = IntentsRule()
@@ -119,7 +118,7 @@ class DesignReviewCapture {
     @Before
     fun setUp() {
         // A review tool, not a test: CI's full run skips it unless the runner argument asks for it.
-        assumeTrue(InstrumentationRegistry.getArguments().getString("designReview") == "true")
+        assumeTrue(reviewing())
         restTimer.cancel()
         FreshInstall.reset()
     }
@@ -937,7 +936,11 @@ class DesignReviewCapture {
 
     private fun plural(@PluralsRes id: Int, count: Int): String = context.resources.getQuantityString(id, count, count)
 
+    /** True when the runner was given `designReview=true`; CI's full run isn't. */
+    private fun reviewing(): Boolean = InstrumentationRegistry.getArguments().getString("designReview") == "true"
+
     private companion object {
+        const val DOUBLE_TEXT = 2f
         const val TAG = "DesignReviewCapture"
         const val TIMEOUT = 5_000L
         const val LONG_TIMEOUT = 15_000L
@@ -970,39 +973,5 @@ class DesignReviewCapture {
         const val DETAIL_DAYS_AGO = 5
         const val WORKOUT_START_HOUR = 18
         const val WORKOUT_END_MINUTE = 10
-    }
-}
-
-/**
- * Sets the device's font scale for the tests named in [scales] before the activity starts, and puts it back after.
- * Unlike [DeviceConfigurationOverride.FontScale], it reaches dialogs, which are windows of their own.
- */
-class SystemFontScale(private val scales: Map<String, Float>) : TestRule {
-    override fun apply(base: Statement, description: Description): Statement = object : Statement() {
-        override fun evaluate() {
-            val reviewing = InstrumentationRegistry.getArguments().getString("designReview") == "true"
-            val scale = scales[description.methodName]
-            if (scale == null || !reviewing) {
-                base.evaluate()
-                return
-            }
-            setFontScale(scale)
-            try {
-                base.evaluate()
-            } finally {
-                setFontScale(1f)
-            }
-        }
-    }
-
-    private fun setFontScale(scale: Float) {
-        InstrumentationRegistry.getInstrumentation().uiAutomation
-            .executeShellCommand("settings put system font_scale $scale")
-            .use { FileInputStream(it.fileDescriptor).readBytes() }
-        Thread.sleep(SETTLE_MS)
-    }
-
-    private companion object {
-        const val SETTLE_MS = 1_000L
     }
 }

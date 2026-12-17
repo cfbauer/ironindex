@@ -44,6 +44,7 @@ import app.ironindex.android.ui.format.formatSkeleton
 import app.ironindex.android.ui.format.listText
 import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.CategoryInfo
 import app.ironindex.core.domain.colour.DisplayColour
 import app.ironindex.core.domain.history.CalendarDay
@@ -135,8 +136,7 @@ private fun Month(
     Column(Modifier.padding(horizontal = 8.dp)) {
         Text(
             formatSkeleton(first, "MMMMy", locale).uppercase(locale),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.ExtraBold,
+            style = MaterialTheme.typography.titleSmall.withWeight(FontWeight.ExtraBold),
             modifier = Modifier.padding(start = 8.dp, top = 20.dp, bottom = 8.dp).semantics { heading() },
         )
         cells.chunked(DAYS_PER_WEEK).forEach { week ->
@@ -204,8 +204,9 @@ private fun DayCell(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     wholeNumber(date.day),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Normal,
+                    style = MaterialTheme.typography.bodyLarge.withWeight(
+                        if (isToday) FontWeight.ExtraBold else FontWeight.Normal,
+                    ),
                     color = numberColour,
                 )
                 // Today is bold with a bar under it, not only a colour (tokens.md cal.today).

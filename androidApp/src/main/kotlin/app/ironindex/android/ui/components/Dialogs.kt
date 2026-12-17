@@ -53,6 +53,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.withWeight
 import java.text.NumberFormat
 
 /*
@@ -91,7 +92,7 @@ fun DialogConfirmButton(label: String, onClick: () -> Unit, enabled: Boolean = t
         contentPadding = PaddingValues(horizontal = 22.dp),
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold))
+        Text(label, style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold))
     }
 }
 
@@ -106,7 +107,7 @@ fun DialogSecondaryButton(label: String, onClick: () -> Unit, enabled: Boolean =
         contentPadding = PaddingValues(horizontal = 18.dp),
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -123,7 +124,7 @@ fun DialogDismissButton(
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -281,8 +282,8 @@ fun OptionCard(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = if (destructive) FontWeight.Bold else FontWeight.ExtraBold,
+                style = MaterialTheme.typography.titleMedium.withWeight(
+                    if (destructive) FontWeight.Bold else FontWeight.ExtraBold,
                 ),
                 color = if (destructive) scheme.onSurface else colors.onVolt,
             )

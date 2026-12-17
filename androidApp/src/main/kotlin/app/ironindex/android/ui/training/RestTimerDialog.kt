@@ -63,6 +63,7 @@ import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.formatWhole
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
+import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.domain.timers.RestTimer
 import app.ironindex.core.domain.timers.RestTimerState
 import app.ironindex.core.platform.PermissionGate
@@ -366,7 +367,7 @@ private fun StepButton(label: String, description: String, enabled: Boolean, onC
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+            style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold),
             modifier = Modifier.clearAndSetSemantics { },
         )
     }
@@ -405,7 +406,7 @@ private fun NotificationsOffBanner(onOpenSettings: () -> Unit) {
             ) {
                 Text(
                     stringResource(R.string.rest_timer_notifications_settings),
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }

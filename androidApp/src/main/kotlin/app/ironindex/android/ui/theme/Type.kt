@@ -3,6 +3,7 @@ package app.ironindex.android.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -11,24 +12,48 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import app.ironindex.android.R
+import java.util.concurrent.ConcurrentHashMap
 
 // Type scale (docs/design/tokens.md, "Type"). Everything is Roboto Flex, a variable font bundled in res/font so the
 // app works offline. Each style sets its own weight and width axes. Sizes are sp, so they follow the system font
 // scale; nothing shrinks below its size.
+//
+// A style's family holds one font, fixed at the style's weight. So a bare weight copy does nothing:
+// `.copy(fontWeight = …)`, `fontWeight =` on a Text and `SpanStyle(fontWeight = …)` leave the weight axis where the
+// style set it. On a style of 600 or more they change nothing; below 600, Compose fakes bold by thickening the glyphs.
+// Use `withWeight` or `weightSpan`, which bring the family for the new weight, or a named style.
 
 private const val NORMAL_WIDTH = 100f
 private const val TABULAR_FIGURES = "tnum"
 
-private fun robotoFlex(weight: Int, width: Float = NORMAL_WIDTH): FontFamily = FontFamily(
-    Font(
-        resId = R.font.roboto_flex,
-        weight = FontWeight(weight),
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(weight),
-            FontVariation.width(width),
-        ),
-    ),
-)
+private data class Axes(val weight: Int, val width: Float)
+
+// One family per weight and width, shared by every style that asks for it, and the axes each family was made with.
+private val families = ConcurrentHashMap<Axes, FontFamily>()
+private val axesOf = ConcurrentHashMap<FontFamily, Axes>()
+
+private fun robotoFlex(weight: Int, width: Float = NORMAL_WIDTH): FontFamily =
+    families.getOrPut(Axes(weight, width)) {
+        FontFamily(
+            Font(
+                resId = R.font.roboto_flex,
+                weight = FontWeight(weight),
+                variationSettings = FontVariation.Settings(
+                    FontVariation.weight(weight),
+                    FontVariation.width(width),
+                ),
+            ),
+        ).also { axesOf[it] = Axes(weight, width) }
+    }
+
+/** This style at [weight], on the family for that weight; its width axis stays as it was. */
+fun TextStyle.withWeight(weight: FontWeight): TextStyle {
+    val width = fontFamily?.let(axesOf::get)?.width ?: NORMAL_WIDTH
+    return copy(fontFamily = robotoFlex(weight.weight, width), fontWeight = weight)
+}
+
+/** A span at [weight], at the normal width, such as a bold word in running text. */
+fun weightSpan(weight: FontWeight): SpanStyle = SpanStyle(fontFamily = robotoFlex(weight.weight), fontWeight = weight)
 
 private fun style(
     weight: Int,
@@ -118,10 +143,7 @@ internal val SheetMainActionStyle: TextStyle = style(weight = 800, size = 15, li
 /** A menu item's label (15 sp, 400; "day options" design). Material's default is labelLarge, a bold button label. */
 internal val MenuItemStyle: TextStyle = style(weight = 400, size = 15, line = 20, tracking = 0f)
 
-/**
- * Navigation bar labels (12 sp, no tracking; Home design): 700 for the current destination, 500 for the others. Each
- * weight needs its own style: copying fontWeight onto a Roboto Flex style doesn't change its weight axis.
- */
+/** Navigation bar labels (12 sp, no tracking; Home design): 700 for the current destination, 500 for the others. */
 internal val NavLabelSelectedStyle: TextStyle = style(weight = 700, size = 12, line = 16, tracking = 0f)
 internal val NavLabelStyle: TextStyle = style(weight = 500, size = 12, line = 16, tracking = 0f)
 

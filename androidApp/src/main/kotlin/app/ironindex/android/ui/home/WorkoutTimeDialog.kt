@@ -41,7 +41,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
@@ -229,7 +228,7 @@ fun WorkoutTimeDialog(date: LocalDate, onDismiss: () -> Unit) {
                         onClick = { confirmDelete = true },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-                    ) { Text(stringResource(R.string.action_delete), fontWeight = FontWeight.Bold) }
+                    ) { Text(stringResource(R.string.action_delete)) }
                 }
                 DialogDismissButton(onDismiss, stringResource(R.string.action_close))
             }

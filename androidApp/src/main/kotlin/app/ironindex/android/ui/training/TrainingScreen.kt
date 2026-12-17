@@ -40,6 +40,7 @@ import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.formatLongDate
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.TrainingTitleStyle
+import app.ironindex.android.ui.theme.withWeight
 
 /**
  * The training screen for one exercise on the current date (Detail §4.1): app bar (back, exercise name, exercise notes
@@ -194,8 +195,9 @@ private fun TrainingTabs(selected: TrainingTab, onSelect: (TrainingTab) -> Unit)
                 text = {
                     Text(
                         stringResource(entry.label),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = if (entry == selected) FontWeight.Bold else null,
+                        style = MaterialTheme.typography.titleSmall.withWeight(
+                            if (entry == selected) FontWeight.Bold else FontWeight.SemiBold,
+                        ),
                     )
                 },
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

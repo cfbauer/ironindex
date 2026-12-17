@@ -2,6 +2,7 @@ package app.ironindex.android.ui.routines
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.text.font.FontWeight
 import app.ironindex.android.ui.components.MoreButton
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.IronDropdownMenu
@@ -36,7 +37,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ironindex.android.R
@@ -46,6 +46,7 @@ import app.ironindex.android.ui.exercises.nameProblemText
 import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.CategoryInfo
 import app.ironindex.core.data.ExerciseInfo
 import app.ironindex.core.data.NameProblem
@@ -71,7 +72,7 @@ fun exerciseLabels(exercises: List<ExerciseInfo>, categories: List<CategoryInfo>
 fun DayHeading(name: String, modifier: Modifier = Modifier) {
     Text(
         text = name.uppercase(),
-        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp),
+        style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold).copy(letterSpacing = 0.8.sp),
         color = IronTheme.colors.uvText,
         modifier = modifier.semantics { heading() },
     )

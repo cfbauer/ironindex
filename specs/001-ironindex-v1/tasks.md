@@ -640,11 +640,12 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 - [ ] T241 Set every dialog's type as the comps do, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt and in each dialog that sets its own: HistoryTab's day and set dialogs, SetSelectionDialog, RoutineParts' Notes dialog, the Delete day and Move dialogs, RestoreFlow, ImportSummaryDialog, TransferDialogs, WorkoutTimeDialog, WorkoutCommentDialog and SetCommentDialog:
   - Title: 22 sp, 600 (titleLarge). Most are now headlineSmall (24 sp, 600). Three keep 24 sp because their comps draw it: the rest timer, the restore choice ("Restore backup") and the import summary.
   - Body text: 15 sp, line height 1.5, no tracking, onSurfaceVariant. It is now bodyMedium (14 sp, 20 sp line height, 0.25 tracking). Add the style to Type.kt and tokens.md.
-  - Buttons: 15 sp with no tracking. Text and outlined buttons are 700 (`SheetActionStyle`); the filled one is 800 (`SheetMainActionStyle`). They are now labelLarge (16 sp, 700, 0.6 tracking). The ExtraBold copy on the filled button changes nothing (T243).
+  - Buttons: 15 sp with no tracking. Text and outlined buttons are 700 (`SheetActionStyle`); the filled one is 800 (`SheetMainActionStyle`). They are now labelLarge (16 sp, 700, 0.6 tracking), the filled one at 800 (T243).
   - Text buttons are onSurface. History's *Close* uses `IronComponentColors.textButton()`, which is Volt in dark; the other dialogs' *Cancel* is already onSurface.
+  - The rest timer's −10 and +10: 14 sp, 800 (now labelLarge at 800, 16 sp). Found in T243.
   - History's three buttons fit on one row at 360 dp, as in the comp: 8 dp apart, with 12, 14 and 16 dp side padding on *Close*, *Edit* and *Copy*. Today *Copy sets* wraps to a second row. Keep the FlowRow so the buttons still wrap at large text (FR-097).
 - [ ] T242 Match the four empty states to the comps: Selection's *No matches*, History's *No history yet*, Routines' *No routines yet* and Calendar's *No workouts yet*. In ExerciseListScreen.kt, HistoryTab.kt, RoutineListScreen.kt and CalendarScreen.kt, through one shared `EmptyState` in ui/components so they stay alike:
-  - Title: 20 sp, 700 (`DayTitleStyle`). Calendar's card title is 18 sp, 700. Today the titles are headlineSmall (24 sp, 600) in Selection and History; in Routines, titleLarge with a Bold copy, which draws 22 sp, 600 thickened by faux bold; in Calendar, titleLarge.
+  - Title: 20 sp, 700 (`DayTitleStyle`). Calendar's card title is 18 sp, 700. Today the titles are headlineSmall (24 sp, 600) in Selection and History; in Routines, titleLarge at 700 (22 sp; T243); in Calendar, titleLarge.
   - Message: 14 sp, line height 1.5, no tracking, onSurfaceVariant. It is now bodyMedium (20 sp line height, 0.25 tracking).
   - Spacing: 12 dp between the icon tile, the title, the message and the button, plus 8 dp more above the button. Today the message sits right under the title.
   - Buttons:
@@ -654,10 +655,18 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Calendar's *Go to Today*: filled, 48 dp, 15 sp 800, 24 dp side padding.
   - Selection hides *New exercise* while nothing matches: the comp shows the FAB only over a list.
   - Calendar's card goes below the month, 16 dp under it: 24 dp corners, 20 dp padding, 10 dp gaps. At 640 dp it now covers the grid's last two weeks.
-- [ ] T243 Make every weight change real. Each Roboto Flex style carries a one-font family at its own weight (Type.kt), so `.copy(fontWeight = …)`, `fontWeight =` on a Text and `SpanStyle(fontWeight = …)` don't move the weight axis. On a style of 600 or more they change nothing; below 600, Compose fakes bold by thickening the glyphs.
+- [X] T243 Make every weight change real. Each Roboto Flex style carries a one-font family at its own weight (Type.kt), so `.copy(fontWeight = …)`, `fontWeight =` on a Text and `SpanStyle(fontWeight = …)` don't move the weight axis. On a style of 600 or more they change nothing; below 600, Compose fakes bold by thickening the glyphs.
   - Where: 18 uses in 13 files. Dialogs.kt (3), RestTimerDialog.kt (2), RoutineListScreen.kt (2) and RoutineEditMode.kt (2); one each in RoutineScreen.kt, RoutineParts.kt, EditSetsScreen.kt, MonthGrid.kt, WorkoutTimeDialog.kt, WorkoutCommentDialog.kt and SetCommentDialog.kt; ExerciseListScreen.kt (the search matches) and RestoreFlow.kt (the file name in the confirm text).
   - The fix: add `TextStyle.withWeight(weight)` and `weightSpan(weight)` to Type.kt; both swap in the family for the new weight too. Use them, or a named style, at each site. The screen tasks below give each site's comp weight.
   - Say in Type.kt's header comment that a bare weight copy does nothing.
+  - (done:
+    - `withWeight` and `weightSpan` in Type.kt take a `FontWeight` and bring the family for it, keeping the style's width. Families are shared, one per weight and width.
+    - There were 21 uses in 14 files: Dialogs.kt had four, MonthGrid.kt two, and TrainingScreen.kt's tab labels one more.
+    - Each site now draws the comp's weight; the comps for the four without a screen task (option cards, tabs, −10 / +10, the file name) agree with what the code asked for.
+    - Copies that asked for the style's own weight are gone: the dialogs' *Cancel*, *Edit* and *Delete*, *Add day*, Edit sets' section labels, and the notifications banner's button.
+    - Now really heavier: dialog confirm buttons, the option cards' titles (800, or 700 when destructive), Track or History's current tab (700), the month title and today's number, day headers, *Log all*, *Done*, *New routine* and −10 / +10 (800), and the routines empty title (700).
+    - No longer faux bold: the search matches (800) and the restore file name (600).
+    - Captured: selection search, the calendar month and workout detail.)
 
 ### Selection (SelectScreen.dc.html, SelectStates.dc.html)
 
@@ -674,13 +683,14 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - The divider under the chips: draw it in the rows' divider colour (surfaceContainer), since the comp uses one colour for both. It is now outlineVariant.
 - [ ] T245 Match the exercise rows and the section header to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
   - Name: 16 sp, 500, no tracking. It is now bodyLarge (400, 0.5 tracking).
-  - While searching, the matched letters are 800 and the rest 400. Today the matches are faux bold on 400 (T243).
+  - While searching, the matched letters are 800 and the rest 400. The matches are already 800 (T243).
   - Favourite star: 18 dp (now 20).
   - Section header ("ALL EXERCISES · A–Z", "3 MATCHES"): 12 sp, 700, 0.8 tracking, ultraviolet. It is now labelMedium, with 0.6 tracking. Its padding already matches.
-- [ ] T246 Show "Never logged" for an exercise never logged, in place of "Never" (the `last_used_never` string, used by `relativeAge` in ui/format/Formats.kt; check its other callers read well with it). Owner decision, spec.md Session 2026-12-16: keep the spec's detail line, take only the comp's wording; Detail §5 updated. Background:
+- [X] T246 Show "Never logged" for an exercise never logged, in place of "Never" (the `last_used_never` string, used by `relativeAge` in ui/format/Formats.kt; check its other callers read well with it). Owner decision, spec.md Session 2026-12-16: keep the spec's detail line, take only the comp's wording; Detail §5 updated. Background:
   - The comp: category · date of the last log · that day's top set ("Quads · Nov 24 · 160 kg × 1"), or "Never logged".
   - Detail §5: an optional detail chosen by the `exercise_list_show_details_type` preference (workout count, last used or both, joined with " • "). Last used is *Never* or a relative date. The app shows the category and the relative date ("Quads · 3 days ago").
   - Decided: keep the spec's detail; it carries over FitNotes' preference, and a relative date reads faster in a long list.
+  - (done: "Chest · Never logged". `relativeAge` has no other caller.)
 
 ### History (HistoryScreen.dc.html, HistoryStates.dc.html)
 
@@ -699,9 +709,9 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 - [ ] T248 Redraw the month grid to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/MonthGrid.kt:
   - Weekday letters: 12 sp, 700, onSurfaceVariant, 12 dp side padding, 6 dp below. They are now labelLarge (16 sp, 700, 0.6 tracking), with 8 dp above and below.
-  - Month title ("DECEMBER 2026"): 13 sp, 800, 1 sp tracking, with 12 dp above and 6 dp at the sides and below. It is now titleSmall (14 sp, 600; its ExtraBold changes nothing, T243), with 20 dp above and 8 dp below.
+  - Month title ("DECEMBER 2026"): 13 sp, 800, 1 sp tracking, with 12 dp above and 6 dp at the sides and below. It is now titleSmall at 800 (14 sp; T243), with 20 dp above and 8 dp below.
   - Cells: at least 52 dp, with 2 dp between weeks: a 54 dp pitch, against 56 dp now. Each cell has a 34 dp day circle (now 38), its number at 14 sp, 400 (now bodyLarge, 16 sp), and 3 dp between the circle and the dots.
-  - Today: the number at 800, underlined 2 dp thick and 3 dp below it. It is now a separate 18 × 2 dp bar.
+  - Today: the number at 800 (done in T243), underlined 2 dp thick and 3 dp below it. It is now a separate 18 × 2 dp bar.
   - Selected day: a 1.5 dp edge (now 1 dp) in `calSelectedEdge`.
   - The Calendar title starts 20 dp from the edge (now 16), in CalendarScreen.kt. T258 does the same for Settings.
 - [ ] T249 Match the workout strip, the day panel, the list view and the filtered chip to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarScreen.kt and CalendarListView.kt:
@@ -741,6 +751,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 - [ ] T251 Match the workout detail to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt:
   - Title: 19 sp, 650 (`TrainingTitleStyle`), as the training screen's title is.
   - Time and comment cards: 14 dp corners, 14 dp side padding, a 10 dp gap after the icon, and text at 14 sp (now bodyLarge, 16 sp). The duration is in onSurfaceVariant. Fill and height already match.
+  - Both cards are one target, as the comp draws them: the pencil is decorative and the label ends in the action ("Workout comment: Grip held on the 180s. Edit"). Today the pencil is a second button with the same action; T253 gave the time card the comment card's form.
   - Gaps: 10 dp between the cards (now 12).
   - Exercise card: 8 dp padding. The title is 16 sp, 650 in a 40 dp row with 10 dp side padding (now titleMedium, 17 sp). The set rows already match T230's grid.
   - Bottom bar: 12 dp padding at the top, 16 dp at the sides and 20 dp at the bottom, with a 1 dp divider above. The labels are 16 sp, no tracking: *OK* at 700, *Go to* at 800.
@@ -753,23 +764,28 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Exercise rows: 48 dp, 15 sp, 650 (now titleSmall).
     - Set rows: at least 44 dp, indented 44 dp. The set number is 13 sp, 800 in ultraviolet, then "60 kg × 5" at 15 sp, 650, with no "reps". Today: "1. 60.0 kg × 5 reps" in bodyMedium. TalkBack still says reps.
     - Footer: a 1 dp divider above, 8 dp padding. *Cancel* is 15 sp, 700; *Copy* is 15 sp, 800, with 22 dp side padding.
-- [ ] T253 Add a pencil to the workout detail's time card that opens the workout time dialog for that date, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt. Its label reads as the comp's ("Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit"). Owner decision, spec.md Session 2026-12-16; Detail §7.1 updated. Background:
+- [X] T253 Add a pencil to the workout detail's time card that opens the workout time dialog for that date, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt. Its label reads as the comp's ("Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit"). Owner decision, spec.md Session 2026-12-16; Detail §7.1 updated. Background:
   - The comp: a trailing pencil, with the label "Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit".
   - The detail spec's clarifications, Session 2026-12-04 (Q: "Can the workout time be edited in workout detail?"): the time stays read-only "until the workout timer (4.6) adds editing".
   - The workout time dialog now exists (T141).
   - Decided: add the pencil.
+  - (done:
+    - The time card takes the comment card's form: the card and its pencil open `WorkoutTimeDialog` for the page's date.
+    - TalkBack reads "Workout time, 6:02 PM to 7:10 PM, 1 hour 8 minutes", then "Edit workout time". `workoutTimeSpoken` in Times.kt gives the spoken form, with hours and minutes in words.
+    - HistoryTest's `theWorkoutTimeCardOpensTheWorkoutTimeDialog` checks the label and opens the dialog.
+    - The comp's single target per card is in T251, for both cards.)
 
 ### Routines (RoutinesScreen.dc.html, RoutinesStates.dc.html, RoutinesStates2.dc.html)
 
 - [ ] T254 Match the routine list and view mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt, RoutineScreen.kt and RoutineParts.kt:
   - Screen titles below the top level ("Meet Prep · Block 2", "Edit routine", "Barbell Squat · Edit sets"): 20 sp, 600, line height 1.2 (`SelectionTitleStyle`). They are now titleLarge (22 sp).
   - Routine rows: the name at 16 sp, 650 (now titleMedium, 17 sp).
-  - Day headers: 13 sp, 800, 0.8 tracking, ultraviolet. They are now labelLarge with an ExtraBold copy: 16 sp, 700 (T243).
+  - Day headers: 13 sp, 800, 0.8 tracking, ultraviolet. They are now labelLarge at 800 (16 sp; T243).
   - Exercise rows: the name at 15 sp, 600 (now titleSmall, 14 sp).
   - *Log all*:
     - At least 40 dp tall with a 4 dp margin, so the target is 48 dp.
     - 14 dp side padding and 20 dp corners.
-    - The label: 14 sp, 800. It is now labelLarge with an ExtraBold copy (16 sp, 700).
+    - The label: 14 sp, 800. It is now labelLarge at 800 (16 sp; T243).
   - The view with no days: "No days yet. Tap the pencil to add one." at 15 sp with a 1.5 line height (now bodyMedium).
 - [ ] T255 Match edit mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt and EditSetsScreen.kt:
   - Name and notes:
@@ -777,9 +793,9 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Fields: 52 dp, with 12 dp corners and a 1 dp `outline` border.
     - Text: 16 sp with 14 dp padding; the notes field has a 22 sp line height.
     - Today they are outlined fields with floating labels.
-  - *Done*: 15 sp, 800 (now labelLarge with an ExtraBold copy).
+  - *Done*: 15 sp, 800 (now labelLarge at 800, 16 sp; T243).
   - *Add exercise*: 14 sp, 700, with 14 dp side padding and 10 dp after the icon (now labelLarge).
-  - *Add day*: 15 sp, 700 (now labelLarge with a Bold copy).
+  - *Add day*: 15 sp, 700 (now labelLarge, 16 sp).
   - Delete day: the title is centred under its icon, as now; the type is T241's.
   - Move to another day: each day's name is 16 sp, 650 (now bodyLarge, 400). Its note ("Already has this exercise") is 13 sp, onSurfaceVariant.
 - [ ] T256 Match Edit sets to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/EditSetsScreen.kt and SetsEditor.kt:
@@ -796,7 +812,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - The message sits under PLANNED SETS in a card: 20 dp corners, 14 dp padding top and bottom and 16 dp at the sides, 14 sp with a 1.5 line height, onSurfaceVariant.
     - The error follows it: an error icon, then the text in `error` at 14 sp with a 1.4 line height, 8 dp after the icon.
     - Today the error sits above PLANNED SETS without an icon, and the message is plain text.
-  - The section labels already match; their Bold copy can go (T243).
+  - The section labels already match (T243 removed their Bold copy).
 
 ### Settings › Data and Restore / Import (RestoreScreen.dc.html, RestoreStates.dc.html, RestoreStates2.dc.html)
 
@@ -805,14 +821,20 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - Progress: *Cancel* is 15 sp, 700.
   - Summary rows: labels at 15 sp, 400, no tracking (now bodyLarge, 16 sp, 0.5 tracking).
   - Nothing new: the message at 15 sp with a 1.5 line height (now bodyLarge).
-  - The confirm text's bold file name uses T243's `weightSpan`.
+  - The confirm text's file name is already 600, through `weightSpan` (T243).
 - [ ] T258 Inset the Settings title 20 dp from the edge (now 16), as Calendar's (T248), in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt.
 
 ### Tests
 
-- [ ] T259 Run LargeTextTest's dialogs at 200 % for real. `DeviceConfigurationOverride.FontScale` reaches only the activity's content: a dialog opens its own window, so `restoreChoiceAndSummaryDialogs` (T184) checks the restore choice and the summary at 100 %. The same applies to every LargeTextTest check that opens a dialog.
+- [X] T259 Run LargeTextTest's dialogs at 200 % for real. `DeviceConfigurationOverride.FontScale` reaches only the activity's content: a dialog opens its own window, so `restoreChoiceAndSummaryDialogs` (T184) checks the restore choice and the summary at 100 %. The same applies to every LargeTextTest check that opens a dialog.
   - Set the system font scale instead (`settings put system font_scale 2.0`, put back to 1.0 afterwards), as DesignReviewCapture's `SystemFontScale` rule does. Move that rule to a shared test utility.
   - Assert that the dialog's title, every choice and every button can be reached by scrolling. In androidApp/src/androidTest/kotlin/app/ironindex/android/a11y/LargeTextTest.kt.
+  - (done:
+    - `SystemFontScale` is in testing/ and puts back the scale it found. LargeTextTest runs every test at the system font scale, so menus and sheets are at 200 % too. DesignReviewCapture uses the same rule.
+    - Each text's layout must be at 200 %. Run the old way, the choice dialog fails on every line ("laid out at 100.0 % text").
+    - `assertReachable` scrolls to the choice's title, both options and *Cancel*, then the summary's title and *OK*, and checks each one shows whole.
+    - The review pages are now whole-screen shots: `captureToImage` on a dialog's root had saved the activity's pixels.
+    - All six pass on ci_29.)
 
 ### Still to review
 

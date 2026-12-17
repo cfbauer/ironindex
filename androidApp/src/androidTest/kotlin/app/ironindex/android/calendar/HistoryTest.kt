@@ -4,10 +4,13 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -178,6 +181,32 @@ class HistoryTest {
         waitFor(hasText(str(R.string.calendar_filtered, ""), substring = true))
         assertTrue(dayDescription(matching).let { CHEST_NAME in it && QUADS_NAME in it })
         assertFalse("a day the filter hides shows no dots", QUADS_NAME in dayDescription(other))
+    }
+
+    /**
+     * Workout detail's time card reads the time in words and opens the workout time dialog for its date (Detail §7.1,
+     * Workout detail design).
+     */
+    @Test
+    fun theWorkoutTimeCardOpensTheWorkoutTimeDialog() {
+        val day = today.minus(DatePeriod(days = 3))
+        log.insert(BENCH, day, SetValues(100.0, 5))
+        workoutTime(day)
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(dayCell(day))
+        rule.onNode(dayCell(day)).performClick()
+
+        val card = hasContentDescription(str(R.string.workout_detail_time, ""), substring = true) and hasClickAction()
+        waitFor(card)
+        val node = rule.onNode(card).fetchSemanticsNode()
+        val label = node.config[SemanticsProperties.ContentDescription].joinToString()
+        val hour = context.resources.getQuantityString(R.plurals.duration_hours_spoken, 1, 1)
+        assertTrue("\"$label\" ends with the duration in words", label.endsWith(hour))
+        assertEquals(str(R.string.workout_detail_edit_time), node.config[SemanticsActions.OnClick].label)
+
+        rule.onNode(card).performClick()
+        waitFor(hasText(str(R.string.workout_time_title)) and hasAnyAncestor(isDialog()))
     }
 
     /**

@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -45,6 +44,7 @@ import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.OptionCard
 import app.ironindex.android.ui.components.ProgressDialog
+import app.ironindex.android.ui.theme.weightSpan
 import app.ironindex.core.backup.BackupKind
 import app.ironindex.core.backup.Identification
 import app.ironindex.core.backup.MergeSummary
@@ -314,7 +314,7 @@ private fun ReplaceConfirmation(kind: BackupKind, name: String, onConfirm: () ->
 private fun withBoldArgument(template: String, argument: String): AnnotatedString {
     val at = template.indexOf(ARGUMENT)
     if (at < 0) return AnnotatedString(template)
-    val bold = SpanStyle(fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+    val bold = weightSpan(FontWeight.SemiBold).copy(color = MaterialTheme.colorScheme.onSurface)
     return buildAnnotatedString {
         append(template.substring(0, at))
         withStyle(bold) { append(argument) }
