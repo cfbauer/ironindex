@@ -175,7 +175,7 @@ Numeral styles use tabular figures.
 | cal.day | 400 / 800 | 100 | 14 | 20 | 0 | yes | Day numbers in the grid (today 800) |
 | list.heading | 700 | 100 | 15 | 20 | 0 | no | History's day headers, the set selection dialog's *Select all* |
 | list.item | 650 / 600 | 100 | 15 | 20 | 0 | no | The set selection dialog's exercise names and set values; at 600, routine exercise names and Edit sets' options |
-| titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
+| titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles; option card titles (800, or 700 when destructive), with no tracking |
 | titleSmall | 600 | 100 | 14 | 20 | 0.1 | no | Tabs |
 | bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field text, list titles |
 | bodyMedium | 400 | 100 | 14 | 20 | 0.25 | no | Body text |
@@ -183,13 +183,16 @@ Numeral styles use tabular figures.
 | body.dialog | 400 | 100 | 15 | 22.5 | 0 | no | Dialog body text (onSurfaceVariant; a person's own notes and comments onSurface); a routine with no days |
 | body.empty | 400 | 100 | 14 | 21 | 0 | no | Empty-state messages |
 | body.note | 400 | 100 | 12 | 17.4 | 0 | no | A dialog's small print (History's note on what Copy does) |
+| body.detail | 400 | 100 | 13 | 19 | 0 | no | A dialog's 13 sp small print: the restore choice's file name and "Neither choice can be undone.", the import summary's notes |
+| body.small | 400 | 100 | 14 | 20 | 0 | no | Option card text, the import summary's *Not imported* counts |
+| body.count | 400 | 100 | 15 | 20 | 0 | no | The import summary's counts ("Sets added") |
 | labelLarge | 700 | 100 | 16 | 20 | 0.6 | no | Buttons (SAVE uses 800) |
 | labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
 | label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
 | label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
 | label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels, History statistic labels, what each Edit sets option does |
 | title.card | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title; the workout panel's and list view's dates; at 650: workout detail's exercise names, the routine list's names, the days in *Move to another day* |
-| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, Selection's category chips, the workout strip's count (700), a routine day's *Add exercise* (700), *Log all* (800) |
+| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, Selection's category chips, the workout strip's count (700), a routine day's *Add exercise* (700), *Log all* (800), the import summary's *Not imported* heading (700) |
 | routine.day | 800 | 100 | 13 | 18 | 0.8 | no | A routine day's heading ("DAY 1 · SQUAT"), in ultraviolet |
 | label.fieldCompact | 700 | 100 | 11 | 16 | 0.6 | no | A compact field card's label in Edit sets ("WEIGHT (KG)"), onSurfaceVariant |
 | list.exerciseName | 500 | 100 | 16 | 22 | 0 | no | Selection's exercise names; while searching 400, with the matched letters 800 |
@@ -202,7 +205,7 @@ Numeral styles use tabular figures.
 | num.stepper.compact | 800 | 62 | 30 | 36 | 0 | yes | Edit sets' compact steppers and time parts |
 | num.setRow | 750 | 80 | 19 | 24 | 0 | yes | Weight and reps in set rows (Home uses 18) |
 | num.setNumber | 800 | 100 | 13 | 18 | 0 | yes | Set number in logging and Home set rows |
-| num.sheetCount | 700 | 100 | 13 | 18 | 0 | yes | Set counts in the workout sheet |
+| num.sheetCount | 700 | 100 | 13 | 18 | 0 | yes | Set counts in the workout sheet; the progress dialog's percentage |
 | num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
 | num.statUnit | 500 | 100 | 13 | 18 | 0 | no | The unit after a History statistic ("910 kg") |
 | num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
@@ -288,6 +291,19 @@ All are `full` shape (pills), at least 48 dp tall, label.action (15 sp, no track
 in `androidApp/.../ui/components/Dialogs.kt`. Every dialog's title is titleLarge and its body body.dialog
 (`IronAlertDialog`); the rest timer, the restore choice and the import summary keep headlineSmall titles, as drawn.
 
+**Dialogs with their own frame.** `IronAlertDialog` is Material's AlertDialog, which pads every side 24 dp and can't
+be re-padded. Four dialogs whose comps are spaced differently are built on `BasicAlertDialog` and a `Surface` instead,
+with the same shape, `dialogContainerColor()` and elevation:
+
+| Dialog | File | Why |
+|---|---|---|
+| Restore choice | `ui/backup/RestoreFlow.kt` | 20 dp from the screen's edges, so the option cards' text has room at 200 % |
+| History's day and set dialog | `ui/training/HistoryTab.kt` | Wider, so *Close*, *Edit* and *Copy* fit on one row at 360 dp |
+| Set selection | `ui/components/SetSelectionDialog.kt` | 20 / 8 / 16 dp padding, the list between dividers |
+| Import summary | `ui/backup/ImportSummaryDialog.kt` | 12 dp below *OK*, *OK* 16 dp from the side, full-width dividers when the list scrolls |
+
+This may be revisited: moving some back to `IronAlertDialog` would trade the comps' spacing for one dialog frame.
+
 | Button | Look | Examples |
 |---|---|---|
 | Main action | primary (Volt) fill, onPrimary text, ExtraBold | Save, Copy, Move, Log, OK, Done, Go |
@@ -325,8 +341,12 @@ in `androidApp/.../ui/components/Dialogs.kt`. Every dialog's title is titleLarge
   between 1 dp dividers and keep their buttons pinned.
 - **Progress dialog.** It can't be dismissed and has no buttons: a title, one status line, then a 6 dp determinate bar
   (`progress.track`, `progress.indicator`) with its percentage at the right, exposed as a progress bar so screen
-  readers announce it. The bar is named by the title; the percentage text is hidden from screen readers, since the
-  bar already reports it.
+  readers announce it. The bar is named by the title; the percentage text (num.sheetCount, onSurfaceVariant) is hidden
+  from screen readers, since the bar already reports it.
+- **Import summary.** Drawn in its own frame, not Material's: 24 dp above the title, 12 dp below *OK*, 12 dp between
+  the title, the list and *OK*; the list inset 24 dp, *OK* 16 dp from the side. Each count is a body.count label with
+  its number (num.summary at 20 sp; 17 sp, 750 under *Not imported*) on the label's first baseline, over a divider.
+  When the list scrolls, its dividers run the dialog's full width.
 
 ## Empty states (designs Selection, History, Routines and Calendar)
 

@@ -2,6 +2,7 @@ package app.ironindex.android.ui.backup
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,9 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,13 +27,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ironindex.android.R
-import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.dialogContainerColor
 import app.ironindex.android.ui.format.currentLocale
+import app.ironindex.android.ui.theme.CompactLabelStyle
+import app.ironindex.android.ui.theme.CountLabelStyle
+import app.ironindex.android.ui.theme.DialogBodyStyle
+import app.ironindex.android.ui.theme.DialogDetailStyle
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.SmallBodyStyle
+import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.backup.DroppedKind
 import app.ironindex.core.backup.MergeSummary
 import java.text.NumberFormat
@@ -37,8 +49,12 @@ import java.text.NumberFormat
  * What *Add workouts* did (Detail §13.2 *Add*, design "Restore / Import — states 2"). *Workouts added* lists the
  * non-zero counts, the "Name (2)" note when an exercise was created under a numbered name, and, only when there is
  * any, a *Not imported* group. *Nothing to add* says every set is already in the log, with the skipped count. The list
- * scrolls between dividers when it is taller than the dialog, and *OK* stays pinned.
+ * scrolls between full-width dividers when it is taller than the dialog, and *OK* stays pinned.
+ *
+ * It draws its own frame, as its comp does: 24 dp above the title and 12 dp below *OK*, 12 dp gaps, the list inset
+ * 24 dp and *OK* 16 dp from the side. Material's AlertDialog pads every side 24 dp.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImportSummaryDialog(summary: MergeSummary, onDismiss: () -> Unit) {
     val nothing = summary.addedNothing
@@ -46,40 +62,54 @@ fun ImportSummaryDialog(summary: MergeSummary, onDismiss: () -> Unit) {
     val scroll = rememberScrollState()
     // Before the first layout maxValue is Int.MAX_VALUE; draw the dividers only once the list is known to scroll.
     val scrolls = scroll.maxValue in 1 until Int.MAX_VALUE
-    IronAlertDialog(
-        onDismissRequest = onDismiss,
-        // 24 sp, as its comp draws it; other dialog titles are 22 sp.
-        title = {
-            Text(
-                stringResource(if (nothing) R.string.import_nothing_title else R.string.import_added_title),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-        },
-        text = {
-            Column {
-                if (scrolls) HorizontalDivider()
-                Column(
-                    Modifier
-                        .weight(1f, fill = false)
-                        .verticalScroll(scroll)
-                        .padding(vertical = if (scrolls) 8.dp else 0.dp),
-                ) {
-                    if (nothing) {
-                        NothingToAdd(summary, numbers)
-                    } else {
-                        WorkoutsAdded(summary, numbers)
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = dialogContainerColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(top = 24.dp, bottom = 12.dp),
+            ) {
+                // 24 sp, as its comp draws it; other dialog titles are 22 sp.
+                Text(
+                    stringResource(if (nothing) R.string.import_nothing_title else R.string.import_added_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+                )
+                Column(Modifier.weight(1f, fill = false)) {
+                    if (scrolls) HorizontalDivider()
+                    Column(
+                        Modifier
+                            .weight(1f, fill = false)
+                            .verticalScroll(scroll)
+                            .padding(horizontal = 24.dp, vertical = if (scrolls) 8.dp else 0.dp),
+                    ) {
+                        if (nothing) {
+                            NothingToAdd(summary, numbers)
+                        } else {
+                            WorkoutsAdded(summary, numbers)
+                        }
                     }
+                    if (scrolls) HorizontalDivider()
                 }
-                if (scrolls) HorizontalDivider()
+                Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.fillMaxWidth().padding(end = 16.dp)) {
+                    DialogConfirmButton(stringResource(R.string.action_ok), onDismiss)
+                }
             }
-        },
-        confirmButton = { DialogConfirmButton(stringResource(R.string.action_ok), onDismiss) },
-    )
+        }
+    }
 }
 
 @Composable
 private fun NothingToAdd(summary: MergeSummary, numbers: NumberFormat) {
-    Text(stringResource(R.string.import_nothing_message), modifier = Modifier.padding(bottom = 6.dp))
+    Text(
+        stringResource(R.string.import_nothing_message),
+        style = DialogBodyStyle,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 6.dp),
+    )
     if (summary.duplicateSetsSkipped > 0) {
         CountRow(stringResource(R.string.import_duplicates_skipped), numbers.format(summary.duplicateSetsSkipped))
     }
@@ -99,7 +129,7 @@ private fun WorkoutsAdded(summary: MergeSummary, numbers: NumberFormat) {
             )
             Text(
                 stringResource(R.string.import_renamed_note),
-                style = MaterialTheme.typography.bodySmall,
+                style = DialogDetailStyle,
                 color = muted,
             )
         }
@@ -108,13 +138,13 @@ private fun WorkoutsAdded(summary: MergeSummary, numbers: NumberFormat) {
     if (left.isNotEmpty()) {
         Text(
             stringResource(R.string.import_not_imported),
-            style = MaterialTheme.typography.titleSmall,
+            style = CompactLabelStyle.withWeight(FontWeight.Bold),
             color = muted,
             modifier = Modifier.padding(top = 14.dp).semantics { heading() },
         )
         Text(
             stringResource(R.string.import_not_imported_note),
-            style = MaterialTheme.typography.bodySmall,
+            style = DialogDetailStyle,
             color = muted,
             modifier = Modifier.padding(top = 2.dp),
         )
@@ -172,19 +202,22 @@ private fun droppedLabel(kind: DroppedKind): Int? = when (kind) {
 }
 
 /**
- * One count: its label at the left, the number at the right in condensed tabular figures, read together by screen
- * readers. A [minor] row (in *Not imported*) is smaller, muted and has no divider.
+ * One count: its label at the left, the number at the right in condensed tabular figures, on the label's first
+ * baseline, read together by screen readers. A [minor] row (in *Not imported*) is smaller, muted and has no divider.
  */
 @Composable
 private fun CountRow(label: String, count: String, minor: Boolean = false) {
-    // The dialog's text slot defaults to onSurfaceVariant; the added counts stand out in onSurface.
+    // The list's text is onSurfaceVariant; the added counts stand out in onSurface.
     val color = if (minor) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
     val number: TextStyle = IronTheme.numerals.summary.let {
-        if (minor) it.copy(fontSize = 17.sp, lineHeight = 22.sp) else it.copy(fontSize = 20.sp, lineHeight = 24.sp)
+        if (minor) {
+            it.copy(fontSize = 17.sp, lineHeight = 22.sp).withWeight(FontWeight(MINOR_COUNT_WEIGHT))
+        } else {
+            it.copy(fontSize = 20.sp, lineHeight = 24.sp)
+        }
     }
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = if (minor) 32.dp else 36.dp)
@@ -193,11 +226,13 @@ private fun CountRow(label: String, count: String, minor: Boolean = false) {
     ) {
         Text(
             label,
-            style = if (minor) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
+            style = if (minor) SmallBodyStyle else CountLabelStyle,
             color = color,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).alignByBaseline(),
         )
-        Text(count, style = number, color = color, softWrap = false)
+        Text(count, style = number, color = color, softWrap = false, modifier = Modifier.alignByBaseline())
     }
     if (!minor) HorizontalDivider()
 }
+
+private const val MINOR_COUNT_WEIGHT = 750

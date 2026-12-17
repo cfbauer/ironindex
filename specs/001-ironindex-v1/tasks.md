@@ -924,12 +924,33 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### Settings › Data and Restore / Import (RestoreScreen.dc.html, RestoreStates.dc.html, RestoreStates2.dc.html)
 
-- [ ] T257 Match the restore dialogs to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/RestoreFlow.kt and ImportSummaryDialog.kt (T241 covers type and buttons; this task covers the rest):
+- [X] T257 Match the restore dialogs to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/RestoreFlow.kt and ImportSummaryDialog.kt (T241 covers type and buttons; this task covers the rest):
   - Replace confirmation (both kinds), progress and refusal: titles at 22 sp. The confirmation's title stays centred under its icon. Body text is 15 sp with a 1.5 line height.
   - Progress: *Cancel* is 15 sp, 700.
   - Summary rows: labels at 15 sp, 400, no tracking (now bodyLarge, 16 sp, 0.5 tracking).
   - Nothing new: the message at 15 sp with a 1.5 line height (now bodyLarge).
   - The confirm text's file name is already 600, through `weightSpan` (T243).
+  - (done:
+    - The confirmation, progress, refusal and *Nothing to add* titles and body text were already as drawn: T241 made
+      them `IronAlertDialog` (titleLarge, `DialogBodyStyle`).
+    - The progress dialog has no *Cancel*, in the comp or in the app: Detail §13.1/§13.2 say it can't be dismissed
+      until the work ends. The confirmation's *Cancel* is already 15 sp, 700 (T241).
+    - The import summary draws its own frame, as the comp does, instead of Material's 24 dp padding on every side:
+      - 24 dp above the title and 12 dp below *OK*, with 12 dp gaps.
+      - The list inset 24 dp, and *OK* 16 dp from the side.
+      - When the list scrolls, its dividers run the dialog's full width.
+    - The summary's counts:
+      - Labels use the new `CountLabelStyle` (15 sp, 400, no tracking).
+      - Numbers sit on the label's first baseline, so a wrapped label keeps its number on its first line, as at 200 %
+        in the comp.
+      - *Not imported* rows use the new `SmallBodyStyle` (14 sp), with numbers at 17 sp, 750.
+      - The *Not imported* heading is `CompactLabelStyle` at 700.
+    - The rest of the comp, beyond the task text:
+      - The summary's notes and the choice dialog's file name and "Neither choice can be undone." use the new
+        `DialogDetailStyle` (13 sp, line height 1.45, no tracking), where bodySmall had 0.25 sp tracking.
+      - Option card text is `SmallBodyStyle`, and option card titles drop titleMedium's tracking.
+      - The progress percentage is `num.sheetCount` (13 sp, 700, tabular), where labelMedium was 12 sp with tracking.
+    - tokens.md has the three new body styles and an "Import summary" entry.)
 - [X] T258 Inset the Settings title 20 dp from the edge (now 16), as Calendar's (T248), in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt. (done: `topLevelTitleInset`, as Calendar; checked in the restore capture.)
 
 ### Tests

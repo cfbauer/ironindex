@@ -38,12 +38,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.ironindex.android.R
-import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.OptionCard
 import app.ironindex.android.ui.components.ProgressDialog
+import app.ironindex.android.ui.components.dialogContainerColor
+import app.ironindex.android.ui.theme.DialogDetailStyle
 import app.ironindex.android.ui.theme.weightSpan
 import app.ironindex.core.backup.BackupKind
 import app.ironindex.core.backup.Identification
@@ -59,7 +61,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /** Where Restore / Import is (data-model.md "Restore and import"); each state but [Idle] and [Busy] shows a dialog. */
 sealed interface RestoreState {
@@ -260,7 +261,7 @@ private fun RestoreChoiceDialog(
                             tint = muted,
                             modifier = Modifier.padding(top = 1.dp).size(16.dp),
                         )
-                        Text(name, style = MaterialTheme.typography.bodySmall, color = muted)
+                        Text(name, style = DialogDetailStyle, color = muted)
                     }
                 }
                 OptionCard(
@@ -280,7 +281,7 @@ private fun RestoreChoiceDialog(
                 FlowRow(verticalArrangement = Arrangement.Center, modifier = Modifier.padding(start = 4.dp)) {
                     Text(
                         stringResource(R.string.restore_choice_note),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = DialogDetailStyle,
                         color = muted,
                         modifier = Modifier.align(Alignment.CenterVertically),
                     )

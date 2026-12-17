@@ -100,7 +100,7 @@ data class IronNumerals(
     val stepperCompact: TextStyle,
     /** The set's number at the start of a logging set row (13 sp, 800). */
     val setNumber: TextStyle,
-    /** "4 sets" in the workout sheet's rows (13 sp, 700). */
+    /** "4 sets" in the workout sheet's rows, and the progress dialog's percentage (13 sp, 700). */
     val sheetCount: TextStyle,
     /** Weight and reps in logging set rows. */
     val setRow: TextStyle,
@@ -205,6 +205,18 @@ internal val StatUnitStyle: TextStyle = style(weight = 500, size = 13, line = 18
 internal val NoteStyle: TextStyle = style(weight = 400, size = 12, line = 17.4f, tracking = 0f)
 
 /**
+ * A dialog's small print at 13 sp, line height 1.45: the restore choice's file name and "Neither choice can be
+ * undone.", and the import summary's notes (Restore design). Material's bodySmall has 0.25 sp tracking.
+ */
+internal val DialogDetailStyle: TextStyle = style(weight = 400, size = 13, line = 19, tracking = 0f)
+
+/** An option card's sentence and the import summary's *Not imported* counts (14 sp, 400; Restore design). */
+internal val SmallBodyStyle: TextStyle = style(weight = 400, size = 14, line = 20, tracking = 0f)
+
+/** A count's label in the import summary, "Sets added" (15 sp, 400; Restore design). */
+internal val CountLabelStyle: TextStyle = style(weight = 400, size = 15, line = 20, tracking = 0f)
+
+/**
  * The month grid (Calendar design): weekday letters (12 sp, 700), month titles ("DECEMBER 2026": 13 sp, 800, 1 sp
  * tracking) and day numbers (14 sp, tabular; today's at 800).
  */
@@ -222,7 +234,8 @@ internal val CardTitleStyle: TextStyle = style(weight = 700, size = 16, line = 2
 /**
  * Compact 14 sp labels at 600: the filter sheet's condition names and *Match* options, the list view's exercise names
  * (Calendar design), Selection's category chips (Selection design). At 700: the selected *Match* option, the workout
- * strip's count and a routine day's *Add exercise*; at 800, *Log all* (Routines design).
+ * strip's count, a routine day's *Add exercise* and the import summary's *Not imported*; at 800, *Log all* (Routines
+ * design).
  */
 internal val CompactLabelStyle: TextStyle = style(weight = 600, size = 14, line = 20, tracking = 0f)
 
