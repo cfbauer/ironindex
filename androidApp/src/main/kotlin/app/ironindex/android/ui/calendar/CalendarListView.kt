@@ -44,6 +44,9 @@ import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.LoggedSet
 import app.ironindex.core.platform.NumberFormatter
 import kotlinx.datetime.LocalDate
+import app.ironindex.android.ui.theme.CardTitleStyle
+import app.ironindex.android.ui.theme.CompactLabelStyle
+import app.ironindex.android.ui.theme.SummaryLabelStyle
 
 /**
  * The calendar's list view (Detail §7): every date the calendar would mark, newest first, each with its time, workout
@@ -72,7 +75,7 @@ fun CalendarListView(
     }
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(IronTheme.spacing.cardGap),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
         items(dates, key = { it.toString() }) { date ->
@@ -87,18 +90,22 @@ private fun DayCard(viewModel: CalendarViewModel, date: LocalDate, settings: Cal
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         color = IronTheme.colors.ironCard,
-        shape = IronTheme.shapes.largeIncreased,
+        shape = IronTheme.shapes.ironCard,
         modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(onClick = onClick),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
+        // List view design: the date and time range on one baseline, then 8 dp to the exercises, 6 dp apart.
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 2.dp)) {
                 Text(
                     longDate(date, includeYear = date.year != viewModel.today.year),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f).semantics { heading() },
+                    style = CardTitleStyle,
+                    modifier = Modifier.weight(1f).alignByBaseline().semantics { heading() },
                 )
                 workoutTimeText(day?.time, includeDuration = false)?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = muted)
+                    Text(it, style = SummaryLabelStyle, color = muted, modifier = Modifier.alignByBaseline())
                 }
             }
             day?.comment?.let { comment ->
@@ -120,16 +127,17 @@ private fun DayCard(viewModel: CalendarViewModel, date: LocalDate, settings: Cal
     }
 }
 
+/** An exercise: an 8 dp dot, 8 dp, its name; its sets on the line below, under the name (List view design). */
 @Composable
 private fun ExerciseLine(exercise: DayExercise, settings: CalendarSettings, numbers: NumberFormatter) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.Top) {
         if (settings.listCategoryDots && exercise.category != null) {
-            Box(Modifier.padding(top = 7.dp, end = 12.dp)) { CategoryDot(exercise.category.colour, size = 10) }
+            Box(Modifier.padding(top = 6.dp, end = 8.dp)) { CategoryDot(exercise.category.colour, size = 8) }
         }
-        Column {
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(exercise.name, style = MaterialTheme.typography.bodyLarge)
+                Text(exercise.name, style = CompactLabelStyle)
                 if (settings.listCategoryNames && exercise.category != null) {
                     Text(
                         stringResource(R.string.list_category_suffix, exercise.category.displayName),
@@ -141,7 +149,7 @@ private fun ExerciseLine(exercise: DayExercise, settings: CalendarSettings, numb
             if (settings.listSets) {
                 Text(
                     dotText(exercise.countedSets.map { compactSet(it, exercise, numbers) }),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = muted,
                 )
             }

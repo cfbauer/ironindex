@@ -8,6 +8,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -23,6 +26,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.ironindex.android.R
@@ -185,6 +189,44 @@ class HistoryTest {
     }
 
     /**
+     * T260: every control in the filter sheet, and the "Filtered" chip's clear button, is at least a 48 dp target
+     * (constitution, SC-010), though the chips look 32 dp tall and the filtered chip 36 dp.
+     */
+    @Test
+    fun theFilterSheetsTargetsAreAtLeast48Dp() {
+        log.insert(BENCH, today, SetValues(100.0, 5))
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        rule.onNodeWithContentDescription(str(R.string.calendar_filter)).performClick()
+
+        val chips = rule.onAllNodes(hasRole(Role.Checkbox))
+        waitFor(hasRole(Role.Checkbox))
+        val chipCount = chips.fetchSemanticsNodes().size
+        assertTrue("the sheet shows the categories", chipCount > 0)
+        repeat(chipCount) { chips[it].assertIsTouchTarget() }
+        val options = rule.onAllNodes(hasRole(Role.RadioButton))
+        assertEquals(2, options.fetchSemanticsNodes().size)
+        repeat(2) { options[it].assertIsTouchTarget() }
+
+        rule.onNodeWithContentDescription(
+            "${str(R.string.filter_exercise)}, ${str(R.string.filter_any_exercise)}",
+        ).performScrollTo().assertIsTouchTarget().performClick()
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("flat bench")
+        rule.onNodeWithText(BENCH_NAME).performClick()
+        val weight = str(R.string.filter_weight)
+        rule.onNodeWithContentDescription(str(R.string.filter_comparison_description, weight), substring = true)
+            .performScrollTo().assertIsTouchTarget().performClick()
+        rule.onNodeWithText(str(R.string.filter_compare_at_least)).performClick()
+        rule.onNodeWithContentDescription(str(R.string.filter_value_description, weight))
+            .performScrollTo().assertIsTouchTarget().performTextInput("90")
+        waitFor(hasText(plural(R.plurals.filter_show, 1)))
+        rule.onNodeWithText(plural(R.plurals.filter_show, 1)).performClick()
+
+        waitFor(hasContentDescription(str(R.string.calendar_filter_clear)))
+        rule.onNodeWithContentDescription(str(R.string.calendar_filter_clear)).assertIsTouchTarget()
+    }
+
+    /**
      * Workout detail's time card reads the time in words and opens the workout time dialog for its date (Detail §7.1,
      * Workout detail design).
      */
@@ -319,12 +361,18 @@ class HistoryTest {
 
     private fun navigationItem(): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
+    private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
+
+    private fun SemanticsNodeInteraction.assertIsTouchTarget(): SemanticsNodeInteraction =
+        assertWidthIsAtLeast(TOUCH_TARGET).assertHeightIsAtLeast(TOUCH_TARGET)
+
     private fun str(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
 
     private fun plural(@PluralsRes id: Int, count: Int): String = context.resources.getQuantityString(id, count, count)
 
     private companion object {
         const val TIMEOUT = 5_000L
+        val TOUCH_TARGET = 48.dp
 
         // Seeded exercises and categories (docs/seed-data.md).
         const val BENCH = 37L

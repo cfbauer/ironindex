@@ -85,9 +85,9 @@ contrast is carried by its content.
 | chart.trend | Trend line, dashed 2/3 | `#A8AEB9` (`#1B1E23`) | `#4A505B` (`#FFFFFF`) | 3 | |
 | chart.grid | Grid lines, 1 dp | `#2D323A` (`#1B1E23`) | `#DCE0E6` (`#FFFFFF`) | 0 | Decorative |
 | chart.axisText | Axis labels | `#A8AEB9` (`#1B1E23`) | `#4A505B` (`#FFFFFF`) | 4.5 | |
-| cal.today | Today number, weight 800 | `#F1F2F4` (`#0D0E11`) | `#121418` (`#EFF1F4`) | 4.5 | Bold + underline bar, not colour |
+| cal.today | Today number, weight 800 | `#F1F2F4` (`#0D0E11`) | `#121418` (`#EFF1F4`) | 4.5 | Bold + underline (2 dp, 3 dp below the baseline), not colour |
 | cal.selectedFill | Selected day circle | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Number is onVolt |
-| cal.selectedEdge | Selected circle edge | `#C5F23A` (`#0D0E11`) | `#172000` (`#EFF1F4`) | 3 | |
+| cal.selectedEdge | Selected circle edge | `#C5F23A` (`#0D0E11`) | `#172000` (`#EFF1F4`) | 3 | 1.5 dp edge |
 | cal.workoutRing | Day with workout, dots off | `#A8AEB9` (`#0D0E11`) | `#4A505B` (`#EFF1F4`) | 3 | 1.5 dp ring |
 | cal.filterActive | Filter action badge | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Filled icon + badge with onVolt edge + "Filtered" chip |
 | dialog.optionMain | Main option card fill | `#C5F23A` (`#1B1E23`) | `#C5F23A` (`#F7F8FA`) | 0 | Title, text and icon circle in onVolt `#172000` |
@@ -170,6 +170,9 @@ Numeral styles use tabular figures.
 | label.action | 700 / 800 | 100 | 15 | 20 | 0 | no | Dialog, workout sheet and 48 dp empty-state buttons (filled ones 800) |
 | label.actionLarge | 800 | 100 | 16 | 20 | 0 | no | A 56 dp empty-state button (*New routine*, *Create "…"*) |
 | label.timerStep | 800 | 100 | 14 | 20 | 0 | no | The rest timer's −10 and +10 |
+| cal.weekday | 700 | 100 | 12 | 16 | 0 | no | The month grid's weekday letters (onSurfaceVariant) |
+| cal.monthTitle | 800 | 100 | 13 | 18 | 1 | no | Month titles in the grid ("DECEMBER 2026") |
+| cal.day | 400 / 800 | 100 | 14 | 20 | 0 | yes | Day numbers in the grid (today 800) |
 | list.heading | 700 | 100 | 15 | 20 | 0 | no | History's day headers, the set selection dialog's *Select all* |
 | list.item | 650 | 100 | 15 | 20 | 0 | no | The set selection dialog's exercise names and set values |
 | titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
@@ -185,7 +188,10 @@ Numeral styles use tabular figures.
 | label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
 | label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
 | label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels, History statistic labels |
-| label.copyPrevious | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title |
+| title.card | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title; the workout panel's and list view's dates |
+| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, the workout strip's count (700) |
+| label.chip | 600 / 650 | 100 | 13 | 18 | 0 | no | Filter category chips; the "Filtered · …" chip at 650 |
+| field.value | 600 / 700 | 100 | 15 | 20 | 0 | no | The filter's exercise field; typed criterion values at 700 |
 | labelSmall | 800 | 100 | 11 | 16 | 0.5 | no | "PLANNED", tags |
 | num.stepper | 800 | 62 | 44 | 52 | 0 | yes | Weight / reps / distance field |
 | num.stepper.time | 800 | 62 | 40 | 48 | 0 | yes | Hours, minutes and seconds in the time card |
@@ -230,14 +236,16 @@ Material 3 Expressive shape steps.
 | List row, one line | 56 dp | |
 | List row, two lines | 68 dp | Exercise list, routine rows |
 | Settings row | 72 dp | Inset 16 dp inside its card, 10 dp top and bottom |
-| App bar | 64 dp | |
+| App bar | 64 dp | A top-level title with no navigation icon (Calendar, Settings) starts 20 dp from the edge |
+| Month grid | 12 dp insets | Weekday letters 6 dp above the divider; month titles 12 dp above, 6 dp at the sides and below; cells at least 52 dp, 2 dp between weeks, a 34 dp circle, 3 dp, then the dots. At 360 dp the columns are 48 dp |
 | Tab row | 48 dp | |
 | Navigation bar | 80 dp | |
 | Workout bar | 56 dp | Pinned to the bottom of logging |
 | Primary button | 56 dp | Save, Start New Workout |
 | Secondary button | 48 dp | |
 | Stepper button | 64 × 56 dp | Restacks below the number at ≥ 150 % font scale |
-| Chip | 36 dp visual / 48 dp target | |
+| Chip | 36 dp visual / 48 dp target | The filter sheet's category chips are 32 dp visual; the "Filtered" chip's clear button is a 48 dp target overhanging the 36 dp chip |
+| Workout strip | 52 dp | ‹ N workouts ›: menu colours, 1 dp outline border, level 2 shadow |
 | Touch target | 48 × 48 dp minimum | Small visuals (checkbox 22, dots, chips) get transparent padding to 48 |
 
 ## Elevation

@@ -107,7 +107,14 @@ fun SettingsScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(stringResource(R.string.settings_title)) })
+        TopAppBar(
+            title = {
+                Text(
+                    stringResource(R.string.settings_title),
+                    modifier = Modifier.padding(start = IronTheme.spacing.topLevelTitleInset),
+                )
+            },
+        )
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier

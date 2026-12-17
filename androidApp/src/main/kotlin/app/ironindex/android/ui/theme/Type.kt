@@ -171,7 +171,10 @@ internal val DayTitleStyle: TextStyle = style(weight = 700, size = 20, line = 24
 /** The selection bar's count, "1 selected" (20 sp, 600; Home design). */
 internal val SelectionTitleStyle: TextStyle = style(weight = 600, size = 20, line = 24, tracking = 0f)
 
-/** Home's summary tile labels, "Exercises", "Sets", "Total weight" (12 sp, 400; Home design). */
+/**
+ * Home's summary tile labels, "Exercises", "Sets", "Total weight" (12 sp, 400; Home design); History's statistic
+ * labels; the time range on the calendar list view's cards.
+ */
 internal val SummaryLabelStyle: TextStyle = style(weight = 400, size = 12, line = 16, tracking = 0f)
 
 /**
@@ -187,7 +190,30 @@ internal val StatUnitStyle: TextStyle = style(weight = 500, size = 13, line = 18
 /** A dialog's small print, such as History's note on what Copy does (12 sp, line height 1.45; History design). */
 internal val NoteStyle: TextStyle = style(weight = 400, size = 12, line = 17.4f, tracking = 0f)
 
-/** The empty day's *Copy Previous Workout* title (16 sp, 700, no tracking; Home design). */
-internal val CopyPreviousTitleStyle: TextStyle = style(weight = 700, size = 16, line = 20, tracking = 0f)
+/**
+ * The month grid (Calendar design): weekday letters (12 sp, 700), month titles ("DECEMBER 2026": 13 sp, 800, 1 sp
+ * tracking) and day numbers (14 sp, tabular; today's at 800).
+ */
+internal val WeekdayStyle: TextStyle = style(weight = 700, size = 12, line = 16, tracking = 0f)
+internal val MonthTitleStyle: TextStyle = style(weight = 800, size = 13, line = 18, tracking = 1f)
+internal val CalendarDayStyle: TextStyle = style(weight = 400, size = 14, line = 20, tracking = 0f, tabular = true)
+
+/**
+ * A card's title (16 sp, 700, no tracking): the empty day's *Copy Previous Workout* (Home design), and the workout
+ * panel's and list view's dates (Calendar design).
+ */
+internal val CardTitleStyle: TextStyle = style(weight = 700, size = 16, line = 20, tracking = 0f)
+
+/**
+ * Compact 14 sp labels at 600 (Calendar design): the filter sheet's condition names and *Match* options, the list
+ * view's exercise names. The selected *Match* option and the workout strip's count use it at 700.
+ */
+internal val CompactLabelStyle: TextStyle = style(weight = 600, size = 14, line = 20, tracking = 0f)
+
+/** A filter chip's label (13 sp, 600; Calendar design). The "Filtered · …" chip uses it at 650. */
+internal val ChipLabelStyle: TextStyle = style(weight = 600, size = 13, line = 18, tracking = 0f)
+
+/** The value in a filter field, such as the chosen exercise (15 sp, 600; Calendar design). Typed values use 700. */
+internal val FieldValueStyle: TextStyle = style(weight = 600, size = 15, line = 20, tracking = 0f)
 
 internal val LocalIronNumerals = staticCompositionLocalOf { IronNumeralStyles }

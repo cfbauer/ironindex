@@ -603,6 +603,7 @@
     <string name="filter_symbol_at_most">≤</string>
     <string name="filter_comparison_description">%1$s comparison</string>
     <string name="filter_value_description">%1$s value</string>
+    <string name="filter_value_invalid">Not a value the filter can use</string>
     <string name="filter_time_hint">m:ss</string>
     <string name="filter_criterion_weight">weight</string>
     <string name="filter_criterion_reps">reps</string>

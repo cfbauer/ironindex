@@ -729,14 +729,20 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### Calendar (CalendarScreen.dc.html, CalendarStates.dc.html)
 
-- [ ] T248 Redraw the month grid to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/MonthGrid.kt:
+- [X] T248 Redraw the month grid to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/MonthGrid.kt:
   - Weekday letters: 12 sp, 700, onSurfaceVariant, 12 dp side padding, 6 dp below. They are now labelLarge (16 sp, 700, 0.6 tracking), with 8 dp above and below.
   - Month title ("DECEMBER 2026"): 13 sp, 800, 1 sp tracking, with 12 dp above and 6 dp at the sides and below. It is now titleSmall at 800 (14 sp; T243), with 20 dp above and 8 dp below.
   - Cells: at least 52 dp, with 2 dp between weeks: a 54 dp pitch, against 56 dp now. Each cell has a 34 dp day circle (now 38), its number at 14 sp, 400 (now bodyLarge, 16 sp), and 3 dp between the circle and the dots.
   - Today: the number at 800 (done in T243), underlined 2 dp thick and 3 dp below it. It is now a separate 18 × 2 dp bar.
   - Selected day: a 1.5 dp edge (now 1 dp) in `calSelectedEdge`.
   - The Calendar title starts 20 dp from the edge (now 16), in CalendarScreen.kt. T258 does the same for Settings.
-- [ ] T249 Match the workout strip, the day panel, the list view and the filtered chip to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarScreen.kt and CalendarListView.kt:
+  - (done:
+    - New styles `WeekdayStyle`, `MonthTitleStyle` and `CalendarDayStyle` (tabular) in Type.kt; tokens.md has cal.weekday, cal.monthTitle and cal.day, and the grid's measures under "Spacing and size".
+    - The grid's sides went from 8 to 12 dp, as drawn, so at 360 dp the columns are exactly 48 dp; HistoryTest's touch-target checks pass. At 320 dp they are about 42 dp (was 43); spec.md says "about 44".
+    - Today's underline is drawn under the text's baseline, as wide as the number; a font underline can't be set to 2 dp at 3 dp below.
+    - The day cell moved to DayCell.kt (MonthGrid.kt reached detekt's 11-function limit).
+    - The 20 dp title is `IronTheme.spacing.topLevelTitleInset` (4 dp added to Material's 16).)
+- [X] T249 Match the workout strip, the day panel, the list view and the filtered chip to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarScreen.kt and CalendarListView.kt:
   - Strip (‹ 16 workouts ›):
     - 52 dp tall (now 48), in the menu colours: surfaceContainerHighest (#2D323A) in dark, surfaceContainerLowest (#FFFFFF) in light.
     - A 1 dp `outline` border and a level 2 shadow.
@@ -759,7 +765,13 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Padding: 12 dp at the start, 6 dp at the end.
     - The clear button: a full 48 × 48 dp target with a 16 dp ×, centred. The comp (updated 2026-12-17, see T260) lets it overhang the 36 dp chip by 6 dp above and below and 8 dp into the chip's end padding, so the chip still looks 36 dp tall. Keep the chip's look and the 48 dp target. The old note, a 32 dp button inside a 48 dp target, no longer applies.
     - Today: labelLarge, shapes.medium and a full 48 dp IconButton (24 dp icon), which makes the chip 48 dp tall.
-- [ ] T250 Match the filter sheet to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/FilterSheet.kt:
+  - (done:
+    - New styles in Type.kt: `CompactLabelStyle` (14 sp, 600; 700 for the strip), `ChipLabelStyle` (13 sp, 600; 650 for the filtered chip). `CopyPreviousTitleStyle` is now `CardTitleStyle` (16 sp, 700), shared with the panel and list view dates. tokens.md updated.
+    - The filtered chip draws its 36 dp fill behind a 48 dp row, so the clear button keeps a whole 48 dp target; a long filter wraps inside the chip.
+    - Also from the comp, not listed above: the panel and list view cards use the 24 dp `ironCard` corners (were 20 dp), and *Go to selected date* is label.action.
+    - The list view's sets sit under the exercise name, so with category dots off they start at the edge.
+    - Checked in the design-review captures, both themes. The seeded list view has no workout times, so the time's baseline wasn't seen.)
+- [X] T250 Match the filter sheet to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/FilterSheet.kt:
   - Sheet: 8 dp padding at the top, 16 dp at the sides and 20 dp at the bottom, 10 dp between sections. The title is 22 sp, 600 (now headlineSmall).
   - Section labels (CATEGORIES, EXERCISE): 12 sp, 700, 0.6 tracking (labelMedium). They are now labelLarge (16 sp).
   - Category chips:
@@ -770,11 +782,21 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - Match any / Match all: 48 dp tall (the comp draws 44 dp; see T260), with a 1 dp `outline` border and 24 dp corners. The selected half is secondaryContainer at 14 sp, 700; the other is 14 sp, 600.
   - Exercise: a 48 dp field with a 1 dp `outline` border and 12 dp corners, 15 sp, 600. Its section label names it, so it has no floating label (now a 56 dp outlined field labelled "Exercise").
   - Condition rows: a 72 dp name column (14 sp, 600; now bodyLarge), then the condition menu (48 dp, 12 dp corners), then a 90 dp value box. The box is 48 dp tall with 12 dp corners, 15 sp, 700. Today they are 56 dp outlined fields with floating labels ("Weight value").
-- [ ] T260 Make every touch target in Calendar's filter sheet at least 48 dp, in the comp and the app. The constitution and spec.md require 48 dp targets with no exception; the comp draws 44 dp for the category chips and *Match any* / *Match all*. The comp's set selection rows (Calendar and Routines' *Log all*) had the same problem; they are already 48 dp in the app (T252) and the comp brief covered them.
+  - (done:
+    - Chips: a 48 dp box is the toggle (a checkbox to TalkBack), with the 32 dp chip and its ripple inside. Material's `Surface` reports only the 32 dp chip to TalkBack and the touch-target checks.
+    - *Match any* / *Match all*: two selectable halves (radio buttons) in a 48 dp outlined pill.
+    - Exercise field: a 48 dp outlined box, read as "Exercise, Barbell Squat".
+    - Condition menu: a 48 dp outlined box, read as "Weight comparison, at least".
+    - Value box: a `BasicTextField` on surfaceContainerHigh, with the number and unit centred. It reads as "Weight value"; a value that can't be read gets a 2 dp error edge and the new `filter_value_invalid` message.
+    - Also from the comp: *Show N workouts* is label.actionLarge (16 sp, 800).
+    - Kept, against the comp: Material's drag handle (22 dp above and below its 4 dp bar), so the title row starts 48 dp below the sheet's top edge, 14 dp lower than drawn. *Reset* now matches the comp too: 15 sp, 700, underlined, onSurface, 12 dp at the sides, at least 48 dp tall.
+    - DesignReviewCapture finds the condition menu and value box by their new labels.)
+- [X] T260 Make every touch target in Calendar's filter sheet at least 48 dp, in the comp and the app. The constitution and spec.md require 48 dp targets with no exception; the comp draws 44 dp for the category chips and *Match any* / *Match all*. The comp's set selection rows (Calendar and Routines' *Log all*) had the same problem; they are already 48 dp in the app (T252) and the comp brief covered them.
   - Comp: in CalendarScreen.dc.html, state "filter", the category chip button and both *Match any* / *Match all* buttons go from `min-height: 44px` to `48px`. The chip itself stays 32 dp, centred in its target. Re-export "Calendar — states" to docs/design/IronIndex-png/.
     - (comp done 2026-12-17, checked against the source and the PNG: the chips and both Match buttons are 48 dp. The filtered chip's clear button also went from 32 to 48 dp; T249 builds it. The set selection rows are 48 dp, with "60.0 kg"-style weights, in Calendar and Routines' *Log all*.)
   - App: built by T250, which now asks for 48 dp. Check that both meet 48 dp, with the chip rows wrapping on a 48 dp pitch.
   - Done when the comp and the app agree and FoundationAccessibilityTest or an accessibility check covers the filter sheet's targets.
+  - (done: HistoryTest's `theFilterSheetsTargetsAreAtLeast48Dp` checks that every category chip, both *Match* options, the exercise field, the condition menu, the value box and the filtered chip's clear button are at least 48 × 48 dp. HistoryTest's accessibility checks also run on each step.)
 - [ ] T251 Match the workout detail to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt:
   - Title: 19 sp, 650 (`TrainingTitleStyle`), as the training screen's title is.
   - Time and comment cards: 14 dp corners, 14 dp side padding, a 10 dp gap after the icon, and text at 14 sp (now bodyLarge, 16 sp). The duration is in onSurfaceVariant. Fill and height already match.
@@ -862,7 +884,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - Summary rows: labels at 15 sp, 400, no tracking (now bodyLarge, 16 sp, 0.5 tracking).
   - Nothing new: the message at 15 sp with a 1.5 line height (now bodyLarge).
   - The confirm text's file name is already 600, through `weightSpan` (T243).
-- [ ] T258 Inset the Settings title 20 dp from the edge (now 16), as Calendar's (T248), in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt.
+- [X] T258 Inset the Settings title 20 dp from the edge (now 16), as Calendar's (T248), in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt. (done: `topLevelTitleInset`, as Calendar; checked in the restore capture.)
 
 ### Tests
 
