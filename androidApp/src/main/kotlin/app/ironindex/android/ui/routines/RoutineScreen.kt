@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -44,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.theme.IronTheme
@@ -52,7 +52,6 @@ import app.ironindex.core.data.RoutineDay
 import app.ironindex.core.data.RoutineEntry
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * A routine's view mode (Detail §6, design "Routines — states"): its days as cards, each with *Log all*, and their
@@ -149,11 +148,17 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
         )
     }
     if (showNotes && routine?.notes != null) {
-        AlertDialog(
-            containerColor = dialogContainerColor(),
+        IronAlertDialog(
             onDismissRequest = { showNotes = false },
             title = { Text(stringResource(R.string.routine_notes)) },
-            text = { Text(routine.notes.orEmpty(), modifier = Modifier.verticalScroll(rememberScrollState())) },
+            // The person's own words, in onSurface as the comp draws them.
+            text = {
+                Text(
+                    routine.notes.orEmpty(),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
             confirmButton = {
                 DialogConfirmButton(stringResource(R.string.action_ok), onClick = { showNotes = false })
             },

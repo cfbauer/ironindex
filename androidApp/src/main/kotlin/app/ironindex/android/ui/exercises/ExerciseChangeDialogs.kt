@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -23,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DestructiveIcon
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
@@ -37,7 +37,6 @@ import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.SetValues
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * *Edit Exercise Type* (Detail §5): what the change does to logged sets, with the latest one as an example ("100.0 kg
@@ -54,8 +53,7 @@ fun TypeChangeDialog(prompt: EditPrompt.Type, onConfirm: () -> Unit, onDismiss: 
             setLabel(setValues(after, prompt.to, prompt.unit, numbers)),
         )
     }
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         icon = { DestructiveIcon(R.drawable.ic_warning) },
         title = { Text(stringResource(R.string.type_change_title), textAlign = TextAlign.Center) },
@@ -114,8 +112,7 @@ fun UnitChangeDialog(
         ),
         Triple(WeightUnitChangeMode.JUST_CHANGE_UNIT, R.string.unit_change_keep, example(preview.justChangeExample())),
     )
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.unit_change_title)) },
         text = {

@@ -2,6 +2,8 @@ package app.ironindex.android.ui.calendar
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.EmptyState
+import app.ironindex.android.ui.components.EmptyStateButton
 import app.ironindex.android.ui.components.MoreButton
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.IronDropdownMenu
@@ -24,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -182,15 +183,20 @@ private fun MonthContent(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
             val grid: @Composable (Modifier) -> Unit = { modifier ->
-                // The pill and the empty-state card sit below the grid, never over a day, so every day keeps its
-                // whole touch target (SC-010).
+                // The pill sits below the grid and the empty-state card under today's month, never over a day, so
+                // every day keeps its whole touch target (SC-010).
+                val newUser = data.loaded && !data.hasHistory
                 Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-                    MonthGrid(monthList, data.days, style, onDayClick, Modifier.weight(1f).fillMaxWidth())
-                    when {
-                        data.loaded && !data.hasHistory -> Box(Modifier.padding(16.dp)) {
-                            EmptyCalendar { actions.onGoTo(viewModel.today) }
-                        }
-                        settings.navigationBar -> Box(Modifier.padding(vertical = 8.dp)) {
+                    MonthGrid(
+                        monthList,
+                        data.days,
+                        style,
+                        onDayClick,
+                        Modifier.weight(1f).fillMaxWidth(),
+                        belowToday = if (newUser) ({ EmptyCalendar { actions.onGoTo(viewModel.today) } }) else null,
+                    )
+                    if (settings.navigationBar && !newUser) {
+                        Box(Modifier.padding(vertical = 8.dp)) {
                             NavigationPill(data.workoutCount, onStep, onOpenWorkouts)
                         }
                     }
@@ -344,37 +350,12 @@ private fun NavigationPill(count: Int, onStep: (Int) -> Unit, onOpenWorkouts: ()
 /** The new-user state (Calendar design): no workout, comment or time anywhere yet. */
 @Composable
 private fun EmptyCalendar(onGoToToday: () -> Unit) {
-    Surface(
-        color = IronTheme.colors.ironCard,
-        shape = IronTheme.shapes.largeIncreased,
+    EmptyState(
+        title = stringResource(R.string.calendar_empty_title),
+        message = stringResource(R.string.calendar_empty_message),
+        card = true,
         modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(24.dp),
-        ) {
-            Text(
-                stringResource(R.string.calendar_empty_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.calendar_empty_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Button(
-                onClick = onGoToToday,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-            ) { Text(stringResource(R.string.calendar_go_to_today)) }
-        }
-    }
+    ) { EmptyStateButton(stringResource(R.string.calendar_go_to_today), onGoToToday) }
 }
 
 /** The workout panel (Detail §7.1, `calendar_detail_visible`): the selected day's exercises and set counts. */

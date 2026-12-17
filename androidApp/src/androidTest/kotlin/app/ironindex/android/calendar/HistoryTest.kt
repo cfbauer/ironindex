@@ -42,6 +42,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -207,6 +208,25 @@ class HistoryTest {
 
         rule.onNode(card).performClick()
         waitFor(hasText(str(R.string.workout_time_title)) and hasAnyAncestor(isDialog()))
+    }
+
+    /**
+     * A new user's Calendar shows *No workouts yet* in a card under today's month, below its last week, so it covers
+     * no day (Calendar design, SC-010).
+     */
+    @Test
+    fun aNewUsersCardSitsUnderTodaysMonth() {
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        val title = hasText(str(R.string.calendar_empty_title))
+        waitFor(title)
+
+        val lastDay = LocalDate(today.year, today.month, 1).plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1))
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(title)
+        val week = rule.onNode(dayCell(lastDay)).fetchSemanticsNode().boundsInRoot
+        val card = rule.onNode(title).fetchSemanticsNode().boundsInRoot
+        assertTrue("the card ($card) is below the month's last week ($week)", card.top > week.bottom)
+        rule.onNodeWithText(str(R.string.calendar_go_to_today)).assertExists()
     }
 
     /**

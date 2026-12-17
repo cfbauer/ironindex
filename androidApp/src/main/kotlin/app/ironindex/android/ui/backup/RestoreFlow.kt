@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +38,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
@@ -355,8 +355,7 @@ private fun refusalMessage(result: RestoreResult): String = when (result) {
 /** *Couldn't restore*: why, and that nothing was changed. */
 @Composable
 private fun RefusedDialog(message: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.restore_failed_title)) },
         text = { Text(message) },

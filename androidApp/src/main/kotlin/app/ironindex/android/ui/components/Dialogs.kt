@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -53,6 +52,8 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.ActionStyle
+import app.ironindex.android.ui.theme.MainActionStyle
 import app.ironindex.android.ui.theme.withWeight
 import java.text.NumberFormat
 
@@ -63,8 +64,10 @@ import java.text.NumberFormat
  *   in an error-container circle and a centred title ([ConfirmDialog] with `destructive`);
  * - a middle action (Edit, Options, Share) is an outlined pill ([DialogSecondaryButton]);
  * - Cancel, Close and Keep editing are plain on-surface text ([DialogDismissButton]).
- * Every button is at least 48 dp tall (tokens.md touch target). Choices that each need a sentence are [OptionCard]s
- * instead, and work that must finish shows a [ProgressDialog] (design "Restore / Import — states 1 and 2").
+ * Every button is at least 48 dp tall (tokens.md touch target), its label 15 sp with no tracking: 800 on the Volt and
+ * Ember pills, 700 on the others. Every dialog is an [IronAlertDialog], for the comps' title and body type. Choices
+ * that each need a sentence are [OptionCard]s instead, and work that must finish shows a [ProgressDialog] (design
+ * "Restore / Import — states 1 and 2").
  */
 
 
@@ -80,7 +83,13 @@ fun dialogContainerColor(): Color = with(MaterialTheme.colorScheme) {
 
 /** The main action of a dialog: a Volt pill, or an Ember pill when it deletes or overwrites something. */
 @Composable
-fun DialogConfirmButton(label: String, onClick: () -> Unit, enabled: Boolean = true, destructive: Boolean = false) {
+fun DialogConfirmButton(
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    destructive: Boolean = false,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 22.dp),
+) {
     val scheme = MaterialTheme.colorScheme
     Button(
         onClick = onClick,
@@ -89,25 +98,30 @@ fun DialogConfirmButton(label: String, onClick: () -> Unit, enabled: Boolean = t
             containerColor = if (destructive) scheme.error else scheme.primary,
             contentColor = if (destructive) scheme.onError else scheme.onPrimary,
         ),
-        contentPadding = PaddingValues(horizontal = 22.dp),
+        contentPadding = contentPadding,
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold))
+        Text(label, style = MainActionStyle)
     }
 }
 
 /** A dialog's middle action, such as Edit, Options or Share: an outlined pill. */
 @Composable
-fun DialogSecondaryButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun DialogSecondaryButton(
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp),
+) {
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         border = outlinedButtonBorder(enabled),
-        contentPadding = PaddingValues(horizontal = 18.dp),
+        contentPadding = contentPadding,
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(label, style = ActionStyle)
     }
 }
 
@@ -117,14 +131,16 @@ fun DialogDismissButton(
     onClick: () -> Unit,
     label: String = stringResource(R.string.action_cancel),
     enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
 ) {
     TextButton(
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        contentPadding = contentPadding,
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(label, style = ActionStyle)
     }
 }
 
@@ -164,8 +180,7 @@ fun ConfirmDialog(
     @DrawableRes icon: Int = R.drawable.ic_delete,
     dismissLabel: String = stringResource(R.string.action_cancel),
 ) {
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         icon = if (destructive) ({ DestructiveIcon(icon) }) else null,
         title = { Text(title, textAlign = if (destructive) TextAlign.Center else null) },
@@ -190,8 +205,7 @@ fun ConfirmWithCheckboxDialog(
     onDismiss: () -> Unit,
 ) {
     var ticked by rememberSaveable { mutableStateOf(false) }
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         icon = { DestructiveIcon() },
         title = { Text(title, textAlign = TextAlign.Center) },
@@ -313,8 +327,7 @@ fun OptionCard(
 fun ProgressDialog(title: String, status: String, progress: Float) {
     val colors = IronTheme.colors
     val percent = NumberFormat.getPercentInstance(currentLocale()).format(progress.toDouble())
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { Text(title) },

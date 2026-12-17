@@ -161,17 +161,22 @@ Numeral styles use tabular figures.
 | displaySmall | 400 | 100 | 36 | 44 | 0 | no | Empty-state numbers |
 | headlineLarge | 400 | 100 | 32 | 40 | 0 | no | Not used |
 | headlineMedium | 400 | 100 | 28 | 36 | 0 | no | Not used |
-| headlineSmall | 600 | 100 | 24 | 32 | 0 | no | Dialog titles, sheet headers (the workout sheet uses titleLarge) |
-| titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title, workout sheet header |
-| title.day | 700 | 100 | 20 | 24 | 0 | no | Home's date title, the empty day's "Nothing logged" |
+| headlineSmall | 600 | 100 | 24 | 32 | 0 | no | The rest timer's, restore choice's and import summary's titles; sheet headers |
+| titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title, dialog titles, workout sheet header |
+| title.day | 700 | 100 | 20 | 24 | 0 | no | Home's date title, the empty day's "Nothing logged", empty-state titles |
+| title.emptyCard | 700 | 100 | 18 | 24 | 0 | no | Calendar's empty-state card, "No workouts yet" |
 | title.selection | 600 | 100 | 20 | 24 | 0 | no | Selection bar count ("1 selected") |
 | title.training | 650 | 100 | 19 | 23 | 0 | no | Exercise name in the training screen's app bar |
-| label.sheetAction | 700 / 800 | 100 | 15 | 20 | 0 | no | Workout sheet buttons (*Add exercise* 800) |
+| label.action | 700 / 800 | 100 | 15 | 20 | 0 | no | Dialog, workout sheet and 48 dp empty-state buttons (filled ones 800) |
+| label.actionLarge | 800 | 100 | 16 | 20 | 0 | no | A 56 dp empty-state button (*New routine*, *Create "…"*) |
+| label.timerStep | 800 | 100 | 14 | 20 | 0 | no | The rest timer's −10 and +10 |
 | titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
 | titleSmall | 600 | 100 | 14 | 20 | 0.1 | no | Tabs |
 | bodyLarge | 400 | 100 | 16 | 24 | 0.5 | no | Search field, list titles |
 | bodyMedium | 400 | 100 | 14 | 20 | 0.25 | no | Body text |
 | bodySmall | 400 | 100 | 13 | 18 | 0.25 | no | Subtitles, last-performed line |
+| body.dialog | 400 | 100 | 15 | 22.5 | 0 | no | Dialog body text (onSurfaceVariant; a person's own notes and comments onSurface) |
+| body.empty | 400 | 100 | 14 | 21 | 0 | no | Empty-state messages |
 | labelLarge | 700 | 100 | 16 | 20 | 0.6 | no | Buttons (SAVE uses 800) |
 | labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
 | label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
@@ -260,8 +265,9 @@ label.
 ## Dialog buttons
 
 Every dialog draws its buttons the same way (design "Routines — states 2", History, Calendar and Logging dialogs).
-All are `full` shape (pills), at least 48 dp tall, labelLarge; the app's shared components are in
-`androidApp/.../ui/components/Dialogs.kt`.
+All are `full` shape (pills), at least 48 dp tall, label.action (15 sp, no tracking); the app's shared components are
+in `androidApp/.../ui/components/Dialogs.kt`. Every dialog's title is titleLarge and its body body.dialog
+(`IronAlertDialog`); the rest timer, the restore choice and the import summary keep headlineSmall titles, as drawn.
 
 | Button | Look | Examples |
 |---|---|---|
@@ -297,6 +303,21 @@ All are `full` shape (pills), at least 48 dp tall, labelLarge; the app's shared 
   (`progress.track`, `progress.indicator`) with its percentage at the right, exposed as a progress bar so screen
   readers announce it. The bar is named by the title; the percentage text is hidden from screen readers, since the
   bar already reports it.
+
+## Empty states (designs Selection, History, Routines and Calendar)
+
+Shared as `EmptyState` in `androidApp/.../ui/components/EmptyState.kt`, so they stay alike.
+
+- A 72 dp ironCard tile with a 34 dp onSurfaceVariant icon, a title.day heading, a body.empty message in
+  onSurfaceVariant and one button: centred, 12 dp apart, with 8 dp more above the button.
+- Buttons:
+  - A 56 dp Volt pill with a 22 dp icon, 28 dp side padding and label.actionLarge: Selection's *Create "…"*, Routines'
+    *New routine*.
+  - A 48 dp pill with 24 dp side padding and label.action: Volt for Calendar's *Go to Today*, outlined for History's
+    *Go to Track*.
+- Calendar's is a card: no icon, the ironCard fill with 24 dp corners and 20 dp padding, title.emptyCard, 10 dp gaps.
+  It sits 16 dp under today's month, in the scrolling list, so it never covers a day.
+- Selection hides *New exercise* while nothing matches: the empty state offers *Create "…"*.
 
 ## Icons
 

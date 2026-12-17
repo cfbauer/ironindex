@@ -58,7 +58,7 @@ fun weightSpan(weight: FontWeight): SpanStyle = SpanStyle(fontFamily = robotoFle
 private fun style(
     weight: Int,
     size: Int,
-    line: Int,
+    line: Number,
     tracking: Float,
     width: Float = NORMAL_WIDTH,
     tabular: Boolean = false,
@@ -66,7 +66,7 @@ private fun style(
     fontFamily = robotoFlex(weight, width),
     fontWeight = FontWeight(weight),
     fontSize = size.sp,
-    lineHeight = line.sp,
+    lineHeight = line.toFloat().sp,
     letterSpacing = if (tracking == 0f) TextUnit.Unspecified else tracking.sp,
     fontFeatureSettings = if (tabular) TABULAR_FIGURES else null,
 )
@@ -136,9 +136,27 @@ internal val IronNumeralStyles = IronNumerals(
 /** The training screen's exercise name in the app bar (19 sp, 650, line 1.2; logging design). */
 internal val TrainingTitleStyle: TextStyle = style(weight = 650, size = 19, line = 23, tracking = 0f)
 
-/** The workout sheet's action buttons (15 sp): *Go to day view* at 700, *Add exercise* at 800 (logging design). */
-internal val SheetActionStyle: TextStyle = style(weight = 700, size = 15, line = 20, tracking = 0f)
-internal val SheetMainActionStyle: TextStyle = style(weight = 800, size = 15, line = 20, tracking = 0f)
+/**
+ * Button labels (15 sp, no tracking): text and outlined buttons at 700, the filled main action at 800. Every dialog's
+ * buttons, the workout sheet's and the empty states' 48 dp buttons (logging, History, Calendar and Routines designs).
+ */
+internal val ActionStyle: TextStyle = style(weight = 700, size = 15, line = 20, tracking = 0f)
+internal val MainActionStyle: TextStyle = style(weight = 800, size = 15, line = 20, tracking = 0f)
+
+/** The label of a 56 dp main action, such as an empty state's *New routine* (16 sp, 800, no tracking). */
+internal val LargeMainActionStyle: TextStyle = style(weight = 800, size = 16, line = 20, tracking = 0f)
+
+/** The rest timer's −10 and +10 (14 sp, 800; logging design). */
+internal val TimerStepStyle: TextStyle = style(weight = 800, size = 14, line = 20, tracking = 0f)
+
+/** A dialog's body text (15 sp, line height 1.5, no tracking; Routines and Restore designs). */
+internal val DialogBodyStyle: TextStyle = style(weight = 400, size = 15, line = 22.5f, tracking = 0f)
+
+/** An empty state's message (14 sp, line height 1.5, no tracking; Selection, History, Routines, Calendar designs). */
+internal val EmptyMessageStyle: TextStyle = style(weight = 400, size = 14, line = 21, tracking = 0f)
+
+/** The title of Calendar's empty-state card, "No workouts yet" (18 sp, 700; Calendar design). */
+internal val EmptyCardTitleStyle: TextStyle = style(weight = 700, size = 18, line = 24, tracking = 0f)
 
 /** A menu item's label (15 sp, 400; "day options" design). Material's default is labelLarge, a bold button label. */
 internal val MenuItemStyle: TextStyle = style(weight = 400, size = 15, line = 20, tracking = 0f)
@@ -147,7 +165,7 @@ internal val MenuItemStyle: TextStyle = style(weight = 400, size = 15, line = 20
 internal val NavLabelSelectedStyle: TextStyle = style(weight = 700, size = 12, line = 16, tracking = 0f)
 internal val NavLabelStyle: TextStyle = style(weight = 500, size = 12, line = 16, tracking = 0f)
 
-/** Home's date title and the empty day's "Nothing logged" (20 sp, 700; Home design). */
+/** Home's date title, the empty day's "Nothing logged" and the empty states' titles (20 sp, 700; Home design). */
 internal val DayTitleStyle: TextStyle = style(weight = 700, size = 20, line = 24, tracking = 0f)
 
 /** The selection bar's count, "1 selected" (20 sp, 600; Home design). */

@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -51,11 +49,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.components.EmptyState
+import app.ironindex.android.ui.components.EmptyStateButton
 import app.ironindex.android.ui.format.relativeAge
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.weightSpan
@@ -72,6 +71,7 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pendingDelete by viewModel.pendingDelete.collectAsStateWithLifecycle()
     val full = mode != PickerMode.REPLACE
+    val noMatches = state.rows.isEmpty() && state.searching
     var confirmUnfavourite by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Scaffold(
@@ -95,7 +95,8 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
             )
         },
         floatingActionButton = {
-            if (full) {
+            // Hidden while nothing matches, as designed: the empty state offers *Create "…"* instead.
+            if (full && !noMatches) {
                 val fabLabel = stringResource(R.string.picker_new_exercise)
                 ExtendedFloatingActionButton(
                     onClick = { actions.onNewExercise(viewModel.shownCategoryId(), null) },
@@ -112,7 +113,7 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
             SearchField(viewModel)
             CategoryChips(state, onChoose = viewModel::choose)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            if (state.rows.isEmpty() && state.searching) {
+            if (noMatches) {
                 NoMatches(
                     query = viewModel.query.text.toString(),
                     onCreate = if (full) actions.onNewExercise else null,
@@ -349,46 +350,19 @@ private fun NoMatches(query: String, onCreate: ((Long?, String?) -> Unit)?, cate
     val suggested = query.trim().split(Regex("\\s+")).joinToString(" ") { word ->
         word.replaceFirstChar { it.titlecase() }
     }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(72.dp).clip(IronTheme.shapes.ironCard).background(IronTheme.colors.ironCard),
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_search),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(34.dp),
-            )
-        }
-        Spacer(Modifier.size(12.dp))
-        Text(
-            stringResource(R.string.picker_no_matches_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            stringResource(R.string.picker_no_matches_message, query.trim()),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        if (onCreate != null) {
-            Spacer(Modifier.size(16.dp))
-            Button(
-                onClick = { onCreate(categoryId, suggested) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.heightIn(min = IronTheme.spacing.primaryButton),
-            ) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = null)
-                Text(stringResource(R.string.picker_create, suggested), modifier = Modifier.padding(start = 8.dp))
+    EmptyState(
+        title = stringResource(R.string.picker_no_matches_title),
+        message = stringResource(R.string.picker_no_matches_message, query.trim()),
+        icon = R.drawable.ic_search,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+        action = onCreate?.let {
+            {
+                EmptyStateButton(
+                    stringResource(R.string.picker_create, suggested),
+                    onClick = { it(categoryId, suggested) },
+                    icon = R.drawable.ic_add,
+                )
             }
-        }
-    }
+        },
+    )
 }

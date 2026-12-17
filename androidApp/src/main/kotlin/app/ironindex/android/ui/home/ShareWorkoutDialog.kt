@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ReleaseFeatures
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.SelectableExercise
 import app.ironindex.android.ui.components.SelectableSet
@@ -54,7 +54,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Share Workout (Detail §4.7, FR-016): pick sets (all ticked), optionally set Options, then hand plain text
@@ -144,8 +143,7 @@ private fun ShareOptionsDialog(options: ShareOptions, onChange: (ShareOptions) -
         row(R.string.share_option_total_exercise_sets, options.totalExerciseSets) { copy(totalExerciseSets = it) },
         row(R.string.share_option_total_exercise_reps, options.totalExerciseReps) { copy(totalExerciseReps = it) },
     )
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.share_options_title)) },
         text = {

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,13 +25,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.backup.DroppedKind
 import app.ironindex.core.backup.MergeSummary
 import java.text.NumberFormat
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * What *Add workouts* did (Detail §13.2 *Add*, design "Restore / Import — states 2"). *Workouts added* lists the
@@ -47,10 +46,15 @@ fun ImportSummaryDialog(summary: MergeSummary, onDismiss: () -> Unit) {
     val scroll = rememberScrollState()
     // Before the first layout maxValue is Int.MAX_VALUE; draw the dividers only once the list is known to scroll.
     val scrolls = scroll.maxValue in 1 until Int.MAX_VALUE
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (nothing) R.string.import_nothing_title else R.string.import_added_title)) },
+        // 24 sp, as its comp draws it; other dialog titles are 22 sp.
+        title = {
+            Text(
+                stringResource(if (nothing) R.string.import_nothing_title else R.string.import_added_title),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        },
         text = {
             Column {
                 if (scrolls) HorizontalDivider()
@@ -75,12 +79,7 @@ fun ImportSummaryDialog(summary: MergeSummary, onDismiss: () -> Unit) {
 
 @Composable
 private fun NothingToAdd(summary: MergeSummary, numbers: NumberFormat) {
-    Text(
-        stringResource(R.string.import_nothing_message),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(bottom = 6.dp),
-    )
+    Text(stringResource(R.string.import_nothing_message), modifier = Modifier.padding(bottom = 6.dp))
     if (summary.duplicateSetsSkipped > 0) {
         CountRow(stringResource(R.string.import_duplicates_skipped), numbers.format(summary.duplicateSetsSkipped))
     }

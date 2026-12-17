@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +39,7 @@ import app.ironindex.android.platform.rememberNotificationPermissionRequest
 import app.ironindex.android.ui.backup.BackupDialog
 import app.ironindex.android.ui.backup.ExportDialog
 import app.ironindex.android.ui.backup.rememberRestoreFlow
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.currentLocale
@@ -51,7 +51,6 @@ import app.ironindex.core.prefs.UnitSystem
 import org.koin.compose.koinInject
 import java.text.NumberFormat
 import java.time.temporal.WeekFields
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /** Which choice dialog is open. */
 private enum class SettingsChoice { THEME, UNIT_SYSTEM, WEEK_START, INCREMENT }
@@ -414,8 +413,7 @@ private fun <T> ChoiceDialog(
     onDismiss: () -> Unit,
     note: String? = null,
 ) {
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

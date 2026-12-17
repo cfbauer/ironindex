@@ -637,14 +637,23 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### App-wide (found in T222–T226)
 
-- [ ] T241 Set every dialog's type as the comps do, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt and in each dialog that sets its own: HistoryTab's day and set dialogs, SetSelectionDialog, RoutineParts' Notes dialog, the Delete day and Move dialogs, RestoreFlow, ImportSummaryDialog, TransferDialogs, WorkoutTimeDialog, WorkoutCommentDialog and SetCommentDialog:
+- [X] T241 Set every dialog's type as the comps do, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt and in each dialog that sets its own: HistoryTab's day and set dialogs, SetSelectionDialog, RoutineParts' Notes dialog, the Delete day and Move dialogs, RestoreFlow, ImportSummaryDialog, TransferDialogs, WorkoutTimeDialog, WorkoutCommentDialog and SetCommentDialog:
   - Title: 22 sp, 600 (titleLarge). Most are now headlineSmall (24 sp, 600). Three keep 24 sp because their comps draw it: the rest timer, the restore choice ("Restore backup") and the import summary.
   - Body text: 15 sp, line height 1.5, no tracking, onSurfaceVariant. It is now bodyMedium (14 sp, 20 sp line height, 0.25 tracking). Add the style to Type.kt and tokens.md.
   - Buttons: 15 sp with no tracking. Text and outlined buttons are 700 (`SheetActionStyle`); the filled one is 800 (`SheetMainActionStyle`). They are now labelLarge (16 sp, 700, 0.6 tracking), the filled one at 800 (T243).
   - Text buttons are onSurface. History's *Close* uses `IronComponentColors.textButton()`, which is Volt in dark; the other dialogs' *Cancel* is already onSurface.
   - The rest timer's −10 and +10: 14 sp, 800 (now labelLarge at 800, 16 sp). Found in T243.
   - History's three buttons fit on one row at 360 dp, as in the comp: 8 dp apart, with 12, 14 and 16 dp side padding on *Close*, *Edit* and *Copy*. Today *Copy sets* wraps to a second row. Keep the FlowRow so the buttons still wrap at large text (FR-097).
-- [ ] T242 Match the four empty states to the comps: Selection's *No matches*, History's *No history yet*, Routines' *No routines yet* and Calendar's *No workouts yet*. In ExerciseListScreen.kt, HistoryTab.kt, RoutineListScreen.kt and CalendarScreen.kt, through one shared `EmptyState` in ui/components so they stay alike:
+  - (done:
+    - Every AlertDialog in the app is now `IronAlertDialog` (ui/components/IronAlertDialog.kt), which gives the title titleLarge and the body `DialogBodyStyle` (body.dialog in tokens.md). Dialogs without a comp follow it too, so they all match.
+    - The rest timer, the restore choice and the import summary keep 24 sp titles.
+    - The dialog buttons in Dialogs.kt use `ActionStyle` and `MainActionStyle`. These are the renamed `SheetActionStyle` and `SheetMainActionStyle` (label.action), now that dialogs and empty states use them as well as the workout sheet.
+    - The comment and time dialogs' *Delete*, and the rest timer's notifications button, are 15 sp, 700.
+    - −10 / +10 use `TimerStepStyle`.
+    - History's dialog uses the shared buttons, with a padding argument, so *Close* is onSurface. Its three buttons fit on one row at 360 dp.
+    - Messages that set bodyMedium or bodyLarge now take the body style. A person's own notes and comments (routine notes, workout and set comments) are onSurface, as the Notes comp draws them.
+    - Captured: History's day and set dialogs, Delete day, Notes, the rest timer, Restore backup?, the progress and *Nothing to add* dialogs.)
+- [X] T242 Match the four empty states to the comps: Selection's *No matches*, History's *No history yet*, Routines' *No routines yet* and Calendar's *No workouts yet*. In ExerciseListScreen.kt, HistoryTab.kt, RoutineListScreen.kt and CalendarScreen.kt, through one shared `EmptyState` in ui/components so they stay alike:
   - Title: 20 sp, 700 (`DayTitleStyle`). Calendar's card title is 18 sp, 700. Today the titles are headlineSmall (24 sp, 600) in Selection and History; in Routines, titleLarge at 700 (22 sp; T243); in Calendar, titleLarge.
   - Message: 14 sp, line height 1.5, no tracking, onSurfaceVariant. It is now bodyMedium (20 sp line height, 0.25 tracking).
   - Spacing: 12 dp between the icon tile, the title, the message and the button, plus 8 dp more above the button. Today the message sits right under the title.
@@ -655,6 +664,13 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Calendar's *Go to Today*: filled, 48 dp, 15 sp 800, 24 dp side padding.
   - Selection hides *New exercise* while nothing matches: the comp shows the FAB only over a list.
   - Calendar's card goes below the month, 16 dp under it: 24 dp corners, 20 dp padding, 10 dp gaps. At 640 dp it now covers the grid's last two weeks.
+  - (done:
+    - `EmptyState`, `EmptyStateButton` and `EmptyStateOutlinedButton` are in ui/components/EmptyState.kt. Their type is `DayTitleStyle`, `EmptyMessageStyle`, `EmptyCardTitleStyle` and `LargeMainActionStyle` (tokens.md has the styles and an "Empty states" section).
+    - Every title is a heading now; before, History's and Routines' weren't.
+    - The outer padding follows each comp: Selection 48 dp above and below and 24 dp at the sides; History 40 dp below.
+    - Calendar's card is part of today's month in the month list, via `MonthGrid`'s new `belowToday`, so the months keep their indexes. No day is covered, and the navigation pill still hides for a new user.
+    - HistoryTest's `aNewUsersCardSitsUnderTodaysMonth` checks the card is below the month's last week. ManageExercisesTest checks *New exercise* is hidden while nothing matches.
+    - Captured: all four, in both themes.)
 - [X] T243 Make every weight change real. Each Roboto Flex style carries a one-font family at its own weight (Type.kt), so `.copy(fontWeight = …)`, `fontWeight =` on a Text and `SpanStyle(fontWeight = …)` don't move the weight axis. On a style of 600 or more they change nothing; below 600, Compose fakes bold by thickening the glyphs.
   - Where: 18 uses in 13 files. Dialogs.kt (3), RestTimerDialog.kt (2), RoutineListScreen.kt (2) and RoutineEditMode.kt (2); one each in RoutineScreen.kt, RoutineParts.kt, EditSetsScreen.kt, MonthGrid.kt, WorkoutTimeDialog.kt, WorkoutCommentDialog.kt and SetCommentDialog.kt; ExerciseListScreen.kt (the search matches) and RestoreFlow.kt (the file name in the confirm text).
   - The fix: add `TextStyle.withWeight(weight)` and `weightSpan(weight)` to Type.kt; both swap in the family for the new weight too. Use them, or a named style, at each site. The screen tasks below give each site's comp weight.

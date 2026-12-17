@@ -1,7 +1,6 @@
 package app.ironindex.android.ui.routines
 
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,12 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -39,14 +35,13 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.components.EmptyState
+import app.ironindex.android.ui.components.EmptyStateButton
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.RoutineSummary
 
 /**
@@ -187,50 +182,10 @@ private fun RoutineRow(routine: RoutineSummary, onOpen: () -> Unit, menu: List<M
 
 @Composable
 private fun EmptyRoutines(onNew: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-        modifier = modifier
-            .fillMaxSize()
-            .padding(start = 32.dp, end = 32.dp, bottom = 60.dp),
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(72.dp)
-                .background(IronTheme.colors.ironCard, RoundedCornerShape(24.dp)),
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_checklist),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(34.dp),
-            )
-        }
-        Text(
-            stringResource(R.string.routines_empty_title),
-            style = MaterialTheme.typography.titleLarge.withWeight(FontWeight.Bold),
-        )
-        Text(
-            stringResource(R.string.routines_empty_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Button(
-            onClick = onNew,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-            modifier = Modifier.padding(top = 8.dp).heightIn(min = IronTheme.spacing.primaryButton),
-        ) {
-            Icon(painterResource(R.drawable.ic_add), contentDescription = null)
-            Text(
-                stringResource(R.string.routines_new),
-                style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold),
-                modifier = Modifier.padding(start = 10.dp),
-            )
-        }
-    }
+    EmptyState(
+        title = stringResource(R.string.routines_empty_title),
+        message = stringResource(R.string.routines_empty_body),
+        icon = R.drawable.ic_checklist,
+        modifier = modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, bottom = 60.dp),
+    ) { EmptyStateButton(stringResource(R.string.routines_new), onNew, icon = R.drawable.ic_add) }
 }

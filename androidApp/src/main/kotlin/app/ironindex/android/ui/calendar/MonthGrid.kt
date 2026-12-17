@@ -105,7 +105,7 @@ internal fun WeekdayHeader(firstDayOfWeek: DayOfWeek) {
     }
 }
 
-/** Endless months, one under the other (Detail §7.1). */
+/** Endless months, one under the other (Detail §7.1), with [belowToday] 16 dp under today's month. */
 @Composable
 internal fun MonthGrid(
     state: LazyListState,
@@ -114,10 +114,18 @@ internal fun MonthGrid(
     onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(bottom = 16.dp),
+    belowToday: (@Composable () -> Unit)? = null,
 ) {
+    val todayIndex = monthIndex(style.today)
     LazyColumn(state = state, contentPadding = contentPadding, modifier = modifier) {
         items(MONTH_COUNT, key = { it }) { index ->
-            Month(firstOfMonth(index), days, style, onDayClick)
+            Column {
+                Month(firstOfMonth(index), days, style, onDayClick)
+                // Part of today's month, so the months keep their indexes.
+                if (belowToday != null && index == todayIndex) {
+                    Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp)) { belowToday() }
+                }
+            }
         }
     }
 }

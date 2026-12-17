@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.SelectableExercise
@@ -42,7 +42,6 @@ import app.ironindex.core.platform.NumberFormatter
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Copy or move (Detail §7): the set selection dialog for the source date (every set ticked, planned ones included),
@@ -203,8 +202,7 @@ private fun Confirmation(
     options: @Composable () -> Unit,
 ) {
     var working by remember { mutableStateOf(false) }
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         // Once confirmed, the dialog stays until the write has finished.
         onDismissRequest = { if (!working) onDismiss() },
         title = { Text(title) },

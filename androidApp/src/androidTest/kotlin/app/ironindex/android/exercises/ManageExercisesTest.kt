@@ -89,12 +89,16 @@ class ManageExercisesTest {
         waitFor(hasText(plural(R.plurals.picker_matches, 2)))
     }
 
-    /** Scenario 2 continued: no match offers to create the exercise, with the name filled in. */
+    /**
+     * Scenario 2 continued: no match offers to create the exercise, with the name filled in. *New exercise* is hidden
+     * meanwhile, as designed.
+     */
     @Test
     fun noMatchOffersToCreateTheExercise() {
         openExerciseList()
         rule.onNode(hasSetTextAction()).performTextInput("cable incline fly")
         rule.onNodeWithText(str(R.string.picker_no_matches_title)).assertExists()
+        rule.onNodeWithText(str(R.string.picker_new_exercise), useUnmergedTree = true).assertDoesNotExist()
 
         rule.onNodeWithText(str(R.string.picker_create, "Cable Incline Fly")).performClick()
 

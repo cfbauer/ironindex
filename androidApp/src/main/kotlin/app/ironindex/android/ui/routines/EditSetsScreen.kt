@@ -2,6 +2,7 @@ package app.ironindex.android.ui.routines
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,7 +53,6 @@ import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.PopulateSetsType
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Edit sets for one routine exercise (Detail §6, design "Routines — states"): what applying does (*Use predefined
@@ -295,8 +294,7 @@ private fun MoveToDayDialog(
     onPick: (Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.routine_move_to_day_title, exerciseName)) },
         text = {

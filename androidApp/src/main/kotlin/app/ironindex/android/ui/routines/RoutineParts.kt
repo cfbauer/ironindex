@@ -3,6 +3,7 @@ package app.ironindex.android.ui.routines
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.FontWeight
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.MoreButton
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.IronDropdownMenu
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -53,7 +53,6 @@ import app.ironindex.core.data.NameProblem
 import app.ironindex.core.domain.colour.DisplayColour
 import app.ironindex.core.model.PopulateSetsType
 import kotlinx.coroutines.launch
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /** How a routine exercise is labelled: its shown name and its category's name and stored colour. */
 data class ExerciseLabel(val name: String, val categoryName: String, val categoryColour: Int?)
@@ -150,13 +149,12 @@ fun NameDialog(
     val name = rememberTextFieldState(initial)
     var problem by rememberSaveable { mutableStateOf<NameProblem?>(null) }
     val scope = rememberCoroutineScope()
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium)
+                if (message != null) Text(message)
                 OutlinedTextField(
                 state = name,
                 label = { Text(label) },
