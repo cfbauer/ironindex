@@ -46,7 +46,7 @@ update this file in the same change; the Compose theme (`androidApp/.../ui/theme
 | surfaceContainerHigh | Neutral | `#23272E` | `#E6E9EE` | Selected set row, contextual app bar |
 | surfaceContainerHighest | Neutral | `#2D323A` | `#DCE0E6` | Menus (dark), stepper buttons. Category colours are checked against this |
 | outline | Neutral | `#6E7581` | `#737A86` | vs surface (3 : 1). Unticked boxes, planned-set dashes, chip and button borders |
-| outlineVariant | Neutral | `#2D323A` | `#DCE0E6` | Decorative dividers only |
+| outlineVariant | Neutral | `#2D323A` | `#DCE0E6` | Decorative dividers and edges only (summary tiles) |
 | inverseSurface | Neutral | `#F1F2F4` | `#2D323A` | Snackbar |
 | inverseOnSurface | Neutral | `#1B1E23` | `#F1F2F4` | |
 | inversePrimary | Volt / ink | `#172000` | `#C5F23A` | vs inverseSurface (4.5). Snackbar action; dark uses on-Volt ink |
@@ -61,14 +61,14 @@ contrast is carried by its content.
 | Token | Used for | Dark (on) | Light (on) | Min | Note |
 |---|---|---|---|---|---|
 | ironCard | Card background | surfaceContainer `#1B1E23` | surfaceContainerLowest `#FFFFFF` | — | Shape 24 dp, level 0 |
-| wordmark.fill | IRONINDEX badge | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Same lockup both themes |
+| wordmark.fill | IRONINDEX badge | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Same lockup both themes. Foundation boards only: the app shows no badge (spec.md Session 2026-12-16) |
 | wordmark.ink | IRONINDEX text | `#172000` (`#C5F23A`) | `#172000` (`#C5F23A`) | 4.5 | |
 | onVolt | Anything on a Volt fill | `#172000` (`#C5F23A`) | `#172000` (`#C5F23A`) | 4.5 | Text, icons, check marks, outlines |
 | nav.indicator | Active nav item pill | `#C5F23A` (`#15171B`) | `#C5F23A` (`#F7F8FA`) | 0 | Icon on it is onVolt; label is onSurface weight 700 |
 | tab.indicator | Track / History underline | `#C5F23A` (`#0D0E11`) | `#121418` (`#EFF1F4`) | 3 | Light uses onSurface |
 | row.selectedOutline | Set being edited, 2 dp | `#C5F23A` (`#23272E`) | `#121418` (`#E6E9EE`) | 3 | |
-| uv.text | Set numbers, trophy, "PR", Settings section labels | `#A48BFF` (`#1B1E23`) | `#5B3FD6` (`#FFFFFF`) | 4.5 | |
-| pr.container | PR row fill | `#3A2A85` (`#1B1E23`) | `#E9E3FF` (`#FFFFFF`) | 0 | Never the only signal: trophy + "PR" |
+| uv.text | Set numbers, trophy, Settings section labels | `#A48BFF` (`#1B1E23`) | `#5B3FD6` (`#FFFFFF`) | 4.5 | |
+| pr.container | PR row fill | `#3A2A85` (`#1B1E23`) | `#E9E3FF` (`#FFFFFF`) | 0 | Never the only signal: the trophy marks every PR row (no "PR" text) |
 | pr.text | PR row text and trophy | `#E7E0FF` (`#3A2A85`) | `#23126B` (`#E9E3FF`) | 4.5 | |
 | planned.outline | Dashed planned row, 1.5 dp | `#6E7581` (`#0D0E11`) | `#737A86` (`#EFF1F4`) | 3 | |
 | planned.label | "PLANNED" and muted numbers | `#A8AEB9` (`#0D0E11`) | `#4A505B` (`#EFF1F4`) | 4.5 | |
@@ -163,6 +163,8 @@ Numeral styles use tabular figures.
 | headlineMedium | 400 | 100 | 28 | 36 | 0 | no | Not used |
 | headlineSmall | 600 | 100 | 24 | 32 | 0 | no | Dialog titles, sheet headers (the workout sheet uses titleLarge) |
 | titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title, workout sheet header |
+| title.day | 700 | 100 | 20 | 24 | 0 | no | Home's date title, the empty day's "Nothing logged" |
+| title.selection | 600 | 100 | 20 | 24 | 0 | no | Selection bar count ("1 selected") |
 | title.training | 650 | 100 | 19 | 23 | 0 | no | Exercise name in the training screen's app bar |
 | label.sheetAction | 700 / 800 | 100 | 15 | 20 | 0 | no | Workout sheet buttons (*Add exercise* 800) |
 | titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
@@ -172,11 +174,15 @@ Numeral styles use tabular figures.
 | bodySmall | 400 | 100 | 13 | 18 | 0.25 | no | Subtitles, last-performed line |
 | labelLarge | 700 | 100 | 16 | 20 | 0.6 | no | Buttons (SAVE uses 800) |
 | labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
-| labelSmall | 600 | 100 | 11 | 16 | 0.5 | no | "PLANNED", "PR", tags |
+| label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
+| label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
+| label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels |
+| label.copyPrevious | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title |
+| labelSmall | 800 | 100 | 11 | 16 | 0.5 | no | "PLANNED", tags |
 | num.stepper | 800 | 62 | 44 | 52 | 0 | yes | Weight / reps / distance field |
 | num.stepper.time | 800 | 62 | 40 | 48 | 0 | yes | Hours, minutes and seconds in the time card |
 | num.setRow | 750 | 80 | 19 | 24 | 0 | yes | Weight and reps in set rows (Home uses 18) |
-| num.setNumber | 800 | 100 | 13 | 18 | 0 | yes | Set number in logging set rows |
+| num.setNumber | 800 | 100 | 13 | 18 | 0 | yes | Set number in logging and Home set rows |
 | num.sheetCount | 700 | 100 | 13 | 18 | 0 | yes | Set counts in the workout sheet |
 | num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
 | num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
@@ -210,7 +216,7 @@ Material 3 Expressive shape steps.
 | Gap between cards | 12 dp | |
 | Gap inside cards | 4 / 8 dp | Rows 2–4, field blocks 8 |
 | Set row (logging) | 52 dp | The whole row is the edit target |
-| Set row (Home) | 34 dp | Visual only; the whole exercise card is the tap target |
+| Set row (Home) | 34 dp | Visual only; the whole exercise card is the tap target. Columns 22 dp · flexible · 78 dp · 52 dp, 4 dp gaps, 10 dp sides; values right-aligned. Wraps instead at ≥ 150 % font scale |
 | List row, one line | 56 dp | |
 | List row, two lines | 68 dp | Exercise list, routine rows |
 | Settings row | 72 dp | Inset 16 dp inside its card, 10 dp top and bottom |
@@ -231,7 +237,7 @@ Tonal first; shadows only where a surface floats over content.
 | Surface | Colour role | Elevation |
 |---|---|---|
 | Cards | ironCard | Level 0, no shadow |
-| Menus | surfaceContainerHighest (dark) / surfaceContainerLowest (light) | Level 2 shadow |
+| Menus | surfaceContainerHighest (dark) / surfaceContainerLowest (light) | Level 2 shadow, 16 dp corners. The ⋮ button that opened one sits on a surfaceContainerHighest circle while it is open |
 | Dialogs | surfaceContainer (dark) / surfaceContainerLow (light) | Level 3 shadow over scrim |
 | Bottom sheets | surfaceContainer (dark) / surfaceContainerLow (light) | Level 1 over scrim |
 | FAB | primary (Volt) | Level 3 shadow |
@@ -332,7 +338,7 @@ size 24 · 24 dp (18–20 dp inside rows and menus).
 | info | Calendar picking-mode notice, "Name (2)" note in the *Add workouts* summary |
 | download / upload | Backup / Restore / Import (Settings › Data) |
 | table | Spreadsheet Export |
-| arrow_upward / arrow_downward | Move up / Move down |
+| arrow_upward / arrow_downward | Move up / Move down, where a menu shows icons (not selection mode's ⋮, which is text only) |
 | arrow_drop_down | Unit and graph-type pickers |
 | bar_chart | Stats (later) |
 | calculate | Calculators (later) |

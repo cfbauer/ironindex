@@ -1,5 +1,8 @@
 package app.ironindex.android.ui.home
 
+import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.outlinedButtonBorder
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,37 +11,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -46,9 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -66,14 +58,13 @@ import app.ironindex.android.ui.format.totalWeight
 import app.ironindex.android.ui.format.weightIn
 import app.ironindex.android.ui.format.weightUnit
 import app.ironindex.android.ui.format.wholeNumber
+import app.ironindex.android.ui.theme.CopyPreviousTitleStyle
+import app.ironindex.android.ui.theme.DayTitleStyle
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
+import app.ironindex.android.ui.theme.SummaryLabelStyle
 import app.ironindex.core.platform.NumberFormatter
-import kotlinx.coroutines.launch
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
-import kotlinx.datetime.plus
 import org.koin.compose.koinInject
 
 // A day's page on Home: summary row, exercise cards and the empty state (Detail §4.1, design brief).
@@ -147,22 +138,22 @@ private fun SummaryRow(day: HomeDay, viewModel: HomeViewModel) {
             total(Modifier.fillMaxWidth())
         }
     } else {
-        Row(horizontalArrangement = gap, modifier = padding) {
-            exercises(Modifier.weight(1f))
-            sets(Modifier.weight(1f))
-            total(Modifier.weight(TOTAL_TILE_WEIGHT))
+        // Equal heights: on a narrow screen the total's unit wraps below its number (FR-097) and its tile grows.
+        Row(horizontalArrangement = gap, modifier = padding.height(IntrinsicSize.Min)) {
+            exercises(Modifier.weight(1f).fillMaxHeight())
+            sets(Modifier.weight(1f).fillMaxHeight())
+            total(Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
 
-/** The total-weight tile is wider: its number is the longest. */
-private const val TOTAL_TILE_WEIGHT = 1.4f
-
 @Composable
 private fun SummaryTile(value: String, unit: String?, label: String, modifier: Modifier) {
+    // Three equal tiles with a decorative outlineVariant edge (Home design, tokens.md).
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier.semantics(mergeDescendants = true) {},
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
@@ -177,11 +168,7 @@ private fun SummaryTile(value: String, unit: String?, label: String, modifier: M
                     )
                 }
             }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(text = label, style = SummaryLabelStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -287,15 +274,17 @@ private fun EmptyDay(
                 modifier = Modifier.size(36.dp),
             )
         }
-        Spacer(Modifier.height(14.dp))
-        Text(stringResource(R.string.home_nothing_logged), style = MaterialTheme.typography.headlineSmall)
+        // Empty day design: 14 dp between the icon, the title and the date, 26 dp before the buttons, 14 between them.
+        Spacer(Modifier.height(EMPTY_DAY_GAP))
+        Text(stringResource(R.string.home_nothing_logged), style = DayTitleStyle, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(EMPTY_DAY_GAP))
         Text(
             text = title.fullDate,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(EMPTY_DAY_BUTTONS_GAP))
         Button(
             onClick = onAddExercise,
             colors = ButtonDefaults.buttonColors(
@@ -309,7 +298,7 @@ private fun EmptyDay(
             Text(stringResource(R.string.home_start_new_workout), style = IronTheme.numerals.saveLabel)
         }
         previous?.let { workout ->
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(EMPTY_DAY_GAP))
             CopyPreviousButton(workout, today) {
                 onCopyPrevious(TransferRequest(TransferKind.COPY, from = workout.date, to = date))
             }
@@ -328,23 +317,32 @@ private fun CopyPreviousButton(workout: PreviousWorkout, today: LocalDate, onCli
     OutlinedButton(
         onClick = onClick,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-        modifier = Modifier.fillMaxWidth().heightIn(min = IronTheme.spacing.primaryButton),
+        border = outlinedButtonBorder(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = COPY_PREVIOUS_MIN_HEIGHT),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 4.dp)) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(vertical = 4.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_content_copy), contentDescription = null, Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.ic_content_copy), contentDescription = null, Modifier.size(20.dp))
                 Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.home_copy_previous), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.home_copy_previous), style = CopyPreviousTitleStyle)
             }
             Text(
                 detail,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }
     }
 }
+
+private val EMPTY_DAY_GAP = 14.dp
+private val EMPTY_DAY_BUTTONS_GAP = 26.dp
+private val COPY_PREVIOUS_MIN_HEIGHT = 64.dp
 
 @Composable
 private fun SelectedTick() {

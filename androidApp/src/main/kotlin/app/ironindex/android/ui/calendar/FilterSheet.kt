@@ -1,5 +1,9 @@
 package app.ironindex.android.ui.calendar
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.IronMenuItem
+import app.ironindex.android.ui.components.IronExposedDropdownMenu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -32,9 +36,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -53,11 +55,9 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -382,10 +382,10 @@ private fun CriterionRow(
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     .semantics { contentDescription = comparisonDescription },
             )
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            IronExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 COMPARISONS.forEach { (comparison, text) ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(text)) },
+                    IronMenuItem(
+                        text = stringResource(text),
                         onClick = {
                             onChange(draft.copy(comparison = comparison))
                             expanded = false

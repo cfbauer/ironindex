@@ -49,7 +49,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +58,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.format.relativeAge
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.weightSpan
 import app.ironindex.core.domain.colour.DisplayColour
 
 /**
@@ -297,10 +297,11 @@ fun CategoryDot(storedColour: Int, size: Int = 10) {
     )
 }
 
-/** [name] with the search matches in bold (Detail §5). */
+/** [name] with the search matches at 800 (Detail §5; Selection design). */
 private fun bolded(name: String, matches: List<IntRange>): AnnotatedString = buildAnnotatedString {
     append(name)
-    matches.forEach { addStyle(SpanStyle(fontWeight = FontWeight.Bold), it.first, it.last + 1) }
+    val match = weightSpan(FontWeight.ExtraBold)
+    matches.forEach { addStyle(match, it.first, it.last + 1) }
 }
 
 @Composable

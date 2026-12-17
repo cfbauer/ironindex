@@ -1,41 +1,33 @@
 package app.ironindex.android.ui.home
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
@@ -44,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -59,20 +50,14 @@ import app.ironindex.android.ui.calendar.CalendarMode
 import app.ironindex.android.ui.calendar.TransferDialogs
 import app.ironindex.android.ui.calendar.TransferRequest
 import app.ironindex.android.ui.calendar.transferredMessage
-import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.format.dayTitle
-import app.ironindex.android.ui.format.setValues
-import app.ironindex.android.ui.format.totalWeight
-import app.ironindex.android.ui.format.weightIn
-import app.ironindex.android.ui.format.weightUnit
+import app.ironindex.android.ui.theme.DayTitleStyle
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.core.platform.NumberFormatter
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
-import org.koin.compose.koinInject
 
 private const val PAGE_COUNT = 1000
 private const val MIDDLE_PAGE = PAGE_COUNT / 2
@@ -149,14 +134,7 @@ fun HomeScreen(
                     onReplace = onPickReplacement,
                 )
             } else {
-                HomeTopBar(
-                    date = date,
-                    day = currentDay,
-                    viewModel = viewModel,
-                    onAddExercise = onAddExercise,
-                    onCalendarMode = { mode -> onOpenCalendarMode(mode, date) },
-                    onRoutines = onOpenRoutines,
-                )
+                // No app bar and no badge (spec.md Session 2026-12-16): the date bar is the top row and holds ⋮.
                 DateBar(
                     date = date,
                     today = today,
@@ -165,7 +143,15 @@ fun HomeScreen(
                     onJumpBack = { jump(pagerState, pages, scope, date, -1, skipEmpty, viewModel) },
                     onJumpForward = { jump(pagerState, pages, scope, date, 1, skipEmpty, viewModel) },
                     onToday = viewModel::goToToday,
-                )
+                ) {
+                    DayMenuButton(
+                        date = date,
+                        day = currentDay,
+                        viewModel = viewModel,
+                        onCalendarMode = { mode -> onOpenCalendarMode(mode, date) },
+                        onRoutines = onOpenRoutines,
+                    )
+                }
             }
             HorizontalPager(
                 state = pagerState,
@@ -244,50 +230,6 @@ private fun jump(
     }
 }
 
-@Composable
-private fun HomeTopBar(
-    date: LocalDate,
-    day: HomeDay?,
-    viewModel: HomeViewModel,
-    onAddExercise: () -> Unit,
-    onCalendarMode: (CalendarMode) -> Unit,
-    onRoutines: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IronTheme.spacing.appBar)
-            .padding(start = IronTheme.spacing.screenMargin, end = 4.dp),
-    ) {
-        Wordmark(Modifier.weight(1f))
-        DayMenuButton(
-            date = date,
-            day = day,
-            viewModel = viewModel,
-            onAddExercise = onAddExercise,
-            onCalendarMode = onCalendarMode,
-            onRoutines = onRoutines,
-        )
-    }
-}
-
-@Composable
-private fun Wordmark(modifier: Modifier = Modifier) {
-    Box(modifier) {
-        Text(
-            text = stringResource(R.string.wordmark).uppercase(),
-            style = IronTheme.numerals.summary.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize),
-            color = IronTheme.colors.wordmarkInk,
-            modifier = Modifier
-                .semantics { heading() }
-                .clip(MaterialTheme.shapes.small)
-                .background(IronTheme.colors.wordmarkFill)
-                .padding(horizontal = 10.dp, vertical = 2.dp),
-        )
-    }
-}
-
 @Suppress("LongParameterList")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -299,17 +241,20 @@ private fun DateBar(
     onJumpBack: () -> Unit,
     onJumpForward: () -> Unit,
     onToday: () -> Unit,
+    menu: @Composable () -> Unit,
 ) {
     val title = dayTitle(date, today)
     val description = stringResource(R.string.home_date_description, title.spoken)
+    // Home design: at least 64 dp, 4 dp all round, five 48 dp columns with the date in the middle one. The empty slot
+    // balances ⋮ so the date stays centred between the arrows.
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 8.dp),
+            .heightIn(min = IronTheme.spacing.appBar)
+            .padding(4.dp),
     ) {
+        Spacer(Modifier.size(IronTheme.spacing.touchTarget))
         RoundArrow(
             icon = R.drawable.ic_chevron_left,
             description = stringResource(R.string.home_previous_day),
@@ -324,10 +269,14 @@ private fun DateBar(
                 .heightIn(min = IronTheme.spacing.touchTarget)
                 .clip(MaterialTheme.shapes.medium)
                 .combinedClickable(role = Role.Button, onClick = onToday)
-                .semantics(mergeDescendants = true) { contentDescription = description }
+                // The screen's heading for TalkBack, now that Home has no app bar title.
+                .semantics(mergeDescendants = true) {
+                    contentDescription = description
+                    heading()
+                }
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
-            Text(title.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(title.title, style = DayTitleStyle, textAlign = TextAlign.Center)
             Text(
                 title.subtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -342,6 +291,7 @@ private fun DateBar(
             onClick = onNext,
             onLongClick = onJumpForward,
         )
+        menu()
     }
 }
 

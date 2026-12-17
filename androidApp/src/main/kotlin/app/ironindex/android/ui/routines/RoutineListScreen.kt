@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.RoutineSummary
 
 /**
@@ -208,7 +209,7 @@ private fun EmptyRoutines(onNew: () -> Unit, modifier: Modifier = Modifier) {
         }
         Text(
             stringResource(R.string.routines_empty_title),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleLarge.withWeight(FontWeight.Bold),
         )
         Text(
             stringResource(R.string.routines_empty_body),
@@ -227,7 +228,7 @@ private fun EmptyRoutines(onNew: () -> Unit, modifier: Modifier = Modifier) {
             Icon(painterResource(R.drawable.ic_add), contentDescription = null)
             Text(
                 stringResource(R.string.routines_new),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold),
                 modifier = Modifier.padding(start = 10.dp),
             )
         }

@@ -1,18 +1,14 @@
 package app.ironindex.android.ui.exercises
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.MoreButton
+import app.ironindex.android.ui.components.IronMenuItem
+import app.ironindex.android.ui.components.IronDropdownMenu
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import app.ironindex.android.R
 
@@ -33,35 +29,31 @@ fun RowMenu(row: PickerRow, actions: RowMenuActions) {
         action()
     }
     Box {
-        IconButton(onClick = { open = true }) {
-            Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.picker_row_options, row.name))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_edit)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), null) },
+        MoreButton(
+            description = stringResource(R.string.picker_row_options, row.name),
+            open = open,
+            onClick = { open = true },
+        )
+        IronDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            IronMenuItem(
+                text = stringResource(R.string.action_edit),
+                icon = R.drawable.ic_edit,
                 onClick = { pick(actions.onEdit) },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.picker_history)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_history), null) },
+            IronMenuItem(
+                text = stringResource(R.string.picker_history),
+                icon = R.drawable.ic_history,
                 onClick = { pick(actions.onHistory) },
             )
-            DropdownMenuItem(
-                text = {
-                    val label = if (row.isFavourite) R.string.picker_unfavourite else R.string.picker_favourite
-                    Text(stringResource(label))
-                },
-                leadingIcon = {
-                    Icon(painterResource(if (row.isFavourite) R.drawable.ic_star else R.drawable.ic_star_filled), null)
-                },
+            IronMenuItem(
+                text = stringResource(if (row.isFavourite) R.string.picker_unfavourite else R.string.picker_favourite),
+                icon = if (row.isFavourite) R.drawable.ic_star else R.drawable.ic_star_filled,
                 onClick = { pick(actions.onFavourite) },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
-                leadingIcon = {
-                    Icon(painterResource(R.drawable.ic_delete), null, tint = MaterialTheme.colorScheme.error)
-                },
+            IronMenuItem(
+                text = stringResource(R.string.action_delete),
+                icon = R.drawable.ic_delete,
+                destructive = true,
                 onClick = { pick(actions.onDelete) },
             )
         }

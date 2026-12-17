@@ -11,8 +11,6 @@ import androidx.compose.ui.unit.dp
 data class IronColors(
     val isDark: Boolean,
     val ironCard: Color,
-    val wordmarkFill: Color,
-    val wordmarkInk: Color,
     val onVolt: Color,
     val navIndicator: Color,
     val tabIndicator: Color,
@@ -58,8 +56,6 @@ data class IronColors(
 internal val DarkIronColors = IronColors(
     isDark = true,
     ironCard = Color(0xFF1B1E23),
-    wordmarkFill = Volt,
-    wordmarkInk = OnVolt,
     onVolt = OnVolt,
     navIndicator = Volt,
     tabIndicator = Volt,
@@ -102,8 +98,6 @@ internal val DarkIronColors = IronColors(
 internal val LightIronColors = IronColors(
     isDark = false,
     ironCard = Color(0xFFFFFFFF),
-    wordmarkFill = Volt,
-    wordmarkInk = OnVolt,
     onVolt = OnVolt,
     navIndicator = Volt,
     tabIndicator = Color(0xFF121418),

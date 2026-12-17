@@ -1,5 +1,7 @@
 package app.ironindex.android.ui.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,10 +32,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +53,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.withWeight
 import java.text.NumberFormat
 
 /*
@@ -91,7 +92,7 @@ fun DialogConfirmButton(label: String, onClick: () -> Unit, enabled: Boolean = t
         contentPadding = PaddingValues(horizontal = 22.dp),
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold))
+        Text(label, style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold))
     }
 }
 
@@ -102,10 +103,11 @@ fun DialogSecondaryButton(label: String, onClick: () -> Unit, enabled: Boolean =
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        border = outlinedButtonBorder(enabled),
         contentPadding = PaddingValues(horizontal = 18.dp),
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -122,7 +124,7 @@ fun DialogDismissButton(
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -280,8 +282,8 @@ fun OptionCard(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = if (destructive) FontWeight.Bold else FontWeight.ExtraBold,
+                style = MaterialTheme.typography.titleMedium.withWeight(
+                    if (destructive) FontWeight.Bold else FontWeight.ExtraBold,
                 ),
                 color = if (destructive) scheme.onSurface else colors.onVolt,
             )

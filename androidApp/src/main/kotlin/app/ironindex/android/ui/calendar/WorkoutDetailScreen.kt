@@ -1,5 +1,8 @@
 package app.ironindex.android.ui.calendar
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,12 +31,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -49,8 +50,10 @@ import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.skeletonDate
+import app.ironindex.android.ui.format.workoutTimeSpoken
 import app.ironindex.android.ui.format.workoutTimeText
 import app.ironindex.android.ui.home.WorkoutCommentDialog
+import app.ironindex.android.ui.home.WorkoutTimeDialog
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.training.SetCommentDialog
 import kotlinx.coroutines.launch
@@ -104,6 +107,7 @@ fun WorkoutDetailScreen(viewModel: WorkoutDetailViewModel, actions: WorkoutDetai
 private fun DayPage(viewModel: WorkoutDetailViewModel, date: LocalDate) {
     val day by remember(date) { viewModel.days.observe(date) }.collectAsStateWithLifecycle(initialValue = null)
     var editingComment by rememberSaveable(date) { mutableStateOf(false) }
+    var editingTime by rememberSaveable(date) { mutableStateOf(false) }
     var commentFor by rememberSaveable(date) { mutableStateOf<Long?>(null) }
     val shown = day ?: return
 
@@ -112,7 +116,7 @@ private fun DayPage(viewModel: WorkoutDetailViewModel, date: LocalDate) {
         verticalArrangement = Arrangement.spacedBy(IronTheme.spacing.cardGap),
         modifier = Modifier.fillMaxSize(),
     ) {
-        workoutTimeLine(shown)
+        workoutTimeLine(shown, onEdit = { editingTime = true })
         item(key = "comment") {
             InfoCard(
                 icon = R.drawable.ic_chat_bubble,
@@ -138,6 +142,7 @@ private fun DayPage(viewModel: WorkoutDetailViewModel, date: LocalDate) {
         }
     }
 
+    if (editingTime) WorkoutTimeDialog(date = date, onDismiss = { editingTime = false })
     if (editingComment) {
         WorkoutCommentDialog(
             date = date,
@@ -161,16 +166,22 @@ private fun DayPage(viewModel: WorkoutDetailViewModel, date: LocalDate) {
     }
 }
 
-/** The workout time card; editing the time arrives with the workout timer (User Story 7). */
-private fun LazyListScope.workoutTimeLine(day: WorkoutDay) {
+/**
+ * The workout time card, shown only when the day has a time. It and its pencil open the workout time dialog for the
+ * page's date (Detail §7.1, §4.6). TalkBack reads it as the design does: "Workout time, 18:02 to 19:10, 1 hour 8
+ * minutes", then the edit action.
+ */
+private fun LazyListScope.workoutTimeLine(day: WorkoutDay, onEdit: () -> Unit) {
     if (day.time == null) return
     item(key = "time") {
         val text = workoutTimeText(day.time) ?: return@item
-        val description = stringResource(R.string.workout_detail_time, text)
+        val description = stringResource(R.string.workout_detail_time, workoutTimeSpoken(day.time) ?: text)
         InfoCard(
             icon = R.drawable.ic_schedule,
             text = text,
             muted = false,
+            editLabel = stringResource(R.string.workout_detail_edit_time),
+            onEdit = onEdit,
             modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
         )
     }
@@ -255,6 +266,7 @@ private fun DetailButtons(mode: WorkoutDetailMode, date: LocalDate, actions: Wor
         OutlinedButton(
             onClick = actions.onClose,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            border = outlinedButtonBorder(),
             modifier = Modifier.weight(1f).heightIn(min = IronTheme.spacing.primaryButton),
         ) { Text(secondary) }
         if (mode != WorkoutDetailMode.OK) {

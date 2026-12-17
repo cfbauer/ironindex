@@ -1,5 +1,8 @@
 package app.ironindex.android.ui.training
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.compose.foundation.background
 import app.ironindex.android.ui.theme.SheetMainActionStyle
 import app.ironindex.android.ui.theme.SheetActionStyle
@@ -9,7 +12,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.border
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,10 +37,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -237,7 +237,7 @@ private fun SheetActions(onAddExercise: () -> Unit, onGoToDayView: () -> Unit) {
         OutlinedButton(
             onClick = onGoToDayView,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            border = outlinedButtonBorder(),
             contentPadding = SHEET_ACTION_PADDING,
             modifier = modifier.heightIn(min = IronTheme.spacing.secondaryButton),
         ) { Text(stringResource(R.string.workout_sheet_day_view), style = SheetActionStyle) }

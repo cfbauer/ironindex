@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -65,6 +64,8 @@ import kotlinx.datetime.LocalDate
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.NavLabelSelectedStyle
+import app.ironindex.android.ui.theme.NavLabelStyle
 
 /**
  * The app's navigation. The navigation bar appears only on top-level destinations and is hidden on detail screens
@@ -273,9 +274,10 @@ private fun IronNavigationBar(selected: TopLevelDestination, onSelect: (TopLevel
                     },
                     // Every destination has a visible label (Detail §4.1); it also names the item for TalkBack.
                     label = {
+                        // 12 sp with no tracking: 700 for the current destination, 500 for the others (Home design).
                         Text(
                             text = stringResource(destination.label),
-                            fontWeight = if (isSelected) FontWeight.Bold else null,
+                            style = if (isSelected) NavLabelSelectedStyle else NavLabelStyle,
                         )
                     },
                     alwaysShowLabel = true,

@@ -9,16 +9,12 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.DeviceConfigurationOverride
-import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -35,6 +31,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.ironindex.android.R
 import app.ironindex.android.testing.FreshInstall
+import app.ironindex.android.testing.SystemFontScale
 import app.ironindex.android.ui.AppNavHost
 import app.ironindex.android.ui.CurrentDay
 import app.ironindex.core.backup.BackupCreator
@@ -59,19 +56,26 @@ import kotlin.math.abs
 
 /**
  * FR-097 at 200 % text on the 360 dp emulators: Home, the training screen, Calendar, Routines, Settings, and the
- * restore choice and summary dialogs. On every screen, page by page down each scrolling list:
+ * restore choice and summary dialogs. The system font scale is set, as a person would set it, so dialogs, menus and
+ * sheets, which are windows of their own, are at 200 % too. On every screen, page by page down each scrolling list:
+ * - every piece of text is laid out at 200 %;
  * - no text is cut short: no ellipsis and no overflow of the space it was given;
  * - no two pieces of text overlap;
  * - the accessibility checks pass (touch targets, contrast, labels), as on every UI test (SC-010).
+ *
+ * In a dialog, the title, every choice and every button can also be scrolled to and then shows whole.
  *
  * Each page is also saved as a PNG for review (`connected_android_test_additional_output/`, uploaded by CI).
  */
 @RunWith(AndroidJUnit4::class)
 class LargeTextTest {
     @get:Rule(order = 0)
-    val intents = IntentsRule()
+    val fontScale = SystemFontScale(FONT_SCALE)
 
     @get:Rule(order = 1)
+    val intents = IntentsRule()
+
+    @get:Rule(order = 2)
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val koin = GlobalContext.get()
@@ -164,18 +168,24 @@ class LargeTextTest {
 
         waitFor(hasText(str(R.string.restore_choice_title)))
         assertTextFitsOnEveryPage("restore-choice")
+        assertReachable(
+            "restore-choice",
+            str(R.string.restore_choice_title),
+            str(R.string.restore_add),
+            str(R.string.restore_replace),
+            str(R.string.action_cancel),
+        )
 
         rule.onNodeWithText(str(R.string.restore_add)).performScrollTo().performClick()
         rule.waitUntil(LONG_TIMEOUT) {
             rule.onAllNodes(hasText(str(R.string.import_added_title))).fetchSemanticsNodes().isNotEmpty()
         }
         assertTextFitsOnEveryPage("restore-summary")
+        assertReachable("restore-summary", str(R.string.import_added_title), str(R.string.action_ok))
     }
 
     private fun launch() {
-        rule.setAccessibleContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(FONT_SCALE)) { AppNavHost() }
-        }
+        rule.setAccessibleContent { AppNavHost() }
         rule.waitForIdle()
     }
 
@@ -215,7 +225,9 @@ class LargeTextTest {
     private fun clippedText(): List<String> = textNodes().mapNotNull { (node, layout) ->
         val lines = 0 until layout.lineCount
         val widest = lines.maxOfOrNull { layout.getLineRight(it) - layout.getLineLeft(it) } ?: 0f
+        val scale = layout.layoutInput.density.fontScale
         when {
+            scale != FONT_SCALE -> "laid out at ${scale * PERCENT} % text: ${describe(node)}"
             lines.any { layout.isLineEllipsized(it) } -> "cut short with an ellipsis: ${describe(node)}"
             layout.multiParagraph.didExceedMaxLines -> "more lines than it may show: ${describe(node)}"
             layout.didOverflowHeight -> "taller than its space: ${describe(node)}"
@@ -245,6 +257,30 @@ class LargeTextTest {
                 val compared = !related && (sameLayer || atEnd)
                 if (compared && overlap.overlapsMoreThan(1f)) "overlap: ${describe(a)} and ${describe(b)}" else null
             }
+        }
+    }
+
+    /**
+     * Scrolls to each of [texts] in the top window, as TalkBack does when it moves to them, and checks each then shows
+     * whole. Text that nothing scrolls must already show whole where it is.
+     */
+    private fun assertReachable(screen: String, vararg texts: String) {
+        val problems = texts.mapNotNull { text ->
+            val target = rule.onNode(hasText(text) and inTopWindow())
+            if (scrollingAncestor(target.fetchSemanticsNode()) != null) target.performScrollTo()
+            rule.waitForIdle()
+            val node = target.fetchSemanticsNode()
+            val shown = node.boundsInRoot
+            val whole = abs(shown.width - node.size.width) <= 1f && abs(shown.height - node.size.height) <= 1f
+            if (whole) null else "can't be scrolled into view: ${describe(node)}"
+        }
+        assertEquals("Out of reach at 200 % on $screen:\n", "", problems.joinToString("\n"))
+    }
+
+    private fun inTopWindow(): SemanticsMatcher {
+        val top = topRoot().id
+        return SemanticsMatcher("is in the top window") { node ->
+            generateSequence(node) { it.parent }.last().id == top
         }
     }
 
@@ -288,11 +324,13 @@ class LargeTextTest {
         return "\"$text\" at ${node.boundsInRoot}"
     }
 
-    /** Saves the top window as a PNG for review; a failure to save is logged, not a test failure. */
+    /**
+     * Saves the screen as a PNG for review; a failure to save is logged, not a test failure. A whole-screen shot, since
+     * `captureToImage` on a dialog's root copies the activity's pixels instead of the dialog's.
+     */
     private fun screenshot(name: String) {
         runCatching {
-            val bitmap = rule.onAllNodes(isRoot()).let { it[it.fetchSemanticsNodes().size - 1] }
-                .captureToImage().asAndroidBitmap()
+            val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
             val folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
                 ?.let { File(it, "large-text") }
                 ?: File(context.getExternalFilesDir(null), "large-text")
@@ -312,6 +350,7 @@ class LargeTextTest {
     private companion object {
         const val TAG = "LargeTextTest"
         const val FONT_SCALE = 2f
+        const val PERCENT = 100
         const val PAGE_FRACTION = 0.8f
         const val MAX_PAGES = 12
         const val TIMEOUT = 5_000L

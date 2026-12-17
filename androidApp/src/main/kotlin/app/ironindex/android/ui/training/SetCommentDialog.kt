@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
@@ -83,7 +82,7 @@ fun SetCommentDialog(
                         onClick = { confirmDelete = true },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-                    ) { Text(stringResource(R.string.action_delete), fontWeight = FontWeight.Bold) }
+                    ) { Text(stringResource(R.string.action_delete)) }
                 }
                 if (editing) {
                     DialogDismissButton(onClick = onDismiss)

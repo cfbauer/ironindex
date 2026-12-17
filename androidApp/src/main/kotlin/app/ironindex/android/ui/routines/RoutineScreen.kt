@@ -47,6 +47,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.RoutineDay
 import app.ironindex.core.data.RoutineEntry
 import app.ironindex.core.platform.NumberFormatter
@@ -186,7 +187,7 @@ private fun DayCard(
                 ) {
                     Text(
                         stringResource(R.string.routine_log_all),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold),
                     )
                 }
             }

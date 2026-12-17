@@ -58,6 +58,7 @@ import app.ironindex.android.ui.components.ReorderableList
 import app.ironindex.android.ui.exercises.nameProblemText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.withWeight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -335,7 +336,7 @@ fun DoneButton(enabled: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             stringResource(R.string.action_done),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+            style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold),
         )
     }
 }
@@ -498,7 +499,7 @@ private fun AddDayButton(onClick: () -> Unit) {
         Icon(painterResource(R.drawable.ic_add), contentDescription = null)
         Text(
             stringResource(R.string.routine_add_day),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }

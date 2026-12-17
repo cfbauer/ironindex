@@ -43,9 +43,10 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 
 /**
- * User Story 3 acceptance scenarios 1–5 through the real app: sets logged on the Track tab get the trophy and "PR"
- * label as records change, the History tab shows estimated 1RM, and Settings recalculates records. The accessibility
- * checks are on for every interaction (SC-010). Each test resets the debug app's data to a fresh install first.
+ * User Story 3 acceptance scenarios 1–5 through the real app: sets logged on the Track tab get the trophy and
+ * "personal record" in their spoken description as records change, the History tab shows estimated 1RM, and Settings
+ * recalculates records. The accessibility checks are on for every interaction (SC-010). Each test resets the debug
+ * app's data to a fresh install first.
  */
 @RunWith(AndroidJUnit4::class)
 class PersonalRecordsUiTest {
@@ -188,13 +189,13 @@ class PersonalRecordsUiTest {
         }
     }
 
-    /** A set row marked as a record both ways it is shown: the "PR" label, and "personal record" when spoken. */
+    /**
+     * A set row marked as a record: "personal record" in its spoken description. The trophy, its only visible mark
+     * besides the fill (spec.md Session 2026-12-16), is decorative and has no node of its own.
+     */
     private fun record(number: Int): SemanticsMatcher {
         val spoken = str(R.string.set_row_pr_description)
-        val shown = SemanticsMatcher("shows PR") { node ->
-            node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == str(R.string.set_row_pr) } == true
-        }
-        return setRow(number) and shown and SemanticsMatcher("says $spoken") { node ->
+        return setRow(number) and SemanticsMatcher("says $spoken") { node ->
             node.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it.contains(spoken) } == true
         }
     }

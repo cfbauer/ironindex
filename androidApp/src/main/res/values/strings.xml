@@ -2,8 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- "IronIndex" is a working title (research R13, T189). -->
     <string name="app_name">IronIndex</string>
-    <!-- The wordmark on Home; unlike app_name, the debug build doesn't change it. -->
-    <string name="wordmark" translatable="false">IronIndex</string>
 
     <!-- Navigation bar (Detail §4.1) -->
     <string name="nav_today">Today</string>
@@ -25,7 +23,6 @@
 
     <!-- Set row (Detail §4.2) -->
     <string name="set_row_number">Set %1$d</string>
-    <string name="set_row_pr">PR</string>
     <string name="set_row_pr_description">personal record</string>
     <string name="set_row_planned">PLANNED</string>
     <string name="set_row_planned_description">planned</string>
@@ -96,7 +93,6 @@
     <string name="replace_action">Replace</string>
 
     <!-- Day menu (Detail §4.1) -->
-    <string name="day_menu_add">Add exercise</string>
     <string name="day_menu_workout_comment">Workout comment</string>
     <string name="day_menu_share">Share</string>
     <string name="day_menu_routines">Routines</string>
@@ -140,7 +136,7 @@
     <string name="picker_section_all">ALL EXERCISES · A–Z</string>
     <string name="picker_section_filtered">%1$s · %2$d</string>
     <string name="picker_detail">%1$s · %2$s</string>
-    <string name="last_used_never">Never</string>
+    <string name="last_used_never">Never logged</string>
 
 
     <plurals name="reps">
@@ -624,6 +620,7 @@
     <string name="workout_detail_select">Select</string>
     <string name="workout_detail_add_comment">Add workout comment</string>
     <string name="workout_detail_edit_comment">Edit workout comment</string>
+    <string name="workout_detail_edit_time">Edit workout time</string>
     <string name="workout_detail_time">Workout time, %1$s</string>
 
     <!-- Copy and move (Detail §7) -->
@@ -659,6 +656,15 @@
     </plurals>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours_minutes_spoken">%1$s %2$s</string>
+    <plurals name="duration_hours_spoken">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="duration_minutes_spoken">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
 
     <!-- Routines (Detail §6, design "Routines — states") -->
     <string name="routines_title">Routines</string>
@@ -803,6 +809,8 @@
     <string name="time_on_date">%1$s %2$s</string>
     <string name="time_range">%1$s – %2$s</string>
     <string name="time_range_open">%1$s –</string>
+    <string name="time_range_spoken">%1$s to %2$s</string>
+    <string name="time_range_open_spoken">from %1$s</string>
     <string name="bullet_line">• %1$s</string>
     <string name="sentence_then">%1$s. %2$s</string>
     <string name="list_category_suffix">" · %1$s"</string>

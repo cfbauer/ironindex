@@ -2,6 +2,7 @@ package app.ironindex.android.ui.components
 
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -27,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.ironindex.android.R
 import app.ironindex.android.ui.theme.IronTheme
@@ -148,12 +151,11 @@ fun <T> ReorderableList(
                     },
                 )
 
-            androidx.compose.foundation.layout.Box(rowModifier) {
+            Box(rowModifier) {
+                // A 20 dp glyph in a 48 dp target (tokens.md: 18–20 dp inside rows; Home design).
                 val handle: @Composable () -> Unit = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_drag_indicator),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Box(
+                        contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(IronTheme.spacing.touchTarget)
                             .pointerInput(itemKey) {
@@ -167,7 +169,14 @@ fun <T> ReorderableList(
                                     },
                                 )
                             },
-                    )
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_drag_indicator),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(HANDLE_ICON_SIZE),
+                        )
+                    }
                 }
                 itemContent(item, index, handle, moveActions)
             }
@@ -178,3 +187,5 @@ fun <T> ReorderableList(
 
 private const val HEADER_KEY = "reorderable-list-header"
 private const val FOOTER_KEY = "reorderable-list-footer"
+
+private val HANDLE_ICON_SIZE = 20.dp
