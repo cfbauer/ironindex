@@ -30,6 +30,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.IronDropdownMenu
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.MoreButton
+import app.ironindex.android.ui.components.TopBarMenuOffset
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.ReorderableList
 import app.ironindex.android.ui.components.SelectableExercise
@@ -41,6 +42,7 @@ import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.valueWithUnit
 import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.SelectionTitleStyle
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
 
@@ -111,7 +113,7 @@ fun SelectionTopBar(
             }
             Text(
                 text = selection.selected.size.let { pluralStringResource(R.plurals.selection_count, it, it) },
-                style = MaterialTheme.typography.titleLarge,
+                style = SelectionTitleStyle,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { single?.let(onReplace) }, enabled = single != null) {
@@ -131,7 +133,11 @@ fun SelectionTopBar(
                     onClick = { menuOpen = true },
                 )
                 // Text only, so the three labels line up (Home design; spec.md Session 2026-12-16).
-                IronDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                IronDropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                    offset = TopBarMenuOffset,
+                ) {
                     IronMenuItem(
                         text = stringResource(R.string.select_all),
                         onClick = {

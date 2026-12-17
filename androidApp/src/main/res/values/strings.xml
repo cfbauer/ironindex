@@ -2,8 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- "IronIndex" is a working title (research R13, T189). -->
     <string name="app_name">IronIndex</string>
-    <!-- The wordmark on Home; unlike app_name, the debug build doesn't change it. -->
-    <string name="wordmark" translatable="false">IronIndex</string>
 
     <!-- Navigation bar (Detail §4.1) -->
     <string name="nav_today">Today</string>
@@ -25,7 +23,6 @@
 
     <!-- Set row (Detail §4.2) -->
     <string name="set_row_number">Set %1$d</string>
-    <string name="set_row_pr">PR</string>
     <string name="set_row_pr_description">personal record</string>
     <string name="set_row_planned">PLANNED</string>
     <string name="set_row_planned_description">planned</string>

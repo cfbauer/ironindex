@@ -5,14 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -52,6 +51,7 @@ import app.ironindex.android.ui.calendar.TransferDialogs
 import app.ironindex.android.ui.calendar.TransferRequest
 import app.ironindex.android.ui.calendar.transferredMessage
 import app.ironindex.android.ui.format.dayTitle
+import app.ironindex.android.ui.theme.DayTitleStyle
 import app.ironindex.android.ui.theme.IronTheme
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
@@ -134,13 +134,7 @@ fun HomeScreen(
                     onReplace = onPickReplacement,
                 )
             } else {
-                HomeTopBar(
-                    date = date,
-                    day = currentDay,
-                    viewModel = viewModel,
-                    onCalendarMode = { mode -> onOpenCalendarMode(mode, date) },
-                    onRoutines = onOpenRoutines,
-                )
+                // No app bar and no badge (spec.md Session 2026-12-16): the date bar is the top row and holds ⋮.
                 DateBar(
                     date = date,
                     today = today,
@@ -149,7 +143,15 @@ fun HomeScreen(
                     onJumpBack = { jump(pagerState, pages, scope, date, -1, skipEmpty, viewModel) },
                     onJumpForward = { jump(pagerState, pages, scope, date, 1, skipEmpty, viewModel) },
                     onToday = viewModel::goToToday,
-                )
+                ) {
+                    DayMenuButton(
+                        date = date,
+                        day = currentDay,
+                        viewModel = viewModel,
+                        onCalendarMode = { mode -> onOpenCalendarMode(mode, date) },
+                        onRoutines = onOpenRoutines,
+                    )
+                }
             }
             HorizontalPager(
                 state = pagerState,
@@ -228,48 +230,6 @@ private fun jump(
     }
 }
 
-@Composable
-private fun HomeTopBar(
-    date: LocalDate,
-    day: HomeDay?,
-    viewModel: HomeViewModel,
-    onCalendarMode: (CalendarMode) -> Unit,
-    onRoutines: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IronTheme.spacing.appBar)
-            .padding(start = IronTheme.spacing.screenMargin, end = 4.dp),
-    ) {
-        Wordmark(Modifier.weight(1f))
-        DayMenuButton(
-            date = date,
-            day = day,
-            viewModel = viewModel,
-            onCalendarMode = onCalendarMode,
-            onRoutines = onRoutines,
-        )
-    }
-}
-
-@Composable
-private fun Wordmark(modifier: Modifier = Modifier) {
-    Box(modifier) {
-        Text(
-            text = stringResource(R.string.wordmark).uppercase(),
-            style = IronTheme.numerals.summary.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize),
-            color = IronTheme.colors.wordmarkInk,
-            modifier = Modifier
-                .semantics { heading() }
-                .clip(MaterialTheme.shapes.small)
-                .background(IronTheme.colors.wordmarkFill)
-                .padding(horizontal = 10.dp, vertical = 2.dp),
-        )
-    }
-}
-
 @Suppress("LongParameterList")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -281,17 +241,20 @@ private fun DateBar(
     onJumpBack: () -> Unit,
     onJumpForward: () -> Unit,
     onToday: () -> Unit,
+    menu: @Composable () -> Unit,
 ) {
     val title = dayTitle(date, today)
     val description = stringResource(R.string.home_date_description, title.spoken)
+    // Home design: at least 64 dp, 4 dp all round, five 48 dp columns with the date in the middle one. The empty slot
+    // balances ⋮ so the date stays centred between the arrows.
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 8.dp),
+            .heightIn(min = IronTheme.spacing.appBar)
+            .padding(4.dp),
     ) {
+        Spacer(Modifier.size(IronTheme.spacing.touchTarget))
         RoundArrow(
             icon = R.drawable.ic_chevron_left,
             description = stringResource(R.string.home_previous_day),
@@ -306,10 +269,14 @@ private fun DateBar(
                 .heightIn(min = IronTheme.spacing.touchTarget)
                 .clip(MaterialTheme.shapes.medium)
                 .combinedClickable(role = Role.Button, onClick = onToday)
-                .semantics(mergeDescendants = true) { contentDescription = description }
+                // The screen's heading for TalkBack, now that Home has no app bar title.
+                .semantics(mergeDescendants = true) {
+                    contentDescription = description
+                    heading()
+                }
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
-            Text(title.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(title.title, style = DayTitleStyle, textAlign = TextAlign.Center)
             Text(
                 title.subtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -324,6 +291,7 @@ private fun DateBar(
             onClick = onNext,
             onLongClick = onJumpForward,
         )
+        menu()
     }
 }
 

@@ -61,7 +61,7 @@ internal val IronTypography = Typography(
     bodySmall = style(weight = 400, size = 13, line = 18, tracking = 0.25f),
     labelLarge = style(weight = 700, size = 16, line = 20, tracking = 0.6f),
     labelMedium = style(weight = 700, size = 12, line = 16, tracking = 0.6f),
-    labelSmall = style(weight = 600, size = 11, line = 16, tracking = 0.5f),
+    labelSmall = style(weight = 800, size = 11, line = 16, tracking = 0.5f),
 )
 
 /** IronIndex numeral styles: condensed, heavy, tabular figures (tokens.md, num.*). */
@@ -124,5 +124,17 @@ internal val MenuItemStyle: TextStyle = style(weight = 400, size = 15, line = 20
  */
 internal val NavLabelSelectedStyle: TextStyle = style(weight = 700, size = 12, line = 16, tracking = 0f)
 internal val NavLabelStyle: TextStyle = style(weight = 500, size = 12, line = 16, tracking = 0f)
+
+/** Home's date title and the empty day's "Nothing logged" (20 sp, 700; Home design). */
+internal val DayTitleStyle: TextStyle = style(weight = 700, size = 20, line = 24, tracking = 0f)
+
+/** The selection bar's count, "1 selected" (20 sp, 600; Home design). */
+internal val SelectionTitleStyle: TextStyle = style(weight = 600, size = 20, line = 24, tracking = 0f)
+
+/** Home's summary tile labels, "Exercises", "Sets", "Total weight" (12 sp, 400; Home design). */
+internal val SummaryLabelStyle: TextStyle = style(weight = 400, size = 12, line = 16, tracking = 0f)
+
+/** The empty day's *Copy Previous Workout* title (16 sp, 700, no tracking; Home design). */
+internal val CopyPreviousTitleStyle: TextStyle = style(weight = 700, size = 16, line = 20, tracking = 0f)
 
 internal val LocalIronNumerals = staticCompositionLocalOf { IronNumeralStyles }

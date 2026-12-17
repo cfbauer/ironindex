@@ -46,7 +46,7 @@ update this file in the same change; the Compose theme (`androidApp/.../ui/theme
 | surfaceContainerHigh | Neutral | `#23272E` | `#E6E9EE` | Selected set row, contextual app bar |
 | surfaceContainerHighest | Neutral | `#2D323A` | `#DCE0E6` | Menus (dark), stepper buttons. Category colours are checked against this |
 | outline | Neutral | `#6E7581` | `#737A86` | vs surface (3 : 1). Unticked boxes, planned-set dashes, chip and button borders |
-| outlineVariant | Neutral | `#2D323A` | `#DCE0E6` | Decorative dividers only |
+| outlineVariant | Neutral | `#2D323A` | `#DCE0E6` | Decorative dividers and edges only (summary tiles) |
 | inverseSurface | Neutral | `#F1F2F4` | `#2D323A` | Snackbar |
 | inverseOnSurface | Neutral | `#1B1E23` | `#F1F2F4` | |
 | inversePrimary | Volt / ink | `#172000` | `#C5F23A` | vs inverseSurface (4.5). Snackbar action; dark uses on-Volt ink |
@@ -163,6 +163,8 @@ Numeral styles use tabular figures.
 | headlineMedium | 400 | 100 | 28 | 36 | 0 | no | Not used |
 | headlineSmall | 600 | 100 | 24 | 32 | 0 | no | Dialog titles, sheet headers (the workout sheet uses titleLarge) |
 | titleLarge | 600 | 100 | 22 | 28 | 0 | no | App bar title, workout sheet header |
+| title.day | 700 | 100 | 20 | 24 | 0 | no | Home's date title, the empty day's "Nothing logged" |
+| title.selection | 600 | 100 | 20 | 24 | 0 | no | Selection bar count ("1 selected") |
 | title.training | 650 | 100 | 19 | 23 | 0 | no | Exercise name in the training screen's app bar |
 | label.sheetAction | 700 / 800 | 100 | 15 | 20 | 0 | no | Workout sheet buttons (*Add exercise* 800) |
 | titleMedium | 650 | 100 | 17 | 24 | 0.15 | no | Card exercise name, Settings row titles |
@@ -174,11 +176,13 @@ Numeral styles use tabular figures.
 | labelMedium | 700 | 100 | 12 | 16 | 0.6 | no | Section labels, field labels |
 | label.nav | 700 / 500 | 100 | 12 | 16 | 0 | no | Navigation bar labels (700 for the current destination) |
 | label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
+| label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels |
+| label.copyPrevious | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy Previous Workout* title |
 | labelSmall | 800 | 100 | 11 | 16 | 0.5 | no | "PLANNED", tags |
 | num.stepper | 800 | 62 | 44 | 52 | 0 | yes | Weight / reps / distance field |
 | num.stepper.time | 800 | 62 | 40 | 48 | 0 | yes | Hours, minutes and seconds in the time card |
 | num.setRow | 750 | 80 | 19 | 24 | 0 | yes | Weight and reps in set rows (Home uses 18) |
-| num.setNumber | 800 | 100 | 13 | 18 | 0 | yes | Set number in logging set rows |
+| num.setNumber | 800 | 100 | 13 | 18 | 0 | yes | Set number in logging and Home set rows |
 | num.sheetCount | 700 | 100 | 13 | 18 | 0 | yes | Set counts in the workout sheet |
 | num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
 | num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
@@ -212,7 +216,7 @@ Material 3 Expressive shape steps.
 | Gap between cards | 12 dp | |
 | Gap inside cards | 4 / 8 dp | Rows 2–4, field blocks 8 |
 | Set row (logging) | 52 dp | The whole row is the edit target |
-| Set row (Home) | 34 dp | Visual only; the whole exercise card is the tap target |
+| Set row (Home) | 34 dp | Visual only; the whole exercise card is the tap target. Columns 22 dp · flexible · 78 dp · 52 dp, 4 dp gaps, 10 dp sides; values right-aligned. Wraps instead at ≥ 150 % font scale |
 | List row, one line | 56 dp | |
 | List row, two lines | 68 dp | Exercise list, routine rows |
 | Settings row | 72 dp | Inset 16 dp inside its card, 10 dp top and bottom |

@@ -172,6 +172,9 @@ class DesignReviewCapture {
         for (dark in listOf(false, true)) {
             val theme = if (dark) "dark" else "light"
             launch(dark)
+            // The day's page loads after the date bar: wait for its summary row, or the capture shows an empty day.
+            waitFor(hasText(str(R.string.home_summary_total_weight)))
+            settle()
             capture("home-$theme-day")
 
             rule.onNodeWithContentDescription(str(R.string.home_day_options)).performClick()

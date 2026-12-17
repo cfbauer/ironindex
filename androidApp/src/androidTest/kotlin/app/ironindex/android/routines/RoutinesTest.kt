@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -176,15 +175,18 @@ class RoutinesTest {
         val planned = log.daySets(today).single()
         assertTrue(planned.isPending)
         assertFalse(planned.isPersonalRecord)
-        rule.onAllNodesWithText(str(R.string.set_row_pr)).assertCountEquals(0)
+        rule.onAllNodes(isRecord()).assertCountEquals(0)
 
         rule.onNodeWithText(str(R.string.track_save).uppercase()).performClick()
 
-        waitFor(hasText(str(R.string.set_row_pr)))
+        waitFor(isRecord())
         val logged = log.setById(planned.id)!!
         assertFalse(logged.isPending)
         assertTrue(logged.isPersonalRecord)
     }
+
+    /** A set row read as a record: the trophy is decorative, so the row's description says "personal record". */
+    private fun isRecord() = hasContentDescription(str(R.string.set_row_pr_description), substring = true)
 
     private fun launchHome() {
         rule.setAccessibleContent { AppNavHost() }

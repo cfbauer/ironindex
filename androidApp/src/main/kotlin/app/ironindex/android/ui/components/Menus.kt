@@ -19,6 +19,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.theme.IronTheme
@@ -36,18 +37,26 @@ fun menuContainerColor(): Color = with(MaterialTheme.colorScheme) {
     if (IronTheme.colors.isDark) surfaceContainerHighest else surfaceContainerLowest
 }
 
-/** A dropdown menu drawn on the menu container. */
+/**
+ * Where a menu opened from a top bar's ⋮ sits (Home design): 4 dp below the button and 8 dp from the screen's edge,
+ * so 60 dp from the top of a 64 dp bar whose ⋮ is 4 dp in.
+ */
+val TopBarMenuOffset: DpOffset = DpOffset(x = (-4).dp, y = 4.dp)
+
+/** A dropdown menu drawn on the menu container, [offset] from its anchor's bottom edge. */
 @Composable
 fun IronDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    offset: DpOffset = DpOffset.Zero,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
+        offset = offset,
         shape = MaterialTheme.shapes.large,
         containerColor = menuContainerColor(),
         content = content,

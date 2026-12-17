@@ -30,6 +30,7 @@ import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.IronDropdownMenu
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.MoreButton
+import app.ironindex.android.ui.components.TopBarMenuOffset
 import app.ironindex.android.ui.theme.IronTheme
 import kotlinx.datetime.LocalDate
 import app.ironindex.android.ui.components.dialogContainerColor
@@ -56,7 +57,7 @@ fun DayMenuButton(
 
     Box {
         MoreButton(description = stringResource(R.string.home_day_options), open = open, onClick = { open = true })
-        IronDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        IronDropdownMenu(expanded = open, onDismissRequest = { open = false }, offset = TopBarMenuOffset) {
             DayMenuAction.entries.filter { it.available }.forEach { action ->
                 IronMenuItem(
                     text = stringResource(action.label),
