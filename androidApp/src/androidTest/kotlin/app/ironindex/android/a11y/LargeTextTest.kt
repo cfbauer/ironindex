@@ -114,7 +114,7 @@ class LargeTextTest {
     fun trainingScreen() {
         launch()
         rule.onNodeWithText(BENCH_NAME).performScrollTo().performClick()
-        waitFor(hasText(str(R.string.track_save).uppercase()))
+        waitFor(hasText(str(R.string.track_save)))
         assertTextFitsOnEveryPage("training")
     }
 

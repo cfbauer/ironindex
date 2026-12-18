@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,8 +41,11 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.OptionCard
 import app.ironindex.android.ui.components.ProgressDialog
+import app.ironindex.android.ui.components.dialogContainerColor
+import app.ironindex.android.ui.theme.DialogDetailStyle
 import app.ironindex.android.ui.theme.weightSpan
 import app.ironindex.core.backup.BackupKind
 import app.ironindex.core.backup.Identification
@@ -59,7 +61,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /** Where Restore / Import is (data-model.md "Restore and import"); each state but [Idle] and [Busy] shows a dialog. */
 sealed interface RestoreState {
@@ -260,7 +261,7 @@ private fun RestoreChoiceDialog(
                             tint = muted,
                             modifier = Modifier.padding(top = 1.dp).size(16.dp),
                         )
-                        Text(name, style = MaterialTheme.typography.bodySmall, color = muted)
+                        Text(name, style = DialogDetailStyle, color = muted)
                     }
                 }
                 OptionCard(
@@ -280,7 +281,7 @@ private fun RestoreChoiceDialog(
                 FlowRow(verticalArrangement = Arrangement.Center, modifier = Modifier.padding(start = 4.dp)) {
                     Text(
                         stringResource(R.string.restore_choice_note),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = DialogDetailStyle,
                         color = muted,
                         modifier = Modifier.align(Alignment.CenterVertically),
                     )
@@ -355,8 +356,7 @@ private fun refusalMessage(result: RestoreResult): String = when (result) {
 /** *Couldn't restore*: why, and that nothing was changed. */
 @Composable
 private fun RefusedDialog(message: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.restore_failed_title)) },
         text = { Text(message) },

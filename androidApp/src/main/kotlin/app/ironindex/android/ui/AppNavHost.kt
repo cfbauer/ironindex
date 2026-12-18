@@ -7,16 +7,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -256,14 +255,13 @@ private fun IronNavigationBar(selected: TopLevelDestination, onSelect: (TopLevel
     Column {
         // Level 0 with a 1 dp outlineVariant top edge (tokens.md, Elevation).
         HorizontalDivider(thickness = IronTheme.spacing.grid / 4, color = scheme.outlineVariant)
-        NavigationBar(
-            containerColor = scheme.surfaceContainerLow,
-            // Material's default height is the 80 dp token plus the system navigation-bar inset.
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        // Material 3 Expressive's short bar: 64 dp plus the system navigation-bar inset (Detail §4.1, tokens.md). It
+        // fills the width by itself; a fillMaxWidth modifier would become a minimum width that every item is then
+        // measured at, leaving only the first one on screen.
+        ShortNavigationBar(containerColor = scheme.surfaceContainerLow) {
             TopLevelDestination.visible.forEach { destination ->
                 val isSelected = destination == selected
-                NavigationBarItem(
+                ShortNavigationBarItem(
                     selected = isSelected,
                     onClick = { onSelect(destination) },
                     icon = {
@@ -280,11 +278,10 @@ private fun IronNavigationBar(selected: TopLevelDestination, onSelect: (TopLevel
                             style = if (isSelected) NavLabelSelectedStyle else NavLabelStyle,
                         )
                     },
-                    alwaysShowLabel = true,
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = iron.navIndicator,
+                    colors = ShortNavigationBarItemDefaults.colors(
+                        selectedIndicatorColor = iron.navIndicator,
                         selectedIconColor = iron.onVolt,
-                        selectedTextColor = scheme.onSurface,
+                        selectedTextColorTopIconPosition = scheme.onSurface,
                         unselectedIconColor = scheme.onSurfaceVariant,
                         unselectedTextColor = scheme.onSurfaceVariant,
                     ),

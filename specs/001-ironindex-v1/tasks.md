@@ -422,9 +422,14 @@ hand-calculated totals, maxima and percentages (spec US8).
 - [ ] T151 [P] [US8] Implement the rep-max grid and its favourites per data-model.md RepMaxGridFavourite.exercise_ids in shared/src/commonMain/kotlin/app/ironindex/core/domain/stats/RepMaxGrid.kt
 - [ ] T152 [P] [US8] Implement goals in shared/src/commonMain/kotlin/app/ironindex/core/domain/goals/Goals.kt
 - [ ] T153 [US8] Implement the Canvas graph component (points, trend line, goal line, up to 10 series with dash patterns, tap detail panel, TalkBack summary; research R7) in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/LineGraph.kt
-- [ ] T154 [US8] Implement the Progress screen with Workouts, Breakdown, Exercises, Goals and Records tabs, periods, custom range, full screen and graph favourites per data-model.md ExerciseGraphFavourite.time_period in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ProgressScreen.kt
-- [ ] T155 [US8] Implement the training screen Graph tab and the ⋮ Stats screen (Records, Stats, Goals) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/GraphTab.kt and androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ExerciseStatsScreen.kt
-- [ ] T156 [US8] Implement share graph as PNG with optional details header (Detail §8) in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/GraphShare.kt
+- [ ] T154 [US8] Implement the Progress screen with Workouts, Breakdown, Exercises, Goals and Records tabs, periods, custom range, full screen and graph favourites per data-model.md ExerciseGraphFavourite.time_period in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ProgressScreen.kt. Graph periods are 3 months, 6 months, 1 year, All and Custom, with 3 months the default and a stored 0 shown as 3 months (Detail §8). They are picked in T275's connected button group, and an empty graph uses `EmptyState` (design review 2026-12-17)
+- [ ] T155 [US8] Implement the training screen Graph tab and the ⋮ Stats screen (Records, Stats, Goals) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/GraphTab.kt and androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ExerciseStatsScreen.kt. Design review 2026-12-17:
+  - the periods as in T154, in T275's connected button group;
+  - the ⋮ items with icons (bar_chart for Stats, calculate for Calculators);
+  - no records shown as `EmptyState`: *Show all time* when older records are outside the period, otherwise *Go to Track*;
+  - an exercise never logged: the line-chart tile, *No history yet*, "Log a set of <exercise> and its graph appears here." and *Go to Track*, with the type picker, share button and periods hidden (Detail §8);
+  - the title in titleLarge.
+- [ ] T156 [US8] Implement share graph as PNG with optional details header (Detail §8) in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/GraphShare.kt. Its action uses ic_share, the app's one share glyph (tokens.md Icons)
 - [ ] T157 [US8] Turn on the Progress navigation item, Graph tab and Stats menu for Update A in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
 - [ ] T158 [P] [US8] Add a Macrobenchmark for graphs, breakdown and rep-max grid under 1.5 s (SC-003) in benchmark/src/main/kotlin/app/ironindex/benchmark/AnalysisBenchmark.kt
 
@@ -637,14 +642,23 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### App-wide (found in T222–T226)
 
-- [ ] T241 Set every dialog's type as the comps do, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt and in each dialog that sets its own: HistoryTab's day and set dialogs, SetSelectionDialog, RoutineParts' Notes dialog, the Delete day and Move dialogs, RestoreFlow, ImportSummaryDialog, TransferDialogs, WorkoutTimeDialog, WorkoutCommentDialog and SetCommentDialog:
+- [X] T241 Set every dialog's type as the comps do, in androidApp/src/main/kotlin/app/ironindex/android/ui/components/Dialogs.kt and in each dialog that sets its own: HistoryTab's day and set dialogs, SetSelectionDialog, RoutineParts' Notes dialog, the Delete day and Move dialogs, RestoreFlow, ImportSummaryDialog, TransferDialogs, WorkoutTimeDialog, WorkoutCommentDialog and SetCommentDialog:
   - Title: 22 sp, 600 (titleLarge). Most are now headlineSmall (24 sp, 600). Three keep 24 sp because their comps draw it: the rest timer, the restore choice ("Restore backup") and the import summary.
   - Body text: 15 sp, line height 1.5, no tracking, onSurfaceVariant. It is now bodyMedium (14 sp, 20 sp line height, 0.25 tracking). Add the style to Type.kt and tokens.md.
   - Buttons: 15 sp with no tracking. Text and outlined buttons are 700 (`SheetActionStyle`); the filled one is 800 (`SheetMainActionStyle`). They are now labelLarge (16 sp, 700, 0.6 tracking), the filled one at 800 (T243).
   - Text buttons are onSurface. History's *Close* uses `IronComponentColors.textButton()`, which is Volt in dark; the other dialogs' *Cancel* is already onSurface.
   - The rest timer's −10 and +10: 14 sp, 800 (now labelLarge at 800, 16 sp). Found in T243.
   - History's three buttons fit on one row at 360 dp, as in the comp: 8 dp apart, with 12, 14 and 16 dp side padding on *Close*, *Edit* and *Copy*. Today *Copy sets* wraps to a second row. Keep the FlowRow so the buttons still wrap at large text (FR-097).
-- [ ] T242 Match the four empty states to the comps: Selection's *No matches*, History's *No history yet*, Routines' *No routines yet* and Calendar's *No workouts yet*. In ExerciseListScreen.kt, HistoryTab.kt, RoutineListScreen.kt and CalendarScreen.kt, through one shared `EmptyState` in ui/components so they stay alike:
+  - (done:
+    - Every AlertDialog in the app is now `IronAlertDialog` (ui/components/IronAlertDialog.kt), which gives the title titleLarge and the body `DialogBodyStyle` (body.dialog in tokens.md). Dialogs without a comp follow it too, so they all match.
+    - The rest timer, the restore choice and the import summary keep 24 sp titles.
+    - The dialog buttons in Dialogs.kt use `ActionStyle` and `MainActionStyle`. These are the renamed `SheetActionStyle` and `SheetMainActionStyle` (label.action), now that dialogs and empty states use them as well as the workout sheet.
+    - The comment and time dialogs' *Delete*, and the rest timer's notifications button, are 15 sp, 700.
+    - −10 / +10 use `TimerStepStyle`.
+    - History's dialog uses the shared buttons, with a padding argument, so *Close* is onSurface. Its three buttons fit on one row at 360 dp.
+    - Messages that set bodyMedium or bodyLarge now take the body style. A person's own notes and comments (routine notes, workout and set comments) are onSurface, as the Notes comp draws them.
+    - Captured: History's day and set dialogs, Delete day, Notes, the rest timer, Restore backup?, the progress and *Nothing to add* dialogs.)
+- [X] T242 Match the four empty states to the comps: Selection's *No matches*, History's *No history yet*, Routines' *No routines yet* and Calendar's *No workouts yet*. In ExerciseListScreen.kt, HistoryTab.kt, RoutineListScreen.kt and CalendarScreen.kt, through one shared `EmptyState` in ui/components so they stay alike:
   - Title: 20 sp, 700 (`DayTitleStyle`). Calendar's card title is 18 sp, 700. Today the titles are headlineSmall (24 sp, 600) in Selection and History; in Routines, titleLarge at 700 (22 sp; T243); in Calendar, titleLarge.
   - Message: 14 sp, line height 1.5, no tracking, onSurfaceVariant. It is now bodyMedium (20 sp line height, 0.25 tracking).
   - Spacing: 12 dp between the icon tile, the title, the message and the button, plus 8 dp more above the button. Today the message sits right under the title.
@@ -655,6 +669,13 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Calendar's *Go to Today*: filled, 48 dp, 15 sp 800, 24 dp side padding.
   - Selection hides *New exercise* while nothing matches: the comp shows the FAB only over a list.
   - Calendar's card goes below the month, 16 dp under it: 24 dp corners, 20 dp padding, 10 dp gaps. At 640 dp it now covers the grid's last two weeks.
+  - (done:
+    - `EmptyState`, `EmptyStateButton` and `EmptyStateOutlinedButton` are in ui/components/EmptyState.kt. Their type is `DayTitleStyle`, `EmptyMessageStyle`, `EmptyCardTitleStyle` and `LargeMainActionStyle` (tokens.md has the styles and an "Empty states" section).
+    - Every title is a heading now; before, History's and Routines' weren't.
+    - The outer padding follows each comp: Selection 48 dp above and below and 24 dp at the sides; History 40 dp below.
+    - Calendar's card is part of today's month in the month list, via `MonthGrid`'s new `belowToday`, so the months keep their indexes. No day is covered, and the navigation pill still hides for a new user.
+    - HistoryTest's `aNewUsersCardSitsUnderTodaysMonth` checks the card is below the month's last week. ManageExercisesTest checks *New exercise* is hidden while nothing matches.
+    - Captured: all four, in both themes.)
 - [X] T243 Make every weight change real. Each Roboto Flex style carries a one-font family at its own weight (Type.kt), so `.copy(fontWeight = …)`, `fontWeight =` on a Text and `SpanStyle(fontWeight = …)` don't move the weight axis. On a style of 600 or more they change nothing; below 600, Compose fakes bold by thickening the glyphs.
   - Where: 18 uses in 13 files. Dialogs.kt (3), RestTimerDialog.kt (2), RoutineListScreen.kt (2) and RoutineEditMode.kt (2); one each in RoutineScreen.kt, RoutineParts.kt, EditSetsScreen.kt, MonthGrid.kt, WorkoutTimeDialog.kt, WorkoutCommentDialog.kt and SetCommentDialog.kt; ExerciseListScreen.kt (the search matches) and RestoreFlow.kt (the file name in the confirm text).
   - The fix: add `TextStyle.withWeight(weight)` and `weightSpan(weight)` to Type.kt; both swap in the family for the new weight too. Use them, or a named style, at each site. The screen tasks below give each site's comp weight.
@@ -670,7 +691,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### Selection (SelectScreen.dc.html, SelectStates.dc.html)
 
-- [ ] T244 Match the search field and the category chips to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
+- [X] T244 Match the search field and the category chips to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
   - Search field:
     - 4 dp above and below (now 8). The 56 dp pill, its 20 dp start padding and 16 sp text already match.
     - Search and clear icons 22 dp (now 24).
@@ -681,11 +702,18 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Today they are Material's FilterChip defaults: 32 dp, 8 dp corners, an outlineVariant border, labelLarge (16 sp, 700, 0.6 tracking) and an onSurfaceVariant label.
   - The chip row: 8 dp between chips, 16 dp at the ends, 4 dp below (now 8).
   - The divider under the chips: draw it in the rows' divider colour (surfaceContainer), since the comp uses one colour for both. It is now outlineVariant.
-- [ ] T245 Match the exercise rows and the section header to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
+  - (done:
+    - Search field: 4 dp above and below, 22 dp icons, the clear icon in onSurface. tokens.md lists the search bar under surfaceContainerHigh now, not surfaceVariant.
+    - Chips: Material's FilterChip is gone. A 48 × 48 dp box is the radio button (the row is a selectable group, one choice at a time); the 36 dp chip and its ripple sit inside. Text is label.compact (14 sp, 600).
+    - Kept, against the comp: a target at least 48 dp wide. The comp sets only a minimum height, so *All* would be a 45 dp target; its chip still draws at 45 dp.
+    - Divider: changed since this task was written. The comps now draw every edge in outlineVariant (`line`), so the chip divider stays outlineVariant and the row dividers change to it (T245's rows), instead of both becoming surfaceContainer.
+    - ManageExercisesTest's `theCategoryChipsAreOneChoiceAndTouchTargets` checks the role, the selection moving from *All* and the 48 dp targets.)
+- [X] T245 Match the exercise rows and the section header to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/exercises/ExerciseListScreen.kt:
   - Name: 16 sp, 500, no tracking. It is now bodyLarge (400, 0.5 tracking).
   - While searching, the matched letters are 800 and the rest 400. The matches are already 800 (T243).
   - Favourite star: 18 dp (now 20).
   - Section header ("ALL EXERCISES · A–Z", "3 MATCHES"): 12 sp, 700, 0.8 tracking, ultraviolet. It is now labelMedium, with 0.6 tracking. Its padding already matches.
+  - (done: new styles `ExerciseNameStyle` (list.exerciseName) and `SectionLabelStyle` (label.section) in Type.kt and tokens.md. While searching, the name is at 400 with the matches at 800, as the comp draws it; otherwise 500. The 18 dp star keeps its tint. Row dividers are outlineVariant, matching the comp's `line`; see T244.)
 - [X] T246 Show "Never logged" for an exercise never logged, in place of "Never" (the `last_used_never` string, used by `relativeAge` in ui/format/Formats.kt; check its other callers read well with it). Owner decision, spec.md Session 2026-12-16: keep the spec's detail line, take only the comp's wording; Detail §5 updated. Background:
   - The comp: category · date of the last log · that day's top set ("Quads · Nov 24 · 160 kg × 1"), or "Never logged".
   - Detail §5: an optional detail chosen by the `exercise_list_show_details_type` preference (workout count, last used or both, joined with " • "). Last used is *Never* or a relative date. The app shows the category and the relative date ("Quads · 3 days ago").
@@ -694,7 +722,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### History (HistoryScreen.dc.html, HistoryStates.dc.html)
 
-- [ ] T247 Match the History tab to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt (T241 covers the dialogs' type and buttons; T242 the empty state):
+- [X] T247 Match the History tab to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/training/HistoryTab.kt (T241 covers the dialogs' type and buttons; T242 the empty state):
   - Day header: the date at 15 sp, 700. It is now titleSmall (14 sp, 600, 0.1 tracking). The set count and the padding already match.
   - Dialog spacing: 16 dp between the heading, the tiles, the note and the buttons (now 12).
   - Tiles:
@@ -704,17 +732,29 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - The 26 sp value numeral already matches.
   - Note: 12 sp with a 1.45 line height (now bodySmall, 13 sp). The comp's wording is "Copy sets adds these as planned sets on the day being logged." (now "Copy adds…"; `history_copy_note`).
   - Set detail title: "Set 3 · 100.0 kg × 2", with no "reps" (now "… × 2 reps"). TalkBack still says reps.
+  - (done:
+    - New styles `ListHeadingStyle` (15 sp, 700), `StatUnitStyle` (13 sp, 500) and `NoteStyle` (12 sp, line 17.4) in
+      Type.kt; tokens.md has list.heading, num.statUnit and body.note.
+    - `setValues(…, repsUnit = false)` leaves the reps bare. The title's TalkBack label is `spokenSet` ("Set 3,
+      100.0 kg, 2 reps"); `setLabel` moved from ui/home to ui/format/Formats.kt.
+    - Checked in the design-review captures, both themes.)
 
 ### Calendar (CalendarScreen.dc.html, CalendarStates.dc.html)
 
-- [ ] T248 Redraw the month grid to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/MonthGrid.kt:
+- [X] T248 Redraw the month grid to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/MonthGrid.kt:
   - Weekday letters: 12 sp, 700, onSurfaceVariant, 12 dp side padding, 6 dp below. They are now labelLarge (16 sp, 700, 0.6 tracking), with 8 dp above and below.
   - Month title ("DECEMBER 2026"): 13 sp, 800, 1 sp tracking, with 12 dp above and 6 dp at the sides and below. It is now titleSmall at 800 (14 sp; T243), with 20 dp above and 8 dp below.
   - Cells: at least 52 dp, with 2 dp between weeks: a 54 dp pitch, against 56 dp now. Each cell has a 34 dp day circle (now 38), its number at 14 sp, 400 (now bodyLarge, 16 sp), and 3 dp between the circle and the dots.
   - Today: the number at 800 (done in T243), underlined 2 dp thick and 3 dp below it. It is now a separate 18 × 2 dp bar.
   - Selected day: a 1.5 dp edge (now 1 dp) in `calSelectedEdge`.
   - The Calendar title starts 20 dp from the edge (now 16), in CalendarScreen.kt. T258 does the same for Settings.
-- [ ] T249 Match the workout strip, the day panel, the list view and the filtered chip to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarScreen.kt and CalendarListView.kt:
+  - (done:
+    - New styles `WeekdayStyle`, `MonthTitleStyle` and `CalendarDayStyle` (tabular) in Type.kt; tokens.md has cal.weekday, cal.monthTitle and cal.day, and the grid's measures under "Spacing and size".
+    - The grid's sides went from 8 to 12 dp, as drawn, so at 360 dp the columns are exactly 48 dp; HistoryTest's touch-target checks pass. At 320 dp they are about 42 dp (was 43); spec.md says "about 44".
+    - Today's underline is drawn under the text's baseline, as wide as the number; a font underline can't be set to 2 dp at 3 dp below.
+    - The day cell moved to DayCell.kt (MonthGrid.kt reached detekt's 11-function limit).
+    - The 20 dp title is `IronTheme.spacing.topLevelTitleInset` (4 dp added to Material's 16).)
+- [X] T249 Match the workout strip, the day panel, the list view and the filtered chip to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarScreen.kt and CalendarListView.kt:
   - Strip (‹ 16 workouts ›):
     - 52 dp tall (now 48), in the menu colours: surfaceContainerHighest (#2D323A) in dark, surfaceContainerLowest (#FFFFFF) in light.
     - A 1 dp `outline` border and a level 2 shadow.
@@ -735,27 +775,53 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - At least 36 dp tall, with 8 dp corners.
     - 13 sp, 650.
     - Padding: 12 dp at the start, 6 dp at the end.
-    - A 32 dp clear button inside the 48 dp target.
-    - Today: labelLarge, shapes.medium and a full 48 dp IconButton.
-- [ ] T250 Match the filter sheet to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/FilterSheet.kt:
+    - The clear button: a full 48 × 48 dp target with a 16 dp ×, centred. The comp (updated 2026-12-17, see T260) lets it overhang the 36 dp chip by 6 dp above and below and 8 dp into the chip's end padding, so the chip still looks 36 dp tall. Keep the chip's look and the 48 dp target. The old note, a 32 dp button inside a 48 dp target, no longer applies.
+    - Today: labelLarge, shapes.medium and a full 48 dp IconButton (24 dp icon), which makes the chip 48 dp tall.
+  - (done:
+    - New styles in Type.kt: `CompactLabelStyle` (14 sp, 600; 700 for the strip), `ChipLabelStyle` (13 sp, 600; 650 for the filtered chip). `CopyPreviousTitleStyle` is now `CardTitleStyle` (16 sp, 700), shared with the panel and list view dates. tokens.md updated.
+    - The filtered chip draws its 36 dp fill behind a 48 dp row, so the clear button keeps a whole 48 dp target; a long filter wraps inside the chip.
+    - Also from the comp, not listed above: the panel and list view cards use the 24 dp `ironCard` corners (were 20 dp), and *Go to selected date* is label.action.
+    - The list view's sets sit under the exercise name, so with category dots off they start at the edge.
+    - Checked in the design-review captures, both themes. The seeded list view has no workout times, so the time's baseline wasn't seen.)
+- [X] T250 Match the filter sheet to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/FilterSheet.kt:
   - Sheet: 8 dp padding at the top, 16 dp at the sides and 20 dp at the bottom, 10 dp between sections. The title is 22 sp, 600 (now headlineSmall).
   - Section labels (CATEGORIES, EXERCISE): 12 sp, 700, 0.6 tracking (labelMedium). They are now labelLarge (16 sp).
   - Category chips:
-    - Size: a 32 dp chip in a 44 dp target, with 10 dp side padding and 8 dp corners. Rows wrap with 6 dp between chips and no gap between rows.
+    - Size: a 32 dp chip in a 48 dp target (the comp draws 44 dp; see T260), with 10 dp side padding and 8 dp corners. Rows wrap with 6 dp between chips and no gap between rows.
     - Label: 13 sp, 600, 6 dp from an 8 dp dot.
     - A selected chip is secondaryContainer with a tick.
     - Today they are FilterChips about 47 dp tall in labelLarge, so the 11 categories take five rows at 360 dp.
-  - Match any / Match all: 44 dp tall, with a 1 dp `outline` border and 24 dp corners. The selected half is secondaryContainer at 14 sp, 700; the other is 14 sp, 600.
+  - Match any / Match all: 48 dp tall (the comp draws 44 dp; see T260), with a 1 dp `outline` border and 24 dp corners. The selected half is secondaryContainer at 14 sp, 700; the other is 14 sp, 600.
   - Exercise: a 48 dp field with a 1 dp `outline` border and 12 dp corners, 15 sp, 600. Its section label names it, so it has no floating label (now a 56 dp outlined field labelled "Exercise").
   - Condition rows: a 72 dp name column (14 sp, 600; now bodyLarge), then the condition menu (48 dp, 12 dp corners), then a 90 dp value box. The box is 48 dp tall with 12 dp corners, 15 sp, 700. Today they are 56 dp outlined fields with floating labels ("Weight value").
-- [ ] T251 Match the workout detail to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt:
+  - (done:
+    - Chips: a 48 dp box is the toggle (a checkbox to TalkBack), with the 32 dp chip and its ripple inside. Material's `Surface` reports only the 32 dp chip to TalkBack and the touch-target checks.
+    - *Match any* / *Match all*: two selectable halves (radio buttons) in a 48 dp outlined pill.
+    - Exercise field: a 48 dp outlined box, read as "Exercise, Barbell Squat".
+    - Condition menu: a 48 dp outlined box, read as "Weight comparison, at least".
+    - Value box: a `BasicTextField` on surfaceContainerHigh, with the number and unit centred. It reads as "Weight value"; a value that can't be read gets a 2 dp error edge and the new `filter_value_invalid` message.
+    - Also from the comp: *Show N workouts* is label.actionLarge (16 sp, 800).
+    - Kept, against the comp: Material's drag handle (22 dp above and below its 4 dp bar), so the title row starts 48 dp below the sheet's top edge, 14 dp lower than drawn. *Reset* now matches the comp too: 15 sp, 700, underlined, onSurface, 12 dp at the sides, at least 48 dp tall.
+    - DesignReviewCapture finds the condition menu and value box by their new labels.)
+- [X] T260 Make every touch target in Calendar's filter sheet at least 48 dp, in the comp and the app. The constitution and spec.md require 48 dp targets with no exception; the comp draws 44 dp for the category chips and *Match any* / *Match all*. The comp's set selection rows (Calendar and Routines' *Log all*) had the same problem; they are already 48 dp in the app (T252) and the comp brief covered them.
+  - Comp: in CalendarScreen.dc.html, state "filter", the category chip button and both *Match any* / *Match all* buttons go from `min-height: 44px` to `48px`. The chip itself stays 32 dp, centred in its target. Re-export "Calendar — states" to docs/design/IronIndex-png/.
+    - (comp done 2026-12-17, checked against the source and the PNG: the chips and both Match buttons are 48 dp. The filtered chip's clear button also went from 32 to 48 dp; T249 builds it. The set selection rows are 48 dp, with "60.0 kg"-style weights, in Calendar and Routines' *Log all*.)
+  - App: built by T250, which now asks for 48 dp. Check that both meet 48 dp, with the chip rows wrapping on a 48 dp pitch.
+  - Done when the comp and the app agree and FoundationAccessibilityTest or an accessibility check covers the filter sheet's targets.
+  - (done: HistoryTest's `theFilterSheetsTargetsAreAtLeast48Dp` checks that every category chip, both *Match* options, the exercise field, the condition menu, the value box and the filtered chip's clear button are at least 48 × 48 dp. HistoryTest's accessibility checks also run on each step.)
+- [X] T251 Match the workout detail to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt:
   - Title: 19 sp, 650 (`TrainingTitleStyle`), as the training screen's title is.
   - Time and comment cards: 14 dp corners, 14 dp side padding, a 10 dp gap after the icon, and text at 14 sp (now bodyLarge, 16 sp). The duration is in onSurfaceVariant. Fill and height already match.
   - Both cards are one target, as the comp draws them: the pencil is decorative and the label ends in the action ("Workout comment: Grip held on the 180s. Edit"). Today the pencil is a second button with the same action; T253 gave the time card the comment card's form.
   - Gaps: 10 dp between the cards (now 12).
   - Exercise card: 8 dp padding. The title is 16 sp, 650 in a 40 dp row with 10 dp side padding (now titleMedium, 17 sp). The set rows already match T230's grid.
   - Bottom bar: 12 dp padding at the top, 16 dp at the sides and 20 dp at the bottom, with a 1 dp divider above. The labels are 16 sp, no tracking: *OK* at 700, *Go to* at 800.
-- [ ] T252 Match the copy flow to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarModes.kt and ui/components/SetSelectionDialog.kt. Routines' *Log all* uses the same dialog.
+  - (done:
+    - Cards: `IronTheme.shapes.notice`, 18 dp icons, bodyMedium text; the time card's duration ("· 1 h 8 min") in onSurfaceVariant. Each card is one button with a decorative pencil, read as "Workout time 6:02 PM to 7:10 PM, 1 hour 8 minutes. Edit" or "Workout comment: …. Edit" (new `workout_detail_comment`; `workout_detail_edit_time` and `workout_detail_edit_comment` are gone). An empty comment reads "Add a comment", as Detail §7.1 words it.
+    - Also from the comp: 4 dp above the first card, 24 dp exercise card corners (`ironCard`), 8 dp between the bottom buttons.
+    - Exercise names use title.card at 650. New `LargeActionStyle` (16 sp, 700) for *OK* and *Cancel*; label.actionLarge in tokens.md now covers both weights.
+    - HistoryTest's `theWorkoutTimeCardOpensTheWorkoutTimeDialog` checks the new label, the button role and that the pencil is no second target.)
+- [X] T252 Match the copy flow to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/CalendarModes.kt and ui/components/SetSelectionDialog.kt. Routines' *Log all* uses the same dialog.
   - The "Choose a date…" notice: 14 sp text in a surfaceContainerHigh card, 48 dp tall, with 14 dp corners, 14 dp side padding and 10 dp after the icon.
   - Set selection dialog:
     - Padding: 20 dp at the top, 8 dp at the sides, 16 dp at the bottom, 6 dp gaps. The heading is indented 12 dp, with a 13 sp subtitle.
@@ -764,6 +830,19 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - Exercise rows: 48 dp, 15 sp, 650 (now titleSmall).
     - Set rows: at least 44 dp, indented 44 dp. The set number is 13 sp, 800 in ultraviolet, then "60 kg × 5" at 15 sp, 650, with no "reps". Today: "1. 60.0 kg × 5 reps" in bodyMedium. TalkBack still says reps.
     - Footer: a 1 dp divider above, 8 dp padding. *Cancel* is 15 sp, 700; *Copy* is 15 sp, 800, with 22 dp side padding.
+  - (done:
+    - The notice uses the new `IronTheme.shapes.notice` (14 dp), which T251's cards can share.
+    - SetSelectionDialog.kt draws its own frame (`BasicAlertDialog`, 20 dp from the screen's edges); *Select all*
+      sits above the scrolling list, as in the comp.
+    - `TickMark` (TickBox.kt) is the 22 dp box alone, with a dash for a part-ticked heading; the rows stay one toggle
+      each.
+    - `selectableSet` builds each row: its number, "60.0 kg × 5" and the spoken "Set 1, 60.0 kg, 5 reps". The four
+      callers use it; `numberedSet` and the `numbered_set` string are gone.
+    - New styles `ListHeadingStyle` and `ListItemStyle` (15 sp, 700 and 650).
+    - Kept as they were, against the comp:
+      - Set rows stay 48 dp, not 44: the constitution and spec.md ask for 48 dp targets.
+      - Weights keep the app's format ("60.0 kg"), as every other comp draws them; this comp alone shows "60 kg".
+    - RoutinesTest found the set by its old "2." prefix; it now finds it by its weight.)
 - [X] T253 Add a pencil to the workout detail's time card that opens the workout time dialog for that date, in androidApp/src/main/kotlin/app/ironindex/android/ui/calendar/WorkoutDetailScreen.kt. Its label reads as the comp's ("Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit"). Owner decision, spec.md Session 2026-12-16; Detail §7.1 updated. Background:
   - The comp: a trailing pencil, with the label "Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit".
   - The detail spec's clarifications, Session 2026-12-04 (Q: "Can the workout time be edited in workout detail?"): the time stays read-only "until the workout timer (4.6) adds editing".
@@ -777,7 +856,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 
 ### Routines (RoutinesScreen.dc.html, RoutinesStates.dc.html, RoutinesStates2.dc.html)
 
-- [ ] T254 Match the routine list and view mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt, RoutineScreen.kt and RoutineParts.kt:
+- [X] T254 Match the routine list and view mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineListScreen.kt, RoutineScreen.kt and RoutineParts.kt:
   - Screen titles below the top level ("Meet Prep · Block 2", "Edit routine", "Barbell Squat · Edit sets"): 20 sp, 600, line height 1.2 (`SelectionTitleStyle`). They are now titleLarge (22 sp).
   - Routine rows: the name at 16 sp, 650 (now titleMedium, 17 sp).
   - Day headers: 13 sp, 800, 0.8 tracking, ultraviolet. They are now labelLarge at 800 (16 sp; T243).
@@ -787,7 +866,16 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - 14 dp side padding and 20 dp corners.
     - The label: 14 sp, 800. It is now labelLarge at 800 (16 sp; T243).
   - The view with no days: "No days yet. Tap the pencil to add one." at 15 sp with a 1.5 line height (now bodyMedium).
-- [ ] T255 Match edit mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt and EditSetsScreen.kt:
+  - (done:
+    - The routine, edit mode and Edit sets titles use `SelectionTitleStyle`. So does the Routines list title, which the
+      comp gives the same 20 sp, 600 header.
+    - Routine names are `CardTitleStyle` at 650 and exercise names `ListItemStyle` at 600. Day headers use the new
+      `RoutineDayStyle` (13 sp, 800, 0.8 tracking).
+    - *Log all* is a tonal button with 20 dp corners and 14 dp side padding, its label `CompactLabelStyle` at 800.
+      Material's 40 dp button keeps its 48 dp target.
+    - The no-days text is `DialogBodyStyle` (15 sp, 1.5), with 20 dp at the sides and 16 dp above and below. The day
+      header row has 2 dp above and below. Both spacings are from the comp.)
+- [X] T255 Match edit mode to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/RoutineEditMode.kt and EditSetsScreen.kt:
   - Name and notes:
     - Each label sits above its field: ROUTINE NAME, NOTES; 12 sp, 700, 0.6 tracking, onSurfaceVariant.
     - Fields: 52 dp, with 12 dp corners and a 1 dp `outline` border.
@@ -798,7 +886,19 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
   - *Add day*: 15 sp, 700 (now labelLarge, 16 sp).
   - Delete day: the title is centred under its icon, as now; the type is T241's.
   - Move to another day: each day's name is 16 sp, 650 (now bodyLarge, 400). Its note ("Already has this exercise") is 13 sp, onSurfaceVariant.
-- [ ] T256 Match Edit sets to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/EditSetsScreen.kt and SetsEditor.kt:
+  - (done:
+    - `LabelledField` (RoutineParts.kt) draws the name and notes fields. The label sits above in labelMedium (12 sp,
+      700, 0.6 tracking). The field is a `BasicTextField` at least 52 dp tall with 12 dp corners, a 1 dp outline
+      border and 14 dp padding. Notes have a 22 sp line height and show up to 4 lines.
+    - An empty name draws a 2 dp error border with the message below it. TalkBack reads each field by its label, and
+      the error through the field's `error` semantics.
+    - *Done* uses `MainActionStyle` (15 sp, 800) with 18 dp side padding, from the comp. *Add exercise* uses
+      `CompactLabelStyle` at 700, with 14 dp side padding and 10 dp after the icon. *Add day* uses `ActionStyle`
+      (15 sp, 700).
+    - The move dialog's day names are `CardTitleStyle` at 650. Its note was already 13 sp in onSurfaceVariant.
+      Delete day is unchanged.
+    - RoutineEditingTest's `theNameFieldsAreLabelledAndAnEmptyNameIsAnError` checks the labels and the error.)
+- [X] T256 Match Edit sets to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/routines/EditSetsScreen.kt and SetsEditor.kt:
   - When applied:
     - Each option's radio is onSurface, not Volt (`IronComponentColors.radioButton()`).
     - Its label is 15 sp, 600 (now titleSmall, 14 sp).
@@ -813,16 +913,50 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - The error follows it: an error icon, then the text in `error` at 14 sp with a 1.4 line height, 8 dp after the icon.
     - Today the error sits above PLANNED SETS without an icon, and the message is plain text.
   - The section labels already match (T243 removed their Bold copy).
+  - (done:
+    - `IronComponentColors.radioButton()` is now onSurface when chosen and outline when not, in both themes. This
+      changes every radio in dark, not only Edit sets: Settings, Delete history, the completion flow, Welcome and the
+      exercise dialogs. The Routines comp is the only comp that draws a radio, and it draws it in onSurface.
+      tokens.md's radio rule is updated.
+    - Option labels are `ListItemStyle` at 600. Their descriptions are `SummaryLabelStyle` (12 sp).
+    - Compact cards come from `FieldCard`, `NumberStepper` and `SetFields` with `compact = true`, which covers the
+      time field too. New styles: `CompactFieldLabelStyle` (11 sp, 700, 0.6 tracking) and `IronNumerals.stepperCompact`
+      (30 sp, 800, 62 % width). The training screen keeps the full stepper.
+    - `NoPlannedSets` puts the message (`EmptyMessageStyle`) in a 20 dp card. The error sits under it with the new
+      18 dp `ic_error` icon, and TalkBack announces it as an assertive live region.
+    - The footer has 10 dp gaps, and *Move to another day* uses `ActionStyle` (15 sp, 700), both from the comp.
+    - SetsEditor.kt needed no change.)
 
 ### Settings › Data and Restore / Import (RestoreScreen.dc.html, RestoreStates.dc.html, RestoreStates2.dc.html)
 
-- [ ] T257 Match the restore dialogs to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/RestoreFlow.kt and ImportSummaryDialog.kt (T241 covers type and buttons; this task covers the rest):
+- [X] T257 Match the restore dialogs to the comp, in androidApp/src/main/kotlin/app/ironindex/android/ui/backup/RestoreFlow.kt and ImportSummaryDialog.kt (T241 covers type and buttons; this task covers the rest):
   - Replace confirmation (both kinds), progress and refusal: titles at 22 sp. The confirmation's title stays centred under its icon. Body text is 15 sp with a 1.5 line height.
   - Progress: *Cancel* is 15 sp, 700.
   - Summary rows: labels at 15 sp, 400, no tracking (now bodyLarge, 16 sp, 0.5 tracking).
   - Nothing new: the message at 15 sp with a 1.5 line height (now bodyLarge).
   - The confirm text's file name is already 600, through `weightSpan` (T243).
-- [ ] T258 Inset the Settings title 20 dp from the edge (now 16), as Calendar's (T248), in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt.
+  - (done:
+    - The confirmation, progress, refusal and *Nothing to add* titles and body text were already as drawn: T241 made
+      them `IronAlertDialog` (titleLarge, `DialogBodyStyle`).
+    - The progress dialog has no *Cancel*, in the comp or in the app: Detail §13.1/§13.2 say it can't be dismissed
+      until the work ends. The confirmation's *Cancel* is already 15 sp, 700 (T241).
+    - The import summary draws its own frame, as the comp does, instead of Material's 24 dp padding on every side:
+      - 24 dp above the title and 12 dp below *OK*, with 12 dp gaps.
+      - The list inset 24 dp, and *OK* 16 dp from the side.
+      - When the list scrolls, its dividers run the dialog's full width.
+    - The summary's counts:
+      - Labels use the new `CountLabelStyle` (15 sp, 400, no tracking).
+      - Numbers sit on the label's first baseline, so a wrapped label keeps its number on its first line, as at 200 %
+        in the comp.
+      - *Not imported* rows use the new `SmallBodyStyle` (14 sp), with numbers at 17 sp, 750.
+      - The *Not imported* heading is `CompactLabelStyle` at 700.
+    - The rest of the comp, beyond the task text:
+      - The summary's notes and the choice dialog's file name and "Neither choice can be undone." use the new
+        `DialogDetailStyle` (13 sp, line height 1.45, no tracking), where bodySmall had 0.25 sp tracking.
+      - Option card text is `SmallBodyStyle`, and option card titles drop titleMedium's tracking.
+      - The progress percentage is `num.sheetCount` (13 sp, 700, tabular), where labelMedium was 12 sp with tracking.
+    - tokens.md has the three new body styles and an "Import summary" entry.)
+- [X] T258 Inset the Settings title 20 dp from the edge (now 16), as Calendar's (T248), in androidApp/src/main/kotlin/app/ironindex/android/ui/settings/SettingsScreen.kt. (done: `topLevelTitleInset`, as Calendar; checked in the restore capture.)
 
 ### Tests
 
@@ -891,6 +1025,119 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - At 200 %, both dialogs scroll and nothing is cut off.)
 - [ ] T227 Once T211–T226 and the fix tasks they add (T228 onward) are done, turn the reviewed captures into reference screenshots that fail a test when a screen's look changes, so the app can't drift from the comps again. Pick the tool (Compose screenshot testing or Roborazzi) and run it in CI on one emulator.
 
+
+## Phase 15d: Design Review Decisions (2026-12-17)
+
+**Purpose**: Build what the owner decided after reviewing the comps against each other and Material 3 Expressive
+(2026-12-17). The decisions are recorded in three places: spec.md Session 2026-12-17, the detail spec, and
+docs/design/tokens.md (Conventions and the rows that cite the review). docs/design-brief-round-6.md asks for the
+matching comp changes. Tasks marked "after the comp" need the round 6 boards for exact sizes and wording; the rest can
+start from tokens.md now.
+Paths that start with `ui/` are under androidApp/src/main/kotlin/app/ironindex/android/. Test files are under
+androidApp/src/androidTest/kotlin/app/ironindex/android/.
+
+**No code change needed**: the app already does what these comp fixes ask.
+- History's date header is already centred in its row (ui/training/HistoryTab.kt).
+- *Create "…"* already has no spaces inside its quotes and capitalises each word, keeping the rest as typed
+  (ui/exercises/ExerciseListScreen.kt `NoMatches`).
+- The progress dialog's titles already use the … character (`restore_adding`, `restore_working`, `import_working`).
+- Home's day menu already uses the `share` glyph (ui/home/DayMenuAction.kt).
+- The unit picker is already a pill (ui/components/SetFields.kt).
+- Home's circled chevrons stay, by decision.
+
+- [X] T261 Use sentence case for every button, menu item, row, tab and title (spec.md Session 2026-12-17, tokens.md Conventions):
+  - Rewrite the Title Case strings in androidApp/src/main/res/values/strings.xml. Examples:
+    - `home_start_new_workout`, `home_copy_previous`;
+    - the `settings_*` rows (*Unit system*, *Calendar week start*, *Default weight increment*, *Home screen settings*, *Skip empty dates*, *Confirm exit*, *Mark sets complete*, *Auto-select next set*, *Keep screen on*, *Track personal records*, *Rest timer*, *Auto start*, *Calculate personal records*, *Restore / import*, *Spreadsheet export*);
+    - `delete_history_title`, `backup_save`, `backup_share`, `export_title`, `export_save`, `export_share`, `records_tap_to_calculate`, `records_calculated`;
+    - `exercise_new`, `exercise_update`, `exercise_save_and_new`, `type_change_title`, `unit_change_*`;
+    - the `calendar_*` menu items, `workout_time_*_timer`, `workout_timer_auto_*`, `welcome_unit_system` and the `share_option_*` labels.
+  - Search for any others. Keep IronIndex, FitNotes, Google Drive and the tab names (*Go to Track*, *Go to Today*).
+  - Drop `.uppercase()` from the training screen's *Save*, *Clear*, *Update* and *Delete* (ui/training/TrackTab.kt:192, 210) and from Edit sets' *Add set* and *Update set* (ui/routines/EditSetsScreen.kt:142). Labels that are uppercase by style keep it: section headings, field labels, a routine day's heading, the month grid's titles.
+  - ui/theme/Type.kt: labelLarge and `IronNumerals.saveLabel` lose their 0.6 sp tracking.
+  - Update the tests that build a label with `.uppercase()`: OfflineTest.kt, home/LogWorkoutTest.kt, records/PersonalRecordsUiTest.kt, timers/TimersTest.kt, design/DesignReviewCapture.kt, and routines/RoutineEditingTest.kt (`routine_add_set`; its `routine_day_default_name` heading stays uppercase).
+  - (done:
+    - 53 strings rewritten, plus the sentence "Auto stop needs Mark sets complete, which is off." No others were found; the spreadsheet export's column names keep their capitals, as they are a file format, not the app's words.
+    - Also updated: RoutinesTest.kt, LargeTextTest.kt, and ScreenReaderJourneyTest.kt, whose `trackLabel` helper is gone.
+    - LogWorkoutTest and PersonalRecordsUiTest now tap the dialog's *Save* and *Delete* through `hasAnyAncestor(isDialog())`. The training screen's buttons now have the same labels, where the capitals used to tell them apart.)
+- [ ] T262 After the comp: show the rest's progress inside the timer pill (spec.md Session 2026-12-17, Detail §4.5, tokens.md `timer.elapsed`):
+  - Remove `RestTimerProgress` (ui/training/RestTimerDialog.kt) and its call at ui/training/TrainingScreen.kt:123, and the KDoc that mentions the line (TrainingScreen.kt:47).
+  - In `RunningPill`, draw a bar from the start edge across (total − remaining) ÷ total of the pill in `timer.elapsed`, so it fills up as the rest runs, with the rest of the pill in primaryContainer, clipped to the pill's shape. Text and icon stay onPrimaryContainer. In a right-to-left layout the bar starts at the right.
+  - Add `timerElapsed` to ui/theme/IronTokens.kt and Color.kt: `#4F6117` dark, `#A6CC1F` light, or the comp's values if it changes them.
+  - The bar moves once a second with the text. TalkBack's label is unchanged.
+- [ ] T263 Give the Calendar list view's Month view toggle the calendar_view_month glyph. Add androidApp/src/main/res/drawable/ic_calendar_view_month.xml (Material Symbols Rounded, weight 500, like the other drawables) and use it in place of ic_calendar_month in ui/calendar/CalendarScreen.kt:253 (tokens.md Icons).
+- [ ] T264 [P] Draw the filled comment bubble in violet on Home's and workout detail's rows. In ui/components/SetRowCells.kt `HomeMarks`, tint it `IronTheme.colors.commentFilled` in place of the row's text colour, on PR rows too (tokens.md `comment.filled`).
+- [X] T265 Draw section headings in `uv.text` (tokens.md Conventions):
+  - The filter sheet's CATEGORIES, in ui/calendar/FilterSheet.kt `SectionLabel`. EXERCISE is a field label and stays onSurfaceVariant, so give the two kinds separate composables.
+  - Edit sets' WHEN APPLIED and PLANNED SETS, in ui/routines/EditSetsScreen.kt `SectionLabel`.
+  - (done: FilterSheet.kt has `SectionHeading` (CATEGORIES, uv.text) and `FieldLabel` (EXERCISE, onSurfaceVariant, still a heading to TalkBack as before). Edit sets' `SectionLabel` is uv.text.)
+- [ ] T266 [P] Lead each selected chip in Selection with a ✓, before its dot or icon, as the filter sheet's chips do (FilterSheet.kt:285). In ui/exercises/ExerciseListScreen.kt `Chip`, at 16 dp unless the comp says otherwise. TalkBack already reads the selection (radio role).
+- [ ] T267 Fill Home's summary tiles: ironCard, no border, 16 dp corners. They are now surfaceContainerLow with an outlineVariant border, in ui/home/HomeDayContent.kt `SummaryTile` (tokens.md Elevation, Number tiles).
+  - Also check the total-weight tile at 360 dp. In the ci_29 capture home-light-day, "kg" wraps under "4,560", where the 390 dp comp keeps them on one line.
+- [ ] T268 Put an icon on every action-menu item (spec.md Session 2026-12-17, tokens.md Icons):
+  - Selection mode's ⋮ (ui/home/HomeSelectionMode.kt:137–160): select_all (new ic_select_all.xml), arrow_upward and arrow_downward. Remove the comment there that cites Session 2026-12-16.
+  - The workout time dialog's ⋮ (ui/home/WorkoutTimeDialog.kt:304, 312): settings, and timer_off (new ic_timer_off.xml).
+  - The category list's ⋮ (ui/categories/CategoryListScreen.kt:154): palette (new ic_palette.xml).
+  - After the comp: the Calendar ⋮ (ui/calendar/CalendarScreen.kt:302), with the icons the round 6 Calendar ⋮ frame names.
+  - Choice lists stay text only: FilterSheet.kt:470 (comparisons), SetFields.kt:235 (units), ExerciseEditScreen.kt:293, and ExerciseNotesDialog.kt:168 and 176.
+  - The training screen's later ⋮ (Stats, Calculators) is in T155.
+- [ ] T269 Close Edit sets with ✕ in ui/routines/EditSetsScreen.kt:89–91: use ic_close with "Close without saving" (`routine_close_without_saving`), keeping the same discard-and-ask (Detail §6). DesignReviewCapture.kt:648 taps Edit sets' `action_back`; make it tap the new label.
+- [ ] T270 Remove workout detail's *OK* (Detail §7.1). In ui/calendar/WorkoutDetailScreen.kt `DetailButtons`:
+  - The plain view (`WorkoutDetailMode.OK`, renamed `VIEW`) shows no button row and no divider above it.
+  - Go to mode shows one full-width Volt *Go to this day* (`workout_detail_go_to`).
+  - Select mode keeps *Cancel* and *Select*.
+  - Update the KDoc. DesignReviewCapture.kt:752, 777 and 782 tap `action_ok`; make them use the back arrow.
+- [ ] T271 After the comp: show the shared empty state for a routine with no days (Detail §6):
+  - In ui/routines/RoutineScreen.kt, replace the `routine_no_days` line with `EmptyState`: the comp's icon, *No days yet*, the comp's message, and a 56 dp Volt *Add day* with ic_add. Split `routine_no_days` into a title and a message.
+  - *Add day* opens edit mode with its Add day dialog showing (RoutineEditMode.kt `EditDialog.AddDay`), for example through a start argument on the edit route (ui/RoutineRoutes.kt).
+  - Tests: update DesignReviewCapture.kt:592. Add a test that *Add day* opens the dialog prefilled "Day 1" and that *Done* saves the new day.
+- [ ] T272 Use two date formats (spec.md Session 2026-12-17, tokens.md Conventions). Add `shortDate(date, includeYear)` beside `longDate` in ui/format/Dates.kt, and switch:
+  - ui/calendar/WorkoutDetailScreen.kt:90 (`EEEEMMMdy`): long, with the year only when it isn't this year.
+  - ui/calendar/CalendarScreen.kt:428 (the workout panel, `EEEEMMMd`): long, with the same year rule.
+  - ui/calendar/CalendarModes.kt:233 and 247, and TransferDialogs.kt:79 and 81: short, now with the year when it isn't this year.
+  - TransferDialogs.kt:243: add the year when it isn't this year (now when it differs from the source date's year).
+  - ui/settings/DeleteHistoryScreen.kt:253 (`EEEMMMdy`): short, with the year rule.
+  - ui/home/HomeDayContent.kt:313: use `shortDate`.
+  - Unchanged: MonthGrid.kt's `MONTH yyyy`, the `MMM d` after a time on another day (ui/format/Times.kt, WorkoutTimeDialog.kt:363) and ShareWorkoutDialog's text.
+  - Unit tests for both helpers: this year, another year, and a locale with another order (de-DE).
+- [X] T273 Use titleLarge for every app bar title except Home's date (tokens.md Type):
+  - ui/training/TrainingScreen.kt:106 and ui/calendar/WorkoutDetailScreen.kt:91 use `TrainingTitleStyle` (19 sp, 650).
+  - ui/routines/RoutineListScreen.kt:68, RoutineScreen.kt:92, RoutineEditMode.kt:145, EditSetsScreen.kt:88 and ui/home/HomeSelectionMode.kt:112 use `SelectionTitleStyle` (20 sp, 600).
+  - Delete both styles from ui/theme/Type.kt once nothing uses them.
+  - Long exercise names now wrap sooner: check LargeTextTest and the 360 dp captures of the training screen.
+  - Wrap titles evenly, as the comps do with `text-wrap: balance` ("Barbell Flat / Bench Press"): give the titleLarge app bar titles `lineBreak = LineBreak.Heading` (in the style in ui/theme/Type.kt, so every title gets it).
+  - (done:
+    - `WrappingTopAppBar` already defaults to titleLarge, so the four `titleStyle =` arguments are gone. The routine list, edit mode and selection mode use titleLarge, and both old styles are deleted.
+    - titleLarge carries `LineBreak.Heading`, so dialog titles and the workout sheet header, which use it too, also wrap evenly.
+    - At 360 dp *Barbell Squat · Edit sets* wrapped before the dot, starting its second line with "·". `routine_edit_sets_title` now has a no-break space before the dot, so it wraps as "Barbell Squat · / Edit sets".
+    - LargeTextTest passes on ci_29. The ci_29 captures show "Barbell Flat / Bench Press" on the training screen.)
+- [ ] T274 After the comp: move the filter sheet's *Reset* to the bottom row and outline its value boxes (Detail §7.1, tokens.md Spacing). In ui/calendar/FilterSheet.kt:
+  - Move *Reset* from the header (around line 175) to the pinned bottom row. It is an outlined 56 dp pill (label.actionLarge at 700, onSurface, 1 dp `outline`) at the start, with *Show N workouts* filling the rest, 8 dp apart.
+  - *Reset* shows only while a filter is applied; otherwise *Show N workouts* spans the row.
+  - `ValueBox` (around line 490): 1 dp `outline` border, 12 dp corners, no fill (now surfaceContainerHigh).
+  - DesignReviewCapture.kt:452 waits for *Reset*, and still finds it by its text.
+- [ ] T275 Make *Match any* / *Match all* a connected button group (tokens.md Spacing, Button group):
+  - Replace `MatchToggle` (ui/calendar/FilterSheet.kt:295) with Material 3's `ButtonGroup` and two `ToggleButton`s using `ButtonGroupDefaults.connectedLeadingButtonShapes()` and `connectedTrailingButtonShapes()`. These are stable in material3 1.5.0, which BOM 2026.11.01 brings.
+  - The chosen button is secondaryContainer with a ✓ before its label; the other is outlined; both 48 dp. TalkBack keeps radio semantics.
+  - Graph's periods use the same component (T154, T155).
+- [X] T276 [P] Switch to the 64 dp navigation bar (Detail §4.1, tokens.md):
+  - In ui/AppNavHost.kt `IronNavigationBar`, replace `NavigationBar` and `NavigationBarItem` with `ShortNavigationBar` and `ShortNavigationBarItem` (material3 1.5.0).
+  - Keep surfaceContainerLow, the 1 dp outlineVariant top edge, the Volt indicator with an onVolt icon, and the 700 / 500 labels.
+  - Check the bottom padding above it (Home's FAB, Calendar's strip), and LargeTextTest at 200 %.
+  - (done:
+    - `ShortNavigationBar` takes no `fillMaxWidth()`: its Surface passes the minimum width on, and the equal-weight layout then measures every item at the full width, which leaves only *Today* on screen. The bar fills the width by itself.
+    - `IronSpacing.navigationBar` is 64 dp (it wasn't used).
+    - The ci_29 captures show Home's FAB and Calendar's strip sitting above the bar, which is 64 dp. LargeTextTest passes.)
+- [X] T277 [P] Draw progress bars in the current style (tokens.md `progress.*`):
+  - In ui/components/Dialogs.kt `ProgressDialog` (line 339), remove `gapSize = 0.dp` and `drawStopIndicator = {}`, so Compose draws its 4 dp gap and stop dot. Keep the 6 dp height and the tokens.
+  - Give ui/settings/RecalculateRecordsScreen.kt:134 and 136 the same colours, height and gap as the dialog's bar.
+  - (done: both of Calculate personal records' bars are 6 dp with round ends and the progress.* colours. The one shown before the count is known is indeterminate, so Compose draws no stop dot on it.)
+- [ ] T278 After the round 6 comps are drawn, check the app against them:
+  - Add the new states to DesignReviewCapture.kt: the timer pill near the start, halfway and near the end, the Calendar ⋮ in both views, the filter sheet without a filter, and the routine with no days.
+  - First fix `loggingDistanceAndTime`: on ci_29 it times out in `openFromHome(TREADMILL_NAME)` waiting for *Save*. It fails the same way at commit 8d4eb8c, before Phase 15d.
+  - Re-capture every board in both themes and compare each with its new board. Add any difference as a task here.
+  - Then do T227.
+
 ---
 
 ## Dependencies & Execution Order
@@ -902,6 +1149,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 - **Release 1 stories (Phases 3–10)**: depend on Foundational.
 - **Release gates (Phase 15)**: depend on Phases 3–10. The refdata generator can start any time after Phase 2.
 - **Design review (Phase 15c)**: depends on Phases 3–10. Do its fixes before the benchmarks (T181–T183), since they change the screens being measured.
+- **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. The round 6 comps are drawn (docs/design-brief-round-6.md), so every task can start. Work in groups, one commit each: (1) T261, T273, T265, T276, T277, the app-wide changes (done); (2) T264, T267, T268, T266, Home, menus and shared components; (3) T263, T270, T272, T274, T275, Calendar, after group 2; (4) T269, T271, T262, Routines and the timer; (5) T278, then T227. Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

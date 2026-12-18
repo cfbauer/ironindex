@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.calendar.CalendarMode
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.IronDropdownMenu
 import app.ironindex.android.ui.components.IronMenuItem
@@ -33,7 +33,6 @@ import app.ironindex.android.ui.components.MoreButton
 import app.ironindex.android.ui.components.TopBarMenuOffset
 import app.ironindex.android.ui.theme.IronTheme
 import kotlinx.datetime.LocalDate
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * The ⋮ button, its menu, and the dialogs it opens. *Copy* offers the calendar's copy and move modes for [date]
@@ -116,8 +115,7 @@ private fun CopyMenuDialog(hasSets: Boolean, onChoose: (CalendarMode) -> Unit, o
         }
         add(Triple(R.string.copy_menu_copy_previous, R.drawable.ic_history, CalendarMode.COPY_FROM))
     }
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.day_menu_copy)) },
         text = {

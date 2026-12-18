@@ -2,6 +2,7 @@ package app.ironindex.android.ui.home
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.MoreButton
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.IronDropdownMenu
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -54,6 +54,7 @@ import app.ironindex.android.ui.format.clockTime
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.longDate
 import app.ironindex.android.ui.format.skeletonDate
+import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
@@ -69,7 +70,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /** The date's saved workout time once read: [times] is null when the date has none. */
 private data class Saved(val times: WorkoutTimes?)
@@ -132,8 +132,7 @@ fun WorkoutTimeDialog(date: LocalDate, onDismiss: () -> Unit) {
         }
     }
 
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             DialogTitle(
@@ -157,8 +156,6 @@ fun WorkoutTimeDialog(date: LocalDate, onDismiss: () -> Unit) {
                             R.string.workout_time_running_elsewhere,
                             longDate(timer.date, includeYear = timer.date.year != actions.today().year),
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp),
                     )
                 }
@@ -228,7 +225,7 @@ fun WorkoutTimeDialog(date: LocalDate, onDismiss: () -> Unit) {
                         onClick = { confirmDelete = true },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-                    ) { Text(stringResource(R.string.action_delete)) }
+                    ) { Text(stringResource(R.string.action_delete), style = ActionStyle) }
                 }
                 DialogDismissButton(onDismiss, stringResource(R.string.action_close))
             }
@@ -394,8 +391,7 @@ private fun TimeDialog(title: String, initial: LocalTime, onPick: (LocalTime) ->
         is24Hour = DateFormat.is24HourFormat(LocalContext.current),
     )
     val typed = LocalDensity.current.fontScale >= STEPPER_RESTACK_FONT_SCALE
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -425,8 +421,7 @@ private fun TimeDialog(title: String, initial: LocalTime, onPick: (LocalTime) ->
 private fun WorkoutTimerSettingsDialog(actions: WorkoutTimeActions, onDismiss: () -> Unit) {
     val settings by actions.settings.collectAsStateWithLifecycle(initialValue = null)
     val current = settings ?: return
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.workout_timer_settings_title)) },
         text = {

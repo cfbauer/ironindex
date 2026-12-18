@@ -180,7 +180,7 @@ class DesignReviewCapture {
             settle()
 
             rule.onAllNodes(setRow(2))[0].performClick()
-            waitFor(hasText(str(R.string.track_update).uppercase()))
+            waitFor(hasText(str(R.string.track_update)))
             capture("log-$theme-editing-set-2")
         }
     }
@@ -371,7 +371,7 @@ class DesignReviewCapture {
             openPicker()
             rule.onNode(hasSetTextAction()).performTextInput("dumbbell incline bench")
             rule.onNodeWithText(INCLINE_DUMBBELL_NAME).performClick()
-            waitFor(hasText(str(R.string.track_save).uppercase()))
+            waitFor(hasText(str(R.string.track_save)))
             rule.onNodeWithText(str(R.string.training_tab_history)).performClick()
             settle()
             capture("history-$theme-never-logged")
@@ -411,32 +411,7 @@ class DesignReviewCapture {
             capture("calendar-$theme-list-sets")
             rule.onNodeWithContentDescription(str(R.string.calendar_month_view)).performClick()
 
-            rule.onNodeWithContentDescription(str(R.string.calendar_filter)).performClick()
-            settle()
-            capture("calendar-$theme-filter-sheet")
-            rule.onNode(hasText("Quads") and hasClickAction()).performScrollTo().performClick()
-            rule.onNodeWithContentDescription(
-                "${str(R.string.filter_exercise)}, ${str(R.string.filter_any_exercise)}",
-            ).performScrollTo().performClick()
-            rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("barbell squat")
-            rule.onNodeWithText(SQUAT_NAME).performClick()
-            settle()
-            val weight = str(R.string.filter_weight)
-            rule.onNodeWithContentDescription(str(R.string.filter_comparison_description, weight))
-                .performScrollTo().performClick()
-            rule.onNodeWithText(str(R.string.filter_compare_at_least)).performClick()
-            rule.onNode(hasSetTextAction() and hasText(str(R.string.filter_value_description, weight)))
-                .performTextInput("150")
-            closeKeyboard()
-            capture("calendar-$theme-filter-exercise")
-            val showLabel = plural(R.plurals.filter_show, 2).substringBefore("2")
-            val show = hasText(showLabel, substring = true) and hasClickAction()
-            waitFor(show)
-            rule.onNode(show).performClick()
-            waitFor(hasText(str(R.string.calendar_filtered, ""), substring = true))
-            settle()
-            capture("calendar-$theme-filtered")
-            rule.onNodeWithContentDescription(str(R.string.calendar_filter_clear)).performClick()
+            captureFilter(theme)
 
             rule.onAllNodes(verticalList())[0].performScrollToNode(dayCell(detailDay))
             rule.onNode(dayCell(detailDay)).performClick()
@@ -444,6 +419,42 @@ class DesignReviewCapture {
             settle()
             capture("calendar-$theme-detail")
         }
+    }
+
+    /** The filter sheet, with an exercise condition, its result and the sheet reopened with *Reset*; then clears it. */
+    private fun captureFilter(theme: String) {
+        rule.onNodeWithContentDescription(str(R.string.calendar_filter)).performClick()
+        settle()
+        capture("calendar-$theme-filter-sheet")
+        rule.onNode(hasText("Quads") and hasClickAction()).performScrollTo().performClick()
+        rule.onNodeWithContentDescription(
+            "${str(R.string.filter_exercise)}, ${str(R.string.filter_any_exercise)}",
+        ).performScrollTo().performClick()
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("barbell squat")
+        rule.onNodeWithText(SQUAT_NAME).performClick()
+        settle()
+        val weight = str(R.string.filter_weight)
+        rule.onNodeWithContentDescription(str(R.string.filter_comparison_description, weight), substring = true)
+            .performScrollTo().performClick()
+        rule.onNodeWithText(str(R.string.filter_compare_at_least)).performClick()
+        rule.onNodeWithContentDescription(str(R.string.filter_value_description, weight)).performTextInput("150")
+        closeKeyboard()
+        capture("calendar-$theme-filter-exercise")
+        val showLabel = plural(R.plurals.filter_show, 2).substringBefore("2")
+        val show = hasText(showLabel, substring = true) and hasClickAction()
+        waitFor(show)
+        rule.onNode(show).performClick()
+        waitFor(hasText(str(R.string.calendar_filtered, ""), substring = true))
+        settle()
+        capture("calendar-$theme-filtered")
+        // Reopened on an active filter, the sheet offers *Reset*.
+        rule.onNodeWithContentDescription(str(R.string.calendar_filter_on)).performClick()
+        waitFor(hasText(str(R.string.filter_reset)))
+        settle()
+        capture("calendar-$theme-filter-reset")
+        Espresso.pressBack()
+        settle()
+        rule.onNodeWithContentDescription(str(R.string.calendar_filter_clear)).performClick()
     }
 
     /** The calendar's "new user, no workouts" frame. */
@@ -867,7 +878,7 @@ class DesignReviewCapture {
     private fun openFromHome(name: String) {
         rule.onAllNodes(verticalList())[0].performScrollToNode(hasText(name))
         rule.onNodeWithText(name).performClick()
-        waitFor(hasText(str(R.string.track_save).uppercase()) or hasText(str(R.string.track_update).uppercase()))
+        waitFor(hasText(str(R.string.track_save)) or hasText(str(R.string.track_update)))
     }
 
     /** Saves the whole device screen (status bar, dialogs, sheets and scrims included) as a PNG. */

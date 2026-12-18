@@ -142,6 +142,8 @@ Seeded bars: the default bar, plus the EZ curl bar (3 exercises) and trap bar pr
 3 = 1 year, 4 = all, 5 = custom), **`custom_start_date TEXT NULL`**, **`custom_end_date TEXT NULL`**.
 - The three period columns implement the 2026-11-24 decision that favourites remember their period. They are added to
   Detail §3.1.
+- Graphs no longer offer 1 month (design review 2026-12-17). The numbering stays FitNotes', so 0 is still valid in
+  the database and in backups; the graph shows it as 3 months, and new favourites never store it (Detail §8).
 - When a favourite's last exercise is deleted, the favourite is gone.
 
 ### RepMaxGridFavourite

@@ -4,8 +4,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.compose.foundation.background
-import app.ironindex.android.ui.theme.SheetMainActionStyle
-import app.ironindex.android.ui.theme.SheetActionStyle
+import app.ironindex.android.ui.theme.MainActionStyle
+import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.exercises.CategoryDot
 import androidx.compose.ui.semantics.heading
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -228,7 +228,7 @@ private fun SheetActions(onAddExercise: () -> Unit, onGoToDayView: () -> Unit) {
             Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(20.dp))
             Text(
                 stringResource(R.string.workout_sheet_add),
-                style = SheetMainActionStyle,
+                style = MainActionStyle,
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
@@ -240,7 +240,7 @@ private fun SheetActions(onAddExercise: () -> Unit, onGoToDayView: () -> Unit) {
             border = outlinedButtonBorder(),
             contentPadding = SHEET_ACTION_PADDING,
             modifier = modifier.heightIn(min = IronTheme.spacing.secondaryButton),
-        ) { Text(stringResource(R.string.workout_sheet_day_view), style = SheetActionStyle) }
+        ) { Text(stringResource(R.string.workout_sheet_day_view), style = ActionStyle) }
     }
     BoxWithConstraints(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
         val gap = IronTheme.spacing.inCardBlockGap

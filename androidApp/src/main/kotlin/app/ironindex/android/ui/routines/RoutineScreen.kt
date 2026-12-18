@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -45,14 +44,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.WrappingTopAppBar
+import app.ironindex.android.ui.theme.CompactLabelStyle
+import app.ironindex.android.ui.theme.DialogBodyStyle
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.RoutineDay
 import app.ironindex.core.data.RoutineEntry
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * A routine's view mode (Detail §6, design "Routines — states"): its days as cards, each with *Log all*, and their
@@ -109,11 +110,12 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
         },
     ) { padding ->
         if (state.loaded && state.days.isEmpty()) {
+            // Routines design: 15 sp with a 1.5 line height, 20 dp from the sides and 16 dp from the top.
             Text(
                 stringResource(R.string.routine_no_days),
-                style = MaterialTheme.typography.bodyMedium,
+                style = DialogBodyStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(padding).padding(IronTheme.spacing.screenMargin),
+                modifier = Modifier.padding(padding).padding(horizontal = 20.dp, vertical = 16.dp),
             )
         }
         LazyColumn(
@@ -149,17 +151,25 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
         )
     }
     if (showNotes && routine?.notes != null) {
-        AlertDialog(
-            containerColor = dialogContainerColor(),
+        IronAlertDialog(
             onDismissRequest = { showNotes = false },
             title = { Text(stringResource(R.string.routine_notes)) },
-            text = { Text(routine.notes.orEmpty(), modifier = Modifier.verticalScroll(rememberScrollState())) },
+            // The person's own words, in onSurface as the comp draws them.
+            text = {
+                Text(
+                    routine.notes.orEmpty(),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
             confirmButton = {
                 DialogConfirmButton(stringResource(R.string.action_ok), onClick = { showNotes = false })
             },
         )
     }
 }
+
+private val LOG_ALL_CORNER = 20.dp
 
 @Composable
 private fun DayCard(
@@ -174,20 +184,23 @@ private fun DayCard(
         Column(Modifier.padding(vertical = 6.dp, horizontal = 4.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
             ) {
                 DayHeading(day.name, Modifier.weight(1f).padding(vertical = 12.dp))
+                // Routines design: a 40 dp pill with 14 dp sides; Material's 4 dp margin makes the target 48 dp.
                 FilledTonalButton(
                     onClick = onLogAll,
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),
+                    shape = RoundedCornerShape(LOG_ALL_CORNER),
+                    contentPadding = PaddingValues(horizontal = 14.dp),
                     modifier = Modifier.semantics { contentDescription = logAllOf },
                 ) {
                     Text(
                         stringResource(R.string.routine_log_all),
-                        style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold),
+                        style = CompactLabelStyle.withWeight(FontWeight.ExtraBold),
                     )
                 }
             }

@@ -20,6 +20,9 @@ internal val IronMaterialShapes = Shapes(
 /** Shapes that Material's `Shapes` has no slot for. */
 @Immutable
 object IronShapes {
+    /** Notices on a filled card, such as the copy flow's "Choose a date…" (Calendar design). */
+    val notice: Shape = RoundedCornerShape(14.dp)
+
     /** Small variant frames. */
     val largeIncreased: Shape = RoundedCornerShape(20.dp)
 

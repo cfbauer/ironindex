@@ -15,7 +15,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.exercises.nameProblemText
@@ -50,7 +50,6 @@ import app.ironindex.core.domain.colour.CategoryPalette
 import app.ironindex.core.domain.colour.ColourSimilarity
 import app.ironindex.core.domain.colour.DisplayColour
 import kotlinx.coroutines.launch
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * New or edit category (Detail §5, data-model.md Category): a name and one of the 20 palette colours, drawn in this
@@ -73,8 +72,7 @@ fun CategoryEditDialog(
     val scope = rememberCoroutineScope()
     val elsewhere = others.filter { it.id != existing?.id }
 
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (existing == null) R.string.category_new else R.string.category_edit)) },
         text = {

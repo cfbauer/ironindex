@@ -2,6 +2,7 @@ package app.ironindex.android.ui.training
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.IronExposedDropdownMenu
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -38,7 +38,6 @@ import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.valueWithUnit
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.core.prefs.PrefKeys
-import app.ironindex.android.ui.components.dialogContainerColor
 
 private const val MAX_REST_SECONDS = 3600
 
@@ -69,8 +68,7 @@ private fun ReadNotes(
     onDismiss: () -> Unit,
 ) {
     val increment = valueWithUnit(viewModel.numbers.format(exercise.weightIncrement, 2), exercise.weightUnit.symbol)
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(exercise.name) },
         text = {
@@ -137,8 +135,7 @@ private fun EditNotes(
     val restValid = restText.isEmpty() || (restValue != null && restValue in 1..MAX_REST_SECONDS)
     val customLabel = stringResource(R.string.notes_increment_custom)
 
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onCancel,
         title = { Text(exercise.name) },
         text = {

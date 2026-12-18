@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import app.ironindex.android.ui.components.MoreButton
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.IronDropdownMenu
-import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,34 +23,32 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Button
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.components.DialogSecondaryButton
+import app.ironindex.android.ui.components.EmptyState
+import app.ironindex.android.ui.components.EmptyStateOutlinedButton
 import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.format.clockText
 import app.ironindex.android.ui.format.currentLocale
@@ -60,9 +57,13 @@ import app.ironindex.android.ui.format.longDate
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.weightIn
 import app.ironindex.android.ui.format.wholeNumber
-import app.ironindex.android.ui.home.setLabel
-import app.ironindex.android.ui.theme.IronComponentColors
+import app.ironindex.android.ui.format.setLabel
+import app.ironindex.android.ui.format.spokenSet
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.ListHeadingStyle
+import app.ironindex.android.ui.theme.NoteStyle
+import app.ironindex.android.ui.theme.StatUnitStyle
+import app.ironindex.android.ui.theme.SummaryLabelStyle
 import app.ironindex.core.domain.logging.DayStatistics
 import app.ironindex.core.domain.records.EstimatedOneRepMax
 import app.ironindex.core.domain.units.Speed
@@ -217,7 +218,7 @@ private fun DateHeader(
                 }
                 .padding(horizontal = 12.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(title, style = ListHeadingStyle)
             Spacer(Modifier.size(10.dp))
             Text(sets, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -345,10 +346,12 @@ private fun SetDetailDialog(
             }
         }
     }
-    val label = setLabel(setValues(values, type, unit, viewModel.numbers))
+    // "Set 3 · 100.0 kg × 2" on screen, as designed; TalkBack still says reps.
+    val label = setLabel(setValues(values, type, unit, viewModel.numbers, repsUnit = false))
     val dateText = longDate(set.date, includeYear = set.date.year != viewModel.today().year)
     HistoryDialogFrame(
         title = stringResource(R.string.history_set_title, number, label),
+        titleDescription = spokenSet(number, setValues(values, type, unit, viewModel.numbers)),
         subtitle = if (set.isPersonalRecord) {
             dotText(listOf(dateText, stringResource(R.string.history_set_record)))
         } else {
@@ -384,7 +387,8 @@ private fun speedStats(metresPerSecond: Double, unit: DistanceUnit, viewModel: T
 
 /**
  * The day-statistics and set-detail dialogs (History design): title and subtitle, statistics in two columns, an
- * optional note, then Close, Edit and Copy in one row that wraps only when the text is very large.
+ * optional note, then Close, Edit and Copy in one row that wraps only when the text is very large, 16 dp apart.
+ * [titleDescription], when given, is what TalkBack reads for the title.
  */
 @Suppress("LongParameterList")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -399,11 +403,10 @@ private fun HistoryDialogFrame(
     onEdit: () -> Unit,
     onCopy: () -> Unit,
     onDismiss: () -> Unit,
+    titleDescription: String? = null,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    val buttonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-    // Wider than the platform default, as designed, so the three actions fit on one row.
+    // Wider than the platform default, as designed, so the three actions fit on one row at 360 dp.
     BasicAlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -411,11 +414,19 @@ private fun HistoryDialogFrame(
     ) {
         Surface(shape = AlertDialogDefaults.shape, color = dialogContainerColor()) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
             ) {
                 Column(Modifier.semantics { heading() }) {
-                    Text(title, style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = if (titleDescription != null) {
+                            Modifier.semantics { contentDescription = titleDescription }
+                        } else {
+                            Modifier
+                        },
+                    )
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = muted)
                 }
                 stats.chunked(2).forEach { pair ->
@@ -424,43 +435,31 @@ private fun HistoryDialogFrame(
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-                if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = muted)
+                if (note != null) Text(note, style = NoteStyle, color = muted)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    TextButton(
+                    DialogDismissButton(
                         onClick = onDismiss,
-                        colors = IronComponentColors.textButton(),
-                        contentPadding = buttonPadding,
-                    ) { Text(stringResource(R.string.action_close)) }
-                    OutlinedButton(
-                        onClick = onEdit,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = onSurface),
-                        border = outlinedButtonBorder(),
-                        contentPadding = buttonPadding,
-                    ) { Text(editLabel) }
-                    Button(
-                        onClick = onCopy,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                        contentPadding = buttonPadding,
-                    ) { Text(copyLabel) }
+                        label = stringResource(R.string.action_close),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                    )
+                    DialogSecondaryButton(editLabel, onEdit, contentPadding = PaddingValues(horizontal = 14.dp))
+                    DialogConfirmButton(copyLabel, onCopy, contentPadding = PaddingValues(horizontal = 16.dp))
                 }
             }
         }
     }
 }
 
+/** A statistic on surfaceContainerHigh in both themes: the value, its unit, and its label under it (History design). */
 @Composable
 private fun StatTile(stat: Stat, modifier: Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val muted = scheme.onSurfaceVariant
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
-        color = if (IronTheme.colors.isDark) scheme.surfaceContainerHighest else scheme.surfaceContainerLowest,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = MaterialTheme.shapes.large,
         modifier = modifier,
     ) {
@@ -468,46 +467,20 @@ private fun StatTile(stat: Stat, modifier: Modifier) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(stat.value, style = IronTheme.numerals.summary)
                 if (stat.unit != null) {
-                    Text(" ${stat.unit}", style = MaterialTheme.typography.bodySmall, color = muted)
+                    Text(" ${stat.unit}", style = StatUnitStyle, color = muted)
                 }
             }
-            Text(stat.label, style = MaterialTheme.typography.labelMedium, color = muted)
+            Text(stat.label, style = SummaryLabelStyle, color = muted)
         }
     }
 }
 
 @Composable
 private fun EmptyHistory(name: String, onGoToTrack: () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(72.dp).clip(IronTheme.shapes.ironCard).background(IronTheme.colors.ironCard),
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_history),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(34.dp),
-            )
-        }
-        Spacer(Modifier.size(12.dp))
-        Text(stringResource(R.string.history_empty_title), style = MaterialTheme.typography.headlineSmall)
-        Text(
-            stringResource(R.string.history_empty_message, name),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.size(12.dp))
-        OutlinedButton(
-            onClick = onGoToTrack,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            border = outlinedButtonBorder(),
-            modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-        ) { Text(stringResource(R.string.history_go_to_track)) }
-    }
+    EmptyState(
+        title = stringResource(R.string.history_empty_title),
+        message = stringResource(R.string.history_empty_message, name),
+        icon = R.drawable.ic_history,
+        modifier = Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, bottom = 40.dp),
+    ) { EmptyStateOutlinedButton(stringResource(R.string.history_go_to_track), onGoToTrack) }
 }

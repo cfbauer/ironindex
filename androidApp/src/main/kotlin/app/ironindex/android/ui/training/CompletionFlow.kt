@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -24,13 +23,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.model.LoggedSet
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * "2 of 4 complete · 1 planned" under the Track form (Detail §4.2, FR-015): completed counts appear with Mark Sets
@@ -65,13 +64,12 @@ fun NextExerciseDialog(viewModel: TrainingViewModel, suggested: Long, onGo: (Lon
     val daySets by viewModel.allDaySets.collectAsStateWithLifecycle()
     val order = daySets.sortedBy { it.id }.map { it.exerciseId }.distinct()
     var chosen by rememberSaveable(suggested) { mutableLongStateOf(suggested) }
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.next_exercise_title)) },
         text = {
             Column(Modifier.selectableGroup()) {
-                Text(stringResource(R.string.next_exercise_message), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.next_exercise_message))
                 order.forEach { id ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

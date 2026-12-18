@@ -96,12 +96,10 @@ object IronComponentColors {
     }
 
     @Composable
+    /** A chosen radio is onSurface in both themes, as the Routines comp draws Edit sets' options. */
     fun radioButton(): RadioButtonColors {
         val scheme = MaterialTheme.colorScheme
-        return RadioButtonDefaults.colors(
-            selectedColor = if (IronTheme.colors.isDark) scheme.primary else scheme.onSurface,
-            unselectedColor = scheme.outline,
-        )
+        return RadioButtonDefaults.colors(selectedColor = scheme.onSurface, unselectedColor = scheme.outline)
     }
 
     @Composable

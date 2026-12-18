@@ -1,7 +1,5 @@
 package app.ironindex.android.ui.components
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -30,13 +27,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,11 +47,15 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import app.ironindex.android.R
 import app.ironindex.android.ui.format.currentLocale
+import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.MainActionStyle
+import app.ironindex.android.ui.theme.SmallBodyStyle
 import app.ironindex.android.ui.theme.withWeight
 import java.text.NumberFormat
 
@@ -63,8 +66,10 @@ import java.text.NumberFormat
  *   in an error-container circle and a centred title ([ConfirmDialog] with `destructive`);
  * - a middle action (Edit, Options, Share) is an outlined pill ([DialogSecondaryButton]);
  * - Cancel, Close and Keep editing are plain on-surface text ([DialogDismissButton]).
- * Every button is at least 48 dp tall (tokens.md touch target). Choices that each need a sentence are [OptionCard]s
- * instead, and work that must finish shows a [ProgressDialog] (design "Restore / Import — states 1 and 2").
+ * Every button is at least 48 dp tall (tokens.md touch target), its label 15 sp with no tracking: 800 on the Volt and
+ * Ember pills, 700 on the others. Every dialog is an [IronAlertDialog], for the comps' title and body type. Choices
+ * that each need a sentence are [OptionCard]s instead, and work that must finish shows a [ProgressDialog] (design
+ * "Restore / Import — states 1 and 2").
  */
 
 
@@ -80,7 +85,13 @@ fun dialogContainerColor(): Color = with(MaterialTheme.colorScheme) {
 
 /** The main action of a dialog: a Volt pill, or an Ember pill when it deletes or overwrites something. */
 @Composable
-fun DialogConfirmButton(label: String, onClick: () -> Unit, enabled: Boolean = true, destructive: Boolean = false) {
+fun DialogConfirmButton(
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    destructive: Boolean = false,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 22.dp),
+) {
     val scheme = MaterialTheme.colorScheme
     Button(
         onClick = onClick,
@@ -89,25 +100,30 @@ fun DialogConfirmButton(label: String, onClick: () -> Unit, enabled: Boolean = t
             containerColor = if (destructive) scheme.error else scheme.primary,
             contentColor = if (destructive) scheme.onError else scheme.onPrimary,
         ),
-        contentPadding = PaddingValues(horizontal = 22.dp),
+        contentPadding = contentPadding,
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold))
+        Text(label, style = MainActionStyle)
     }
 }
 
 /** A dialog's middle action, such as Edit, Options or Share: an outlined pill. */
 @Composable
-fun DialogSecondaryButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun DialogSecondaryButton(
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp),
+) {
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         border = outlinedButtonBorder(enabled),
-        contentPadding = PaddingValues(horizontal = 18.dp),
+        contentPadding = contentPadding,
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(label, style = ActionStyle)
     }
 }
 
@@ -117,14 +133,16 @@ fun DialogDismissButton(
     onClick: () -> Unit,
     label: String = stringResource(R.string.action_cancel),
     enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
 ) {
     TextButton(
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        contentPadding = contentPadding,
         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(label, style = ActionStyle)
     }
 }
 
@@ -164,8 +182,7 @@ fun ConfirmDialog(
     @DrawableRes icon: Int = R.drawable.ic_delete,
     dismissLabel: String = stringResource(R.string.action_cancel),
 ) {
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         icon = if (destructive) ({ DestructiveIcon(icon) }) else null,
         title = { Text(title, textAlign = if (destructive) TextAlign.Center else null) },
@@ -190,8 +207,7 @@ fun ConfirmWithCheckboxDialog(
     onDismiss: () -> Unit,
 ) {
     var ticked by rememberSaveable { mutableStateOf(false) }
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         icon = { DestructiveIcon() },
         title = { Text(title, textAlign = TextAlign.Center) },
@@ -282,14 +298,14 @@ fun OptionCard(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium.withWeight(
-                    if (destructive) FontWeight.Bold else FontWeight.ExtraBold,
-                ),
+                style = MaterialTheme.typography.titleMedium
+                    .withWeight(if (destructive) FontWeight.Bold else FontWeight.ExtraBold)
+                    .copy(letterSpacing = 0.sp),
                 color = if (destructive) scheme.onSurface else colors.onVolt,
             )
             Text(
                 text,
-                style = MaterialTheme.typography.bodyMedium,
+                style = SmallBodyStyle,
                 color = if (destructive) scheme.onSurfaceVariant else colors.onVolt,
             )
         }
@@ -313,8 +329,7 @@ fun OptionCard(
 fun ProgressDialog(title: String, status: String, progress: Float) {
     val colors = IronTheme.colors
     val percent = NumberFormat.getPercentInstance(currentLocale()).format(progress.toDouble())
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { Text(title) },
@@ -325,9 +340,8 @@ fun ProgressDialog(title: String, status: String, progress: Float) {
                     progress = { progress },
                     color = colors.progressIndicator,
                     trackColor = colors.progressTrack,
+                    // Compose's own 4 dp gap and stop dot, in the fill's colour (tokens.md progress.*).
                     strokeCap = StrokeCap.Round,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {},
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(6.dp)
@@ -335,7 +349,7 @@ fun ProgressDialog(title: String, status: String, progress: Float) {
                 )
                 Text(
                     percent,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = IronTheme.numerals.sheetCount,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     // The bar already tells screen readers the percentage.
                     modifier = Modifier.align(Alignment.End).clearAndSetSemantics {},

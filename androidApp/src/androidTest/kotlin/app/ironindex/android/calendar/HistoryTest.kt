@@ -4,10 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.ironindex.android.R
@@ -42,6 +45,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -184,8 +188,46 @@ class HistoryTest {
     }
 
     /**
-     * Workout detail's time card reads the time in words and opens the workout time dialog for its date (Detail §7.1,
-     * Workout detail design).
+     * T260: every control in the filter sheet, and the "Filtered" chip's clear button, is at least a 48 dp target
+     * (constitution, SC-010), though the chips look 32 dp tall and the filtered chip 36 dp.
+     */
+    @Test
+    fun theFilterSheetsTargetsAreAtLeast48Dp() {
+        log.insert(BENCH, today, SetValues(100.0, 5))
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        rule.onNodeWithContentDescription(str(R.string.calendar_filter)).performClick()
+
+        val chips = rule.onAllNodes(hasRole(Role.Checkbox))
+        waitFor(hasRole(Role.Checkbox))
+        val chipCount = chips.fetchSemanticsNodes().size
+        assertTrue("the sheet shows the categories", chipCount > 0)
+        repeat(chipCount) { chips[it].assertIsTouchTarget() }
+        val options = rule.onAllNodes(hasRole(Role.RadioButton))
+        assertEquals(2, options.fetchSemanticsNodes().size)
+        repeat(2) { options[it].assertIsTouchTarget() }
+
+        rule.onNodeWithContentDescription(
+            "${str(R.string.filter_exercise)}, ${str(R.string.filter_any_exercise)}",
+        ).performScrollTo().assertIsTouchTarget().performClick()
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("flat bench")
+        rule.onNodeWithText(BENCH_NAME).performClick()
+        val weight = str(R.string.filter_weight)
+        rule.onNodeWithContentDescription(str(R.string.filter_comparison_description, weight), substring = true)
+            .performScrollTo().assertIsTouchTarget().performClick()
+        rule.onNodeWithText(str(R.string.filter_compare_at_least)).performClick()
+        rule.onNodeWithContentDescription(str(R.string.filter_value_description, weight))
+            .performScrollTo().assertIsTouchTarget().performTextInput("90")
+        waitFor(hasText(plural(R.plurals.filter_show, 1)))
+        rule.onNodeWithText(plural(R.plurals.filter_show, 1)).performClick()
+
+        waitFor(hasContentDescription(str(R.string.calendar_filter_clear)))
+        rule.onNodeWithContentDescription(str(R.string.calendar_filter_clear)).assertIsTouchTarget()
+    }
+
+    /**
+     * Workout detail's time card is one button: it reads the time in words, ends in the action ("Workout time 18:02 to
+     * 19:10, 1 hour. Edit") and opens the workout time dialog for its date (Detail §7.1, Workout detail design).
      */
     @Test
     fun theWorkoutTimeCardOpensTheWorkoutTimeDialog() {
@@ -197,16 +239,39 @@ class HistoryTest {
         rule.onNode(hasScrollToNodeAction()).performScrollToNode(dayCell(day))
         rule.onNode(dayCell(day)).performClick()
 
-        val card = hasContentDescription(str(R.string.workout_detail_time, ""), substring = true) and hasClickAction()
+        val (prefix, suffix) = str(R.string.workout_detail_time, "|").split("|")
+        val card = hasContentDescription(prefix, substring = true) and hasClickAction()
         waitFor(card)
         val node = rule.onNode(card).fetchSemanticsNode()
         val label = node.config[SemanticsProperties.ContentDescription].joinToString()
         val hour = context.resources.getQuantityString(R.plurals.duration_hours_spoken, 1, 1)
-        assertTrue("\"$label\" ends with the duration in words", label.endsWith(hour))
-        assertEquals(str(R.string.workout_detail_edit_time), node.config[SemanticsActions.OnClick].label)
+        assertTrue("\"$label\" reads the time", label.startsWith(prefix))
+        assertTrue("\"$label\" ends with the duration, then the action", label.endsWith(hour + suffix))
+        assertEquals(Role.Button, node.config[SemanticsProperties.Role])
+        // The pencil is decorative: the card is the only target.
+        assertEquals(0, rule.onAllNodes(hasClickAction() and hasAnyAncestor(card)).fetchSemanticsNodes().size)
 
         rule.onNode(card).performClick()
         waitFor(hasText(str(R.string.workout_time_title)) and hasAnyAncestor(isDialog()))
+    }
+
+    /**
+     * A new user's Calendar shows *No workouts yet* in a card under today's month, below its last week, so it covers
+     * no day (Calendar design, SC-010).
+     */
+    @Test
+    fun aNewUsersCardSitsUnderTodaysMonth() {
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        val title = hasText(str(R.string.calendar_empty_title))
+        waitFor(title)
+
+        val lastDay = LocalDate(today.year, today.month, 1).plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1))
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(title)
+        val week = rule.onNode(dayCell(lastDay)).fetchSemanticsNode().boundsInRoot
+        val card = rule.onNode(title).fetchSemanticsNode().boundsInRoot
+        assertTrue("the card ($card) is below the month's last week ($week)", card.top > week.bottom)
+        rule.onNodeWithText(str(R.string.calendar_go_to_today)).assertExists()
     }
 
     /**
@@ -299,12 +364,18 @@ class HistoryTest {
 
     private fun navigationItem(): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
+    private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
+
+    private fun SemanticsNodeInteraction.assertIsTouchTarget(): SemanticsNodeInteraction =
+        assertWidthIsAtLeast(TOUCH_TARGET).assertHeightIsAtLeast(TOUCH_TARGET)
+
     private fun str(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
 
     private fun plural(@PluralsRes id: Int, count: Int): String = context.resources.getQuantityString(id, count, count)
 
     private companion object {
         const val TIMEOUT = 5_000L
+        val TOUCH_TARGET = 48.dp
 
         // Seeded exercises and categories (docs/seed-data.md).
         const val BENCH = 37L

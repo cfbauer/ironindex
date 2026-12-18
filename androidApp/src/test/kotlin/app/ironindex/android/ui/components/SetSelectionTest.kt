@@ -7,8 +7,8 @@ import org.junit.Test
 /** Set selection dialog ticking rules (Detail §7). */
 class SetSelectionTest {
     private val bench =
-        SelectableExercise(1, "Bench", listOf(SelectableSet(10, "100 × 5"), SelectableSet(11, "100 × 5")))
-    private val squat = SelectableExercise(2, "Squat", listOf(SelectableSet(20, "140 × 3")))
+        SelectableExercise(1, "Bench", listOf(SelectableSet(10, 1, "100 × 5"), SelectableSet(11, 2, "100 × 5")))
+    private val squat = SelectableExercise(2, "Squat", listOf(SelectableSet(20, 1, "140 × 3")))
     private val opened = SetSelection.allSelected(listOf(bench, squat))
 
     @Test

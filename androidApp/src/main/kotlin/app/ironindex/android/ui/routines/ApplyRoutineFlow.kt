@@ -10,11 +10,10 @@ import androidx.compose.ui.res.stringResource
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.SelectableExercise
 import app.ironindex.android.ui.components.SelectableSet
+import app.ironindex.android.ui.components.selectableSet
 import app.ironindex.android.ui.components.SetSelection
 import app.ironindex.android.ui.components.SetSelectionDialog
 import app.ironindex.android.ui.format.dayTitle
-import app.ironindex.android.ui.format.setValues
-import app.ironindex.android.ui.home.numberedSet
 import app.ironindex.core.domain.routines.PlannedExercise
 import app.ironindex.core.model.ExerciseType
 import app.ironindex.core.model.WeightUnit
@@ -42,13 +41,16 @@ class ApplySelection(private val exercises: List<PlannedExercise>) {
         exercises.map { exercise -> exercise.sets.map { ++next } }
     }
 
-    /** The dialog's exercises, each named by [names] and each set shown by [labels], both in plan order. */
-    fun rows(names: List<String>, labels: List<List<String>>): List<SelectableExercise> =
+    /**
+     * The dialog's exercises, each named by [names] and each set shown as in [sets], both in plan order. The ids in
+     * [sets] are replaced by this plan's.
+     */
+    fun rows(names: List<String>, sets: List<List<SelectableSet>>): List<SelectableExercise> =
         exercises.mapIndexed { i, exercise ->
             SelectableExercise(
                 id = exercise.entryId,
                 name = names[i],
-                sets = exercise.sets.indices.map { j -> SelectableSet(setIds[i][j], labels[i][j]) },
+                sets = exercise.sets.indices.map { j -> sets[i][j].copy(id = setIds[i][j]) },
             )
         }
 
@@ -86,13 +88,13 @@ fun ApplyRoutineDialog(
 ) {
     val plan = remember(request) { ApplySelection(request.exercises) }
     val fallback = ExerciseFormat(ExerciseType.WEIGHT_AND_REPS, WeightUnit.KG, 1.0)
-    val setLabels = request.exercises.map { exercise ->
+    val sets = request.exercises.map { exercise ->
         val format = formats[exercise.exerciseId] ?: fallback
         exercise.sets.mapIndexed { index, set ->
-            numberedSet(index, setValues(set.values, format.type, format.weightUnit, numbers))
+            selectableSet(id = 0, index, set.values, format.type, format.weightUnit, numbers)
         }
     }
-    val rows = plan.rows(request.exercises.map { labels[it.exerciseId]?.name.orEmpty() }, setLabels)
+    val rows = plan.rows(request.exercises.map { labels[it.exerciseId]?.name.orEmpty() }, sets)
     var ticked by remember(request) { mutableStateOf<Set<Long>?>(null) }
     val selection = ticked?.let { SetSelection(rows, it) } ?: SetSelection.allSelected(rows)
     val heading = when (val title = request.title) {

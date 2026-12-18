@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -39,16 +40,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
@@ -69,6 +64,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.text.style.TextDecoration
+import app.ironindex.android.ui.theme.ActionStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
@@ -84,6 +82,30 @@ import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.WeightUnit
 import app.ironindex.core.platform.NumberFormatter
 import app.ironindex.core.prefs.UnitSystem
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.font.FontWeight
+import app.ironindex.android.ui.theme.withWeight
+import app.ironindex.android.ui.theme.ChipLabelStyle
+import app.ironindex.android.ui.theme.CompactLabelStyle
+import app.ironindex.android.ui.theme.FieldValueStyle
+import app.ironindex.android.ui.theme.LargeMainActionStyle
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ripple
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 
 /**
  * The calendar's filter sheet (Detail §7, Calendar design): categories with match any / all, then one exercise with
@@ -132,73 +154,48 @@ fun FilterSheet(
             .padding(top = IronTheme.spacing.touchTarget),
     ) {
         // The criteria scroll; *Show N workouts* stays pinned below them, always in reach.
+        // Calendar design: 16 dp at the sides, 10 dp between sections, *Show N workouts* 16 dp below the last one.
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 12.dp),
+                .padding(bottom = 16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.filter_title),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (initial.isActive) {
-                    TextButton(onClick = onReset, colors = IronComponentColors.textButton()) {
-                        Text(stringResource(R.string.filter_reset))
+                    // Calendar design: 15 sp, 700, underlined, onSurface in both themes, 12 dp at the sides.
+                    TextButton(
+                        onClick = onReset,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                        modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
+                    ) {
+                        Text(
+                            stringResource(R.string.filter_reset),
+                            style = ActionStyle.copy(textDecoration = TextDecoration.Underline),
+                        )
                     }
                 }
             }
-            SectionLabel(stringResource(R.string.filter_categories))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+            SectionHeading(stringResource(R.string.filter_categories))
+            // 32 dp chips in 48 dp targets, so the rows wrap 48 dp apart with no gap between them (T260).
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ref.categories.forEach { category ->
                     val selected = category.id in categoryIds
-                    FilterChip(
-                        selected = selected,
-                        onClick = {
-                            categoryIds = if (selected) categoryIds - category.id else categoryIds + category.id
-                        },
-                        label = { Text(category.displayName) },
-                        leadingIcon = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (selected) {
-                                    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp))
-                                    Text(" ")
-                                }
-                                CategoryDot(category.colour, size = 10)
-                            }
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ),
-                        modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-                    )
+                    CategoryChip(category.displayName, category.colour, selected) {
+                        categoryIds = if (selected) categoryIds - category.id else categoryIds + category.id
+                    }
                 }
             }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                val modes = listOf(false to R.string.filter_match_any, true to R.string.filter_match_all)
-                modes.forEachIndexed { index, (all, label) ->
-                    SegmentedButton(
-                        selected = matchAll == all,
-                        onClick = { matchAll = all },
-                        shape = SegmentedButtonDefaults.itemShape(index, 2),
-                        icon = {},
-                        colors = SegmentedButtonDefaults.colors(
-                            activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ),
-                    ) { Text(stringResource(label)) }
-                }
-            }
-            SectionLabel(stringResource(R.string.filter_exercise))
+            MatchToggle(matchAll) { matchAll = it }
+            FieldLabel(stringResource(R.string.filter_exercise), top = 4.dp)
             ExerciseField(
                 viewModel = viewModel,
                 selectedName = exercise?.displayName,
@@ -214,7 +211,7 @@ fun FilterSheet(
                 }
             }
         }
-        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
             Button(
                 onClick = { onApply(draft) },
                 enabled = valid,
@@ -231,20 +228,112 @@ fun FilterSheet(
                     } else {
                         pluralStringResource(R.plurals.filter_show, shown, shown)
                     },
+                    style = LargeMainActionStyle,
                 )
             }
         }
     }
 }
 
+/** CATEGORIES, a section heading over the chips: labelMedium in uv.text (tokens.md Conventions). */
 @Composable
-private fun SectionLabel(text: String) {
+private fun SectionHeading(text: String) {
     Text(
         text.uppercase(),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+        style = MaterialTheme.typography.labelMedium,
+        color = IronTheme.colors.uvText,
+        modifier = Modifier.semantics { heading() },
     )
+}
+
+/**
+ * EXERCISE, the field label over the one control under it: labelMedium in onSurfaceVariant (tokens.md Conventions),
+ * [top] dp further from what is above.
+ */
+@Composable
+private fun FieldLabel(text: String, top: Dp = 0.dp) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = top).semantics { heading() },
+    )
+}
+
+/**
+ * A category to filter by (Calendar design): a 32 dp chip with 8 dp corners, centred in a 48 dp target that is the
+ * toggle, so TalkBack and the touch-target checks see 48 dp. Selected, it is secondaryContainer with a tick before
+ * its dot; otherwise outlined. TalkBack reads it as a checkbox.
+ */
+@Composable
+private fun CategoryChip(name: String, colour: Int, selected: Boolean, onToggle: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.small
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .heightIn(min = IronTheme.spacing.touchTarget)
+            .toggleable(
+                value = selected,
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Checkbox,
+                onValueChange = { onToggle() },
+            ),
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides if (selected) scheme.onSecondaryContainer else scheme.onSurface,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier
+                    .heightIn(min = CHIP_HEIGHT)
+                    .clip(shape)
+                    .background(if (selected) scheme.secondaryContainer else Color.Transparent)
+                    .border(1.dp, if (selected) scheme.secondaryContainer else scheme.outline, shape)
+                    .indication(interaction, ripple())
+                    .padding(horizontal = 10.dp),
+            ) {
+                if (selected) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(14.dp))
+                CategoryDot(colour, size = 8)
+                Text(name, style = ChipLabelStyle)
+            }
+        }
+    }
+}
+
+/** *Match any* or *Match all*: two 48 dp halves in one outlined pill, the chosen one secondaryContainer. */
+@Composable
+private fun MatchToggle(matchAll: Boolean, onChange: (Boolean) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = IronTheme.shapes.full
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(1.dp, scheme.outline, shape)
+            .selectableGroup(),
+    ) {
+        listOf(false to R.string.filter_match_any, true to R.string.filter_match_all).forEach { (all, label) ->
+            val chosen = matchAll == all
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = IronTheme.spacing.touchTarget)
+                    .background(if (chosen) scheme.secondaryContainer else Color.Transparent)
+                    .selectable(selected = chosen, role = Role.RadioButton) { onChange(all) },
+            ) {
+                Text(
+                    stringResource(label),
+                    style = if (chosen) CompactLabelStyle.withWeight(FontWeight.Bold) else CompactLabelStyle,
+                    color = if (chosen) scheme.onSecondaryContainer else scheme.onSurface,
+                )
+            }
+        }
+    }
 }
 
 /** The chosen exercise, or *Any exercise*; tapping opens [ExercisePickerDialog]. */
@@ -254,24 +343,21 @@ private fun ExerciseField(viewModel: CalendarViewModel, selectedName: String?, o
     val label = stringResource(R.string.filter_exercise)
     val shown = selectedName ?: stringResource(R.string.filter_any_exercise)
     val spoken = listText(listOf(label, shown))
-    Box {
-        OutlinedTextField(
-            value = shown,
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            label = { Text(label) },
-            trailingIcon = { Icon(painterResource(R.drawable.ic_arrow_drop_down), null) },
-            colors = IronComponentColors.outlinedTextField(),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        // The whole field opens the picker; it is one button to TalkBack.
-        Box(
-            Modifier
-                .matchParentSize()
-                .clickable(role = Role.Button) { picking = true }
-                .semantics { contentDescription = spoken },
-        )
+    // A 48 dp outlined box; the EXERCISE label above names it (Calendar design). One button to TalkBack.
+    val shape = MaterialTheme.shapes.medium
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = IronTheme.spacing.touchTarget)
+            .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .clickable(role = Role.Button) { picking = true }
+            .clearAndSetSemantics { contentDescription = spoken; role = Role.Button }
+            .padding(start = 14.dp, end = 10.dp),
+    ) {
+        Text(shown, style = FieldValueStyle, modifier = Modifier.weight(1f))
+        Icon(painterResource(R.drawable.ic_arrow_drop_down), null, Modifier.size(22.dp))
     }
     if (picking) {
         ExercisePickerDialog(
@@ -350,7 +436,10 @@ private fun PickerRow(name: String, colour: Int?, onClick: () -> Unit) {
     }
 }
 
-/** "Weight · at least · 150 kg": the value field shows a dash while the comparison is *any*. */
+/**
+ * "Weight · at least · 150 kg" (Calendar design): a 72 dp name, the comparison menu, then a 90 dp value box. The box
+ * shows a dash while the comparison is *any*.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CriterionRow(
@@ -362,61 +451,116 @@ private fun CriterionRow(
 ) {
     val label = stringResource(field.label)
     var expanded by remember { mutableStateOf(false) }
-    val comparisonDescription = stringResource(R.string.filter_comparison_description, label)
+    val comparison = stringResource(COMPARISONS.first { it.first == draft.comparison }.second)
+    val comparisonDescription =
+        listText(listOf(stringResource(R.string.filter_comparison_description, label), comparison))
+    val shape = MaterialTheme.shapes.medium
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.width(72.dp))
+        Text(label, style = CompactLabelStyle, modifier = Modifier.width(72.dp))
         ExposedDropdownMenuBox(
             expanded = expanded,
             onExpandedChange = { expanded = it },
             modifier = Modifier.weight(1f),
         ) {
-            OutlinedTextField(
-                value = stringResource(COMPARISONS.first { it.first == draft.comparison }.second),
-                onValueChange = {},
-                readOnly = true,
-                singleLine = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                colors = IronComponentColors.outlinedTextField(),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = IronTheme.spacing.touchTarget)
+                    .clip(shape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, shape)
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .semantics { contentDescription = comparisonDescription },
-            )
+                    .clearAndSetSemantics {
+                        contentDescription = comparisonDescription
+                        role = Role.DropdownList
+                    }
+                    .padding(start = 12.dp, end = 6.dp),
+            ) {
+                Text(comparison, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Icon(painterResource(R.drawable.ic_arrow_drop_down), null, Modifier.size(20.dp))
+            }
             IronExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                COMPARISONS.forEach { (comparison, text) ->
+                COMPARISONS.forEach { (option, text) ->
                     IronMenuItem(
                         text = stringResource(text),
                         onClick = {
-                            onChange(draft.copy(comparison = comparison))
+                            onChange(draft.copy(comparison = option))
                             expanded = false
                         },
                     )
                 }
             }
         }
-        if (draft.comparison == Comparison.ANY) {
-            Text(
-                "—",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(112.dp).padding(start = 48.dp),
-            )
-        } else {
-            OutlinedTextField(
-                value = draft.text,
-                onValueChange = { onChange(draft.copy(text = it)) },
-                singleLine = true,
-                suffix = unit?.let { { Text(it) } },
-                placeholder = if (field == Field.TIME) ({ Text(stringResource(R.string.filter_time_hint)) }) else null,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = if (field == Field.TIME) KeyboardType.Text else KeyboardType.Decimal,
-                ),
-                isError = draft.text.isNotBlank() && parseValue(field, draft.text, numbers) == null,
-                label = { Text(stringResource(R.string.filter_value_description, label)) },
-                colors = IronComponentColors.outlinedTextField(),
-                modifier = Modifier.width(112.dp),
-            )
-        }
+        ValueBox(field, draft, unit, numbers, label, onChange)
     }
 }
 
+/**
+ * A criterion's value: a 90 × 48 dp surfaceContainerHigh box with 12 dp corners, the number at 15 sp, 700 and its
+ * unit centred in it, or a dash while the comparison is *any*. An unreadable value gets a 2 dp error edge.
+ */
+@Suppress("LongParameterList") // The criterion, its value and how to read and change it.
+@Composable
+private fun ValueBox(
+    field: Field,
+    draft: Draft,
+    unit: String?,
+    numbers: NumberFormatter,
+    label: String,
+    onChange: (Draft) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    val boxModifier = Modifier.width(VALUE_WIDTH).heightIn(min = IronTheme.spacing.touchTarget)
+    if (draft.comparison == Comparison.ANY) {
+        Box(boxModifier, contentAlignment = Alignment.Center) {
+            Text("—", style = FieldValueStyle.withWeight(FontWeight.Bold), color = scheme.onSurfaceVariant)
+        }
+        return
+    }
+    val invalid = draft.text.isNotBlank() && parseValue(field, draft.text, numbers) == null
+    val valueStyle = FieldValueStyle.withWeight(FontWeight.Bold).copy(color = scheme.onSurface)
+    val description = stringResource(R.string.filter_value_description, label)
+    val invalidText = stringResource(R.string.filter_value_invalid)
+    BasicTextField(
+        value = draft.text,
+        onValueChange = { onChange(draft.copy(text = it)) },
+        singleLine = true,
+        textStyle = valueStyle,
+        cursorBrush = SolidColor(scheme.onSurface),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (field == Field.TIME) KeyboardType.Text else KeyboardType.Decimal,
+        ),
+        modifier = boxModifier
+            .clip(shape)
+            .background(scheme.surfaceContainerHigh)
+            .then(if (invalid) Modifier.border(2.dp, scheme.error, shape) else Modifier)
+            .semantics {
+                contentDescription = description
+                if (invalid) error(invalidText)
+            },
+        decorationBox = { inner ->
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            ) {
+                // As wide as the text, so the number and unit sit together in the middle.
+                Box(Modifier.weight(1f, fill = false).width(IntrinsicSize.Max)) {
+                    if (draft.text.isEmpty() && field == Field.TIME) {
+                        Text(
+                            stringResource(R.string.filter_time_hint),
+                            style = valueStyle,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+                    inner()
+                }
+                if (unit != null) Text(" $unit", style = valueStyle)
+            }
+        },
+    )
+}
+
+private val CHIP_HEIGHT = 32.dp
+private val VALUE_WIDTH = 90.dp

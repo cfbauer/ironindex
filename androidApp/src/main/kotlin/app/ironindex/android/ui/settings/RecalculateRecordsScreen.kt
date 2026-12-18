@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -130,10 +132,25 @@ private fun Calculating(state: RecalculateState.Calculating) {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
     Spacer(Modifier.size(16.dp))
+    // The progress dialog's bar: 6 dp, progress.* colours, round ends, Compose's 4 dp gap (and, once the count is
+    // known, its stop dot; tokens.md progress.*).
+    val colors = IronTheme.colors
+    val bar = Modifier.fillMaxWidth().height(6.dp)
     if (state.total == 0) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
+        LinearProgressIndicator(
+            modifier = bar,
+            color = colors.progressIndicator,
+            trackColor = colors.progressTrack,
+            strokeCap = StrokeCap.Round,
+        )
     } else {
-        LinearProgressIndicator(progress = { state.done.toFloat() / state.total }, modifier = Modifier.fillMaxWidth())
+        LinearProgressIndicator(
+            progress = { state.done.toFloat() / state.total },
+            modifier = bar,
+            color = colors.progressIndicator,
+            trackColor = colors.progressTrack,
+            strokeCap = StrokeCap.Round,
+        )
     }
 }
 

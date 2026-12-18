@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,12 +28,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ReleaseFeatures
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.SelectableExercise
-import app.ironindex.android.ui.components.SelectableSet
+import app.ironindex.android.ui.components.selectableSet
 import app.ironindex.android.ui.components.SetSelection
 import app.ironindex.android.ui.components.SetSelectionDialog
-import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.format.weightUnit
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -54,7 +53,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * Share Workout (Detail §4.7, FR-016): pick sets (all ticked), optionally set Options, then hand plain text
@@ -72,8 +70,7 @@ fun ShareWorkoutDialog(day: HomeDay, viewModel: HomeViewModel, onDismiss: () -> 
             id = card.exerciseId,
             name = card.name,
             sets = card.sets.filter { it.set.isCounted }.mapIndexed { index, homeSet ->
-                val values = setValues(homeSet.set.values, card.type, card.weightUnit, numbers)
-                SelectableSet(homeSet.set.id, numberedSet(index, values))
+                selectableSet(homeSet.set.id, index, homeSet.set.values, card.type, card.weightUnit, numbers)
             },
         )
     }.filter { it.sets.isNotEmpty() }
@@ -144,8 +141,7 @@ private fun ShareOptionsDialog(options: ShareOptions, onChange: (ShareOptions) -
         row(R.string.share_option_total_exercise_sets, options.totalExerciseSets) { copy(totalExerciseSets = it) },
         row(R.string.share_option_total_exercise_reps, options.totalExerciseReps) { copy(totalExerciseReps = it) },
     )
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.share_options_title)) },
         text = {

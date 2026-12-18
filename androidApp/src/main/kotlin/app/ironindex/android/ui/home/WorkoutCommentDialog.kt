@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -21,14 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.DialogSecondaryButton
+import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import kotlinx.datetime.LocalDate
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * The workout comment for one date (Detail §4.4). An existing comment opens read-only (Edit, Done); a new one opens in
@@ -58,8 +58,7 @@ fun WorkoutCommentDialog(
     }
     if (!loaded) return
 
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.workout_comment_title)) },
         text = {
@@ -72,7 +71,8 @@ fun WorkoutCommentDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
-                Text(existing.orEmpty(), style = MaterialTheme.typography.bodyLarge)
+                // The person's own words, in onSurface as the routine notes comp draws them.
+                Text(existing.orEmpty(), color = MaterialTheme.colorScheme.onSurface)
             }
         },
         confirmButton = {
@@ -96,7 +96,7 @@ fun WorkoutCommentDialog(
                         onClick = { confirmDelete = true },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-                    ) { Text(stringResource(R.string.action_delete)) }
+                    ) { Text(stringResource(R.string.action_delete), style = ActionStyle) }
                 }
                 if (editing) {
                     DialogDismissButton(onClick = onDismiss)

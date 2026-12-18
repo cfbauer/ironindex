@@ -13,9 +13,11 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -138,7 +140,7 @@ class LogWorkoutTest {
         rule.waitUntil(TIMEOUT) { log.daySets(today).isNotEmpty() }
         assertEquals(Units.lbsToKg(102.5), log.daySets(today).single().values.metricWeight, 1e-9)
 
-        rule.onNodeWithText(str(R.string.track_clear).uppercase()).performClick()
+        rule.onNodeWithText(str(R.string.track_clear)).performClick()
         rule.onNode(setRow(1)).performClick()
         waitFor(hasContentDescription(weightLabel("lbs")) and hasText("102.5"))
         rule.onNode(setRow(1)).assert(hasContentDescription("102.5 lbs", substring = true))
@@ -197,12 +199,13 @@ class LogWorkoutTest {
 
         rule.onNodeWithContentDescription(str(R.string.set_comment_add)).performClick()
         rule.onNodeWithText(str(R.string.workout_comment_hint)).performTextInput("Felt heavy")
-        rule.onNodeWithText(str(R.string.action_save)).performClick()
+        // The dialog's Save, not the training screen's, which has the same label.
+        rule.onNode(hasText(str(R.string.action_save)) and hasAnyAncestor(isDialog())).performClick()
         rule.waitUntil(TIMEOUT) { comments.setComment(setId) == "Felt heavy" }
 
         rule.onNode(setRow(1)).performClick()
-        rule.onNodeWithText(str(R.string.track_delete).uppercase()).performClick()
         rule.onNodeWithText(str(R.string.track_delete)).performClick()
+        rule.onNode(hasText(str(R.string.track_delete)) and hasAnyAncestor(isDialog())).performClick()
 
         rule.waitUntil(TIMEOUT) { log.daySets(today).isEmpty() }
         assertNull(comments.setComment(setId))
@@ -362,7 +365,7 @@ class LogWorkoutTest {
 
     private fun weightLabel(unit: String) = "${str(R.string.field_weight)} ($unit)"
 
-    private fun saveLabel() = str(R.string.track_save).uppercase()
+    private fun saveLabel() = str(R.string.track_save)
 
     private fun str(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
 

@@ -39,7 +39,6 @@ import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.formatLongDate
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.android.ui.theme.TrainingTitleStyle
 import app.ironindex.android.ui.theme.withWeight
 
 /**
@@ -103,7 +102,6 @@ fun TrainingScreen(
             Box(Modifier.fillMaxWidth()) {
                 WrappingTopAppBar(
                     title = exercise?.name.orEmpty(),
-                    titleStyle = TrainingTitleStyle,
                     titleBelowAtLargeText = true,
                     navigationIcon = {
                         IconButton(onClick = onBack) {

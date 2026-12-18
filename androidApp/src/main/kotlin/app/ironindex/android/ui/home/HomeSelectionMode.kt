@@ -34,15 +34,10 @@ import app.ironindex.android.ui.components.TopBarMenuOffset
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.ReorderableList
 import app.ironindex.android.ui.components.SelectableExercise
-import app.ironindex.android.ui.components.SelectableSet
+import app.ironindex.android.ui.components.selectableSet
 import app.ironindex.android.ui.components.SetSelection
 import app.ironindex.android.ui.components.SetSelectionDialog
-import app.ironindex.android.ui.components.SetValue
-import app.ironindex.android.ui.format.setValues
-import app.ironindex.android.ui.format.valueWithUnit
-import app.ironindex.android.ui.format.wholeNumber
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.android.ui.theme.SelectionTitleStyle
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
 
@@ -113,7 +108,7 @@ fun SelectionTopBar(
             }
             Text(
                 text = selection.selected.size.let { pluralStringResource(R.plurals.selection_count, it, it) },
-                style = SelectionTitleStyle,
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { single?.let(onReplace) }, enabled = single != null) {
@@ -238,8 +233,7 @@ fun ReplaceSetsDialog(request: ReplacementRequest?, day: HomeDay?, viewModel: Ho
         id = card.exerciseId,
         name = card.name,
         sets = card.sets.mapIndexed { index, homeSet ->
-            val values = setValues(homeSet.set.values, card.type, card.weightUnit, numbers)
-            SelectableSet(homeSet.set.id, numberedSet(index, values))
+            selectableSet(homeSet.set.id, index, homeSet.set.values, card.type, card.weightUnit, numbers)
         },
     )
     var selection by remember(request) { mutableStateOf(SetSelection.allSelected(listOf(exercise))) }
@@ -255,13 +249,3 @@ fun ReplaceSetsDialog(request: ReplacementRequest?, day: HomeDay?, viewModel: Ho
         onDismiss = onDone,
     )
 }
-
-/** "100.0 kg × 5 reps": a set's values on one line, for selection dialogs. */
-@Composable
-fun setLabel(values: List<SetValue>): String =
-    values.map { valueWithUnit(it.number, it.unit) }.joinToString(stringResource(R.string.separator_set_values))
-
-/** A set in a selection list: "2.  100 kg × 5". */
-@Composable
-fun numberedSet(index: Int, values: List<SetValue>): String =
-    stringResource(R.string.numbered_set, wholeNumber(index + 1), setLabel(values))

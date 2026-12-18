@@ -311,7 +311,7 @@ class TimersTest {
 
     private fun leftText(seconds: Long): String = str(R.string.rest_timer_notification_left, clockText(seconds))
 
-    private fun saveLabel() = str(R.string.track_save).uppercase()
+    private fun saveLabel() = str(R.string.track_save)
 
     private fun str(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
 

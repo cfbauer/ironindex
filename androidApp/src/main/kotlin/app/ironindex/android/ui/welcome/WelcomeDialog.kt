@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -27,12 +26,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.prefs.AppTheme
 import app.ironindex.core.prefs.UnitSystem
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /**
  * The first-launch welcome (Detail §14, FR-101): Theme (applies at once) and Unit System. OK is refused until a unit
@@ -41,8 +40,7 @@ import app.ironindex.android.ui.components.dialogContainerColor
 @Composable
 fun WelcomeDialog(currentTheme: AppTheme, onThemeChange: (AppTheme) -> Unit, onConfirm: (UnitSystem) -> Unit) {
     var unitSystem by rememberSaveable { mutableStateOf<UnitSystem?>(null) }
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.welcome_title)) },

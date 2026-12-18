@@ -1,7 +1,10 @@
 package app.ironindex.android.ui.exercises
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,17 +16,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,9 +36,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,19 +50,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.components.EmptyState
+import app.ironindex.android.ui.components.EmptyStateButton
 import app.ironindex.android.ui.format.relativeAge
+import app.ironindex.android.ui.theme.CompactLabelStyle
+import app.ironindex.android.ui.theme.ExerciseNameStyle
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.SectionLabelStyle
 import app.ironindex.android.ui.theme.weightSpan
 import app.ironindex.core.domain.colour.DisplayColour
 
@@ -72,6 +82,7 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pendingDelete by viewModel.pendingDelete.collectAsStateWithLifecycle()
     val full = mode != PickerMode.REPLACE
+    val noMatches = state.rows.isEmpty() && state.searching
     var confirmUnfavourite by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Scaffold(
@@ -95,7 +106,8 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
             )
         },
         floatingActionButton = {
-            if (full) {
+            // Hidden while nothing matches, as designed: the empty state offers *Create "…"* instead.
+            if (full && !noMatches) {
                 val fabLabel = stringResource(R.string.picker_new_exercise)
                 ExtendedFloatingActionButton(
                     onClick = { actions.onNewExercise(viewModel.shownCategoryId(), null) },
@@ -112,7 +124,7 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
             SearchField(viewModel)
             CategoryChips(state, onChoose = viewModel::choose)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            if (state.rows.isEmpty() && state.searching) {
+            if (noMatches) {
                 NoMatches(
                     query = viewModel.query.text.toString(),
                     onCreate = if (full) actions.onNewExercise else null,
@@ -123,7 +135,7 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
                     item {
                         Text(
                             text = sectionTitle(state),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = SectionLabelStyle,
                             color = IronTheme.colors.uvText,
                             modifier = Modifier
                                 .padding(start = 20.dp, top = 14.dp, bottom = 6.dp)
@@ -133,6 +145,7 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
                     items(state.rows, key = { it.id }) { row ->
                         ExerciseRow(
                             row = row,
+                            searching = state.searching,
                             onClick = { actions.onPick(row.id) },
                             menu = if (full) {
                                 RowMenuActions(
@@ -152,7 +165,8 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
                                 null
                             },
                         )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
+                        // One divider colour under the chips and between rows, as designed (tokens.md: outlineVariant).
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -199,18 +213,24 @@ private fun sectionTitle(state: PickerState): String {
     }
 }
 
-/** The pill search field (design "Exercise selection"). */
+/** The pill search field (Selection design): 56 dp on surfaceContainerHigh, 22 dp icons, 4 dp above and below. */
 @Composable
 private fun SearchField(viewModel: ExerciseListViewModel) {
     val hasText = viewModel.query.text.isNotEmpty()
     TextField(
         state = viewModel.query,
         placeholder = { Text(stringResource(R.string.picker_search_hint)) },
-        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+        leadingIcon = {
+            Icon(painterResource(R.drawable.ic_search), contentDescription = null, Modifier.size(SEARCH_ICON))
+        },
         trailingIcon = {
             if (hasText) {
                 IconButton(onClick = { viewModel.query.clearText() }) {
-                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.picker_search_clear))
+                    Icon(
+                        painterResource(R.drawable.ic_close),
+                        stringResource(R.string.picker_search_clear),
+                        Modifier.size(SEARCH_ICON),
+                    )
                 }
             }
         },
@@ -222,20 +242,24 @@ private fun SearchField(viewModel: ExerciseListViewModel) {
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             cursorColor = MaterialTheme.colorScheme.onSurface,
+            focusedTrailingIconColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTrailingIconColor = MaterialTheme.colorScheme.onSurface,
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 8.dp),
+            .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 4.dp),
     )
 }
 
 @Composable
 private fun CategoryChips(state: PickerState, onChoose: (CategoryFilter) -> Unit) {
     val description = stringResource(R.string.picker_category_filter)
+    // One choice at a time, so the chips are a group of radio buttons. Selection design: 8 dp apart, 16 dp at the
+    // ends, 4 dp below.
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
-        modifier = Modifier.semantics { contentDescription = description },
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 4.dp),
+        modifier = Modifier.selectableGroup().semantics { contentDescription = description },
     ) {
         if (state.hasFavourites) {
             item {
@@ -263,26 +287,47 @@ private fun CategoryChips(state: PickerState, onChoose: (CategoryFilter) -> Unit
     }
 }
 
+/**
+ * A category chip (Selection design): 36 dp with 10 dp corners, centred in its 48 dp target, 14 sp at 600 with the
+ * dot or star 8 dp before it. Unselected it is outlined; selected, secondaryContainer. The 48 dp box is the radio
+ * button and the ripple stays on the chip.
+ */
 @Composable
 private fun Chip(label: String, selected: Boolean, dot: Int?, icon: Int?, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        leadingIcon = when {
-            icon != null -> ({ Icon(painterResource(icon), null, Modifier.size(16.dp)) })
-            dot != null -> ({ CategoryDot(dot) })
-            else -> null
-        },
-        colors = FilterChipDefaults.filterChipColors(
-            // Volt is a fill only in the light theme (tokens.md), so unselected icons are neutral.
-            iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
-        modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-    )
+    val scheme = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val content = if (selected) scheme.onSecondaryContainer else scheme.onSurface
+    // The target is at least 48 × 48 dp; a short label such as *All* draws a 45 dp chip inside it.
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .sizeIn(minWidth = IronTheme.spacing.touchTarget, minHeight = IronTheme.spacing.touchTarget)
+            .selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .heightIn(min = CHIP_HEIGHT)
+                .clip(CHIP_SHAPE)
+                .background(if (selected) scheme.secondaryContainer else Color.Transparent)
+                .border(1.dp, if (selected) scheme.secondaryContainer else scheme.outline, CHIP_SHAPE)
+                .indication(interaction, ripple())
+                .padding(horizontal = 14.dp),
+        ) {
+            when {
+                icon != null -> Icon(painterResource(icon), null, tint = content, modifier = Modifier.size(16.dp))
+                dot != null -> CategoryDot(dot)
+            }
+            Text(label, style = CompactLabelStyle, color = content)
+        }
+    }
 }
 
 /** A category colour, derived per theme so it stays 3 : 1 visible (Detail §5). The name is always beside it. */
@@ -297,15 +342,18 @@ fun CategoryDot(storedColour: Int, size: Int = 10) {
     )
 }
 
-/** [name] with the search matches at 800 (Detail §5; Selection design). */
-private fun bolded(name: String, matches: List<IntRange>): AnnotatedString = buildAnnotatedString {
+/**
+ * [name] as the Selection design draws it: at 500, or while searching at 400 with the matches at 800 (Detail §5).
+ */
+private fun bolded(name: String, matches: List<IntRange>, searching: Boolean): AnnotatedString = buildAnnotatedString {
     append(name)
+    if (searching) addStyle(weightSpan(FontWeight.Normal), 0, name.length)
     val match = weightSpan(FontWeight.ExtraBold)
     matches.forEach { addStyle(match, it.first, it.last + 1) }
 }
 
 @Composable
-private fun ExerciseRow(row: PickerRow, onClick: () -> Unit, menu: RowMenuActions?) {
+private fun ExerciseRow(row: PickerRow, searching: Boolean, onClick: () -> Unit, menu: RowMenuActions?) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -318,7 +366,7 @@ private fun ExerciseRow(row: PickerRow, onClick: () -> Unit, menu: RowMenuAction
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f).padding(vertical = 8.dp),
         ) {
-            Text(bolded(row.name, row.matches), style = MaterialTheme.typography.bodyLarge)
+            Text(bolded(row.name, row.matches, searching), style = ExerciseNameStyle)
             Spacer(Modifier.size(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 row.category?.let {
@@ -337,7 +385,7 @@ private fun ExerciseRow(row: PickerRow, onClick: () -> Unit, menu: RowMenuAction
                 painterResource(R.drawable.ic_star_filled),
                 contentDescription = stringResource(R.string.picker_favourite_description),
                 tint = with(MaterialTheme.colorScheme) { if (IronTheme.colors.isDark) primary else onSurface },
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(18.dp),
             )
         }
         if (menu != null) RowMenu(row, menu)
@@ -349,46 +397,23 @@ private fun NoMatches(query: String, onCreate: ((Long?, String?) -> Unit)?, cate
     val suggested = query.trim().split(Regex("\\s+")).joinToString(" ") { word ->
         word.replaceFirstChar { it.titlecase() }
     }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(72.dp).clip(IronTheme.shapes.ironCard).background(IronTheme.colors.ironCard),
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_search),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(34.dp),
-            )
-        }
-        Spacer(Modifier.size(12.dp))
-        Text(
-            stringResource(R.string.picker_no_matches_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            stringResource(R.string.picker_no_matches_message, query.trim()),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        if (onCreate != null) {
-            Spacer(Modifier.size(16.dp))
-            Button(
-                onClick = { onCreate(categoryId, suggested) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.heightIn(min = IronTheme.spacing.primaryButton),
-            ) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = null)
-                Text(stringResource(R.string.picker_create, suggested), modifier = Modifier.padding(start = 8.dp))
+    EmptyState(
+        title = stringResource(R.string.picker_no_matches_title),
+        message = stringResource(R.string.picker_no_matches_message, query.trim()),
+        icon = R.drawable.ic_search,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+        action = onCreate?.let {
+            {
+                EmptyStateButton(
+                    stringResource(R.string.picker_create, suggested),
+                    onClick = { it(categoryId, suggested) },
+                    icon = R.drawable.ic_add,
+                )
             }
-        }
-    }
+        },
+    )
 }
+
+private val SEARCH_ICON = 22.dp
+private val CHIP_HEIGHT = 36.dp
+private val CHIP_SHAPE = RoundedCornerShape(10.dp)

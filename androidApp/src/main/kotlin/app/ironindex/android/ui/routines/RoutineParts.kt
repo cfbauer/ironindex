@@ -1,12 +1,7 @@
 package app.ironindex.android.ui.routines
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.text.font.FontWeight
-import app.ironindex.android.ui.components.MoreButton
-import app.ironindex.android.ui.components.IronMenuItem
-import app.ironindex.android.ui.components.IronDropdownMenu
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,35 +12,51 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
+import app.ironindex.android.ui.components.IronAlertDialog
+import app.ironindex.android.ui.components.IronDropdownMenu
+import app.ironindex.android.ui.components.IronMenuItem
+import app.ironindex.android.ui.components.MoreButton
 import app.ironindex.android.ui.exercises.nameProblemText
 import app.ironindex.android.ui.format.dotText
+import app.ironindex.android.ui.theme.CompactLabelStyle
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.ListItemStyle
+import app.ironindex.android.ui.theme.RoutineDayStyle
 import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.CategoryInfo
 import app.ironindex.core.data.ExerciseInfo
@@ -53,7 +64,6 @@ import app.ironindex.core.data.NameProblem
 import app.ironindex.core.domain.colour.DisplayColour
 import app.ironindex.core.model.PopulateSetsType
 import kotlinx.coroutines.launch
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /** How a routine exercise is labelled: its shown name and its category's name and stored colour. */
 data class ExerciseLabel(val name: String, val categoryName: String, val categoryColour: Int?)
@@ -67,12 +77,12 @@ fun exerciseLabels(exercises: List<ExerciseInfo>, categories: List<CategoryInfo>
     }
 }
 
-/** A day card's heading: the day's name in capitals, Ultraviolet (design "Routines — states"). */
+/** A day card's heading: the day's name in capitals, 13 sp at 800 in ultraviolet (design "Routines — states"). */
 @Composable
 fun DayHeading(name: String, modifier: Modifier = Modifier) {
     Text(
         text = name.uppercase(),
-        style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold).copy(letterSpacing = 0.8.sp),
+        style = RoutineDayStyle,
         color = IronTheme.colors.uvText,
         modifier = modifier.semantics { heading() },
     )
@@ -90,7 +100,7 @@ fun RoutineExerciseText(label: ExerciseLabel?, type: PopulateSetsType, setCount:
         PopulateSetsType.NONE -> null
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
-        Text(label?.name.orEmpty(), style = MaterialTheme.typography.titleSmall)
+        Text(label?.name.orEmpty(), style = ListItemStyle.withWeight(FontWeight.SemiBold))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             label?.categoryColour?.let { colour ->
                 Box(
@@ -150,13 +160,12 @@ fun NameDialog(
     val name = rememberTextFieldState(initial)
     var problem by rememberSaveable { mutableStateOf<NameProblem?>(null) }
     val scope = rememberCoroutineScope()
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium)
+                if (message != null) Text(message)
                 OutlinedTextField(
                 state = name,
                 label = { Text(label) },
@@ -185,7 +194,60 @@ fun NameDialog(
     )
 }
 
-/** A full-width row in a day card that runs [onClick], such as *Add exercise*. */
+/**
+ * A text field under its label (Routines design): the label in labelMedium, onSurfaceVariant; the field at least
+ * 52 dp, with 12 dp corners, a 1 dp `outline` border (2 dp `error` with [problem]) and 16 sp text inset 14 dp.
+ * TalkBack reads the label as the field's name, and [problem] as its error.
+ */
+@Composable
+fun LabelledField(
+    label: String,
+    state: TextFieldState,
+    lineLimits: TextFieldLineLimits,
+    problem: String? = null,
+    textStyle: TextStyle = MaterialTheme.typography.bodyLarge.copy(letterSpacing = 0.sp),
+) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            label.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        BasicTextField(
+            state = state,
+            lineLimits = lineLimits,
+            textStyle = textStyle.copy(color = scheme.onSurface),
+            cursorBrush = SolidColor(scheme.onSurface),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = FIELD_HEIGHT)
+                .border(
+                    width = if (problem != null) 2.dp else 1.dp,
+                    color = if (problem != null) scheme.error else scheme.outline,
+                    shape = shape,
+                )
+                .padding(14.dp)
+                .semantics {
+                    contentDescription = label
+                    if (problem != null) error(problem)
+                },
+            decorator = { inner -> Box(contentAlignment = Alignment.CenterStart) { inner() } },
+        )
+        if (problem != null) {
+            Text(
+                problem,
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.error,
+                modifier = Modifier.padding(horizontal = 4.dp).clearAndSetSemantics {},
+            )
+        }
+    }
+}
+
+/** A full-width row in a day card that runs [onClick], such as *Add exercise* (14 sp, 700; Routines design). */
 @Composable
 fun CardActionRow(text: String, icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
@@ -198,6 +260,8 @@ fun CardActionRow(text: String, icon: Int, onClick: () -> Unit, modifier: Modifi
             .padding(horizontal = 14.dp),
     ) {
         Icon(painterResource(icon), contentDescription = null)
-        Text(text, style = MaterialTheme.typography.labelLarge)
+        Text(text, style = CompactLabelStyle.withWeight(FontWeight.Bold))
     }
 }
+
+private val FIELD_HEIGHT = 52.dp

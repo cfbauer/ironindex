@@ -56,6 +56,18 @@ import app.ironindex.android.ui.home.WorkoutCommentDialog
 import app.ironindex.android.ui.home.WorkoutTimeDialog
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.training.SetCommentDialog
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import app.ironindex.android.ui.theme.CardTitleStyle
+import app.ironindex.android.ui.theme.LargeActionStyle
+import app.ironindex.android.ui.theme.LargeMainActionStyle
+import app.ironindex.android.ui.theme.withWeight
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
@@ -111,19 +123,22 @@ private fun DayPage(viewModel: WorkoutDetailViewModel, date: LocalDate) {
     var commentFor by rememberSaveable(date) { mutableStateOf<Long?>(null) }
     val shown = day ?: return
 
+    // Workout detail design: 4 dp above the first card, 16 dp at the sides and bottom, 10 dp between cards.
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(IronTheme.spacing.cardGap),
+        contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
         workoutTimeLine(shown, onEdit = { editingTime = true })
         item(key = "comment") {
+            val comment = shown.comment
             InfoCard(
                 icon = R.drawable.ic_chat_bubble,
-                text = shown.comment ?: stringResource(R.string.workout_detail_add_comment),
-                muted = shown.comment == null,
-                editLabel = stringResource(R.string.workout_detail_edit_comment),
-                onEdit = { editingComment = true },
+                text = AnnotatedString(comment ?: stringResource(R.string.workout_detail_add_comment)),
+                muted = comment == null,
+                description = comment?.let { stringResource(R.string.workout_detail_comment, it) }
+                    ?: stringResource(R.string.workout_detail_add_comment),
+                onClick = { editingComment = true },
             )
         }
         if (shown.exercises.isEmpty()) {
@@ -167,59 +182,60 @@ private fun DayPage(viewModel: WorkoutDetailViewModel, date: LocalDate) {
 }
 
 /**
- * The workout time card, shown only when the day has a time. It and its pencil open the workout time dialog for the
- * page's date (Detail §7.1, §4.6). TalkBack reads it as the design does: "Workout time, 18:02 to 19:10, 1 hour 8
- * minutes", then the edit action.
+ * The workout time card, shown only when the day has a time: "18:02 – 19:10 · 1 h 8 min", the duration in
+ * onSurfaceVariant. It opens the workout time dialog for the page's date (Detail §7.1, §4.6). TalkBack reads it as
+ * the design does: "Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit".
  */
 private fun LazyListScope.workoutTimeLine(day: WorkoutDay, onEdit: () -> Unit) {
     if (day.time == null) return
     item(key = "time") {
-        val text = workoutTimeText(day.time) ?: return@item
-        val description = stringResource(R.string.workout_detail_time, workoutTimeSpoken(day.time) ?: text)
+        val range = workoutTimeText(day.time, includeDuration = false) ?: return@item
+        val full = workoutTimeText(day.time) ?: range
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        val text = buildAnnotatedString {
+            append(range)
+            if (full.startsWith(range)) withStyle(SpanStyle(color = muted)) { append(full.removePrefix(range)) }
+        }
         InfoCard(
             icon = R.drawable.ic_schedule,
-            text = text,
+            text = if (full.startsWith(range)) text else AnnotatedString(full),
             muted = false,
-            editLabel = stringResource(R.string.workout_detail_edit_time),
-            onEdit = onEdit,
-            modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
+            description = stringResource(R.string.workout_detail_time, workoutTimeSpoken(day.time) ?: full),
+            onClick = onEdit,
         )
     }
 }
 
+/**
+ * A time or comment card (Workout detail design): one 48 dp target with 14 dp corners, an 18 dp icon, 14 sp text and
+ * a decorative pencil. Its label names the action, so TalkBack reads one button ("Workout comment: … Edit").
+ */
 @Composable
-private fun InfoCard(
-    icon: Int,
-    text: String,
-    muted: Boolean,
-    modifier: Modifier = Modifier,
-    editLabel: String? = null,
-    onEdit: (() -> Unit)? = null,
-) {
+private fun InfoCard(icon: Int, text: AnnotatedString, muted: Boolean, description: String, onClick: () -> Unit) {
+    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = IronTheme.shapes.largeIncreased,
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (onEdit != null) Modifier.clickable(onClickLabel = editLabel, onClick = onEdit) else Modifier),
+        shape = IronTheme.shapes.notice,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget).padding(start = 16.dp, end = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = description }
+                .heightIn(min = IronTheme.spacing.touchTarget)
+                .padding(horizontal = 14.dp),
         ) {
-            Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.size(12.dp))
+            Icon(painterResource(icon), null, tint = iconTint, modifier = Modifier.size(INFO_ICON))
             Text(
                 text,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f).padding(vertical = 12.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (muted) iconTint else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f).padding(vertical = 12.dp).clearAndSetSemantics {},
             )
-            if (onEdit != null) {
-                IconButton(onClick = onEdit) { Icon(painterResource(R.drawable.ic_edit), editLabel) }
-            } else {
-                Spacer(Modifier.size(12.dp))
-            }
+            Icon(painterResource(R.drawable.ic_edit), null, tint = iconTint, modifier = Modifier.size(INFO_ICON))
         }
     }
 }
@@ -231,12 +247,17 @@ private fun ExerciseCard(
     viewModel: WorkoutDetailViewModel,
     onComment: (Long) -> Unit,
 ) {
-    Surface(color = IronTheme.colors.ironCard, shape = IronTheme.shapes.largeIncreased) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp)) {
+    // Workout detail design: 8 dp padding, the name 16 sp at 650 in a 40 dp row, then T230's set rows.
+    Surface(color = IronTheme.colors.ironCard, shape = IronTheme.shapes.ironCard) {
+        Column(Modifier.fillMaxWidth().padding(8.dp)) {
             Text(
                 exercise.name,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { heading() },
+                style = CardTitleStyle.withWeight(FontWeight(EXERCISE_TITLE_WEIGHT)),
+                modifier = Modifier
+                    .heightIn(min = EXERCISE_TITLE_HEIGHT)
+                    .wrapContentHeight(Alignment.CenterVertically)
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .semantics { heading() },
             )
             exercise.sets.forEachIndexed { index, set ->
                 SetRow(
@@ -256,9 +277,13 @@ private fun ExerciseCard(
 
 @Composable
 private fun DetailButtons(mode: WorkoutDetailMode, date: LocalDate, actions: WorkoutDetailActions) {
+    // Workout detail design: 12 dp above, 16 dp at the sides, 20 dp below, 8 dp between the buttons.
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 20.dp),
     ) {
         val secondary = stringResource(
             if (mode == WorkoutDetailMode.SELECT) R.string.action_cancel else R.string.action_ok,
@@ -268,7 +293,7 @@ private fun DetailButtons(mode: WorkoutDetailMode, date: LocalDate, actions: Wor
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
             border = outlinedButtonBorder(),
             modifier = Modifier.weight(1f).heightIn(min = IronTheme.spacing.primaryButton),
-        ) { Text(secondary) }
+        ) { Text(secondary, style = LargeActionStyle) }
         if (mode != WorkoutDetailMode.OK) {
             val (label, action) = if (mode == WorkoutDetailMode.SELECT) {
                 R.string.workout_detail_select to actions.onSelect
@@ -282,7 +307,11 @@ private fun DetailButtons(mode: WorkoutDetailMode, date: LocalDate, actions: Wor
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 modifier = Modifier.weight(2f).heightIn(min = IronTheme.spacing.primaryButton),
-            ) { Text(stringResource(label)) }
+            ) { Text(stringResource(label), style = LargeMainActionStyle) }
         }
     }
 }
+
+private val INFO_ICON = 18.dp
+private val EXERCISE_TITLE_HEIGHT = 40.dp
+private const val EXERCISE_TITLE_WEIGHT = 650

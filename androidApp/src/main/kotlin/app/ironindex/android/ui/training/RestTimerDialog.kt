@@ -21,7 +21,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -48,7 +47,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,19 +54,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.platform.rememberNotificationPermissionRequest
 import app.ironindex.android.platform.rememberNotificationsAllowed
+import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.format.clockText
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.formatWhole
+import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
-import app.ironindex.android.ui.theme.withWeight
+import app.ironindex.android.ui.theme.TimerStepStyle
 import app.ironindex.core.domain.timers.RestTimer
 import app.ironindex.core.domain.timers.RestTimerState
 import app.ironindex.core.platform.PermissionGate
 import org.koin.compose.koinInject
-import app.ironindex.android.ui.components.dialogContainerColor
 
 /** At most "3600": four digits, nothing but digits. */
 private const val MAX_DIGITS = 4
@@ -212,10 +211,10 @@ private fun RestTimerDialog(
     val typed = seconds.text.toString().toIntOrNull()
     val valid = typed != null && typed in RestTimer.RANGE
 
-    AlertDialog(
-        containerColor = dialogContainerColor(),
+    IronAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.rest_timer_title)) },
+        // 24 sp, as its comp draws it; other dialog titles are 22 sp.
+        title = { Text(stringResource(R.string.rest_timer_title), style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 if (!allowed) NotificationsOffBanner(onOpenSettings = gate::openNotificationSettings)
@@ -367,7 +366,7 @@ private fun StepButton(label: String, description: String, enabled: Boolean, onC
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelLarge.withWeight(FontWeight.ExtraBold),
+            style = TimerStepStyle,
             modifier = Modifier.clearAndSetSemantics { },
         )
     }
@@ -404,10 +403,7 @@ private fun NotificationsOffBanner(onOpenSettings: () -> Unit) {
                 colors = ButtonDefaults.textButtonColors(contentColor = scheme.onSurface),
                 modifier = Modifier.align(Alignment.End).heightIn(min = IronTheme.spacing.touchTarget),
             ) {
-                Text(
-                    stringResource(R.string.rest_timer_notifications_settings),
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                Text(stringResource(R.string.rest_timer_notifications_settings), style = ActionStyle)
             }
         }
     }

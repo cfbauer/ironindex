@@ -152,8 +152,13 @@ object IronSpacing {
     val listRowOneLine: Dp = 56.dp
     val listRowTwoLines: Dp = 68.dp
     val appBar: Dp = 64.dp
+    /**
+     * Added before a top-level title with no navigation icon (Calendar, Settings), so it starts 20 dp from the edge
+     * as designed. Material's TopAppBar starts it at 16.
+     */
+    val topLevelTitleInset: Dp = 4.dp
     val tabRow: Dp = 48.dp
-    val navigationBar: Dp = 80.dp
+    val navigationBar: Dp = 64.dp
     val workoutBar: Dp = 56.dp
     val primaryButton: Dp = 56.dp
     val secondaryButton: Dp = 48.dp

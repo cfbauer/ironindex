@@ -3,6 +3,7 @@ package app.ironindex.android.routines
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -82,7 +83,7 @@ class RoutineEditingTest {
         val weight = hasSetTextAction() and hasContentDescription("${str(R.string.field_weight)} (kg)")
         rule.onNode(weight).performTextInput("100")
         rule.onNode(hasSetTextAction() and hasContentDescription(str(R.string.field_reps))).performTextInput("5")
-        val addSet = hasText(str(R.string.routine_add_set).uppercase())
+        val addSet = hasText(str(R.string.routine_add_set))
         rule.onNode(hasScrollToNodeAction()).performScrollToNode(addSet)
         rule.onNode(addSet).performClick()
         rule.onNode(addSet).performClick()
@@ -141,6 +142,23 @@ class RoutineEditingTest {
         val days = routines.days(id)
         val exercises = days.map { d -> d.exercises.map { it.exerciseId } }
         assertEquals(listOf(emptyList(), listOf(SQUAT), listOf(SQUAT)), exercises)
+    }
+
+    /**
+     * Routines design: the name and notes sit under their labels, and TalkBack reads each label as its field's name.
+     * Done with no name marks the name field with the error.
+     */
+    @Test
+    fun theNameFieldsAreLabelledAndAnEmptyNameIsAnError() {
+        launch()
+        waitFor(hasText(str(R.string.routines_empty_title)))
+        rule.onNode(hasText(str(R.string.routines_new)) and hasClickAction()).performClick()
+
+        val name = hasSetTextAction() and hasContentDescription(str(R.string.routine_name))
+        waitFor(name)
+        rule.onNode(hasSetTextAction() and hasContentDescription(str(R.string.routine_notes))).assertExists()
+        rule.onNodeWithText(str(R.string.action_done)).performClick()
+        waitFor(name and SemanticsMatcher.expectValue(SemanticsProperties.Error, str(R.string.name_problem_empty)))
     }
 
     private fun launch() {

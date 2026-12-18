@@ -2,6 +2,8 @@ package app.ironindex.android.ui.calendar
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import app.ironindex.android.ui.components.EmptyState
+import app.ironindex.android.ui.components.EmptyStateButton
 import app.ironindex.android.ui.components.MoreButton
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.IronDropdownMenu
@@ -24,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +62,20 @@ import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.PaddingValues
+import app.ironindex.android.ui.theme.withWeight
+import app.ironindex.android.ui.theme.ChipLabelStyle
+import app.ironindex.android.ui.theme.CompactLabelStyle
+import app.ironindex.android.ui.theme.CardTitleStyle
+import app.ironindex.android.ui.theme.ActionStyle
 
 /**
  * The Calendar tab (Detail §7, §7.1): the month grid or the history list, the filter, the navigation bar with the
@@ -89,7 +104,12 @@ fun CalendarScreen(viewModel: CalendarViewModel, actions: CalendarActions) {
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(stringResource(R.string.nav_calendar)) },
+            title = {
+                Text(
+                    stringResource(R.string.nav_calendar),
+                    modifier = Modifier.padding(start = IronTheme.spacing.topLevelTitleInset),
+                )
+            },
             actions = {
                 IconButton(onClick = {
                     showMonthOf(viewModel.selectToday())
@@ -182,15 +202,20 @@ private fun MonthContent(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
             val grid: @Composable (Modifier) -> Unit = { modifier ->
-                // The pill and the empty-state card sit below the grid, never over a day, so every day keeps its
-                // whole touch target (SC-010).
+                // The pill sits below the grid and the empty-state card under today's month, never over a day, so
+                // every day keeps its whole touch target (SC-010).
+                val newUser = data.loaded && !data.hasHistory
                 Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-                    MonthGrid(monthList, data.days, style, onDayClick, Modifier.weight(1f).fillMaxWidth())
-                    when {
-                        data.loaded && !data.hasHistory -> Box(Modifier.padding(16.dp)) {
-                            EmptyCalendar { actions.onGoTo(viewModel.today) }
-                        }
-                        settings.navigationBar -> Box(Modifier.padding(vertical = 8.dp)) {
+                    MonthGrid(
+                        monthList,
+                        data.days,
+                        style,
+                        onDayClick,
+                        Modifier.weight(1f).fillMaxWidth(),
+                        belowToday = if (newUser) ({ EmptyCalendar { actions.onGoTo(viewModel.today) } }) else null,
+                    )
+                    if (settings.navigationBar && !newUser) {
+                        Box(Modifier.padding(vertical = 8.dp)) {
                             NavigationPill(data.workoutCount, onStep, onOpenWorkouts)
                         }
                     }
@@ -215,6 +240,7 @@ private fun MonthContent(
 }
 
 private val PANEL_WIDTH = 320.dp
+private val STRIP_HEIGHT = 52.dp
 
 @Composable
 private fun ViewToggle(viewModel: CalendarViewModel) {
@@ -288,49 +314,81 @@ private fun CalendarOverflow(viewModel: CalendarViewModel, settings: CalendarSet
     }
 }
 
-/** "Filtered · Barbell Squat · weight ≥ 150 kg", with a clear button (tokens.md cal.filterActive). */
+/**
+ * "Filtered · Barbell Squat · weight ≥ 150 kg", with a clear button (tokens.md cal.filterActive; Calendar design). The
+ * chip looks 36 dp tall; its clear button is a whole 48 dp target that overhangs it by 6 dp above and below and 2 dp
+ * at the end, as drawn.
+ */
 @Composable
 private fun FilteredChip(text: String, onClear: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp)) {
+    val fill = MaterialTheme.colorScheme.secondaryContainer
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
+                .heightIn(min = IronTheme.spacing.touchTarget)
+                .drawBehind {
+                    val overhang = CHIP_OVERHANG.toPx()
+                    drawRoundRect(
+                        color = fill,
+                        topLeft = Offset(0f, overhang),
+                        size = Size(size.width - CHIP_END_OVERHANG.toPx(), size.height - 2 * overhang),
+                        cornerRadius = CornerRadius(CHIP_CORNER.toPx()),
+                    )
+                }
+                .padding(start = 12.dp),
+        ) {
             Text(
                 stringResource(R.string.calendar_filtered, text),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f, fill = false),
+                style = ChipLabelStyle.withWeight(FontWeight(FILTERED_CHIP_WEIGHT)),
+                modifier = Modifier.weight(1f, fill = false).padding(vertical = CHIP_OVERHANG + 4.dp),
             )
-            IconButton(onClick = onClear) {
-                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.calendar_filter_clear))
+            IconButton(onClick = onClear, modifier = Modifier.size(IronTheme.spacing.touchTarget)) {
+                Icon(
+                    painterResource(R.drawable.ic_close),
+                    stringResource(R.string.calendar_filter_clear),
+                    modifier = Modifier.size(16.dp),
+                )
             }
         }
     }
 }
+
+private val CHIP_OVERHANG = 6.dp
+private val CHIP_END_OVERHANG = 2.dp
+private val CHIP_CORNER = 8.dp
+private const val FILTERED_CHIP_WEIGHT = 650
 
 /** ‹ N workouts ›: previous and next jump to the nearest date with events; the count opens the list (§7.1). */
 @Composable
 private fun NavigationPill(count: Int, onStep: (Int) -> Unit, onOpenWorkouts: () -> Unit) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (IronTheme.colors.isDark) {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        },
         shadowElevation = 3.dp,
-        modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.heightIn(min = STRIP_HEIGHT).padding(horizontal = 2.dp),
+        ) {
             IconButton(onClick = { onStep(-1) }) {
                 Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.calendar_previous_workout))
             }
             TextButton(
                 onClick = onOpenWorkouts,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                contentPadding = PaddingValues(horizontal = 8.dp),
                 modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
             ) {
                 Text(
                     pluralStringResource(R.plurals.calendar_workouts, count, count),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = CompactLabelStyle.withWeight(FontWeight.Bold),
                     textAlign = TextAlign.Center,
                 )
             }
@@ -344,37 +402,12 @@ private fun NavigationPill(count: Int, onStep: (Int) -> Unit, onOpenWorkouts: ()
 /** The new-user state (Calendar design): no workout, comment or time anywhere yet. */
 @Composable
 private fun EmptyCalendar(onGoToToday: () -> Unit) {
-    Surface(
-        color = IronTheme.colors.ironCard,
-        shape = IronTheme.shapes.largeIncreased,
+    EmptyState(
+        title = stringResource(R.string.calendar_empty_title),
+        message = stringResource(R.string.calendar_empty_message),
+        card = true,
         modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(24.dp),
-        ) {
-            Text(
-                stringResource(R.string.calendar_empty_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.calendar_empty_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Button(
-                onClick = onGoToToday,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-            ) { Text(stringResource(R.string.calendar_go_to_today)) }
-        }
-    }
+    ) { EmptyStateButton(stringResource(R.string.calendar_go_to_today), onGoToToday) }
 }
 
 /** The workout panel (Detail §7.1, `calendar_detail_visible`): the selected day's exercises and set counts. */
@@ -386,11 +419,14 @@ private fun WorkoutPanel(
     modifier: Modifier,
 ) {
     val day by remember(date) { viewModel.days.observe(date) }.collectAsStateWithLifecycle(initialValue = null)
-    Surface(color = IronTheme.colors.ironCard, shape = IronTheme.shapes.largeIncreased, modifier = modifier) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Surface(color = IronTheme.colors.ironCard, shape = IronTheme.shapes.ironCard, modifier = modifier) {
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Text(
                 skeletonDate(date, "EEEEMMMd"),
-                style = MaterialTheme.typography.titleMedium,
+                style = CardTitleStyle,
                 modifier = Modifier.semantics { heading() },
             )
             val exercises = day?.exercises.orEmpty().filter { it.countedSets.isNotEmpty() }
@@ -404,9 +440,9 @@ private fun WorkoutPanel(
             exercises.forEach { exercise ->
                 val count = exercise.countedSets.size
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    exercise.category?.let { CategoryDot(it.colour, size = 10) }
-                    Spacer(Modifier.size(10.dp))
-                    Text(exercise.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    exercise.category?.let { CategoryDot(it.colour, size = 8) }
+                    Spacer(Modifier.size(8.dp))
+                    Text(exercise.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Text(
                         pluralStringResource(R.plurals.sets_count, count, count),
                         style = MaterialTheme.typography.bodyMedium,
@@ -419,7 +455,7 @@ private fun WorkoutPanel(
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 border = outlinedButtonBorder(),
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = IronTheme.spacing.touchTarget),
-            ) { Text(stringResource(R.string.calendar_go_to_selected)) }
+            ) { Text(stringResource(R.string.calendar_go_to_selected), style = ActionStyle) }
         }
     }
 }

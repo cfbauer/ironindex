@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -19,12 +20,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -48,6 +52,8 @@ import app.ironindex.core.platform.NumberFormatter
  *   width each, so nothing clips (FR-097, "Logging at 200% text").
  *
  * [label] names the field for TalkBack ("Weight (kg)"); [labelTrailing] goes at the end of the card's label row.
+ * [compact] is Edit sets' smaller stepper (Routines design): 48 × 48 dp buttons with 14 dp corners in
+ * surfaceContainerHighest, 4 dp apart, and a value box at least 48 dp tall with 10 dp corners and a 30 sp number.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -61,6 +67,7 @@ fun NumberStepper(
     decimal: Boolean = true,
     minDecimals: Int = 0,
     labelTrailing: (@Composable () -> Unit)? = null,
+    compact: Boolean = false,
 ) {
     fun step(direction: Int) {
         val current = formatter.parse(state.text.toString()) ?: 0.0
@@ -74,34 +81,80 @@ fun NumberStepper(
     val increase = stringResource(R.string.stepper_increase, label)
     val spoken = if (unit == null) label else stringResource(R.string.label_with_unit, label, unit)
     val restack = LocalDensity.current.fontScale >= STEPPER_RESTACK_FONT_SCALE
-    val height = valueBoxHeight(IronTheme.numerals.stepper)
-    val gap = IronTheme.spacing.stepperGap
+    val look = if (compact) StepperLook.compact() else StepperLook.full()
+    val height = valueBoxHeight(look.numeral, look.minHeight)
+    val gap = look.gap
 
-    FieldCard(label = spoken, modifier = modifier, trailing = labelTrailing) {
+    FieldCard(label = spoken, modifier = modifier, trailing = labelTrailing, compact = compact) {
         if (restack) {
-            StepperField(state, spoken, decimal, height, Modifier.fillMaxWidth())
+            StepperField(state, spoken, decimal, height, look, Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.padding(top = gap)) {
-                StepButton(R.drawable.ic_remove, decrease, Modifier.weight(1f).height(height)) { step(-1) }
-                StepButton(R.drawable.ic_add, increase, Modifier.weight(1f).height(height)) { step(1) }
+                StepButton(R.drawable.ic_remove, decrease, look, Modifier.weight(1f).height(height)) { step(-1) }
+                StepButton(R.drawable.ic_add, increase, look, Modifier.weight(1f).height(height)) { step(1) }
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
-                val button = Modifier.width(IronTheme.spacing.stepperButtonWidth).height(height)
-                StepButton(R.drawable.ic_remove, decrease, button) { step(-1) }
-                StepperField(state, spoken, decimal, height, Modifier.weight(1f))
-                StepButton(R.drawable.ic_add, increase, button) { step(1) }
+                val button = Modifier.width(look.buttonWidth).height(height)
+                StepButton(R.drawable.ic_remove, decrease, look, button) { step(-1) }
+                StepperField(state, spoken, decimal, height, look, Modifier.weight(1f))
+                StepButton(R.drawable.ic_add, increase, look, button) { step(1) }
             }
         }
     }
 }
 
+/** The stepper's sizes and colours: the training screen's full stepper, or Edit sets' compact one. */
+private data class StepperLook(
+    val numeral: TextStyle,
+    val minHeight: Dp,
+    val buttonWidth: Dp,
+    val buttonShape: Shape,
+    val buttonColour: Color,
+    val iconSize: Dp,
+    val gap: Dp,
+    val boxShape: Shape,
+) {
+    companion object {
+        @Composable
+        fun full() = StepperLook(
+            numeral = IronTheme.numerals.stepper,
+            minHeight = IronTheme.spacing.stepperButtonHeight,
+            buttonWidth = IronTheme.spacing.stepperButtonWidth,
+            buttonShape = MaterialTheme.shapes.large,
+            buttonColour = MaterialTheme.colorScheme.surfaceVariant,
+            iconSize = STEP_ICON,
+            gap = IronTheme.spacing.stepperGap,
+            boxShape = MaterialTheme.shapes.medium,
+        )
+
+        @Composable
+        fun compact() = StepperLook(
+            numeral = IronTheme.numerals.stepperCompact,
+            minHeight = IronTheme.spacing.touchTarget,
+            buttonWidth = IronTheme.spacing.touchTarget,
+            buttonShape = RoundedCornerShape(COMPACT_BUTTON_CORNER),
+            buttonColour = MaterialTheme.colorScheme.surfaceContainerHighest,
+            iconSize = COMPACT_STEP_ICON,
+            gap = COMPACT_GAP,
+            boxShape = RoundedCornerShape(COMPACT_BOX_CORNER),
+        )
+    }
+}
+
 @Composable
-private fun StepperField(state: TextFieldState, spoken: String, decimal: Boolean, height: Dp, modifier: Modifier) {
-    val numberStyle = IronTheme.numerals.stepper.copy(
+private fun StepperField(
+    state: TextFieldState,
+    spoken: String,
+    decimal: Boolean,
+    height: Dp,
+    look: StepperLook,
+    modifier: Modifier,
+) {
+    val numberStyle = look.numeral.copy(
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
     )
-    FieldValueBox(height = height, modifier = modifier) {
+    FieldValueBox(height = height, modifier = modifier, shape = look.boxShape) {
         BasicTextField(
             state = state,
             lineLimits = TextFieldLineLimits.SingleLine,
@@ -118,18 +171,22 @@ private fun StepperField(state: TextFieldState, spoken: String, decimal: Boolean
 }
 
 @Composable
-private fun StepButton(icon: Int, description: String, modifier: Modifier, onClick: () -> Unit) {
+private fun StepButton(icon: Int, description: String, look: StepperLook, modifier: Modifier, onClick: () -> Unit) {
     FilledTonalIconButton(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
+        shape = look.buttonShape,
         colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            containerColor = look.buttonColour,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         modifier = modifier,
     ) {
-        Icon(painter = painterResource(icon), contentDescription = description, modifier = Modifier.size(STEP_ICON))
+        Icon(painter = painterResource(icon), contentDescription = description, modifier = Modifier.size(look.iconSize))
     }
 }
 
 private val STEP_ICON = 26.dp
+private val COMPACT_STEP_ICON = 22.dp
+private val COMPACT_BUTTON_CORNER = 14.dp
+private val COMPACT_BOX_CORNER = 10.dp
+private val COMPACT_GAP = 4.dp

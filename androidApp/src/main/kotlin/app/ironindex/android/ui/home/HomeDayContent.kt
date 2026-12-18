@@ -58,7 +58,7 @@ import app.ironindex.android.ui.format.totalWeight
 import app.ironindex.android.ui.format.weightIn
 import app.ironindex.android.ui.format.weightUnit
 import app.ironindex.android.ui.format.wholeNumber
-import app.ironindex.android.ui.theme.CopyPreviousTitleStyle
+import app.ironindex.android.ui.theme.CardTitleStyle
 import app.ironindex.android.ui.theme.DayTitleStyle
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
@@ -328,7 +328,7 @@ private fun CopyPreviousButton(workout: PreviousWorkout, today: LocalDate, onCli
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_content_copy), contentDescription = null, Modifier.size(20.dp))
                 Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.home_copy_previous), style = CopyPreviousTitleStyle)
+                Text(stringResource(R.string.home_copy_previous), style = CardTitleStyle)
             }
             Text(
                 detail,
