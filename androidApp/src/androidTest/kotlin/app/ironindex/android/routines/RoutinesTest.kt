@@ -77,7 +77,7 @@ class RoutinesTest {
         rule.onNode(hasText(str(R.string.routine_log_subtitle, str(R.string.today)))).assertExists()
         rule.onNode(hasText(str(R.string.routine_log)) and hasAnyAncestor(isDialog())).performClick()
 
-        waitFor(hasText(str(R.string.track_save).uppercase()))
+        waitFor(hasText(str(R.string.track_save)))
         val planned = log.daySets(today)
         assertEquals(listOf(SetValues(100.0, 6), SetValues(90.0, 5)), planned.map { it.values })
         assertTrue(planned.all { it.isPending && it.timerAutoStart })
@@ -99,7 +99,7 @@ class RoutinesTest {
         rule.onNode(hasText("110", substring = true) and hasAnyAncestor(isDialog())).performClick()
         rule.onNode(hasText(str(R.string.routine_log)) and hasAnyAncestor(isDialog())).performClick()
 
-        waitFor(hasText(str(R.string.track_save).uppercase()))
+        waitFor(hasText(str(R.string.track_save)))
         assertEquals(listOf(SetValues(100.0, 5)), log.daySets(today).map { it.values })
     }
 
@@ -114,7 +114,7 @@ class RoutinesTest {
         waitFor(hasText(str(R.string.routine_log_title, SQUAT_NAME)))
         rule.onNode(hasText(str(R.string.routine_log)) and hasAnyAncestor(isDialog())).performClick()
 
-        waitFor(hasText(str(R.string.track_save).uppercase()))
+        waitFor(hasText(str(R.string.track_save)))
         val planned = log.daySets(today).single()
         assertEquals(SQUAT, planned.exerciseId)
         assertTrue(planned.isPending && planned.isPlaceholder)
@@ -148,7 +148,7 @@ class RoutinesTest {
         rule.onNodeWithText(BENCH_NAME).performClick()
         waitFor(hasContentDescription(weightLabel()) and hasText("100.0"))
         rule.onNodeWithContentDescription(weightLabel()).performTextReplacement("102.5")
-        rule.onNodeWithText(str(R.string.track_save).uppercase()).performClick()
+        rule.onNodeWithText(str(R.string.track_save)).performClick()
 
         waitFor(hasContentDescription(weightLabel()) and hasText("105.0"))
         rule.onNode(hasContentDescription(str(R.string.field_reps)) and hasText("3")).assertExists()
@@ -177,7 +177,7 @@ class RoutinesTest {
         assertFalse(planned.isPersonalRecord)
         rule.onAllNodes(isRecord()).assertCountEquals(0)
 
-        rule.onNodeWithText(str(R.string.track_save).uppercase()).performClick()
+        rule.onNodeWithText(str(R.string.track_save)).performClick()
 
         waitFor(isRecord())
         val logged = log.setById(planned.id)!!

@@ -56,7 +56,6 @@ import app.ironindex.android.ui.theme.EmptyMessageStyle
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.ListItemStyle
-import app.ironindex.android.ui.theme.SelectionTitleStyle
 import app.ironindex.android.ui.theme.SummaryLabelStyle
 import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.model.PopulateSetsType
@@ -85,7 +84,6 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
         topBar = {
             WrappingTopAppBar(
                 title = stringResource(R.string.routine_edit_sets_title, label?.name.orEmpty()),
-                titleStyle = SelectionTitleStyle,
                 navigationIcon = {
                     IconButton(onClick = back) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
@@ -139,7 +137,7 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
                             } else {
                                 R.string.routine_add_set
                             }
-                            Text(stringResource(text).uppercase(), style = IronTheme.numerals.saveLabel)
+                            Text(stringResource(text), style = IronTheme.numerals.saveLabel)
                         }
                     }
                     if (viewModel.moveTargets().isNotEmpty()) {
@@ -219,12 +217,13 @@ private fun plannedRowShape(index: Int, last: Int): RoundedCornerShape {
 
 private val ROW_CORNER = 20.dp
 
+/** WHEN APPLIED, PLANNED SETS: section headings, labelMedium in uv.text (tokens.md Conventions). */
 @Composable
 private fun SectionLabel(text: String) {
     Text(
         text.uppercase(),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = IronTheme.colors.uvText,
         modifier = Modifier
             .padding(top = 12.dp, bottom = 8.dp)
             .semantics { heading() },

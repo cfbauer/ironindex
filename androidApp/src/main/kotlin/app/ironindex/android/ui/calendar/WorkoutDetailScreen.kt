@@ -67,7 +67,6 @@ import androidx.compose.ui.text.withStyle
 import app.ironindex.android.ui.theme.CardTitleStyle
 import app.ironindex.android.ui.theme.LargeActionStyle
 import app.ironindex.android.ui.theme.LargeMainActionStyle
-import app.ironindex.android.ui.theme.TrainingTitleStyle
 import app.ironindex.android.ui.theme.withWeight
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -88,7 +87,6 @@ fun WorkoutDetailScreen(viewModel: WorkoutDetailViewModel, actions: WorkoutDetai
     Column(Modifier.fillMaxSize()) {
         WrappingTopAppBar(
             title = skeletonDate(date, "EEEEMMMdy"),
-            titleStyle = TrainingTitleStyle,
             navigationIcon = {
                 IconButton(onClick = actions.onClose) {
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))

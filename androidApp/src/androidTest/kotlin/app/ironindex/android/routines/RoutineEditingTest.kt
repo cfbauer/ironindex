@@ -83,7 +83,7 @@ class RoutineEditingTest {
         val weight = hasSetTextAction() and hasContentDescription("${str(R.string.field_weight)} (kg)")
         rule.onNode(weight).performTextInput("100")
         rule.onNode(hasSetTextAction() and hasContentDescription(str(R.string.field_reps))).performTextInput("5")
-        val addSet = hasText(str(R.string.routine_add_set).uppercase())
+        val addSet = hasText(str(R.string.routine_add_set))
         rule.onNode(hasScrollToNodeAction()).performScrollToNode(addSet)
         rule.onNode(addSet).performClick()
         rule.onNode(addSet).performClick()

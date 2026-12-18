@@ -55,7 +55,7 @@
     <string name="welcome_theme">Theme</string>
     <string name="welcome_theme_light">Light</string>
     <string name="welcome_theme_dark">Dark</string>
-    <string name="welcome_unit_system">Unit System</string>
+    <string name="welcome_unit_system">Unit system</string>
     <string name="welcome_unit_metric">Metric (kg)</string>
     <string name="welcome_unit_imperial">Imperial (lbs)</string>
     <string name="welcome_unit_required">Choose a unit system to continue.</string>
@@ -77,7 +77,7 @@
     <string name="home_summary_total_weight">Total weight</string>
     <string name="home_add_exercise">Add exercise</string>
     <string name="home_nothing_logged">Nothing logged</string>
-    <string name="home_start_new_workout">Start New Workout</string>
+    <string name="home_start_new_workout">Start new workout</string>
     <string name="home_open_exercise">Open exercise</string>
     <string name="home_select_exercise">Select</string>
 
@@ -109,16 +109,16 @@
     <string name="share_options">Options</string>
     <string name="share_action">Share</string>
     <string name="share_options_title">Share options</string>
-    <string name="share_option_personal_records">Personal Records</string>
-    <string name="share_option_workout_comments">Workout Comments</string>
-    <string name="share_option_workout_time">Workout Time</string>
-    <string name="share_option_body_weight">Body Weight</string>
-    <string name="share_option_total_workout_volume">Total Workout Volume</string>
-    <string name="share_option_total_workout_sets">Total Workout Sets</string>
-    <string name="share_option_total_workout_reps">Total Workout Reps</string>
-    <string name="share_option_total_exercise_volume">Total Exercise Volume</string>
-    <string name="share_option_total_exercise_sets">Total Exercise Sets</string>
-    <string name="share_option_total_exercise_reps">Total Exercise Reps</string>
+    <string name="share_option_personal_records">Personal records</string>
+    <string name="share_option_workout_comments">Workout comments</string>
+    <string name="share_option_workout_time">Workout time</string>
+    <string name="share_option_body_weight">Body weight</string>
+    <string name="share_option_total_workout_volume">Total workout volume</string>
+    <string name="share_option_total_workout_sets">Total workout sets</string>
+    <string name="share_option_total_workout_reps">Total workout reps</string>
+    <string name="share_option_total_exercise_volume">Total exercise volume</string>
+    <string name="share_option_total_exercise_sets">Total exercise sets</string>
+    <string name="share_option_total_exercise_reps">Total exercise reps</string>
     <string name="share_text_title">Workout: %1$s</string>
     <string name="share_text_body_weight">Body weight: %1$s</string>
     <string name="share_text_volume">Volume: %1$s</string>
@@ -267,34 +267,34 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_restart">Home returns to today after a theme change.</string>
-    <string name="settings_unit_system">Unit System</string>
+    <string name="settings_unit_system">Unit system</string>
     <string name="settings_unit_metric">Metric (kg)</string>
     <string name="settings_unit_imperial">Imperial (lbs)</string>
-    <string name="settings_week_start">Calendar Week Start</string>
+    <string name="settings_week_start">Calendar week start</string>
     <string name="settings_week_monday">Monday</string>
     <string name="settings_week_sunday">Sunday</string>
     <string name="settings_week_saturday">Saturday</string>
-    <string name="settings_weight_increment">Default Weight Increment</string>
+    <string name="settings_weight_increment">Default weight increment</string>
     <string name="settings_weight_increment_value">%1$s %2$s</string>
     <string name="settings_weight_increment_note">Used by exercises without their own increment.</string>
-    <string name="settings_home">Home Screen Settings</string>
+    <string name="settings_home">Home screen settings</string>
     <string name="settings_home_summary">Skip empty dates, confirm exit</string>
-    <string name="settings_skip_empty">Skip Empty Dates</string>
+    <string name="settings_skip_empty">Skip empty dates</string>
     <string name="settings_skip_empty_summary">Page only through dates with data</string>
     <string name="settings_skip_empty_restart">Home restarts on today to apply this.</string>
     <string name="settings_restart">Restart</string>
-    <string name="settings_confirm_exit">Confirm Exit</string>
+    <string name="settings_confirm_exit">Confirm exit</string>
     <string name="settings_confirm_exit_summary">Ask before leaving the app from Home</string>
-    <string name="settings_mark_complete">Mark Sets Complete</string>
+    <string name="settings_mark_complete">Mark sets complete</string>
     <string name="settings_mark_complete_summary">A checkbox on each set, and completed counts</string>
-    <string name="settings_auto_select">Auto-Select Next Set</string>
+    <string name="settings_auto_select">Auto-select next set</string>
     <string name="settings_auto_select_summary">Select the first planned set for logging</string>
-    <string name="settings_keep_screen_on">Keep Screen On</string>
+    <string name="settings_keep_screen_on">Keep screen on</string>
     <string name="settings_keep_screen_on_summary">While logging an exercise</string>
-    <string name="settings_track_records">Track Personal Records</string>
+    <string name="settings_track_records">Track personal records</string>
     <string name="settings_track_records_summary">Mark sets that beat your best</string>
-    <string name="settings_rest_timer">Rest Timer</string>
-    <string name="settings_rest_auto_start">Auto Start</string>
+    <string name="settings_rest_timer">Rest timer</string>
+    <string name="settings_rest_auto_start">Auto start</string>
     <string name="settings_rest_auto_start_summary">Start a rest after saving a set</string>
     <string name="settings_rest_vibrate">Vibrate</string>
     <string name="settings_rest_vibrate_summary">When a rest ends</string>
@@ -302,14 +302,14 @@
     <string name="settings_rest_sound_summary">Beep when a rest ends</string>
     <string name="settings_rest_volume">Volume</string>
     <string name="settings_data">Data</string>
-    <string name="settings_calculate_records">Calculate Personal Records</string>
+    <string name="settings_calculate_records">Calculate personal records</string>
     <string name="settings_calculate_records_summary">Check every set again and mark its records</string>
     <string name="records_offer_title">Calculate records now?</string>
     <string name="records_offer_message">Sets logged while tracking was off haven\'t been checked. Calculating checks every set you\'ve logged.</string>
     <string name="records_offer_confirm">Calculate</string>
 
     <!-- Delete Workout History (Detail §7, §14.1) -->
-    <string name="delete_history_title">Delete Workout History</string>
+    <string name="delete_history_title">Delete workout history</string>
     <string name="delete_history_summary_row">Remove logged workouts by date range or exercise</string>
     <string name="delete_history_workouts">Workouts</string>
     <string name="delete_history_all_workouts">All workouts</string>
@@ -345,15 +345,15 @@
     <!-- Backup, restore and export (Detail §13) -->
     <string name="settings_backup">Backup</string>
     <string name="settings_backup_summary">Save everything to a file you can keep or move</string>
-    <string name="settings_restore">Restore / Import</string>
+    <string name="settings_restore">Restore / import</string>
     <string name="settings_restore_summary">Replace or add to your data from an IronIndex or FitNotes backup</string>
-    <string name="settings_export">Spreadsheet Export</string>
+    <string name="settings_export">Spreadsheet export</string>
     <string name="settings_export_summary">Save your workouts as a CSV file</string>
     <string name="backup_title">Backup</string>
     <string name="backup_notice">Backup files aren\'t encrypted. A backup holds your training and body data, and anyone who has the file can read it.</string>
     <string name="backup_include_timestamp">Include timestamp in file name</string>
-    <string name="backup_save">Save Backup</string>
-    <string name="backup_share">Share Backup</string>
+    <string name="backup_save">Save backup</string>
+    <string name="backup_share">Share backup</string>
     <string name="backup_share_chooser">Share backup</string>
     <string name="backup_working">Making the backup…</string>
     <string name="backup_saved">Backup saved</string>
@@ -407,24 +407,24 @@
     <string name="import_dropped_measurements">Body measurements (FitNotes)</string>
     <string name="import_dropped_measurement_records">Body measurement records (FitNotes)</string>
     <string name="import_dropped_workout_groups">Workout groups (FitNotes)</string>
-    <string name="export_title">Spreadsheet Export</string>
+    <string name="export_title">Spreadsheet export</string>
     <string name="export_workout_data">Workout data: every set you\'ve done, one row per set.</string>
     <string name="export_include_comments">Include comments in export</string>
     <string name="export_include_timestamp">Include timestamp in file name</string>
-    <string name="export_save">Save Export</string>
-    <string name="export_share">Share Export</string>
+    <string name="export_save">Save export</string>
+    <string name="export_share">Share export</string>
     <string name="export_share_chooser">Share export</string>
     <string name="export_working">Making the export…</string>
     <string name="export_saved">Export saved</string>
     <string name="export_failed">Couldn\'t make or save the export. Try again.</string>
     <string name="records_intro">Checks every set you\'ve logged and marks your personal records. Your sets don\'t change.</string>
-    <string name="records_tap_to_calculate">Tap To Calculate</string>
+    <string name="records_tap_to_calculate">Tap to calculate</string>
     <string name="records_calculating_start">Calculating…</string>
     <plurals name="records_calculating">
         <item quantity="one">Calculating… %1$d of %2$d exercise</item>
         <item quantity="other">Calculating… %1$d of %2$d exercises</item>
     </plurals>
-    <string name="records_calculated">Records Calculated</string>
+    <string name="records_calculated">Records calculated</string>
     <string name="records_calculated_message">Your personal records are up to date.</string>
     <string name="exit_title">Leave the app?</string>
     <string name="exit_confirm">Leave</string>
@@ -479,8 +479,8 @@
     </plurals>
 
     <!-- Add / edit exercise (Detail §5) -->
-    <string name="exercise_new">New Exercise</string>
-    <string name="exercise_update">Update Exercise</string>
+    <string name="exercise_new">New exercise</string>
+    <string name="exercise_update">Update exercise</string>
     <string name="exercise_name">Name</string>
     <string name="exercise_category">Category</string>
     <string name="exercise_category_required">Choose a category</string>
@@ -489,7 +489,7 @@
     <string name="exercise_weight_unit">Weight unit</string>
     <string name="exercise_unit_default">Default (%1$s)</string>
     <string name="exercise_notes">Notes</string>
-    <string name="exercise_save_and_new">Save and New</string>
+    <string name="exercise_save_and_new">Save and new</string>
     <string name="exercise_saved">Saved</string>
     <string name="name_problem_empty">Enter a name</string>
     <string name="name_problem_duplicate">That name is already used</string>
@@ -503,14 +503,14 @@
     <string name="type_reps">Reps</string>
     <string name="type_distance">Distance</string>
     <string name="type_time">Time</string>
-    <string name="type_change_title">Edit Exercise Type</string>
+    <string name="type_change_title">Edit exercise type</string>
     <string name="type_change_message">Changing from %1$s to %2$s clears the fields %2$s doesn’t have in every logged and routine set, and deletes goals and graph favourites it can’t have.</string>
     <string name="type_change_example">For example, %1$s will become %2$s.</string>
     <string name="type_change_confirm">Change type</string>
-    <string name="unit_change_title">Change Weight Unit</string>
+    <string name="unit_change_title">Change weight unit</string>
     <string name="unit_change_message">How should the weights you’ve logged change?</string>
-    <string name="unit_change_convert">Convert Existing Values</string>
-    <string name="unit_change_keep">Just Change Unit</string>
+    <string name="unit_change_convert">Convert existing values</string>
+    <string name="unit_change_keep">Just change unit</string>
     <string name="unit_change_example">%1$s will become %2$s</string>
 
     <!-- Categories (Detail §5) -->
@@ -554,11 +554,11 @@
     <string name="calendar_filter">Filter</string>
     <string name="calendar_filter_on">Filter, on</string>
     <string name="calendar_more">More options</string>
-    <string name="calendar_workout_panel">Workout Panel</string>
-    <string name="calendar_category_dots">Category Dots</string>
-    <string name="calendar_navigation_bar">Navigation Bar</string>
-    <string name="calendar_category_names">Category Names</string>
-    <string name="calendar_show_sets">Show Sets</string>
+    <string name="calendar_workout_panel">Workout panel</string>
+    <string name="calendar_category_dots">Category dots</string>
+    <string name="calendar_navigation_bar">Navigation bar</string>
+    <string name="calendar_category_names">Category names</string>
+    <string name="calendar_show_sets">Show sets</string>
     <string name="calendar_previous_workout">Previous workout</string>
     <string name="calendar_next_workout">Next workout</string>
     <plurals name="calendar_workouts">
@@ -649,7 +649,7 @@
     <string name="transfer_option_workout_time">Workout time</string>
     <string name="transfer_copied">Sets copied to %1$s</string>
     <string name="transfer_moved">Sets moved to %1$s</string>
-    <string name="home_copy_previous">Copy Previous Workout</string>
+    <string name="home_copy_previous">Copy previous workout</string>
     <string name="home_copy_previous_detail">%1$s · %2$s · %3$s</string>
     <plurals name="exercises_count">
         <item quantity="one">%d exercise</item>
@@ -719,7 +719,8 @@
     <string name="routine_remove_exercise">Remove %1$s</string>
     <string name="routine_already_in_day">%1$s is already in this day</string>
     <string name="routine_nothing_to_add">That workout has no exercises this day doesn’t already have</string>
-    <string name="routine_edit_sets_title">%1$s · Edit sets</string>
+    <!-- A no-break space before the dot, so a wrapped title never starts its second line with it. -->
+    <string name="routine_edit_sets_title">%1$s\u00A0· Edit sets</string>
     <string name="routine_when_applied">When applied</string>
     <string name="routine_populate_predefined">Use predefined sets</string>
     <string name="routine_populate_predefined_sub">Creates the planned sets below</string>
@@ -772,25 +773,25 @@
     <string name="workout_time_title">Workout time</string>
     <string name="workout_time_options">Workout time options</string>
     <string name="workout_time_settings">Settings</string>
-    <string name="workout_time_cancel_timer">Cancel Timer</string>
+    <string name="workout_time_cancel_timer">Cancel timer</string>
     <string name="workout_time_start">Start</string>
     <string name="workout_time_end">End</string>
     <string name="workout_time_duration">Duration</string>
     <string name="workout_time_not_set">Not set</string>
     <string name="workout_time_running">Timer running</string>
     <string name="workout_time_change">Change</string>
-    <string name="workout_time_start_timer">Start Timer</string>
-    <string name="workout_time_stop_timer">Stop Timer</string>
+    <string name="workout_time_start_timer">Start timer</string>
+    <string name="workout_time_stop_timer">Stop timer</string>
     <string name="workout_time_running_elsewhere">The workout timer is running for %1$s.</string>
     <string name="workout_time_pick_start">Start time</string>
     <string name="workout_time_pick_end">End time</string>
     <string name="workout_time_delete_title">Delete workout time?</string>
     <string name="workout_timer_settings_title">Workout timer</string>
-    <string name="workout_timer_auto_start">Auto Start</string>
+    <string name="workout_timer_auto_start">Auto start</string>
     <string name="workout_timer_auto_start_summary">Starts the timer when you save the first set of today’s workout</string>
-    <string name="workout_timer_auto_stop">Auto Stop</string>
+    <string name="workout_timer_auto_stop">Auto stop</string>
     <string name="workout_timer_auto_stop_summary">Stops the timer when every set of the workout is marked complete</string>
-    <string name="workout_timer_auto_stop_needs_mark_complete">Auto Stop needs Mark Sets Complete, which is off. Turn it on in Settings.</string>
+    <string name="workout_timer_auto_stop_needs_mark_complete">Auto stop needs Mark sets complete, which is off. Turn it on in Settings.</string>
     <string name="workout_timer_notification_title">Workout timer</string>
     <string name="workout_timer_notification_text">Tap to stop it or change the workout time</string>
 

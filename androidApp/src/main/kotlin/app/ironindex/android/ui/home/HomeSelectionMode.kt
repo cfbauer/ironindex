@@ -38,7 +38,6 @@ import app.ironindex.android.ui.components.selectableSet
 import app.ironindex.android.ui.components.SetSelection
 import app.ironindex.android.ui.components.SetSelectionDialog
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.android.ui.theme.SelectionTitleStyle
 import app.ironindex.core.platform.NumberFormatter
 import org.koin.compose.koinInject
 
@@ -109,7 +108,7 @@ fun SelectionTopBar(
             }
             Text(
                 text = selection.selected.size.let { pluralStringResource(R.plurals.selection_count, it, it) },
-                style = SelectionTitleStyle,
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { single?.let(onReplace) }, enabled = single != null) {

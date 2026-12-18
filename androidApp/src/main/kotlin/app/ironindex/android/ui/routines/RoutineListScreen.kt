@@ -44,7 +44,6 @@ import app.ironindex.android.ui.components.EmptyState
 import app.ironindex.android.ui.components.EmptyStateButton
 import app.ironindex.android.ui.theme.CardTitleStyle
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.android.ui.theme.SelectionTitleStyle
 import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.RoutineSummary
 
@@ -65,7 +64,7 @@ fun RoutineListScreen(viewModel: RoutineListViewModel, actions: RoutineListActio
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.routines_title), style = SelectionTitleStyle) },
+                title = { Text(stringResource(R.string.routines_title), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))

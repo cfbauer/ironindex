@@ -189,7 +189,7 @@ private fun SaveButton(editing: Boolean, onSave: () -> Unit, modifier: Modifier)
         modifier = modifier.heightIn(min = IronTheme.spacing.primaryButton),
     ) {
         Text(
-            stringResource(if (editing) R.string.track_update else R.string.track_save).uppercase(),
+            stringResource(if (editing) R.string.track_update else R.string.track_save),
             style = IronTheme.numerals.saveLabel,
         )
     }
@@ -207,7 +207,7 @@ private fun ClearButton(editing: Boolean, onClear: () -> Unit, modifier: Modifie
         modifier = modifier.heightIn(min = IronTheme.spacing.primaryButton),
     ) {
         Text(
-            stringResource(if (editing) R.string.track_delete else R.string.track_clear).uppercase(),
+            stringResource(if (editing) R.string.track_delete else R.string.track_clear),
             style = MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.Center,
         )

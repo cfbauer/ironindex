@@ -49,7 +49,6 @@ import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.theme.CompactLabelStyle
 import app.ironindex.android.ui.theme.DialogBodyStyle
 import app.ironindex.android.ui.theme.IronTheme
-import app.ironindex.android.ui.theme.SelectionTitleStyle
 import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.RoutineDay
 import app.ironindex.core.data.RoutineEntry
@@ -89,7 +88,6 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
         topBar = {
             WrappingTopAppBar(
                 title = routine?.name.orEmpty(),
-                titleStyle = SelectionTitleStyle,
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))

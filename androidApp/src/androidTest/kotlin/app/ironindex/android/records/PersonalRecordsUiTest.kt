@@ -7,10 +7,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -77,8 +79,9 @@ class PersonalRecordsUiTest {
         assertEquals(listOf(false, true), flags())
 
         rule.onNode(setRow(2)).performClick()
-        rule.onNodeWithText(str(R.string.track_delete).uppercase()).performClick()
         rule.onNodeWithText(str(R.string.track_delete)).performClick()
+        // The confirmation's Delete, not the training screen's, which has the same label.
+        rule.onNode(hasText(str(R.string.track_delete)) and hasAnyAncestor(isDialog())).performClick()
         waitFor(record(1))
         assertEquals(listOf(true), flags())
     }
@@ -207,7 +210,7 @@ class PersonalRecordsUiTest {
 
     private fun navigationItem(): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
-    private fun saveLabel() = str(R.string.track_save).uppercase()
+    private fun saveLabel() = str(R.string.track_save)
 
     private fun str(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
 

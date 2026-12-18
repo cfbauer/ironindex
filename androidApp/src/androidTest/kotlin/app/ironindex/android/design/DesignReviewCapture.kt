@@ -180,7 +180,7 @@ class DesignReviewCapture {
             settle()
 
             rule.onAllNodes(setRow(2))[0].performClick()
-            waitFor(hasText(str(R.string.track_update).uppercase()))
+            waitFor(hasText(str(R.string.track_update)))
             capture("log-$theme-editing-set-2")
         }
     }
@@ -371,7 +371,7 @@ class DesignReviewCapture {
             openPicker()
             rule.onNode(hasSetTextAction()).performTextInput("dumbbell incline bench")
             rule.onNodeWithText(INCLINE_DUMBBELL_NAME).performClick()
-            waitFor(hasText(str(R.string.track_save).uppercase()))
+            waitFor(hasText(str(R.string.track_save)))
             rule.onNodeWithText(str(R.string.training_tab_history)).performClick()
             settle()
             capture("history-$theme-never-logged")
@@ -878,7 +878,7 @@ class DesignReviewCapture {
     private fun openFromHome(name: String) {
         rule.onAllNodes(verticalList())[0].performScrollToNode(hasText(name))
         rule.onNodeWithText(name).performClick()
-        waitFor(hasText(str(R.string.track_save).uppercase()) or hasText(str(R.string.track_update).uppercase()))
+        waitFor(hasText(str(R.string.track_save)) or hasText(str(R.string.track_update)))
     }
 
     /** Saves the whole device screen (status bar, dialogs, sheets and scrims included) as a PNG. */

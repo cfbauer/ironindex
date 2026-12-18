@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -78,13 +79,15 @@ internal val IronTypography = Typography(
     headlineLarge = style(weight = 400, size = 32, line = 40, tracking = 0f),
     headlineMedium = style(weight = 400, size = 28, line = 36, tracking = 0f),
     headlineSmall = style(weight = 600, size = 24, line = 32, tracking = 0f),
-    titleLarge = style(weight = 600, size = 22, line = 28, tracking = 0f),
+    // Every app bar title but Home's date, dialog titles and the workout sheet header (tokens.md titleLarge). Heading
+    // line breaking evens out the lines of a long title ("Barbell Flat / Bench Press"), as the comps' balanced wrap.
+    titleLarge = style(weight = 600, size = 22, line = 28, tracking = 0f).copy(lineBreak = LineBreak.Heading),
     titleMedium = style(weight = 650, size = 17, line = 24, tracking = 0.15f),
     titleSmall = style(weight = 600, size = 14, line = 20, tracking = 0.1f),
     bodyLarge = style(weight = 400, size = 16, line = 24, tracking = 0.5f),
     bodyMedium = style(weight = 400, size = 14, line = 20, tracking = 0.25f),
     bodySmall = style(weight = 400, size = 13, line = 18, tracking = 0.25f),
-    labelLarge = style(weight = 700, size = 16, line = 20, tracking = 0.6f),
+    labelLarge = style(weight = 700, size = 16, line = 20, tracking = 0f),
     labelMedium = style(weight = 700, size = 12, line = 16, tracking = 0.6f),
     labelSmall = style(weight = 800, size = 11, line = 16, tracking = 0.5f),
 )
@@ -116,7 +119,7 @@ data class IronNumerals(
     val timerDialog: TextStyle,
     /** Graph detail panel value (later release). */
     val graphReadout: TextStyle,
-    /** SAVE button label (labelLarge at weight 800). */
+    /** *Save* button label (labelLarge at weight 800). */
     val saveLabel: TextStyle,
 )
 
@@ -133,11 +136,8 @@ internal val IronNumeralStyles = IronNumerals(
     timer = style(weight = 800, size = 15, line = 20, tracking = 0f, tabular = true),
     timerDialog = style(weight = 800, size = 48, line = 56, tracking = 0f, width = 62f, tabular = true),
     graphReadout = style(weight = 800, size = 32, line = 36, tracking = 0f, width = 62f, tabular = true),
-    saveLabel = style(weight = 800, size = 16, line = 20, tracking = 0.6f),
+    saveLabel = style(weight = 800, size = 16, line = 20, tracking = 0f),
 )
-
-/** The training screen's exercise name in the app bar (19 sp, 650, line 1.2; logging design). */
-internal val TrainingTitleStyle: TextStyle = style(weight = 650, size = 19, line = 23, tracking = 0f)
 
 /**
  * Button labels (15 sp, no tracking): text and outlined buttons at 700, the filled main action at 800. Every dialog's
@@ -177,12 +177,6 @@ internal val NavLabelStyle: TextStyle = style(weight = 500, size = 12, line = 16
 
 /** Home's date title, the empty day's "Nothing logged" and the empty states' titles (20 sp, 700; Home design). */
 internal val DayTitleStyle: TextStyle = style(weight = 700, size = 20, line = 24, tracking = 0f)
-
-/**
- * The selection bar's count, "1 selected" (20 sp, 600; Home design), and the routine screens' titles: the list, a
- * routine, *Edit routine* and *… · Edit sets* (Routines design).
- */
-internal val SelectionTitleStyle: TextStyle = style(weight = 600, size = 20, line = 24, tracking = 0f)
 
 /**
  * Home's summary tile labels, "Exercises", "Sets", "Total weight" (12 sp, 400; Home design); History's statistic

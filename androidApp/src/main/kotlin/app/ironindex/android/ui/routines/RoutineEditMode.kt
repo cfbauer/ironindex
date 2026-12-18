@@ -58,7 +58,6 @@ import app.ironindex.android.ui.exercises.nameProblemText
 import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.MainActionStyle
-import app.ironindex.android.ui.theme.SelectionTitleStyle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -142,7 +141,7 @@ fun RoutineEditMode(viewModel: RoutineEditViewModel, actions: RoutineEditActions
             TopAppBar(
                 title = {
                     val title = if (viewModel.isNew) R.string.routine_new_title else R.string.routine_edit_title
-                    Text(stringResource(title), style = SelectionTitleStyle)
+                    Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
                 },
                 navigationIcon = {
                     IconButton(onClick = close) {

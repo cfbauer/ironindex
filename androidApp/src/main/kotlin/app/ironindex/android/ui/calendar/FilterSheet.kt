@@ -184,7 +184,7 @@ fun FilterSheet(
                     }
                 }
             }
-            SectionLabel(stringResource(R.string.filter_categories))
+            SectionHeading(stringResource(R.string.filter_categories))
             // 32 dp chips in 48 dp targets, so the rows wrap 48 dp apart with no gap between them (T260).
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ref.categories.forEach { category ->
@@ -195,7 +195,7 @@ fun FilterSheet(
                 }
             }
             MatchToggle(matchAll) { matchAll = it }
-            SectionLabel(stringResource(R.string.filter_exercise), top = 4.dp)
+            FieldLabel(stringResource(R.string.filter_exercise), top = 4.dp)
             ExerciseField(
                 viewModel = viewModel,
                 selectedName = exercise?.displayName,
@@ -235,9 +235,23 @@ fun FilterSheet(
     }
 }
 
-/** CATEGORIES, EXERCISE: labelMedium in onSurfaceVariant, [top] dp further from what is above. */
+/** CATEGORIES, a section heading over the chips: labelMedium in uv.text (tokens.md Conventions). */
 @Composable
-private fun SectionLabel(text: String, top: Dp = 0.dp) {
+private fun SectionHeading(text: String) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = IronTheme.colors.uvText,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
+/**
+ * EXERCISE, the field label over the one control under it: labelMedium in onSurfaceVariant (tokens.md Conventions),
+ * [top] dp further from what is above.
+ */
+@Composable
+private fun FieldLabel(text: String, top: Dp = 0.dp) {
     Text(
         text.uppercase(),
         style = MaterialTheme.typography.labelMedium,

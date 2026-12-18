@@ -340,9 +340,8 @@ fun ProgressDialog(title: String, status: String, progress: Float) {
                     progress = { progress },
                     color = colors.progressIndicator,
                     trackColor = colors.progressTrack,
+                    // Compose's own 4 dp gap and stop dot, in the fill's colour (tokens.md progress.*).
                     strokeCap = StrokeCap.Round,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {},
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(6.dp)

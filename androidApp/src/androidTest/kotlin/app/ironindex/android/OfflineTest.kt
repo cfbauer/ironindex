@@ -166,13 +166,13 @@ class OfflineTest {
         rule.onNodeWithText(str(R.string.home_start_new_workout)).performClick()
         rule.onNode(hasScrollToNodeAction() and verticalList()).performScrollToNode(hasText(name))
         rule.onNodeWithText(name).performClick()
-        waitFor(hasText(str(R.string.track_save).uppercase()))
+        waitFor(hasText(str(R.string.track_save)))
     }
 
     private fun saveSet(weight: String, reps: String) {
         rule.onNodeWithContentDescription("${str(R.string.field_weight)} (kg)").performTextReplacement(weight)
         rule.onNodeWithContentDescription(str(R.string.field_reps)).performTextReplacement(reps)
-        rule.onNodeWithText(str(R.string.track_save).uppercase()).performClick()
+        rule.onNodeWithText(str(R.string.track_save)).performClick()
     }
 
     private fun waitFor(matcher: SemanticsMatcher) {

@@ -120,16 +120,16 @@ class ScreenReaderJourneyTest {
 
         type(weightField(), "80")
         type(repsField(), "5")
-        activate(hasText(trackLabel(R.string.track_save)))
+        activate(hasText(str(R.string.track_save)))
         type(weightField(), "85")
         type(repsField(), "3")
-        activate(hasText(trackLabel(R.string.track_save)))
+        activate(hasText(str(R.string.track_save)))
         rule.waitUntil(TIMEOUT) { benchSets().size == 2 }
         val second = benchSets().last()
 
         activate(setRow(1))
         type(repsField(), "6")
-        activate(hasText(trackLabel(R.string.track_update)))
+        activate(hasText(str(R.string.track_update)))
         rule.waitUntil(TIMEOUT) { benchSets().first().values.reps == 6 }
 
         activate(hasContentDescription(str(R.string.set_comment_add)) and hasAnyAncestor(setRow(2)))
@@ -142,7 +142,7 @@ class ScreenReaderJourneyTest {
         assertEquals("the comment moved with its set", "Paused", comments.setComment(benchSets().first().id))
 
         activate(setRow(2))
-        activate(hasText(trackLabel(R.string.track_delete)))
+        activate(hasText(str(R.string.track_delete)))
         activate(hasText(str(R.string.track_delete)))
         rule.waitUntil(TIMEOUT) { benchSets().size == 1 }
         assertEquals(85.0, benchSets().single().values.metricWeight, 0.0)
@@ -154,7 +154,7 @@ class ScreenReaderJourneyTest {
         openFromSearch("barbell squat", SQUAT_NAME)
         type(weightField(), "100")
         type(repsField(), "5")
-        activate(hasText(trackLabel(R.string.track_save)))
+        activate(hasText(str(R.string.track_save)))
         rule.waitUntil(TIMEOUT) { log.daySets(today).any { it.exerciseId == SQUAT } }
         activate(hasContentDescription(str(R.string.training_back_to_day)))
 
@@ -193,7 +193,7 @@ class ScreenReaderJourneyTest {
         activate(row(NEW_NAME))
         type(weightField(), "20")
         type(repsField(), "10")
-        activate(hasText(trackLabel(R.string.track_save)))
+        activate(hasText(str(R.string.track_save)))
         rule.waitUntil(TIMEOUT) { newExerciseSets().size == 1 }
         activate(hasContentDescription(str(R.string.training_back_to_day)))
 
@@ -359,7 +359,7 @@ class ScreenReaderJourneyTest {
     private fun openFromSearch(search: String, name: String) {
         type(hasSetTextAction(), search)
         activate(row(name))
-        reach(hasText(trackLabel(R.string.track_save)))
+        reach(hasText(str(R.string.track_save)))
     }
 
     /** The progress dialog while the work is paused: the bar says the title, and the status can be read. */
@@ -401,8 +401,6 @@ class ScreenReaderJourneyTest {
 
     private fun navigationItem(): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
-    /** The training screen's buttons show their labels in capitals. */
-    private fun trackLabel(@StringRes id: Int) = str(id).uppercase()
 
     private fun answer(action: String, file: File) {
         intending(hasAction(action))
