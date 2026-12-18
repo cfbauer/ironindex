@@ -289,8 +289,8 @@ private fun CategoryChips(state: PickerState, onChoose: (CategoryFilter) -> Unit
 
 /**
  * A category chip (Selection design): 36 dp with 10 dp corners, centred in its 48 dp target, 14 sp at 600 with the
- * dot or star 8 dp before it. Unselected it is outlined; selected, secondaryContainer. The 48 dp box is the radio
- * button and the ripple stays on the chip.
+ * dot or star 8 dp before it. Unselected it is outlined; selected, secondaryContainer, led by a 16 dp ✓ as the filter
+ * sheet's chips are (design review 2026-12-17). The 48 dp box is the radio button and the ripple stays on the chip.
  */
 @Composable
 private fun Chip(label: String, selected: Boolean, dot: Int?, icon: Int?, onClick: () -> Unit) {
@@ -321,6 +321,9 @@ private fun Chip(label: String, selected: Boolean, dot: Int?, icon: Int?, onClic
                 .indication(interaction, ripple())
                 .padding(horizontal = 14.dp),
         ) {
+            if (selected) {
+                Icon(painterResource(R.drawable.ic_check), null, tint = content, modifier = Modifier.size(16.dp))
+            }
             when {
                 icon != null -> Icon(painterResource(icon), null, tint = content, modifier = Modifier.size(16.dp))
                 dot != null -> CategoryDot(dot)

@@ -73,7 +73,7 @@ internal fun RowScope.HomeGridCells(number: Int, values: List<SetValue>, colours
     Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.widthIn(min = HOME_LAST_VALUE_COLUMN)) {
         values.lastOrNull()?.let { SetValueText(it, IronTheme.numerals.setRowHome, colours) }
     }
-    HomeMarks(marks, colours, Modifier.widthIn(min = HOME_MARKS_COLUMN))
+    HomeMarks(marks, Modifier.widthIn(min = HOME_MARKS_COLUMN))
 }
 
 /** Home's row at 150 % text and above: the values wrap instead of holding columns, so nothing clips (FR-097). */
@@ -93,12 +93,12 @@ internal fun RowScope.HomeWrappingCells(number: Int, values: List<SetValue>, col
     ) {
         values.forEach { SetValueText(it, IronTheme.numerals.setRowHome, colours) }
     }
-    HomeMarks(marks, colours)
+    HomeMarks(marks)
 }
 
-/** The end of a Home row: "PLANNED", the comment bubble in the row's text colour, then the trophy. */
+/** The end of a Home row: "PLANNED", the comment bubble in violet (comment.filled, PR rows too), then the trophy. */
 @Composable
-private fun HomeMarks(marks: RowMarks, colours: RowColours, modifier: Modifier = Modifier) {
+private fun HomeMarks(marks: RowMarks, modifier: Modifier = Modifier) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(HOME_MARK_GAP, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
@@ -109,7 +109,7 @@ private fun HomeMarks(marks: RowMarks, colours: RowColours, modifier: Modifier =
             Icon(
                 painter = painterResource(R.drawable.ic_chat_bubble_filled),
                 contentDescription = null,
-                tint = colours.value,
+                tint = IronTheme.colors.commentFilled,
                 modifier = Modifier.size(HOME_COMMENT_SIZE),
             )
         }

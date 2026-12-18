@@ -1066,21 +1066,26 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
   - Add `timerElapsed` to ui/theme/IronTokens.kt and Color.kt: `#4F6117` dark, `#A6CC1F` light, or the comp's values if it changes them.
   - The bar moves once a second with the text. TalkBack's label is unchanged.
 - [ ] T263 Give the Calendar list view's Month view toggle the calendar_view_month glyph. Add androidApp/src/main/res/drawable/ic_calendar_view_month.xml (Material Symbols Rounded, weight 500, like the other drawables) and use it in place of ic_calendar_month in ui/calendar/CalendarScreen.kt:253 (tokens.md Icons).
-- [ ] T264 [P] Draw the filled comment bubble in violet on Home's and workout detail's rows. In ui/components/SetRowCells.kt `HomeMarks`, tint it `IronTheme.colors.commentFilled` in place of the row's text colour, on PR rows too (tokens.md `comment.filled`).
+- [X] T264 [P] Draw the filled comment bubble in violet on Home's and workout detail's rows. In ui/components/SetRowCells.kt `HomeMarks`, tint it `IronTheme.colors.commentFilled` in place of the row's text colour, on PR rows too (tokens.md `comment.filled`). (done: `HomeMarks` no longer takes the row's colours. The ci_29 captures show the violet bubble on Home and on workout detail's PR rows.)
 - [X] T265 Draw section headings in `uv.text` (tokens.md Conventions):
   - The filter sheet's CATEGORIES, in ui/calendar/FilterSheet.kt `SectionLabel`. EXERCISE is a field label and stays onSurfaceVariant, so give the two kinds separate composables.
   - Edit sets' WHEN APPLIED and PLANNED SETS, in ui/routines/EditSetsScreen.kt `SectionLabel`.
   - (done: FilterSheet.kt has `SectionHeading` (CATEGORIES, uv.text) and `FieldLabel` (EXERCISE, onSurfaceVariant, still a heading to TalkBack as before). Edit sets' `SectionLabel` is uv.text.)
-- [ ] T266 [P] Lead each selected chip in Selection with a ✓, before its dot or icon, as the filter sheet's chips do (FilterSheet.kt:285). In ui/exercises/ExerciseListScreen.kt `Chip`, at 16 dp unless the comp says otherwise. TalkBack already reads the selection (radio role).
-- [ ] T267 Fill Home's summary tiles: ironCard, no border, 16 dp corners. They are now surfaceContainerLow with an outlineVariant border, in ui/home/HomeDayContent.kt `SummaryTile` (tokens.md Elevation, Number tiles).
+- [X] T266 [P] Lead each selected chip in Selection with a ✓, before its dot or icon, as the filter sheet's chips do (FilterSheet.kt:285). In ui/exercises/ExerciseListScreen.kt `Chip`, at 16 dp unless the comp says otherwise. TalkBack already reads the selection (radio role). (done: a 16 dp ic_check in the chip's content colour, 8 dp before the dot or star, as the comp draws it. The selected *All* reads "✓ All".)
+- [X] T267 Fill Home's summary tiles: ironCard, no border, 16 dp corners. They are now surfaceContainerLow with an outlineVariant border, in ui/home/HomeDayContent.kt `SummaryTile` (tokens.md Elevation, Number tiles).
   - Also check the total-weight tile at 360 dp. In the ci_29 capture home-light-day, "kg" wraps under "4,560", where the 390 dp comp keeps them on one line.
-- [ ] T268 Put an icon on every action-menu item (spec.md Session 2026-12-17, tokens.md Icons):
+  - (done: ironCard, no border, `shapes.large` (16 dp). The wrap at 360 dp stays. The comp's own sizes need about 82 dp for "4,560 kg" and a 360 dp tile has 76 dp inside its padding, so the comp would wrap there too. Wrapping the unit under the number is the FR-097 fallback the tile already has.)
+- [X] T268 Put an icon on every action-menu item (spec.md Session 2026-12-17, tokens.md Icons):
   - Selection mode's ⋮ (ui/home/HomeSelectionMode.kt:137–160): select_all (new ic_select_all.xml), arrow_upward and arrow_downward. Remove the comment there that cites Session 2026-12-16.
   - The workout time dialog's ⋮ (ui/home/WorkoutTimeDialog.kt:304, 312): settings, and timer_off (new ic_timer_off.xml).
   - The category list's ⋮ (ui/categories/CategoryListScreen.kt:154): palette (new ic_palette.xml).
   - After the comp: the Calendar ⋮ (ui/calendar/CalendarScreen.kt:302), with the icons the round 6 Calendar ⋮ frame names.
   - Choice lists stay text only: FilterSheet.kt:470 (comparisons), SetFields.kt:235 (units), ExerciseEditScreen.kt:293, and ExerciseNotesDialog.kt:168 and 176.
   - The training screen's later ⋮ (Stats, Calculators) is in T155.
+  - (done:
+    - Eight new drawables, taken from the upstream repo as docs/licenses/MaterialSymbols.md describes: ic_select_all, ic_timer_off, ic_palette, ic_bottom_panel_open, ic_more_horiz, ic_arrow_range, ic_label and ic_format_list_bulleted.
+    - The Calendar ⋮ uses the icons the tokens board names: bottom_panel_open for *Workout panel*, more_horiz for *Category dots*, arrow_range for *Navigation bar*, label for *Category names* and format_list_bulleted for *Show sets*. tokens.md's icon list now has them too.
+    - Only the five choice lists above are still text only.)
 - [ ] T269 Close Edit sets with ✕ in ui/routines/EditSetsScreen.kt:89–91: use ic_close with "Close without saving" (`routine_close_without_saving`), keeping the same discard-and-ask (Detail §6). DesignReviewCapture.kt:648 taps Edit sets' `action_back`; make it tap the new label.
 - [ ] T270 Remove workout detail's *OK* (Detail §7.1). In ui/calendar/WorkoutDetailScreen.kt `DetailButtons`:
   - The plain view (`WorkoutDetailMode.OK`, renamed `VIEW`) shows no button row and no divider above it.
@@ -1149,7 +1154,7 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
 - **Release 1 stories (Phases 3–10)**: depend on Foundational.
 - **Release gates (Phase 15)**: depend on Phases 3–10. The refdata generator can start any time after Phase 2.
 - **Design review (Phase 15c)**: depends on Phases 3–10. Do its fixes before the benchmarks (T181–T183), since they change the screens being measured.
-- **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. The round 6 comps are drawn (docs/design-brief-round-6.md), so every task can start. Work in groups, one commit each: (1) T261, T273, T265, T276, T277, the app-wide changes (done); (2) T264, T267, T268, T266, Home, menus and shared components; (3) T263, T270, T272, T274, T275, Calendar, after group 2; (4) T269, T271, T262, Routines and the timer; (5) T278, then T227. Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
+- **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. The round 6 comps are drawn (docs/design-brief-round-6.md), so every task can start. Work in groups, one commit each: (1) T261, T273, T265, T276, T277, the app-wide changes (done); (2) T264, T267, T268, T266, Home, menus and shared components (done); (3) T263, T270, T272, T274, T275, Calendar, after group 2; (4) T269, T271, T262, Routines and the timer; (5) T278, then T227. Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

@@ -467,6 +467,11 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | select_all | *Select all* in selection mode's ⋮ |
 | timer_off | *Cancel timer* in the workout time dialog's ⋮ |
 | palette | *Colours* in the category list's ⋮ |
+| bottom_panel_open | *Workout panel* in Calendar's ⋮ (month view) |
+| more_horiz | *Category dots* in Calendar's ⋮ |
+| arrow_range | *Navigation bar* (the ‹ N workouts › strip) in Calendar's ⋮ (month view) |
+| label | *Category names* in Calendar's ⋮ (list view) |
+| format_list_bulleted | *Show sets* in Calendar's ⋮ (list view) |
 | arrow_drop_down | Unit and graph-type pickers |
 | bar_chart | Stats (later), in the training screen's ⋮ too |
 | calculate | Calculators (later), in the training screen's ⋮ too |

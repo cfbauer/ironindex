@@ -127,7 +127,7 @@ fun SelectionTopBar(
                     open = menuOpen,
                     onClick = { menuOpen = true },
                 )
-                // Text only, so the three labels line up (Home design; spec.md Session 2026-12-16).
+                // Each item leads with its icon, as in every action menu (tokens.md Conventions, Menus).
                 IronDropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
@@ -135,6 +135,7 @@ fun SelectionTopBar(
                 ) {
                     IronMenuItem(
                         text = stringResource(R.string.select_all),
+                        icon = R.drawable.ic_select_all,
                         onClick = {
                             selection.selectAll(order)
                             menuOpen = false
@@ -143,6 +144,7 @@ fun SelectionTopBar(
                     val index = single?.let(order::indexOf) ?: -1
                     IronMenuItem(
                         text = stringResource(R.string.a11y_move_up),
+                        icon = R.drawable.ic_arrow_upward,
                         enabled = index > 0,
                         onClick = {
                             onReorder(order.toMutableList().apply { add(index - 1, removeAt(index)) })
@@ -151,6 +153,7 @@ fun SelectionTopBar(
                     )
                     IronMenuItem(
                         text = stringResource(R.string.a11y_move_down),
+                        icon = R.drawable.ic_arrow_downward,
                         enabled = index in 0 until order.lastIndex,
                         onClick = {
                             onReorder(order.toMutableList().apply { add(index + 1, removeAt(index)) })

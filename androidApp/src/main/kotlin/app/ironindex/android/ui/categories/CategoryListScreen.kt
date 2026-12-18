@@ -153,6 +153,7 @@ private fun ListActions(state: CategoryListState, viewModel: CategoryListViewMod
         IronDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             IronMenuItem(
                 text = stringResource(R.string.categories_colours),
+                icon = R.drawable.ic_palette,
                 trailingIcon = {
                     Checkbox(
                         checked = state.showColours,

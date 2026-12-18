@@ -1,5 +1,7 @@
 package app.ironindex.android.ui.calendar
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import app.ironindex.android.ui.components.EmptyState
@@ -281,31 +283,63 @@ private fun CalendarOverflow(viewModel: CalendarViewModel, settings: CalendarSet
     Box {
         MoreButton(description = stringResource(R.string.calendar_more), open = open, onClick = { open = true })
         IronDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            // Each item leads with its icon (tokens.md Conventions, Menus; the round 6 Calendar ⋮ frames).
             val items = if (viewModel.view == CalendarView.MONTH) {
                 listOf(
-                    Triple(R.string.calendar_workout_panel, settings.workoutPanel, viewModel::setWorkoutPanel),
-                    Triple(R.string.calendar_category_dots, settings.categoryDots, viewModel::setCategoryDots),
-                    Triple(R.string.calendar_navigation_bar, settings.navigationBar, viewModel::setNavigationBar),
+                    ViewOption(
+                        R.string.calendar_workout_panel,
+                        R.drawable.ic_bottom_panel_open,
+                        settings.workoutPanel,
+                        viewModel::setWorkoutPanel,
+                    ),
+                    ViewOption(
+                        R.string.calendar_category_dots,
+                        R.drawable.ic_more_horiz,
+                        settings.categoryDots,
+                        viewModel::setCategoryDots,
+                    ),
+                    ViewOption(
+                        R.string.calendar_navigation_bar,
+                        R.drawable.ic_arrow_range,
+                        settings.navigationBar,
+                        viewModel::setNavigationBar,
+                    ),
                 )
             } else {
                 listOf(
-                    Triple(R.string.calendar_category_dots, settings.listCategoryDots, viewModel::setListCategoryDots),
-                    Triple(
+                    ViewOption(
+                        R.string.calendar_category_dots,
+                        R.drawable.ic_more_horiz,
+                        settings.listCategoryDots,
+                        viewModel::setListCategoryDots,
+                    ),
+                    ViewOption(
                         R.string.calendar_category_names,
+                        R.drawable.ic_label,
                         settings.listCategoryNames,
                         viewModel::setListCategoryNames,
                     ),
-                    Triple(R.string.calendar_show_sets, settings.listSets, viewModel::setListSets),
+                    ViewOption(
+                        R.string.calendar_show_sets,
+                        R.drawable.ic_format_list_bulleted,
+                        settings.listSets,
+                        viewModel::setListSets,
+                    ),
                 )
             }
-            items.forEach { (label, checked, set) ->
+            items.forEach { option ->
                 IronMenuItem(
-                    text = stringResource(label),
+                    text = stringResource(option.label),
+                    icon = option.icon,
                     trailingIcon = {
-                        Checkbox(checked = checked, onCheckedChange = null, colors = IronComponentColors.checkbox())
+                        Checkbox(
+                            checked = option.checked,
+                            onCheckedChange = null,
+                            colors = IronComponentColors.checkbox(),
+                        )
                     },
                     onClick = {
-                        set(!checked)
+                        option.set(!option.checked)
                         open = false
                     },
                 )
@@ -313,6 +347,14 @@ private fun CalendarOverflow(viewModel: CalendarViewModel, settings: CalendarSet
         }
     }
 }
+
+/** One of the ⋮ menu's display options: its label, its leading icon, whether it is on, and how to change it. */
+private data class ViewOption(
+    @StringRes val label: Int,
+    @DrawableRes val icon: Int,
+    val checked: Boolean,
+    val set: (Boolean) -> Unit,
+)
 
 /**
  * "Filtered · Barbell Squat · weight ≥ 150 kg", with a clear button (tokens.md cal.filterActive; Calendar design). The
