@@ -293,6 +293,54 @@ corrected (Constitution, Principle IV).
   ("Workout time 18:02 to 19:10, 1 hour 8 minutes. Edit"). This refines Session 2026-12-16's answer: the time card,
   not its pencil, opens the workout time dialog (Detail §7.1, design review T251)
 
+The design review of the comps against each other and Material 3 Expressive (2026-12-17) settled the questions
+below. Its look-only decisions are in docs/design/tokens.md (Conventions) and docs/design-brief-round-6.md.
+
+- Q: How are buttons, menu items, rows and titles capitalised? → A: Sentence case everywhere, as Material 3 does: *Save*,
+  *Start new workout*, *Copy previous workout*, *Calculate personal records*. IronIndex, FitNotes, Google Drive and the
+  destinations (Today, Track, History, Calendar, Settings) keep their capitals. Only the uppercase label styles stay in
+  capitals (section headings, field labels, "PLANNED", month titles, a routine day's heading). The Title Case item
+  names in this spec and the detail spec name the items; the app shows them in sentence case (FR-005, tokens.md)
+- Q: How does the training screen show a running rest? → A: In the pill alone. A bar inside it, in a stronger Volt
+  tone than the rest of the pill, fills up with the time gone: empty when the rest starts, full at 0:00. The 3 dp line
+  along the app bar's bottom edge is removed, since it looked like a second tab indicator. The bar shows only by
+  colour, which is accepted because the pill shows the time as text (Detail §4.5, tokens.md `timer.elapsed`)
+- Q: What name does *Create "…"* suggest when nothing matches the search? → A: The search text, trimmed, with runs of
+  spaces made one, and each word starting with a capital whatever case was typed ("cable incline fly" → "Cable
+  Incline Fly"); the rest of each word stays as typed, so "RDL" stays "RDL". The quotes hug the name, with no spaces
+  inside them (Detail §5)
+- Q: What does view mode show for a routine with no days? → A: The shared empty state: *No days yet*, a line saying
+  what a day holds, and *Add day*, which opens edit mode with its *Add day* dialog showing (the name prefilled "Day
+  1"), as edit mode's own *Add day* does.
+  This replaces the detail spec's Session 2026-12-04 answer, "No days yet. Tap the pencil to add one." (Detail §6)
+- Q: How does Edit sets close? → A: With ✕ ("Close without saving") and *Done*, like edit mode. ✕ discards the
+  changes, asking first when anything changed; *Done* keeps them in the routine's copy. Only the icon changes: the
+  back arrow already discarded. Screens that save as they go keep the back arrow (Detail §6)
+- Q: Which buttons does workout detail show? → A: No *OK*, since the back arrow closes it. Go to mode has one Volt
+  *Go to this day*; Select mode keeps *Cancel* and *Select*; the plain view has no button row at all (Detail §7.1)
+- Q: How are dates written? → A: Two formats, in the locale's order, with the year after a comma only when it isn't
+  the current year. Long (`EEEE, MMMM d`, "Tuesday, November 24, 2025") is for a date on its own line and in
+  sentences. Short (`EEE, MMM d`, "Tue, Nov 24") is for a date that shares a compact line with other words ("Copy to
+  Thu, Nov 26", "From Tue, Nov 24", *Copy previous workout*'s line). A range joins two short dates without weekdays
+  ("Aug 26 – Nov 24"). A time on another day keeps "10:33 AM Dec 7", the month grid keeps `MONTH yyyy`, and shared
+  text always carries the year. Workout detail's title is long, so it is no longer `EEEE, MMM d yyyy` (FR-005, Detail
+  §7.1, tokens.md)
+- Q: Where is the filter sheet's *Reset*? → A: In the bottom row, as an outlined pill to the left of the Volt *Show N
+  workouts*, and still only while a filter is applied; the header holds only the title. Typed criterion values sit in
+  outlined boxes, like the comparison beside them (Detail §7.1)
+- Q: Which periods do graphs offer? → A: 3 months, 6 months, 1 year, All and Custom; 1 month is dropped, and 3 months is
+  the default. A stored period of 0 (1 month, from a FitNotes file) is shown as 3 months; files and the database keep
+  FitNotes' numbering (Detail §8, later release)
+- Q: Do menu items have icons? → A: Yes. Every item in an action menu (opened from ⋮ or a long press) leads with an
+  icon, selection mode's *Select all*, *Move up* and *Move down* included; this replaces Session 2026-12-16's
+  text-only answer. A choice list opened from a field (units, comparisons, rest presets) shows only its values
+  (tokens.md, Icons)
+- Q: Which navigation bar does the app use? → A: Material 3 Expressive's short navigation bar (64 dp, Compose
+  `ShortNavigationBar`), keeping the Volt indicator, in place of the 80 dp bar (Detail §4.1, tokens.md)
+- Q: What picks one of a few options in a row, such as *Match any* / *Match all* or a graph's period? → A: A Material 3
+  Expressive connected button group, the chosen button marked with a ✓ as well as its fill, in place of the segmented
+  control (Detail §7.1, tokens.md)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)

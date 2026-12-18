@@ -422,9 +422,14 @@ hand-calculated totals, maxima and percentages (spec US8).
 - [ ] T151 [P] [US8] Implement the rep-max grid and its favourites per data-model.md RepMaxGridFavourite.exercise_ids in shared/src/commonMain/kotlin/app/ironindex/core/domain/stats/RepMaxGrid.kt
 - [ ] T152 [P] [US8] Implement goals in shared/src/commonMain/kotlin/app/ironindex/core/domain/goals/Goals.kt
 - [ ] T153 [US8] Implement the Canvas graph component (points, trend line, goal line, up to 10 series with dash patterns, tap detail panel, TalkBack summary; research R7) in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/LineGraph.kt
-- [ ] T154 [US8] Implement the Progress screen with Workouts, Breakdown, Exercises, Goals and Records tabs, periods, custom range, full screen and graph favourites per data-model.md ExerciseGraphFavourite.time_period in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ProgressScreen.kt
-- [ ] T155 [US8] Implement the training screen Graph tab and the ⋮ Stats screen (Records, Stats, Goals) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/GraphTab.kt and androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ExerciseStatsScreen.kt
-- [ ] T156 [US8] Implement share graph as PNG with optional details header (Detail §8) in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/GraphShare.kt
+- [ ] T154 [US8] Implement the Progress screen with Workouts, Breakdown, Exercises, Goals and Records tabs, periods, custom range, full screen and graph favourites per data-model.md ExerciseGraphFavourite.time_period in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ProgressScreen.kt. Graph periods are 3 months, 6 months, 1 year, All and Custom, with 3 months the default and a stored 0 shown as 3 months (Detail §8). They are picked in T275's connected button group, and an empty graph uses `EmptyState` (design review 2026-12-17)
+- [ ] T155 [US8] Implement the training screen Graph tab and the ⋮ Stats screen (Records, Stats, Goals) in androidApp/src/main/kotlin/app/ironindex/android/ui/training/GraphTab.kt and androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/ExerciseStatsScreen.kt. Design review 2026-12-17:
+  - the periods as in T154, in T275's connected button group;
+  - the ⋮ items with icons (bar_chart for Stats, calculate for Calculators);
+  - no records shown as `EmptyState`: *Show all time* when older records are outside the period, otherwise *Go to Track*;
+  - an exercise never logged: the line-chart tile, *No history yet*, "Log a set of <exercise> and its graph appears here." and *Go to Track*, with the type picker, share button and periods hidden (Detail §8);
+  - the title in titleLarge.
+- [ ] T156 [US8] Implement share graph as PNG with optional details header (Detail §8) in androidApp/src/main/kotlin/app/ironindex/android/ui/analysis/GraphShare.kt. Its action uses ic_share, the app's one share glyph (tokens.md Icons)
 - [ ] T157 [US8] Turn on the Progress navigation item, Graph tab and Stats menu for Update A in androidApp/src/main/kotlin/app/ironindex/android/ReleaseFeatures.kt
 - [ ] T158 [P] [US8] Add a Macrobenchmark for graphs, breakdown and rep-max grid under 1.5 s (SC-003) in benchmark/src/main/kotlin/app/ironindex/benchmark/AnalysisBenchmark.kt
 
@@ -1020,6 +1025,102 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - At 200 %, both dialogs scroll and nothing is cut off.)
 - [ ] T227 Once T211–T226 and the fix tasks they add (T228 onward) are done, turn the reviewed captures into reference screenshots that fail a test when a screen's look changes, so the app can't drift from the comps again. Pick the tool (Compose screenshot testing or Roborazzi) and run it in CI on one emulator.
 
+
+## Phase 15d: Design Review Decisions (2026-12-17)
+
+**Purpose**: Build what the owner decided after reviewing the comps against each other and Material 3 Expressive
+(2026-12-17). The decisions are recorded in three places: spec.md Session 2026-12-17, the detail spec, and
+docs/design/tokens.md (Conventions and the rows that cite the review). docs/design-brief-round-6.md asks for the
+matching comp changes. Tasks marked "after the comp" need the round 6 boards for exact sizes and wording; the rest can
+start from tokens.md now.
+Paths that start with `ui/` are under androidApp/src/main/kotlin/app/ironindex/android/. Test files are under
+androidApp/src/androidTest/kotlin/app/ironindex/android/.
+
+**No code change needed**: the app already does what these comp fixes ask.
+- History's date header is already centred in its row (ui/training/HistoryTab.kt).
+- *Create "…"* already has no spaces inside its quotes and capitalises each word, keeping the rest as typed
+  (ui/exercises/ExerciseListScreen.kt `NoMatches`).
+- The progress dialog's titles already use the … character (`restore_adding`, `restore_working`, `import_working`).
+- Home's day menu already uses the `share` glyph (ui/home/DayMenuAction.kt).
+- The unit picker is already a pill (ui/components/SetFields.kt).
+- Home's circled chevrons stay, by decision.
+
+- [ ] T261 Use sentence case for every button, menu item, row, tab and title (spec.md Session 2026-12-17, tokens.md Conventions):
+  - Rewrite the Title Case strings in androidApp/src/main/res/values/strings.xml. Examples:
+    - `home_start_new_workout`, `home_copy_previous`;
+    - the `settings_*` rows (*Unit system*, *Calendar week start*, *Default weight increment*, *Home screen settings*, *Skip empty dates*, *Confirm exit*, *Mark sets complete*, *Auto-select next set*, *Keep screen on*, *Track personal records*, *Rest timer*, *Auto start*, *Calculate personal records*, *Restore / import*, *Spreadsheet export*);
+    - `delete_history_title`, `backup_save`, `backup_share`, `export_title`, `export_save`, `export_share`, `records_tap_to_calculate`, `records_calculated`;
+    - `exercise_new`, `exercise_update`, `exercise_save_and_new`, `type_change_title`, `unit_change_*`;
+    - the `calendar_*` menu items, `workout_time_*_timer`, `workout_timer_auto_*`, `welcome_unit_system` and the `share_option_*` labels.
+  - Search for any others. Keep IronIndex, FitNotes, Google Drive and the tab names (*Go to Track*, *Go to Today*).
+  - Drop `.uppercase()` from the training screen's *Save*, *Clear*, *Update* and *Delete* (ui/training/TrackTab.kt:192, 210) and from Edit sets' *Add set* and *Update set* (ui/routines/EditSetsScreen.kt:142). Labels that are uppercase by style keep it: section headings, field labels, a routine day's heading, the month grid's titles.
+  - ui/theme/Type.kt: labelLarge and `IronNumerals.saveLabel` lose their 0.6 sp tracking.
+  - Update the tests that build a label with `.uppercase()`: OfflineTest.kt, home/LogWorkoutTest.kt, records/PersonalRecordsUiTest.kt, timers/TimersTest.kt, design/DesignReviewCapture.kt, and routines/RoutineEditingTest.kt (`routine_add_set`; its `routine_day_default_name` heading stays uppercase).
+- [ ] T262 After the comp: show the rest's progress inside the timer pill (spec.md Session 2026-12-17, Detail §4.5, tokens.md `timer.elapsed`):
+  - Remove `RestTimerProgress` (ui/training/RestTimerDialog.kt) and its call at ui/training/TrainingScreen.kt:123, and the KDoc that mentions the line (TrainingScreen.kt:47).
+  - In `RunningPill`, draw a bar from the start edge across (total − remaining) ÷ total of the pill in `timer.elapsed`, so it fills up as the rest runs, with the rest of the pill in primaryContainer, clipped to the pill's shape. Text and icon stay onPrimaryContainer. In a right-to-left layout the bar starts at the right.
+  - Add `timerElapsed` to ui/theme/IronTokens.kt and Color.kt: `#4F6117` dark, `#A6CC1F` light, or the comp's values if it changes them.
+  - The bar moves once a second with the text. TalkBack's label is unchanged.
+- [ ] T263 Give the Calendar list view's Month view toggle the calendar_view_month glyph. Add androidApp/src/main/res/drawable/ic_calendar_view_month.xml (Material Symbols Rounded, weight 500, like the other drawables) and use it in place of ic_calendar_month in ui/calendar/CalendarScreen.kt:253 (tokens.md Icons).
+- [ ] T264 [P] Draw the filled comment bubble in violet on Home's and workout detail's rows. In ui/components/SetRowCells.kt `HomeMarks`, tint it `IronTheme.colors.commentFilled` in place of the row's text colour, on PR rows too (tokens.md `comment.filled`).
+- [ ] T265 Draw section headings in `uv.text` (tokens.md Conventions):
+  - The filter sheet's CATEGORIES, in ui/calendar/FilterSheet.kt `SectionLabel`. EXERCISE is a field label and stays onSurfaceVariant, so give the two kinds separate composables.
+  - Edit sets' WHEN APPLIED and PLANNED SETS, in ui/routines/EditSetsScreen.kt `SectionLabel`.
+- [ ] T266 [P] Lead each selected chip in Selection with a ✓, before its dot or icon, as the filter sheet's chips do (FilterSheet.kt:285). In ui/exercises/ExerciseListScreen.kt `Chip`, at 16 dp unless the comp says otherwise. TalkBack already reads the selection (radio role).
+- [ ] T267 Fill Home's summary tiles: ironCard, no border, 16 dp corners. They are now surfaceContainerLow with an outlineVariant border, in ui/home/HomeDayContent.kt `SummaryTile` (tokens.md Elevation, Number tiles).
+- [ ] T268 Put an icon on every action-menu item (spec.md Session 2026-12-17, tokens.md Icons):
+  - Selection mode's ⋮ (ui/home/HomeSelectionMode.kt:137–160): select_all (new ic_select_all.xml), arrow_upward and arrow_downward. Remove the comment there that cites Session 2026-12-16.
+  - The workout time dialog's ⋮ (ui/home/WorkoutTimeDialog.kt:304, 312): settings, and timer_off (new ic_timer_off.xml).
+  - The category list's ⋮ (ui/categories/CategoryListScreen.kt:154): palette (new ic_palette.xml).
+  - After the comp: the Calendar ⋮ (ui/calendar/CalendarScreen.kt:302), with the icons the round 6 Calendar ⋮ frame names.
+  - Choice lists stay text only: FilterSheet.kt:470 (comparisons), SetFields.kt:235 (units), ExerciseEditScreen.kt:293, and ExerciseNotesDialog.kt:168 and 176.
+  - The training screen's later ⋮ (Stats, Calculators) is in T155.
+- [ ] T269 Close Edit sets with ✕ in ui/routines/EditSetsScreen.kt:89–91: use ic_close with "Close without saving" (`routine_close_without_saving`), keeping the same discard-and-ask (Detail §6). DesignReviewCapture.kt:648 taps Edit sets' `action_back`; make it tap the new label.
+- [ ] T270 Remove workout detail's *OK* (Detail §7.1). In ui/calendar/WorkoutDetailScreen.kt `DetailButtons`:
+  - The plain view (`WorkoutDetailMode.OK`, renamed `VIEW`) shows no button row and no divider above it.
+  - Go to mode shows one full-width Volt *Go to this day* (`workout_detail_go_to`).
+  - Select mode keeps *Cancel* and *Select*.
+  - Update the KDoc. DesignReviewCapture.kt:752, 777 and 782 tap `action_ok`; make them use the back arrow.
+- [ ] T271 After the comp: show the shared empty state for a routine with no days (Detail §6):
+  - In ui/routines/RoutineScreen.kt, replace the `routine_no_days` line with `EmptyState`: the comp's icon, *No days yet*, the comp's message, and a 56 dp Volt *Add day* with ic_add. Split `routine_no_days` into a title and a message.
+  - *Add day* opens edit mode with its Add day dialog showing (RoutineEditMode.kt `EditDialog.AddDay`), for example through a start argument on the edit route (ui/RoutineRoutes.kt).
+  - Tests: update DesignReviewCapture.kt:592. Add a test that *Add day* opens the dialog prefilled "Day 1" and that *Done* saves the new day.
+- [ ] T272 Use two date formats (spec.md Session 2026-12-17, tokens.md Conventions). Add `shortDate(date, includeYear)` beside `longDate` in ui/format/Dates.kt, and switch:
+  - ui/calendar/WorkoutDetailScreen.kt:90 (`EEEEMMMdy`): long, with the year only when it isn't this year.
+  - ui/calendar/CalendarScreen.kt:428 (the workout panel, `EEEEMMMd`): long, with the same year rule.
+  - ui/calendar/CalendarModes.kt:233 and 247, and TransferDialogs.kt:79 and 81: short, now with the year when it isn't this year.
+  - TransferDialogs.kt:243: add the year when it isn't this year (now when it differs from the source date's year).
+  - ui/settings/DeleteHistoryScreen.kt:253 (`EEEMMMdy`): short, with the year rule.
+  - ui/home/HomeDayContent.kt:313: use `shortDate`.
+  - Unchanged: MonthGrid.kt's `MONTH yyyy`, the `MMM d` after a time on another day (ui/format/Times.kt, WorkoutTimeDialog.kt:363) and ShareWorkoutDialog's text.
+  - Unit tests for both helpers: this year, another year, and a locale with another order (de-DE).
+- [ ] T273 Use titleLarge for every app bar title except Home's date (tokens.md Type):
+  - ui/training/TrainingScreen.kt:106 and ui/calendar/WorkoutDetailScreen.kt:91 use `TrainingTitleStyle` (19 sp, 650).
+  - ui/routines/RoutineListScreen.kt:68, RoutineScreen.kt:92, RoutineEditMode.kt:145, EditSetsScreen.kt:88 and ui/home/HomeSelectionMode.kt:112 use `SelectionTitleStyle` (20 sp, 600).
+  - Delete both styles from ui/theme/Type.kt once nothing uses them.
+  - Long exercise names now wrap sooner: check LargeTextTest and the 360 dp captures of the training screen.
+  - Wrap titles evenly, as the comps do with `text-wrap: balance` ("Barbell Flat / Bench Press"): give the titleLarge app bar titles `lineBreak = LineBreak.Heading` (in the style in ui/theme/Type.kt, so every title gets it).
+- [ ] T274 After the comp: move the filter sheet's *Reset* to the bottom row and outline its value boxes (Detail §7.1, tokens.md Spacing). In ui/calendar/FilterSheet.kt:
+  - Move *Reset* from the header (around line 175) to the pinned bottom row. It is an outlined 56 dp pill (label.actionLarge at 700, onSurface, 1 dp `outline`) at the start, with *Show N workouts* filling the rest, 8 dp apart.
+  - *Reset* shows only while a filter is applied; otherwise *Show N workouts* spans the row.
+  - `ValueBox` (around line 490): 1 dp `outline` border, 12 dp corners, no fill (now surfaceContainerHigh).
+  - DesignReviewCapture.kt:452 waits for *Reset*, and still finds it by its text.
+- [ ] T275 Make *Match any* / *Match all* a connected button group (tokens.md Spacing, Button group):
+  - Replace `MatchToggle` (ui/calendar/FilterSheet.kt:295) with Material 3's `ButtonGroup` and two `ToggleButton`s using `ButtonGroupDefaults.connectedLeadingButtonShapes()` and `connectedTrailingButtonShapes()`. These are stable in material3 1.5.0, which BOM 2026.11.01 brings.
+  - The chosen button is secondaryContainer with a ✓ before its label; the other is outlined; both 48 dp. TalkBack keeps radio semantics.
+  - Graph's periods use the same component (T154, T155).
+- [ ] T276 [P] Switch to the 64 dp navigation bar (Detail §4.1, tokens.md):
+  - In ui/AppNavHost.kt `IronNavigationBar`, replace `NavigationBar` and `NavigationBarItem` with `ShortNavigationBar` and `ShortNavigationBarItem` (material3 1.5.0).
+  - Keep surfaceContainerLow, the 1 dp outlineVariant top edge, the Volt indicator with an onVolt icon, and the 700 / 500 labels.
+  - Check the bottom padding above it (Home's FAB, Calendar's strip), and LargeTextTest at 200 %.
+- [ ] T277 [P] Draw progress bars in the current style (tokens.md `progress.*`):
+  - In ui/components/Dialogs.kt `ProgressDialog` (line 339), remove `gapSize = 0.dp` and `drawStopIndicator = {}`, so Compose draws its 4 dp gap and stop dot. Keep the 6 dp height and the tokens.
+  - Give ui/settings/RecalculateRecordsScreen.kt:134 and 136 the same colours, height and gap as the dialog's bar.
+- [ ] T278 After the round 6 comps are drawn, check the app against them:
+  - Add the new states to DesignReviewCapture.kt: the timer pill near the start, halfway and near the end, the Calendar ⋮ in both views, the filter sheet without a filter, and the routine with no days.
+  - Re-capture every board in both themes and compare each with its new board. Add any difference as a task here.
+  - Then do T227.
+
 ---
 
 ## Dependencies & Execution Order
@@ -1031,6 +1132,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
 - **Release 1 stories (Phases 3–10)**: depend on Foundational.
 - **Release gates (Phase 15)**: depend on Phases 3–10. The refdata generator can start any time after Phase 2.
 - **Design review (Phase 15c)**: depends on Phases 3–10. Do its fixes before the benchmarks (T181–T183), since they change the screens being measured.
+- **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. T262, T268's Calendar menu, T271 and T274 wait for the round 6 comps (docs/design-brief-round-6.md); the rest can start now. Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

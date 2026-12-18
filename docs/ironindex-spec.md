@@ -78,7 +78,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 
 ### Session 2026-12-04
 
-- Q: Is workout detail a dialog? → A: No, a full screen with a back arrow and previous / next arrows in the app bar; *Go to* removes it from the back stack, so returning to the Calendar tab shows the calendar (7.1)
+- Q: Is workout detail a dialog? → A: No, a full screen with a back arrow and previous / next arrows in the app bar; *Go to* (now *Go to this day*) removes it from the back stack, so returning to the Calendar tab shows the calendar (7.1)
 - Q: Can the workout time be edited in workout detail? → A: Not in release 1's calendar work; it is shown read-only until the workout timer (4.6) adds editing. The workout comment and set comments are editable there (7.1)
 - Q: Where is *Go to selected date*? → A: A button at the bottom of the workout panel, not in the action bar, so it is there exactly when the panel is (7.1)
 - Q: Where does the navigation bar sit? → A: Below the month grid, never over it, so every day keeps its whole touch target (7.1)
@@ -128,7 +128,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 
 ### Session 2026-12-05
 
-- Q: When does edit mode save its changes? → A: On Done, all at once in one transaction. Edit mode works on a copy of the routine; the ✕ button ("Close without saving") discards every change, asking first when anything changed. Edit Sets' Done keeps its changes in that copy and its back arrow discards them, asking first. A failed save (a duplicate name) changes nothing and shows the problem under the name (6)
+- Q: When does edit mode save its changes? → A: On Done, all at once in one transaction. Edit mode works on a copy of the routine; the ✕ button ("Close without saving") discards every change, asking first when anything changed. Edit Sets' Done keeps its changes in that copy and its ✕ discards them, asking first (a back arrow until the design review of 2026-12-17). A failed save (a duplicate name) changes nothing and shows the problem under the name (6)
 - Q: How are a routine's days reordered? → A: With Move up and Move down in each day's ⋮ menu in edit mode; days have no drag handle. Exercises within a day have a drag handle and Move up / Move down in their own menu; planned sets in Edit Sets the same (6, FR-096)
 - Q: What is in edit mode's routine menu? → A: Copy and Delete. The name and notes are fields on the screen, so there is no Edit; the routine list's row menu keeps Edit, which opens edit mode (6)
 - Q: How is a new routine created? → A: *New routine* opens edit mode titled "New routine" with an empty name; Done creates it, and an empty or duplicate name is shown under the field (6)
@@ -139,7 +139,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What happens when an exercise is added that the day already has? → A: *Add exercise* (the full exercise list) and *Add From Workout* skip it with a short message, since an exercise appears at most once per day. Removing an exercise (✕) needs no confirmation, since ✕ on the screen can still discard everything (6)
 - Q: How does Edit Sets add and change planned sets? → A: The exercise's own fields, stacked, with *Add set*; the fields start on the last planned set's values so a run of equal sets is quick. Tapping a planned set loads it for *Update set*, and tapping it again lets it go. A field left empty is allowed: it is filled from the last log when applied (6)
 - Q: What does *Move to another day* offer? → A: The routine's other days; one that already has the exercise is shown but can't be picked ("Already has this exercise"). Moving keeps Edit Sets' changes and puts the exercise at the end of the other day. The button is hidden when the routine has only one day (6)
-- Q: What does view mode show for a routine with no days? → A: "No days yet. Tap the pencil to add one." (6)
+- Q: What does view mode show for a routine with no days? → A: The shared empty state: *No days yet* with an *Add day* button that opens edit mode with its *Add day* dialog showing (changed in the design review of 2026-12-17; it was the line "No days yet. Tap the pencil to add one.") (6)
 - Q: How are dialog buttons drawn? → A: As the comps draw them, in every dialog: the main action is a Volt pill, a middle action (Edit, Share, Options) an outlined pill, and Cancel / Close plain on-surface text. Every destructive confirmation matches the designed delete-day dialog: an icon in an error-container circle (trash, or warning for Restore and an exercise type change), a centred title and an Ember pill naming the action ("Delete day", "Delete routine") (2, tokens.md)
 - Q: What does the copy and move set selection dialog say under its title? → A: Only the source date ("From Tue, Nov 24"); the "tap an exercise to tick all its sets" hint was dropped as unnecessary (7)
 - Q: What does the delete-day confirmation say? → A: "Its N exercises and their planned sets will be removed from this routine. Workouts you've already logged aren't affected.", or "This day has no exercises." for an empty day (6)
@@ -159,7 +159,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How does the rest timer keep time? → A: It counts against the clock, not the number of ticks, so a late tick never makes it run long; the display drops once a second. Pause is a cancel and a new start from the seconds shown (4.5)
 - Q: Where does a workout timer that crosses midnight save its time? → A: On the date it started, with the end on the next day (4.6)
 - Q: What does the rest timer dialog show while a rest runs? → A: The seconds left, counting down, with *Stop* and *Close*; −10 and +10 are disabled. *Stop* cancels silently and leaves those seconds in the dialog, so *Start* carries on from them (the pause). The dialog closes when the rest ends or is cancelled from the notification (4.5)
-- Q: How does the training screen show a running rest? → A: As the design draws it: a Volt-tone pill with the time left (`0:53`) in place of the timer button, opening the dialog, and a 3 dp line along the app bar's bottom edge that shrinks with the time left. It shows on every exercise's screen, since there is one rest timer (4.5)
+- Q: How does the training screen show a running rest? → A: As the design draws it: a Volt-tone pill with the time left (`0:53`) in place of the timer button, opening the dialog. A bar inside the pill, in a stronger Volt tone, fills up with the time gone, from empty at the start to full at 0:00; there is no line along the app bar's bottom edge (changed in the design review of 2026-12-17: the line looked like a second tab indicator). It shows on every exercise's screen, since there is one rest timer (4.5)
 - Q: Where is the finish beep heard, and does a locked phone alert on time? → A: The beep plays as media and briefly ducks other audio, so with headphones in it is heard in them over music rather than from the speaker. The vibration uses the alarm usage, so it runs with the screen off, and the app keeps the CPU awake while a rest counts down (at most the rest's length plus a minute), so the alert comes on time (4.5)
 - Q: How are a workout's start and end entered by hand? → A: As clock times on the dialog's date. An end earlier than the start is on the next day and shows its date ("10:33 AM Dec 7"), so a workout that crossed midnight can be entered as well as timed. The end can be picked once there is a start; Save needs a start (4.6)
 - Q: Do the copy, move and routine-apply set selection dialogs have an *Edit* button? → A: No; they show Cancel and the action (Copy, Move, *Log*). Copied sets arrive pending and applied sets planned, and both are confirmed or changed on the training screen when logged, so editing them in the dialog would only repeat that step. Edit on Move would also rewrite logged history, since moved sets keep their ids. The designs' Edit buttons are dropped (7)
@@ -251,7 +251,7 @@ available to every user.
 | `MeasurementUnit` | type, long_name, short_name | 6 seeded |
 | `Plate` | weight, unit, count, enabled, colour, width_ratio, height_ratio | |
 | `Barbell` | weight, unit, exercise_id | exercise_id 0 = default bar |
-| `ExerciseGraphFavourite` | group_id, exercise_id, graph_type_id, sort_order, is_default, time_period, custom_start_date, custom_end_date | Period: 0 1 month, 1 3 months, 2 6 months, 3 1 year, 4 all, 5 custom |
+| `ExerciseGraphFavourite` | group_id, exercise_id, graph_type_id, sort_order, is_default, time_period, custom_start_date, custom_end_date | Period: 0 1 month, 1 3 months, 2 6 months, 3 1 year, 4 all, 5 custom. 1 month is no longer offered: 0 is shown as 3 months (8) |
 | `RepMaxGridFavourite` | exercise_ids, rep_counts (comma-joined ids), is_default, sort_order | |
 
 ### 3.2 Encodings
@@ -318,7 +318,7 @@ chain of migrations, one per version step, applied on app upgrade and on restore
 - Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
   *Yesterday*, *Tomorrow* or the date (`EEEE, MMMM d`, with the year when not the current year). Tapping the title returns
   to today.
-- **Navigation bar** (Material 3 navigation bar, at the bottom of the screen): it is shown on the top-level screens
+- **Navigation bar** (Material 3 Expressive's 64 dp short navigation bar, at the bottom of the screen): it is shown on the top-level screens
   (Home, Calendar, Settings, and later Analysis and Body tracker) and hidden on the training screen and other detail
   screens. The app has no navigation drawer.
   - Release 1 has three destinations: **Today** (Home), **Calendar** and **Settings**.
@@ -414,7 +414,7 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
 - On finish: optional vibration (pattern 0/1500/1000/1500 ms) and optional beep at `rest_timer_volume` (0..1,
   default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds: while a rest
   runs the dialog shows the seconds left with Stop and Close, and Stop leaves those seconds in the dialog for Start.
-  The action bar shows the time left in a pill, with a line along its bottom edge that shrinks as the rest runs.
+  The action bar shows the time left in a pill; a bar inside the pill fills up as the rest runs.
 - `rest_timer_auto_start`: start automatically after a save that logs a set (a new set, or a placeholder or planned set
   filled in), with the exercise's default duration. A set planned by a routine or a copy (`timer_auto_start`) starts it
   when logged even with the preference off. Editing a set already logged never starts it. When notifications are
@@ -461,7 +461,11 @@ Plate calculator: section 11.
   workouts and 2 goals, and removes it from 1 routine."). When any of those counts is above 0 it also requires a
   ticked "cannot be undone" checkbox; with none, it is a plain confirmation. Set comments, bars and rep-max grid
   favourite entries go too but are not counted. Search from the category list searches all exercises; inside a
-  category it is scoped to that category. Creating an exercise preselects the category being shown.
+  category it is scoped to that category. Creating an exercise preselects the category being shown. When nothing
+  matches, the list offers *Create "…"* in place of *New exercise*: it opens the new-exercise screen named after the
+  search text, trimmed, with runs of spaces made one, and each word starting with a capital whatever case was typed
+  ("cable incline fly" → "Cable Incline Fly"); the rest of each word stays as typed ("RDL" stays "RDL"). The
+  button shows that name inside the quotes, with no spaces between them and the name.
 - The same list is reused as a picker: the row and category menus exist only on the All Exercises screen and the
   routine section exercise picker; every other picker (replace, comparison, calendar filter, add from workout)
   shows plain rows that only select.
@@ -549,7 +553,8 @@ Plate calculator: section 11.
 - **Screen modes.** *View mode* logs from the routine: *LOG ALL* on a day opens the set selection dialog for the whole
   day (refused when the day is empty); tapping an exercise opens the training screen (NONE) or the set selection dialog
   for that exercise (copy previous or predefined); each exercise's menu has History. The action bar shows Notes (when
-  the routine has notes; a read-only dialog) and Edit. A routine with no days says to tap the pencil to add one.
+  the routine has notes; a read-only dialog) and Edit. A routine with no days shows the shared empty state, *No days
+  yet*, whose *Add day* button opens edit mode with its *Add day* dialog showing, as edit mode's own *Add day* does.
   *Edit mode* (pencil; *New routine* opens it empty) works on a copy of the routine: *Done* saves every change in one
   transaction and returns to the screen that opened it; ✕ discards them, asking first when anything changed. It shows
   the name and notes fields; each day's menu (Add From Workout, Edit Day, Move up, Move down, Delete Day); each
@@ -557,7 +562,8 @@ Plate calculator: section 11.
   menu (Copy, Delete). Day names are required (a new day starts as "Day N"); an exercise the day already has is
   skipped with a message. Tapping an exercise opens Edit Sets: the populate type, the planned sets (drag, Move up /
   down, Delete; tap to load one for *Update set*), the exercise's fields with *Add set*, and *Move to another day*
-  (a day that has the exercise can't be picked). Edit Sets' Done keeps its changes in the copy; back discards them.
+  (a day that has the exercise can't be picked). Edit Sets closes like edit mode: *Done* keeps its changes in the copy,
+  and ✕ ("Close without saving") discards them, asking first when anything changed.
   Exercise subtitles: "N sets" (predefined), "Copy previous sets" (copy) or none.
 
 ## 7. Calendar and past workouts
@@ -628,15 +634,17 @@ Plate calculator: section 11.
 
 ### 7.1 Workout detail, navigation and drawing
 
-- **Workout detail** (read-only view of one day): a full screen, not a dialog, titled `EEEE, MMM d yyyy`, with a back
+- **Workout detail** (read-only view of one day): a full screen, not a dialog, titled with the day's long date
+  (`EEEE, MMMM d`, with the year after a comma when not the current year), with a back
   arrow and previous / next arrows in the app bar and a swipeable page per date. Each page shows the workout time
   (only when the day has one; tapping it opens the workout time dialog, 4.6, for that date), the workout comment (*Add a
   comment* when there is none; tap to edit) and the measurement strip, then every set grouped under exercise headings
   (the exercise the view was opened for is in the accent colour; sets with a comment show a comment icon that opens
   the comment dialog). The time and comment are each one button, marked with a decorative pencil, whose spoken label
-  ends in the action ("Workout comment: … Edit"). Buttons by mode: **OK**, **Go to** (opens the home screen on that
-  date) or **Select** (returns the date to the calendar's select mode), each with Cancel where it applies. *Go to*
-  also takes workout detail off the back stack, so returning to the Calendar tab shows the calendar.
+  ends in the action ("Workout comment: … Edit"). The back arrow closes it, so there is no *OK*. Buttons by mode: none
+  when it is opened only to look; **Go to this day** (opens the home screen on that date) in Go to mode; **Cancel**
+  and **Select** (returns the date to the calendar's select mode) in Select mode. *Go to this day* also takes workout
+  detail off the back stack, so returning to the Calendar tab shows the calendar.
 - **Day tap** by mode: copy from or to the current date, move to the tapped date, select, or (browsing) update the
   workout panel if it is showing (`calendar_detail_visible`, default off) or open the detail view in Go to mode. The
   dates offered to the pager are the dates with events plus the tapped date.
@@ -653,12 +661,14 @@ Plate calculator: section 11.
   counts every date in the whole history that has sets and passes the category filter (comment-, time- or
   measurement-only dates are not counted). The filter sheet's *Show N workouts* counts the same way with the whole
   filter, exercise criteria included.
-- **Filter sheet:** category chips (a tick on each chosen one) with a Match any / Match all switch; an *Exercise* field
+- **Filter sheet:** category chips (a tick on each chosen one) with a *Match any* / *Match all* connected button group
+  (a tick on the chosen one); an *Exercise* field
   that opens a full-screen search picker (*Any exercise* first, then plain rows), so the keyboard never hides the
-  results; once an exercise is chosen, a comparison and value for each of its fields; and *Show N workouts*, which
-  applies the filter. *Reset* (visible only while a filter is applied) clears it, unchecks the categories, keeps the
-  match mode, toasts *Filter removed* and closes. The criteria scroll while *Show N workouts* stays pinned at the
-  bottom of the sheet. On a short screen the sheet expands no higher than a 48 dp strip below the status bar, so its
+  results; once an exercise is chosen, a comparison and an outlined value box for each of its fields; and *Show N
+  workouts*, which applies the filter. *Reset*, an outlined button to the left of *Show N workouts* that is there only
+  while a filter is applied, clears it, unchecks the categories, keeps the match mode, toasts *Filter removed* and
+  closes. The criteria scroll while the row with *Reset* and *Show N workouts* stays pinned at the bottom of the
+  sheet. On a short screen the sheet expands no higher than a 48 dp strip below the status bar, so its
   drag handle is never under the status bar and the dimmed area above the sheet (tap to close) is a full touch
   target.
 - **Month grid:** `MONTH yyyy` title in capitals; seven weekday columns from `first_day_of_week`; today bold, selected day
@@ -674,15 +684,19 @@ Plate calculator: section 11.
 Tabs: Workouts, Breakdown, Exercises, Goals, Records (all five stay loaded). A *Full screen* menu item hides the action
 bar and tab strip and makes the window full screen (swiping still works); Back leaves full screen first.
 
-- **Common graph behaviour:** periods 1/3/6 months, 1 year, all (30, 90, 180, 365 days back from now, no end; default 1
-  month); custom date range (start then end, start after end rejected; overrides the period; shown as a row with both
+- **Common graph behaviour:** periods 3 and 6 months, 1 year and all (90, 180, 365 days back from now, no end; default
+  3 months), chosen in a connected button group with Custom; 1 month is not offered (design review 2026-12-17), and a
+  stored period 0 is shown as 3 months; custom date range (start then end, start after end rejected; overrides the period; shown as a row with both
   dates, each tappable; the menu item becomes *Clear Custom Date*). Period and range survive rotation only, not
   restarts. Toggles `graph_show_points` (true), `graph_show_trend_line` (false, least-squares line over a single
   series), `graph_start_at_zero` (false); goal line only when the goal value > 0 and the data spans at least two x
   values (horizontal, #99CC00, titled "Goal: value"); up to 10 series (palette of 10 colours). Tapping a point shows its
   value (and the set behind it, in brackets, for derived values) and its date, with previous and next buttons; before a
-  tap the panel reads "Tap a point on the graph to view more details". No data: "No records found for the selected time
-  period".
+  tap the panel reads "Tap a point on the graph to view more details". No data: the shared empty state, with *Show all
+  time* when older records are outside the period and *Go to Track* when there are none. An exercise never logged
+  shows the line-chart tile, *No history yet*, "Log a set of <exercise> and its graph appears here." and *Go to Track*,
+  and hides the graph type picker, *Share graph image* and the periods, since there is nothing to filter or share
+  (design review 2026-12-17).
 - **Share as PNG:** written to the private `IronIndex/` folder as `IronIndex_Graph_<yyyy_MM_dd_HH_mm_ss_SSS>.png` on the
   graph's background colour and shared through the file provider. With `graph_share_include_graph_details` (default
   true) a centred header of detail lines is drawn above the graph.
@@ -690,7 +704,7 @@ bar and tab strip and makes the window full screen (swiping still works); Back l
   reps, duration. Base series per date (workouts = 1, sets = COUNT of counted sets (section 9), volume = Σ weight×reps for weight-and-reps
   exercises, reps = Σ reps, duration from `WorkoutTime`), then bucketing into weeks (start = `first_day_of_week`),
   months, years with empty buckets filled as 0. Filter: none, category or exercise. A settings dialog saves the default
-  graph and period (Reset: volume per workout, 1 month).
+  graph and period (Reset: volume per workout, 3 months).
 - **Exercises tab:** the exercise graph (graph types in 3.3) with an exercise field. With nothing chosen the field opens
   the exercise picker; afterwards a compare dialog (Cancel, Clear, Add) adds exercises of the same type, up to 10 (errors
   for another type or a duplicate). Per date: best set of the day for the max types, sums for the total types, one
@@ -1133,3 +1147,9 @@ top-level destinations, 4.1; not the calendar's date navigation bar in section 7
 list it opens, 4.1), **Personal Records: Estimated / Actual** (section 12), **Records** (the rep-max grid,
 section 8), **Re-order a Workout** (Home day-summary reorder, 4.3), **Show Exercise Details** (the exercise list detail line,
 section 5), **Settings > Data** (backup, restore, export, delete history, section 13).
+
+**Wording on screen.** Buttons, menu items, rows, tabs and titles are in sentence case (*Start new workout*); the Title
+Case names in this spec, many taken from FitNotes (*Start New Workout*, *Spreadsheet Export*), name the items, not their
+wording. Dates use two formats: long (`EEEE, MMMM d`) on their own line and in sentences, short (`EEE, MMM d`) inside a
+compact line, each with the year after a comma only when it isn't the current year. Both rules, with their exceptions,
+are in docs/design/tokens.md (Conventions); they come from the design review of 2026-12-17.
