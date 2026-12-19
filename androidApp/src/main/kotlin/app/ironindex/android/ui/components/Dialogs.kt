@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -168,7 +169,8 @@ fun DestructiveIcon(@DrawableRes icon: Int = R.drawable.ic_delete) {
  * A yes/no confirmation: Cancel and a Volt [confirmLabel]. A [destructive] one (a delete, a restore that overwrites,
  * discarding changes) leads with [icon] in an error-container circle, centres its title and confirms with an Ember
  * pill (design "Delete day confirmation"). [message] is a plain string, or an [AnnotatedString] when part of it is
- * bold (the file name in *Replace all data*'s confirmation).
+ * bold (the file name in *Replace all data*'s confirmation). [spokenMessage], when given, is what TalkBack reads in
+ * place of [message], for a message drawn with extra break points (a long file name's zero-width spaces).
  */
 @Suppress("LongParameterList") // The dialog's words, its two answers, and how strongly it warns.
 @Composable
@@ -181,12 +183,14 @@ fun ConfirmDialog(
     destructive: Boolean = false,
     @DrawableRes icon: Int = R.drawable.ic_delete,
     dismissLabel: String = stringResource(R.string.action_cancel),
+    spokenMessage: String? = null,
 ) {
+    val spoken = spokenMessage?.let { Modifier.clearAndSetSemantics { text = AnnotatedString(it) } } ?: Modifier
     IronAlertDialog(
         onDismissRequest = onDismiss,
         icon = if (destructive) ({ DestructiveIcon(icon) }) else null,
         title = { Text(title, textAlign = if (destructive) TextAlign.Center else null) },
-        text = message?.let { { if (it is AnnotatedString) Text(it) else Text(it.toString()) } },
+        text = message?.let { { if (it is AnnotatedString) Text(it, spoken) else Text(it.toString(), spoken) } },
         confirmButton = { DialogConfirmButton(confirmLabel, onConfirm, destructive = destructive) },
         dismissButton = { DialogDismissButton(onDismiss, dismissLabel) },
     )

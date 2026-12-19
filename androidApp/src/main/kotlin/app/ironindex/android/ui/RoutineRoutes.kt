@@ -26,14 +26,15 @@ import org.koin.core.parameter.parametersOf
 /** The routine list, a routine's view mode and its edit mode (Detail §6). */
 internal object RoutineRoutes {
     const val ID = "id"
+    const val ADD_DAY = "addDay"
     const val LIST = "routines"
     const val VIEW = "routine/{$ID}"
-    const val EDIT = "routine/edit?$ID={$ID}"
+    const val EDIT = "routine/edit?$ID={$ID}&$ADD_DAY={$ADD_DAY}"
 
     fun view(id: Long) = "routine/$id"
 
-    /** Edit mode for routine [id], or for a new routine when null. */
-    fun edit(id: Long?) = "routine/edit?$ID=${id ?: Routes.NONE}"
+    /** Edit mode for routine [id], or for a new routine when null; with [addDay], asking for a new day first. */
+    fun edit(id: Long?, addDay: Boolean = false) = "routine/edit?$ID=${id ?: Routes.NONE}&$ADD_DAY=$addDay"
 }
 
 /**
@@ -61,6 +62,7 @@ internal fun NavGraphBuilder.routineDestinations(navController: NavHostControlle
             actions = RoutineActions(
                 onBack = navController::popBackStack,
                 onEdit = { navController.navigate(RoutineRoutes.edit(id)) },
+                onAddDay = { navController.navigate(RoutineRoutes.edit(id, addDay = true)) },
                 // Logging starts: the routine screens give way, so Back from the exercise returns to Home.
                 onOpenExercise = {
                     navController.navigate(Routes.training(it)) {
@@ -83,9 +85,14 @@ private fun NavGraphBuilder.routineEdit(navController: NavHostController) {
                 type = NavType.LongType
                 defaultValue = Routes.NONE
             },
+            navArgument(RoutineRoutes.ADD_DAY) {
+                type = NavType.BoolType
+                defaultValue = false
+            },
         ),
     ) { entry ->
         val id = entry.arguments?.getLong(RoutineRoutes.ID)?.takeIf { it != Routes.NONE }
+        val addDay = entry.arguments?.getBoolean(RoutineRoutes.ADD_DAY) ?: false
         val viewModel = koinViewModel<RoutineEditViewModel> { parametersOf(id) }
         val currentDay = koinInject<CurrentDay>()
         val handle = entry.savedStateHandle
@@ -105,6 +112,7 @@ private fun NavGraphBuilder.routineEdit(navController: NavHostController) {
         }
         RoutineEditMode(
             viewModel = viewModel,
+            addDay = addDay,
             actions = RoutineEditActions(
                 onClose = navController::popBackStack,
                 onSaved = navController::popBackStack,

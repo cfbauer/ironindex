@@ -1,5 +1,6 @@
 package app.ironindex.android.ui.home
 
+import app.ironindex.android.ui.format.shortDate
 import androidx.compose.runtime.getValue
 import app.ironindex.android.ui.components.outlinedButtonBorder
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -49,7 +50,6 @@ import app.ironindex.android.ui.calendar.PreviousWorkout
 import app.ironindex.android.ui.calendar.TransferKind
 import app.ironindex.android.ui.calendar.TransferRequest
 import app.ironindex.android.ui.calendar.WorkoutTransfer
-import app.ironindex.android.ui.format.skeletonDate
 import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.format.dayTitle
 import app.ironindex.android.ui.format.setValues
@@ -308,7 +308,7 @@ private fun EmptyDay(
 private fun CopyPreviousButton(workout: PreviousWorkout, today: LocalDate, onClick: () -> Unit) {
     val detail = stringResource(
         R.string.home_copy_previous_detail,
-        skeletonDate(workout.date, if (workout.date.year == today.year) "EEEMMMd" else "EEEMMMdy"),
+        shortDate(workout.date, includeYear = workout.date.year != today.year),
         pluralStringResource(R.plurals.exercises_count, workout.exercises, workout.exercises),
         pluralStringResource(R.plurals.sets_count, workout.sets, workout.sets),
     )

@@ -21,8 +21,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 
 /**
@@ -33,6 +35,9 @@ import androidx.compose.ui.unit.dp
  * [titleStyle] defaults to titleLarge. With [titleBelowAtLargeText], at ≥ 150 % font scale the title moves to its own
  * full-width line under the navigation icon and actions instead of wrapping into a narrow column between them
  * (the training screen, "Logging at 200% text").
+ *
+ * A " · " in the title keeps its dot with the word before it, so a wrapped "Meet Prep · Block 2" never starts a line
+ * with the dot; TalkBack reads the title as it is.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,10 +53,13 @@ fun WrappingTopAppBar(
     val below = titleBelowAtLargeText && LocalDensity.current.fontScale >= STEPPER_RESTACK_FONT_SCALE
     val titleText: @Composable (Modifier) -> Unit = { textModifier ->
         Text(
-            text = title,
+            text = title.replace(" $MIDDLE_DOT ", "$NO_BREAK_SPACE$MIDDLE_DOT "),
             style = titleStyle,
             color = colors.titleContentColor,
-            modifier = textModifier.semantics { heading() },
+            modifier = textModifier.clearAndSetSemantics {
+                text = AnnotatedString(title)
+                heading()
+            },
         )
     }
     Surface(color = colors.containerColor, modifier = modifier) {
@@ -90,3 +98,6 @@ private val TITLE_VERTICAL_PADDING = 8.dp
 // A title on its own line: 16 dp from the screen's edges and 10 dp above the bar's bottom (logging design at 200 %).
 private val BELOW_INSET = 16.dp
 private val BELOW_BOTTOM = 10.dp
+
+private const val MIDDLE_DOT = '\u00B7'
+private const val NO_BREAK_SPACE = '\u00A0'

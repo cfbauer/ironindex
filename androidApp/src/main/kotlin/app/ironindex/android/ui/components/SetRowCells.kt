@@ -29,7 +29,10 @@ internal data class RowColours(val number: Color, val value: Color, val unit: Co
 
 internal data class RowMarks(val isPersonalRecord: Boolean, val isPlanned: Boolean, val hasComment: Boolean)
 
-/** The logging row: the set number, then the values and "PLANNED" on one line (wrapping at large text), the trophy. */
+/**
+ * The logging row: the set number, then the values, "PLANNED" and the trophy on one line, 10 dp apart (wrapping at
+ * large text), as the Logging and History designs draw them.
+ */
 @Composable
 internal fun RowScope.LoggingCells(number: Int, values: List<SetValue>, colours: RowColours, marks: RowMarks) {
     Text(
@@ -46,8 +49,8 @@ internal fun RowScope.LoggingCells(number: Int, values: List<SetValue>, colours:
     ) {
         values.forEach { SetValueText(it, IronTheme.numerals.setRow, colours) }
         if (marks.isPlanned) PlannedLabel()
+        if (marks.isPersonalRecord) Trophy()
     }
-    if (marks.isPersonalRecord) Trophy(Modifier.padding(horizontal = 4.dp))
 }
 
 /**

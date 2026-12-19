@@ -1,5 +1,6 @@
 package app.ironindex.android.ui.settings
 
+import app.ironindex.android.ui.format.shortDate
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +60,6 @@ import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.ConfirmWithCheckboxDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
-import app.ironindex.android.ui.format.skeletonDate
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.ExerciseInfo
@@ -106,8 +106,8 @@ fun DeleteHistoryScreen(viewModel: DeleteHistoryViewModel, onBack: () -> Unit, o
                 }
             }
             if (!form.allDates) {
-                DateRow(stringResource(R.string.delete_history_from), form.start) { picking = true }
-                DateRow(stringResource(R.string.delete_history_to), form.end) { picking = false }
+                DateRow(stringResource(R.string.delete_history_from), form.start, viewModel.today) { picking = true }
+                DateRow(stringResource(R.string.delete_history_to), form.end, viewModel.today) { picking = false }
                 if (!form.isValid) Note(stringResource(R.string.delete_history_range_invalid), error = true)
             }
             Header(stringResource(R.string.delete_history_exercises))
@@ -238,9 +238,9 @@ private fun Choice(label: String, selected: Boolean, onSelect: () -> Unit) {
     }
 }
 
-/** "From · Mon, Nov 2, 2026": opens the date picker. */
+/** "From · Mon, Nov 2": opens the date picker. The year shows only when it isn't [today]'s. */
 @Composable
-private fun DateRow(label: String, date: LocalDate, onClick: () -> Unit) {
+private fun DateRow(label: String, date: LocalDate, today: LocalDate, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -250,7 +250,7 @@ private fun DateRow(label: String, date: LocalDate, onClick: () -> Unit) {
             .padding(start = 72.dp, end = IronTheme.spacing.screenMargin),
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(skeletonDate(date, "EEEMMMdy"), style = MaterialTheme.typography.bodyLarge)
+        Text(shortDate(date, includeYear = date.year != today.year), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

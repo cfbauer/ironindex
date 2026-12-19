@@ -403,7 +403,7 @@ private fun NoMatches(query: String, onCreate: ((Long?, String?) -> Unit)?, cate
     EmptyState(
         title = stringResource(R.string.picker_no_matches_title),
         message = stringResource(R.string.picker_no_matches_message, query.trim()),
-        icon = R.drawable.ic_search,
+        icon = R.drawable.ic_zoom_out,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
         action = onCreate?.let {
             {

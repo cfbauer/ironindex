@@ -26,8 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -261,7 +263,12 @@ private fun RestoreChoiceDialog(
                             tint = muted,
                             modifier = Modifier.padding(top = 1.dp).size(16.dp),
                         )
-                        Text(name, style = DialogDetailStyle, color = muted)
+                        Text(
+                            breakable(name),
+                            style = DialogDetailStyle,
+                            color = muted,
+                            modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(name) },
+                        )
                     }
                 }
                 OptionCard(
@@ -301,7 +308,8 @@ private fun ReplaceConfirmation(kind: BackupKind, name: String, onConfirm: () ->
     val fitNotes = kind == BackupKind.FITNOTES
     ConfirmDialog(
         title = stringResource(if (fitNotes) R.string.import_confirm_title else R.string.restore_confirm_title),
-        message = withBoldArgument(stringResource(R.string.restore_confirm_message), name),
+        message = withBoldArgument(stringResource(R.string.restore_confirm_message), breakable(name)),
+        spokenMessage = stringResource(R.string.restore_confirm_message, name),
         confirmLabel = stringResource(if (fitNotes) R.string.import_confirm else R.string.restore_confirm),
         onConfirm = onConfirm,
         onDismiss = onCancel,
@@ -324,6 +332,14 @@ private fun withBoldArgument(template: String, argument: String): AnnotatedStrin
 }
 
 private const val ARGUMENT = "%1\$s"
+
+/**
+ * [name] with a zero-width space after each `_` and `.`, so a long file name wraps at its separators before it splits
+ * a word (round 6 Restore / import boards). Only for drawing: TalkBack reads [name] as it is.
+ */
+private fun breakable(name: String): String = name.replace("_", "_$ZERO_WIDTH_SPACE").replace(".", ".$ZERO_WIDTH_SPACE")
+
+private const val ZERO_WIDTH_SPACE = '\u200B'
 
 /** Material's widest dialog. */
 private val CHOICE_MAX_WIDTH = 560.dp

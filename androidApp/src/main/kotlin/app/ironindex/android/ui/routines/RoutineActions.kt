@@ -13,6 +13,8 @@ data class RoutineListActions(
 data class RoutineActions(
     val onBack: () -> Unit,
     val onEdit: () -> Unit,
+    /** A routine with no days' *Add day*: edit mode, asking for the first day's name. */
+    val onAddDay: () -> Unit,
     /** Logging starts: the training screen on [exerciseId] for the date being logged, after applying or a tap. */
     val onOpenExercise: (exerciseId: Long) -> Unit,
     val onHistory: (exerciseId: Long) -> Unit,

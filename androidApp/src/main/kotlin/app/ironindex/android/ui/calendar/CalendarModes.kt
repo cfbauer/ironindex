@@ -1,5 +1,7 @@
 package app.ironindex.android.ui.calendar
 
+import app.ironindex.android.ui.format.formatShortDate
+import app.ironindex.android.ui.format.shortDate
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
@@ -38,8 +40,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.ironindex.android.R
 import app.ironindex.android.ui.CurrentDay
-import app.ironindex.android.ui.format.currentLocale
-import app.ironindex.android.ui.format.formatSkeleton
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.CategoryInfo
 import app.ironindex.core.domain.history.CalendarDay
@@ -167,7 +167,7 @@ fun CalendarPickScreen(viewModel: CalendarPickViewModel, actions: CalendarPickAc
                 }
             },
         )
-        Notice(noticeText(mode, viewModel.date))
+        Notice(noticeText(mode, viewModel.date, viewModel.today))
         val firstDay = firstDayOfWeek(settings.firstDayOfWeek)
         WeekdayHeader(firstDay)
         MonthGrid(
@@ -227,10 +227,10 @@ private fun Notice(text: String) {
 }
 
 @Composable
-private fun noticeText(mode: CalendarMode, date: LocalDate): String = when (mode) {
+private fun noticeText(mode: CalendarMode, date: LocalDate, today: LocalDate): String = when (mode) {
     CalendarMode.COPY_TO -> stringResource(R.string.calendar_mode_copy_to_notice)
     CalendarMode.COPY_FROM ->
-        stringResource(R.string.calendar_mode_copy_from_notice, formatSkeleton(date, "EEEMMMd", currentLocale()))
+        stringResource(R.string.calendar_mode_copy_from_notice, shortDate(date, includeYear = date.year != today.year))
     CalendarMode.MOVE_TO -> stringResource(R.string.calendar_mode_move_to_notice)
     CalendarMode.SELECT -> stringResource(R.string.calendar_mode_select_notice)
 }
@@ -242,9 +242,16 @@ private val CalendarMode.title: Int
         CalendarMode.SELECT -> R.string.calendar_mode_select_title
     }
 
-/** "Sets copied to Thu, Nov 26" or "Sets moved to …": the toast after a copy or move. */
-internal fun transferredMessage(context: Context, request: TransferRequest): String {
-    val date = formatSkeleton(request.to, "EEEMMMd", context.resources.configuration.locales[0])
+/**
+ * "Sets copied to Thu, Nov 26" or "Sets moved to …": the toast after a copy or move, with the year only when it
+ * isn't [today]'s.
+ */
+internal fun transferredMessage(context: Context, request: TransferRequest, today: LocalDate): String {
+    val date = formatShortDate(
+        request.to,
+        includeYear = request.to.year != today.year,
+        locale = context.resources.configuration.locales[0],
+    )
     return context.getString(
         if (request.kind == TransferKind.COPY) R.string.transfer_copied else R.string.transfer_moved,
         date,

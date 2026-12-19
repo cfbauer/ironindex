@@ -45,7 +45,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -65,8 +64,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.ui.text.style.TextDecoration
-import app.ironindex.android.ui.theme.ActionStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
@@ -88,7 +85,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,6 +102,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ripple
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import app.ironindex.android.ui.components.outlinedButtonBorder
+import app.ironindex.android.ui.theme.LargeActionStyle
 
 /**
  * The calendar's filter sheet (Detail §7, Calendar design): categories with match any / all, then one exercise with
@@ -163,27 +166,11 @@ fun FilterSheet(
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.filter_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                if (initial.isActive) {
-                    // Calendar design: 15 sp, 700, underlined, onSurface in both themes, 12 dp at the sides.
-                    TextButton(
-                        onClick = onReset,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                        contentPadding = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-                    ) {
-                        Text(
-                            stringResource(R.string.filter_reset),
-                            style = ActionStyle.copy(textDecoration = TextDecoration.Underline),
-                        )
-                    }
-                }
-            }
+            Text(
+                stringResource(R.string.filter_title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
             SectionHeading(stringResource(R.string.filter_categories))
             // 32 dp chips in 48 dp targets, so the rows wrap 48 dp apart with no gap between them (T260).
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -211,7 +198,23 @@ fun FilterSheet(
                 }
             }
         }
-        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
+        // Calendar design: *Reset* (an outlined pill, only while a filter is applied) at the left, then *Show N
+        // workouts* taking the rest of the width, 8 dp apart, both 56 dp.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 20.dp),
+        ) {
+            if (initial.isActive) {
+                OutlinedButton(
+                    onClick = onReset,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                    border = outlinedButtonBorder(),
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    modifier = Modifier.heightIn(min = IronTheme.spacing.primaryButton),
+                ) {
+                    Text(stringResource(R.string.filter_reset), style = LargeActionStyle)
+                }
+            }
             Button(
                 onClick = { onApply(draft) },
                 enabled = valid,
@@ -219,7 +222,7 @@ fun FilterSheet(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
-                modifier = Modifier.fillMaxWidth().heightIn(min = IronTheme.spacing.primaryButton),
+                modifier = Modifier.weight(1f).heightIn(min = IronTheme.spacing.primaryButton),
             ) {
                 val shown = count
                 Text(
@@ -304,37 +307,56 @@ private fun CategoryChip(name: String, colour: Int, selected: Boolean, onToggle:
     }
 }
 
-/** *Match any* or *Match all*: two 48 dp halves in one outlined pill, the chosen one secondaryContainer. */
+/**
+ * *Match any* or *Match all*: Material 3 Expressive's connected button group (Calendar design, tokens.md Button group).
+ * Two 48 dp buttons 2 dp apart; the chosen one is secondaryContainer, fully rounded, with a ✓ before its label, so the
+ * choice never shows by fill alone; the other is outlined. TalkBack reads them as radio buttons.
+ */
 @Composable
 private fun MatchToggle(matchAll: Boolean, onChange: (Boolean) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val shape = IronTheme.shapes.full
+    val colors = ToggleButtonDefaults.colors(
+        containerColor = Color.Transparent,
+        contentColor = scheme.onSurface,
+        checkedContainerColor = scheme.secondaryContainer,
+        checkedContentColor = scheme.onSecondaryContainer,
+    )
     Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .border(1.dp, scheme.outline, shape)
-            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
     ) {
-        listOf(false to R.string.filter_match_any, true to R.string.filter_match_all).forEach { (all, label) ->
+        MATCH_OPTIONS.forEachIndexed { index, (all, label) ->
             val chosen = matchAll == all
-            Box(
-                contentAlignment = Alignment.Center,
+            ToggleButton(
+                checked = chosen,
+                onCheckedChange = { onChange(all) },
+                shapes = if (index == 0) {
+                    ButtonGroupDefaults.connectedLeadingButtonShapes()
+                } else {
+                    ButtonGroupDefaults.connectedTrailingButtonShapes()
+                },
+                colors = colors,
+                border = if (chosen) null else outlinedButtonBorder(),
+                contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = IronTheme.spacing.touchTarget)
-                    .background(if (chosen) scheme.secondaryContainer else Color.Transparent)
-                    .selectable(selected = chosen, role = Role.RadioButton) { onChange(all) },
+                    .semantics { role = Role.RadioButton },
             ) {
+                if (chosen) {
+                    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(
                     stringResource(label),
                     style = if (chosen) CompactLabelStyle.withWeight(FontWeight.Bold) else CompactLabelStyle,
-                    color = if (chosen) scheme.onSecondaryContainer else scheme.onSurface,
                 )
             }
         }
     }
 }
+
+private val MATCH_OPTIONS = listOf(false to R.string.filter_match_any, true to R.string.filter_match_all)
 
 /** The chosen exercise, or *Any exercise*; tapping opens [ExercisePickerDialog]. */
 @Composable
@@ -496,8 +518,9 @@ private fun CriterionRow(
 }
 
 /**
- * A criterion's value: a 90 × 48 dp surfaceContainerHigh box with 12 dp corners, the number at 15 sp, 700 and its
- * unit centred in it, or a dash while the comparison is *any*. An unreadable value gets a 2 dp error edge.
+ * A criterion's value: a 90 × 48 dp box with a 1 dp outline, 12 dp corners and no fill, like the comparison menu beside
+ * it, with the number at 15 sp, 700 and its unit centred in it, or a dash while the comparison is *any*. An unreadable
+ * value gets a 2 dp error edge instead.
  */
 @Suppress("LongParameterList") // The criterion, its value and how to read and change it.
 @Composable
@@ -533,8 +556,7 @@ private fun ValueBox(
         ),
         modifier = boxModifier
             .clip(shape)
-            .background(scheme.surfaceContainerHigh)
-            .then(if (invalid) Modifier.border(2.dp, scheme.error, shape) else Modifier)
+            .border(if (invalid) BorderStroke(2.dp, scheme.error) else BorderStroke(1.dp, scheme.outline), shape)
             .semantics {
                 contentDescription = description
                 if (invalid) error(invalidText)
