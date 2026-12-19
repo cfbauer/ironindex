@@ -434,6 +434,7 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | add | Add exercise, New exercise, New routine, Add set, Add day, *Add workouts* |
 | remove | Stepper minus |
 | search | Search field |
+| zoom_out | Selection's no-matches empty state (round 6 Selection board) |
 | close | Clear search, exit selection, remove from routine |
 | sort | Category order |
 | star (fill 0 / 1) | Favourite chip, favourite row |
@@ -452,9 +453,10 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | calendar_view_month | Calendar's Month view toggle, shown in the list view. Review 2026-12-17: it was calendar_month, which looked like the Today action beside it |
 | settings | Settings tab |
 | checklist | Routines (Home ⋮) |
+| view_agenda | A routine with no days' empty state (review 2026-12-17) |
 | schedule | Workout time |
 | share | Share, everywhere: the day menu, *Share backup*, *Share export*, and (later) *Share graph image*. The only share glyph: the Home comp's arrow out of a tray (ios_share) is not used (review 2026-12-17) |
-| content_copy | Copy |
+| content_copy | Copy, and *Add from workout* in a routine day's menu (round 6 Routines board) |
 | expand_less | Workout bar chevron |
 | error | Edit sets' "Add at least one planned set" error |
 | filter_list | Calendar filter |
@@ -467,6 +469,11 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | select_all | *Select all* in selection mode's ⋮ |
 | timer_off | *Cancel timer* in the workout time dialog's ⋮ |
 | palette | *Colours* in the category list's ⋮ |
+| bottom_panel_open | *Workout panel* in Calendar's ⋮ (month view) |
+| more_horiz | *Category dots* in Calendar's ⋮ |
+| arrow_range | *Navigation bar* (the ‹ N workouts › strip) in Calendar's ⋮ (month view) |
+| label | *Category names* in Calendar's ⋮ (list view) |
+| format_list_bulleted | *Show sets* in Calendar's ⋮ (list view) |
 | arrow_drop_down | Unit and graph-type pickers |
 | bar_chart | Stats (later), in the training screen's ⋮ too |
 | calculate | Calculators (later), in the training screen's ⋮ too |

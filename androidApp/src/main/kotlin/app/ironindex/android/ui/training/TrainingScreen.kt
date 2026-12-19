@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -25,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -43,8 +42,8 @@ import app.ironindex.android.ui.theme.withWeight
 
 /**
  * The training screen for one exercise on the current date (Detail §4.1): app bar (back, exercise name, exercise notes
- * and the rest timer, whose countdown also runs along the app bar's bottom edge; no ⋮ in release 1), Track and History
- * tabs, and the workout bar pinned to the bottom. The navigation bar is hidden here.
+ * and the rest timer, whose pill fills as the rest runs; no ⋮ in release 1), Track and History tabs, and the workout
+ * bar pinned to the bottom. The navigation bar is hidden here.
  */
 @Suppress("LongParameterList", "LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,27 +98,24 @@ fun TrainingScreen(
 
     Scaffold(
         topBar = {
-            Box(Modifier.fillMaxWidth()) {
-                WrappingTopAppBar(
-                    title = exercise?.name.orEmpty(),
-                    titleBelowAtLargeText = true,
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painterResource(R.drawable.ic_arrow_back),
-                                stringResource(R.string.training_back_to_day),
-                            )
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = { showNotes = true }) {
-                            Icon(painterResource(R.drawable.ic_description), stringResource(R.string.notes_open))
-                        }
-                        RestTimerAction(viewModel)
-                    },
-                )
-                RestTimerProgress(viewModel, Modifier.align(Alignment.BottomStart))
-            }
+            WrappingTopAppBar(
+                title = exercise?.name.orEmpty(),
+                titleBelowAtLargeText = true,
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painterResource(R.drawable.ic_arrow_back),
+                            stringResource(R.string.training_back_to_day),
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showNotes = true }) {
+                        Icon(painterResource(R.drawable.ic_description), stringResource(R.string.notes_open))
+                    }
+                    RestTimerAction(viewModel)
+                },
+            )
         },
         bottomBar = {
             WorkoutBar(
@@ -184,7 +180,8 @@ private fun TrainingTabs(selected: TrainingTab, onSelect: (TrainingTab) -> Unit)
                 color = indicator,
             )
         },
-        modifier = Modifier.fillMaxWidth().height(IronTheme.spacing.tabRow),
+        // At least 48 dp, growing with large text so the indicator and divider stay inside the row.
+        modifier = Modifier.fillMaxWidth().heightIn(min = IronTheme.spacing.tabRow),
     ) {
         TrainingTab.entries.forEach { entry ->
             Tab(

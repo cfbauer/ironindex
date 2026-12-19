@@ -1,5 +1,8 @@
 package app.ironindex.android.ui.calendar
 
+import app.ironindex.android.ui.format.longDate
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import app.ironindex.android.ui.components.EmptyState
@@ -27,7 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,7 +51,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -57,8 +63,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.exercises.CategoryDot
-import app.ironindex.android.ui.format.skeletonDate
-import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -250,7 +254,8 @@ private fun ViewToggle(viewModel: CalendarViewModel) {
         }
     } else {
         IconButton(onClick = { viewModel.view = CalendarView.MONTH }) {
-            Icon(painterResource(R.drawable.ic_calendar_month), stringResource(R.string.calendar_month_view))
+            // The grid glyph, so it doesn't look like the Today action's calendar beside it (tokens.md Icons).
+            Icon(painterResource(R.drawable.ic_calendar_view_month), stringResource(R.string.calendar_month_view))
         }
     }
 }
@@ -281,38 +286,92 @@ private fun CalendarOverflow(viewModel: CalendarViewModel, settings: CalendarSet
     Box {
         MoreButton(description = stringResource(R.string.calendar_more), open = open, onClick = { open = true })
         IronDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            // Each item leads with its icon (tokens.md Conventions, Menus; the round 6 Calendar ⋮ frames).
             val items = if (viewModel.view == CalendarView.MONTH) {
                 listOf(
-                    Triple(R.string.calendar_workout_panel, settings.workoutPanel, viewModel::setWorkoutPanel),
-                    Triple(R.string.calendar_category_dots, settings.categoryDots, viewModel::setCategoryDots),
-                    Triple(R.string.calendar_navigation_bar, settings.navigationBar, viewModel::setNavigationBar),
+                    ViewOption(
+                        R.string.calendar_workout_panel,
+                        R.drawable.ic_bottom_panel_open,
+                        settings.workoutPanel,
+                        viewModel::setWorkoutPanel,
+                    ),
+                    ViewOption(
+                        R.string.calendar_category_dots,
+                        R.drawable.ic_more_horiz,
+                        settings.categoryDots,
+                        viewModel::setCategoryDots,
+                    ),
+                    ViewOption(
+                        R.string.calendar_navigation_bar,
+                        R.drawable.ic_arrow_range,
+                        settings.navigationBar,
+                        viewModel::setNavigationBar,
+                    ),
                 )
             } else {
                 listOf(
-                    Triple(R.string.calendar_category_dots, settings.listCategoryDots, viewModel::setListCategoryDots),
-                    Triple(
+                    ViewOption(
+                        R.string.calendar_category_dots,
+                        R.drawable.ic_more_horiz,
+                        settings.listCategoryDots,
+                        viewModel::setListCategoryDots,
+                    ),
+                    ViewOption(
                         R.string.calendar_category_names,
+                        R.drawable.ic_label,
                         settings.listCategoryNames,
                         viewModel::setListCategoryNames,
                     ),
-                    Triple(R.string.calendar_show_sets, settings.listSets, viewModel::setListSets),
+                    ViewOption(
+                        R.string.calendar_show_sets,
+                        R.drawable.ic_format_list_bulleted,
+                        settings.listSets,
+                        viewModel::setListSets,
+                    ),
                 )
             }
-            items.forEach { (label, checked, set) ->
+            items.forEach { option ->
                 IronMenuItem(
-                    text = stringResource(label),
+                    text = stringResource(option.label),
+                    icon = option.icon,
+                    // Calendar design: a plain 20 dp ✓ in a 24 dp slot while the option is on, an empty slot while
+                    // it is off. TalkBack reads the item as a checkbox with its state.
                     trailingIcon = {
-                        Checkbox(checked = checked, onCheckedChange = null, colors = IronComponentColors.checkbox())
+                        Box(Modifier.size(CHECK_SLOT), contentAlignment = Alignment.Center) {
+                            if (option.checked) {
+                                Icon(
+                                    painterResource(R.drawable.ic_check),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(CHECK_ICON),
+                                )
+                            }
+                        }
                     },
                     onClick = {
-                        set(!checked)
+                        option.set(!option.checked)
                         open = false
+                    },
+                    modifier = Modifier.semantics {
+                        role = Role.Checkbox
+                        toggleableState = ToggleableState(option.checked)
                     },
                 )
             }
         }
     }
 }
+
+private val CHECK_SLOT = 24.dp
+private val CHECK_ICON = 20.dp
+
+/** One of the ⋮ menu's display options: its label, its leading icon, whether it is on, and how to change it. */
+private data class ViewOption(
+    @StringRes val label: Int,
+    @DrawableRes val icon: Int,
+    val checked: Boolean,
+    val set: (Boolean) -> Unit,
+)
 
 /**
  * "Filtered · Barbell Squat · weight ≥ 150 kg", with a clear button (tokens.md cal.filterActive; Calendar design). The
@@ -425,7 +484,7 @@ private fun WorkoutPanel(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                skeletonDate(date, "EEEEMMMd"),
+                longDate(date, includeYear = date.year != viewModel.today.year),
                 style = CardTitleStyle,
                 modifier = Modifier.semantics { heading() },
             )

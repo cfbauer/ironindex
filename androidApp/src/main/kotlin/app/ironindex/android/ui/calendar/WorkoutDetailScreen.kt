@@ -1,5 +1,6 @@
 package app.ironindex.android.ui.calendar
 
+import app.ironindex.android.ui.format.longDate
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import app.ironindex.android.ui.components.outlinedButtonBorder
@@ -49,7 +50,6 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.format.setValues
-import app.ironindex.android.ui.format.skeletonDate
 import app.ironindex.android.ui.format.workoutTimeSpoken
 import app.ironindex.android.ui.format.workoutTimeText
 import app.ironindex.android.ui.home.WorkoutCommentDialog
@@ -74,7 +74,8 @@ import kotlinx.datetime.LocalDate
 /**
  * Workout detail (Detail §7.1, Workout detail design): one page per date, titled `EEEE, MMM d yyyy`, with the
  * workout time and comment at the top and every set grouped under its exercise. Swipe or use the arrows to move
- * between dates. The buttons depend on the mode: OK; OK and Go to; or Cancel and Select.
+ * between dates. The buttons depend on the mode: none when it is open only to look, one full-width *Go to this day*,
+ * or *Cancel* and *Select*. The back arrow always closes it, so there is no *OK*.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,7 +87,7 @@ fun WorkoutDetailScreen(viewModel: WorkoutDetailViewModel, actions: WorkoutDetai
 
     Column(Modifier.fillMaxSize()) {
         WrappingTopAppBar(
-            title = skeletonDate(date, "EEEEMMMdy"),
+            title = longDate(date, includeYear = date.year != viewModel.today.year),
             navigationIcon = {
                 IconButton(onClick = actions.onClose) {
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
@@ -110,8 +111,13 @@ fun WorkoutDetailScreen(viewModel: WorkoutDetailViewModel, actions: WorkoutDetai
         HorizontalPager(state = pager, key = { pages[it].toString() }, modifier = Modifier.weight(1f)) { page ->
             DayPage(viewModel, pages[page])
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        DetailButtons(viewModel.mode, date, actions)
+        if (viewModel.mode == WorkoutDetailMode.VIEW) {
+            // No button row: keep the last card clear of the system navigation bar.
+            Spacer(Modifier.navigationBarsPadding())
+        } else {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            DetailButtons(viewModel.mode, date, actions)
+        }
     }
 }
 
@@ -285,30 +291,28 @@ private fun DetailButtons(mode: WorkoutDetailMode, date: LocalDate, actions: Wor
             .navigationBarsPadding()
             .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 20.dp),
     ) {
-        val secondary = stringResource(
-            if (mode == WorkoutDetailMode.SELECT) R.string.action_cancel else R.string.action_ok,
-        )
-        OutlinedButton(
-            onClick = actions.onClose,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            border = outlinedButtonBorder(),
-            modifier = Modifier.weight(1f).heightIn(min = IronTheme.spacing.primaryButton),
-        ) { Text(secondary, style = LargeActionStyle) }
-        if (mode != WorkoutDetailMode.OK) {
-            val (label, action) = if (mode == WorkoutDetailMode.SELECT) {
-                R.string.workout_detail_select to actions.onSelect
-            } else {
-                R.string.workout_detail_go_to to actions.onGoTo
-            }
-            Button(
-                onClick = { action(date) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.weight(2f).heightIn(min = IronTheme.spacing.primaryButton),
-            ) { Text(stringResource(label), style = LargeMainActionStyle) }
+        // Select mode keeps *Cancel* beside *Select*; Go to mode has only *Go to this day*, full width.
+        if (mode == WorkoutDetailMode.SELECT) {
+            OutlinedButton(
+                onClick = actions.onClose,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                border = outlinedButtonBorder(),
+                modifier = Modifier.weight(1f).heightIn(min = IronTheme.spacing.primaryButton),
+            ) { Text(stringResource(R.string.action_cancel), style = LargeActionStyle) }
         }
+        val (label, action) = if (mode == WorkoutDetailMode.SELECT) {
+            R.string.workout_detail_select to actions.onSelect
+        } else {
+            R.string.workout_detail_go_to to actions.onGoTo
+        }
+        Button(
+            onClick = { action(date) },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+            modifier = Modifier.weight(2f).heightIn(min = IronTheme.spacing.primaryButton),
+        ) { Text(stringResource(label), style = LargeMainActionStyle) }
     }
 }
 

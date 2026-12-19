@@ -147,7 +147,7 @@ class HistoryTest {
         openMove(to)
         rule.onNode(hasText("90", substring = true) and isToggleable()).performClick()
         rule.onNodeWithText(str(R.string.transfer_move)).performClick()
-        waitFor(hasText(str(R.string.transfer_move_message, longDate(to, includeYear = to.year != from.year))))
+        waitFor(hasText(str(R.string.transfer_move_message, longDate(to, includeYear = to.year != today.year))))
         rule.onNode(hasText(str(R.string.transfer_option_workout_comment))).assertDoesNotExist()
         rule.onNodeWithText(str(R.string.transfer_move)).performClick()
 

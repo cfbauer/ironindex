@@ -44,10 +44,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.DialogConfirmButton
+import app.ironindex.android.ui.components.EmptyState
+import app.ironindex.android.ui.components.EmptyStateButton
 import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.WrappingTopAppBar
 import app.ironindex.android.ui.theme.CompactLabelStyle
-import app.ironindex.android.ui.theme.DialogBodyStyle
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.android.ui.theme.withWeight
 import app.ironindex.core.data.RoutineDay
@@ -58,8 +59,9 @@ import org.koin.compose.koinInject
 /**
  * A routine's view mode (Detail §6, design "Routines — states"): its days as cards, each with *Log all*, and their
  * exercises with what applying does ("3 sets", "Copy previous sets" or nothing) and a History menu. The app bar has
- * Notes (when the routine has notes) and Edit. Applying asks which sets first, in the set selection dialog. Leaves
- * when the routine is deleted.
+ * Notes (when the routine has notes) and Edit. Applying asks which sets first, in the set selection dialog. A routine
+ * with no days shows the empty state, whose *Add day* opens edit mode asking for the first day. Leaves when the routine
+ * is deleted.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,13 +112,14 @@ fun RoutineScreen(viewModel: RoutineViewModel, actions: RoutineActions) {
         },
     ) { padding ->
         if (state.loaded && state.days.isEmpty()) {
-            // Routines design: 15 sp with a 1.5 line height, 20 dp from the sides and 16 dp from the top.
-            Text(
-                stringResource(R.string.routine_no_days),
-                style = DialogBodyStyle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(padding).padding(horizontal = 20.dp, vertical = 16.dp),
-            )
+            // Routines design: the shared empty state, centred, 32 dp from the sides and 60 dp up from the bottom.
+            EmptyState(
+                title = stringResource(R.string.routine_no_days_title),
+                message = stringResource(R.string.routine_no_days_message),
+                icon = R.drawable.ic_view_agenda,
+                modifier = Modifier.padding(padding).fillMaxSize().padding(start = 32.dp, end = 32.dp, bottom = 60.dp),
+            ) { EmptyStateButton(stringResource(R.string.routine_add_day), actions.onAddDay, icon = R.drawable.ic_add) }
+            return@Scaffold
         }
         LazyColumn(
             contentPadding = PaddingValues(

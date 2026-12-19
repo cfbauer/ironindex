@@ -21,8 +21,11 @@ data class WorkoutDetailActions(
     val onSelect: (LocalDate) -> Unit,
 )
 
-/** The buttons workout detail shows (Detail §7.1): OK alone, OK and Go to, or Cancel and Select. */
-enum class WorkoutDetailMode { OK, GO_TO, SELECT }
+/**
+ * Why workout detail is open, which decides its buttons (Detail §7.1): [VIEW] only to look, with no buttons (the back
+ * arrow closes it); [GO_TO] with *Go to this day*; [SELECT] with *Cancel* and *Select*.
+ */
+enum class WorkoutDetailMode { VIEW, GO_TO, SELECT }
 
 /**
  * Workout detail (Detail §7.1): a read-only page per date, swiping between the dates with events plus the date it

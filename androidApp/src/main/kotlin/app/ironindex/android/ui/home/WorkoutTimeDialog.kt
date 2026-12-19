@@ -303,6 +303,7 @@ private fun DialogTitle(
             IronDropdownMenu(expanded = menuOpen, onDismissRequest = { onMenu(false) }) {
                 IronMenuItem(
                     text = stringResource(R.string.workout_time_settings),
+                    icon = R.drawable.ic_settings,
                     onClick = {
                         onMenu(false)
                         onSettings()
@@ -311,6 +312,7 @@ private fun DialogTitle(
                 if (timerRunning) {
                     IronMenuItem(
                         text = stringResource(R.string.workout_time_cancel_timer),
+                        icon = R.drawable.ic_timer_off,
                         onClick = {
                             onMenu(false)
                             onCancelTimer()

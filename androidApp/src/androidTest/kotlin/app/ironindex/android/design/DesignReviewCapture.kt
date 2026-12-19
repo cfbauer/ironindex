@@ -66,6 +66,8 @@ import app.ironindex.core.data.WorkoutTimeRepository
 import app.ironindex.core.data.WorkoutTimes
 import app.ironindex.core.domain.records.Recompute
 import app.ironindex.core.domain.timers.RestTimer
+import app.ironindex.core.domain.timers.RestTimerState
+import app.ironindex.core.domain.timers.StartedBy
 import app.ironindex.core.model.DistanceUnit
 import app.ironindex.core.model.PopulateSetsType
 import app.ironindex.core.model.SetValues
@@ -182,6 +184,29 @@ class DesignReviewCapture {
             rule.onAllNodes(setRow(2))[0].performClick()
             waitFor(hasText(str(R.string.track_update)))
             capture("log-$theme-editing-set-2")
+        }
+    }
+
+    /**
+     * The rest-timer pill board (TimerStates.dc.html): 2:55, 1:24 and 0:12 of 3:00 in dark, 1:24 in light. A 30 s rest
+     * is a sixth of it, so 0:29, 0:14 and 0:02 show the same share gone without waiting three minutes.
+     */
+    @Test
+    fun restTimerPill() {
+        seedLoggingDay()
+        val states = mapOf(true to listOf(29 to "start", 14 to "halfway", 2 to "end"), false to listOf(14 to "halfway"))
+        for (dark in listOf(true, false)) {
+            val theme = if (dark) "dark" else "light"
+            launch(dark)
+            openFromHome(BENCH_NAME)
+            runBlocking { restTimer.start(BENCH, PILL_REST_SECONDS, StartedBy.AUTOMATIC) }
+            states.getValue(dark).forEach { (left, state) ->
+                rule.waitUntil(PILL_REST_SECONDS * 1_000L) {
+                    (restTimer.state.value as? RestTimerState.Running)?.let { it.remainingSeconds <= left } == true
+                }
+                capture("log-$theme-timer-$state")
+            }
+            restTimer.cancel()
         }
     }
 
@@ -393,6 +418,7 @@ class DesignReviewCapture {
             waitFor(hasContentDescription(str(R.string.calendar_filter)))
             settle()
             capture("calendar-$theme-month")
+            captureCalendarMenu("calendar-$theme-month-menu")
 
             calendarOption(R.string.calendar_workout_panel)
             rule.onAllNodes(verticalList())[0].performScrollToNode(dayCell(detailDay))
@@ -409,6 +435,7 @@ class DesignReviewCapture {
             rule.onNodeWithContentDescription(str(R.string.calendar_list_view)).performClick()
             settle()
             capture("calendar-$theme-list-sets")
+            captureCalendarMenu("calendar-$theme-list-menu")
             rule.onNodeWithContentDescription(str(R.string.calendar_month_view)).performClick()
 
             captureFilter(theme)
@@ -534,6 +561,15 @@ class DesignReviewCapture {
         koin.get<Recompute>().all()
     }
 
+    /** Calendar's ⋮ menu open, in whichever view is showing (round 6 Calendar ⋮ frames); then closes it. */
+    private fun captureCalendarMenu(name: String) {
+        rule.onNodeWithContentDescription(str(R.string.calendar_more)).performClick()
+        settle()
+        capture(name)
+        Espresso.pressBack()
+        settle()
+    }
+
     /** Ticks or unticks a toggle in the calendar's ⋮ menu, and closes the menu if it stays open. */
     private fun calendarOption(@StringRes option: Int) {
         rule.onNodeWithContentDescription(str(R.string.calendar_more)).performClick()
@@ -589,7 +625,7 @@ class DesignReviewCapture {
             Espresso.pressBack()
 
             rule.onNodeWithText(PUSH_PULL_LEGS).performClick()
-            waitFor(hasText(str(R.string.routine_no_days)))
+            waitFor(hasText(str(R.string.routine_no_days_title)))
             settle()
             capture("routines-$theme-view-no-days")
             Espresso.pressBack()
@@ -645,7 +681,7 @@ class DesignReviewCapture {
             settle()
             capture("routines-$theme-move")
             Espresso.pressBack()
-            rule.onNodeWithContentDescription(str(R.string.action_back)).performClick()
+            rule.onNodeWithContentDescription(str(R.string.routine_close_without_saving)).performClick()
             settle()
             if (rule.onAllNodesWithText(str(R.string.discard_changes_discard)).fetchSemanticsNodes().isNotEmpty()) {
                 rule.onNodeWithText(str(R.string.discard_changes_discard)).performClick()
@@ -877,7 +913,9 @@ class DesignReviewCapture {
 
     private fun openFromHome(name: String) {
         rule.onAllNodes(verticalList())[0].performScrollToNode(hasText(name))
-        rule.onNodeWithText(name).performClick()
+        // The name, not the card's centre: scrolled into view, the day's last card sits under Home's FAB, which would
+        // take a tap in the middle of the card.
+        rule.onNodeWithText(name, useUnmergedTree = true).performClick()
         waitFor(hasText(str(R.string.track_save)) or hasText(str(R.string.track_update)))
     }
 
@@ -956,6 +994,7 @@ class DesignReviewCapture {
         const val TIMEOUT = 5_000L
         const val LONG_TIMEOUT = 15_000L
         const val SETTLE_MS = 600L
+        const val PILL_REST_SECONDS = 30
         const val BENCH = 37L
         const val SQUAT = 65L
         const val PUSHDOWN = 21L

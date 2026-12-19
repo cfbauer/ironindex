@@ -73,11 +73,11 @@ internal fun NavGraphBuilder.calendarDestinations(navController: NavHostControll
     }
     composable(
         route = CalendarRoutes.WORKOUT_DETAIL,
-        arguments = listOf(navArgument(CalendarRoutes.MODE) { defaultValue = WorkoutDetailMode.OK.name }),
+        arguments = listOf(navArgument(CalendarRoutes.MODE) { defaultValue = WorkoutDetailMode.VIEW.name }),
     ) { entry ->
         val date = LocalDate.parse(entry.arguments?.getString(CalendarRoutes.DATE).orEmpty())
         val mode = WorkoutDetailMode.valueOf(
-            entry.arguments?.getString(CalendarRoutes.MODE) ?: WorkoutDetailMode.OK.name,
+            entry.arguments?.getString(CalendarRoutes.MODE) ?: WorkoutDetailMode.VIEW.name,
         )
         val viewModel = koinViewModel<WorkoutDetailViewModel> { parametersOf(date, mode) }
         WorkoutDetailScreen(
@@ -120,7 +120,8 @@ private fun NavGraphBuilder.pickingCalendar(navController: NavHostController) {
             actions = CalendarPickActions(
                 onClose = { navController.popBackStack() },
                 onTransferred = { request ->
-                    Toast.makeText(context, transferredMessage(context, request), Toast.LENGTH_SHORT).show()
+                    val message = transferredMessage(context, request, viewModel.today)
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     viewModel.showOnHome(request.to)
                     navController.popBackStack()
                 },

@@ -59,9 +59,12 @@ class DeleteHistoryViewModel(
     private val deleteHistory: DeleteHistory,
     queries: CalendarQueries,
     exercises: ExerciseRepository,
-    currentDay: CurrentDay,
+    private val currentDay: CurrentDay,
 ) : ViewModel() {
     private val currentForm = MutableStateFlow(DeleteHistoryForm(start = currentDay.today(), end = currentDay.today()))
+
+    /** Today, so the dates show their year only when it isn't this year. */
+    val today: LocalDate get() = currentDay.today()
     val form: StateFlow<DeleteHistoryForm> = currentForm.asStateFlow()
 
     private val currentState = MutableStateFlow<DeleteHistoryState>(DeleteHistoryState.Editing)
