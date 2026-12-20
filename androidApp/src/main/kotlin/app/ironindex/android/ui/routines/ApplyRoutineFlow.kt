@@ -104,7 +104,7 @@ fun ApplyRoutineDialog(
     val exerciseCount = rows.size
     SetSelectionDialog(
         title = stringResource(R.string.routine_log_title, heading),
-        subtitle = stringResource(R.string.routine_log_subtitle, dayTitle(request.date, today).title),
+        subtitle = stringResource(R.string.routine_log_subtitle, dayTitle(request.date, today).inSentence),
         selection = selection,
         onSelectionChange = { ticked = it.selected },
         actionLabel = stringResource(R.string.routine_log),

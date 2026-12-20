@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -275,6 +276,7 @@ private fun TimePart(
     modifier: Modifier,
 ) {
     val label = stringResource(spoken)
+    val scope = rememberCoroutineScope()
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -294,7 +296,10 @@ private fun TimePart(
                 ),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectAllOnFocus(state, scope)
+                    .semantics { contentDescription = label },
             )
         }
         Text(

@@ -1173,6 +1173,111 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
 - [X] T284 Wrap long file names at their separators (Restore / import boards). At 360 dp the replace confirmation breaks "IronIndex_Backup_2026_12_01.ironinde / x.", and at 200 % the choice dialog breaks "IronIndex_Backup_20 / 26_12_01.ironindex"; the comp breaks after an underscore. In ui/backup/RestoreFlow.kt, show the name with a zero-width space after each `_` and `.`, so a line breaks there before it splits a word. Keep the name TalkBack reads unchanged. (done: both dialogs draw the name with a zero-width space after each `_` and `.`; their text for TalkBack and tests is the plain name, through `clearAndSetSemantics` and ConfirmDialog's new `spokenMessage`. The confirmation now breaks "…_12_01. / ironindex.")
 - [X] T285 Keep a title's middle dot with the word before it. At 360 dp the routine "Meet Prep · Block 2" wraps as "Meet Prep / · Block 2" in view mode (T273 fixed only Edit sets' own string). In ui/components/WrappingTopAppBar.kt, replace the space before each " · " with a no-break space, so a wrapped title never starts a line with the dot. (done: a no-break space before each " · " in the drawn title; the title TalkBack reads is unchanged. View mode wraps "Meet Prep · / Block 2".)
 
+## Phase 15e: Phone Testing (2026-12-19)
+
+**Purpose**: Fix what the owner found using the app on their phone. The owner chose each design (2026-12-19): no comp
+change is needed. Record each decision in spec.md under a Session 2026-12-19 clarification.
+
+- [X] T286 Drop the "Tap the title to return to Today" hint from Home's title (owner: unneeded, and the tap is easy to find), and show a date as the weekday over the date. On a day that isn't Today, Yesterday or Tomorrow the title is now the full date ("Wednesday, September 30") in DayTitleStyle (20 sp, 700), which often wraps to two lines (about 136 dp between the arrows at 360 dp), with "Tap the title to return to Today" under it. Show the weekday ("Wednesday") as the title and the date without it ("September 30"; "September 30, 2025" when not the current year) as the second line, as Today, Yesterday and Tomorrow already put their word over the date. In ui/format/Formats.kt (`dayTitle`, the `DateTitle.Date` case) and ui/format/Dates.kt (a `MMMM d` skeleton beside `longDate`). Delete the `home_title_hint` string. TalkBack still reads the full date (`DayTitleText.spoken`), and tapping the title still returns to today (`home_date_description`). Update the Home date bar line in docs/ironindex-spec.md §4.1 and the date list in docs/design/tokens.md (Conventions, Dates), and add the new format to DatesTest. (done: Dates.kt has `formatWeekday` and `formatMonthDay`, and `dayTitle` shows "Wednesday" over "December 16". `DayTitleText.inSentence` keeps the full date where the day sits in a sentence, so Log all's "Adds planned sets to Wednesday, December 16" is unchanged. `home_title_hint` is deleted. DatesTest covers the new formats, and the docs and spec.md's Session 2026-12-19 are updated. Checked on ci_29.)
+- [X] T287 Select a number box's whole value when a tap puts the cursor in it, so typing replaces it. Weights often jump (45 → 135 → 225), and today each change means deleting every digit first. Every number box does it: weight, reps and distance (ui/components/NumberStepper.kt, its `BasicTextField`) and the time parts (ui/components/SetFields.kt, `TimeField`), on the training screen's Track tab and in Edit sets. A second tap while the box has the cursor places the cursor at the tap, as now, for a small edit. The tap that gives the box focus also places the cursor, so select all after that tap has been handled, not in the focus callback alone; check on a phone. − and + are unchanged. Add an instrumented test: tap the weight box holding 45, type 135, and the box reads 135. (done: ui/components/SelectAllOnFocus.kt selects the value when the box gains focus. If the focusing tap then moves the cursor within 500 ms and the text hasn't changed, it selects the value again; typing ends that window. NumberStepper's field and every TimePart use it. LogWorkoutTest `tappingANumberBoxSelectsItsValue` taps 45, types 135 and reads 135, then checks that a later tap leaves a cursor, not a selection. That check needs the test clock moved past the double-tap timeout, because two quick taps select the word. Full suite on ci_29: 112 tests, 0 failures. Not yet tried on a real phone.)
+
+## Phase 15f: Calendar Simplification (2026-12-19)
+
+**Purpose**: Make the Calendar screen simpler. Remove the workout strip, and the ⋮ menu with its five display settings,
+and fix the behaviour those settings controlled. The owner decided each change (2026-12-19). The canvas and the PNGs in
+docs/design/IronIndex-png already show the result:
+
+- Calendar month (dark): day 19 is selected and its panel shows.
+- Calendar states: the light month selects day 18, which has no workout, so there is no panel.
+- The rings frame and both ⋮ menu frames are gone, and Calendar states 2 holds only the filter sheet with no filter.
+
+The owner added the panel's two buttons, *Details* and *Go to date* (T290), on 2026-12-19. They are in
+CalendarScreen.dc.html and the re-exported Calendar month (dark) PNG.
+
+This undoes T279 and the strip and menu parts of earlier tasks. Record the decisions in spec.md under the Session
+2026-12-19 clarification.
+
+- [ ] T288 Remove the workout strip, the floating "‹ N workouts ›" pill below the month grid. Nothing replaces it.
+  - ui/calendar/CalendarScreen.kt: delete `NavigationPill`, `STRIP_HEIGHT`, `WorkoutsDialog` with its `workoutsOpen` state, and `MonthContent`'s `onStep` and `onOpenWorkouts`. The grid takes the space the strip held.
+  - ui/calendar/CalendarViewModel.kt: delete `selectPrevious`, `selectNext`, `CalendarData.workoutCount` and `eventDates`, and the `queries.workoutCount(categoryOnly)` call in `load`. Keep `workoutCount(filter)`, which the filter sheet's *Show N workouts* uses.
+  - Delete the strings `calendar_previous_workout`, `calendar_next_workout`, `calendar_no_more` and `calendar_workouts_title`, and the plurals `calendar_workouts`. Only the strip uses them.
+- [ ] T289 Remove Calendar's ⋮ menu in both views, and its five settings: Workout panel, Category dots, Navigation bar, Category names and Show sets. Nothing in Settings replaces them. The app bar becomes the title *Calendar*, then *Go to today*, the Month / List toggle and *Filter*, last at the right.
+  - CalendarScreen.kt: delete `CalendarOverflow`, `ViewOption`, `CHECK_SLOT` and `CHECK_ICON`.
+  - CalendarViewModel.kt: delete the six setters and the matching `CalendarSettings` fields, keeping the week start. Drop `@Suppress("TooManyFunctions")` if detekt allows it.
+  - Category dots always show under workout days. Remove the `categoryDots` switch from `MonthGridStyle` (MonthGrid.kt), `DayCell` (DayCell.kt) and `PickSettings` (CalendarModes.kt). `PickSettings` then observes only `FIRST_DAY_OF_WEEK`.
+  - Remove the 1.5 dp ring around workout days (`ring` in DayCell.kt) and `calWorkoutRing` from ui/theme/IronTokens.kt, in both themes.
+  - The list view always shows each exercise's sets and category dot, and never its category name. Remove `CalendarListView`'s three settings checks.
+  - Delete the strings `calendar_more`, `calendar_workout_panel`, `calendar_category_dots`, `calendar_navigation_bar`, `calendar_category_names` and `calendar_show_sets`. Delete the drawables ic_bottom_panel_open, ic_more_horiz, ic_arrow_range, ic_label and ic_format_list_bulleted. Only the menu uses them.
+  - Preferences: remove these keys from shared/.../prefs/PrefKeys.kt and from `PrefKeys.all`:
+    - `CALENDAR_DETAIL_VISIBLE`
+    - `CALENDAR_CATEGORY_DOTS_VISIBLE`
+    - `CALENDAR_NAVIGATION_BAR_VISIBLE`
+    - `CALENDAR_HISTORY_CATEGORY_DOTS_VISIBLE`
+    - `CALENDAR_HISTORY_CATEGORY_NAMES_VISIBLE`
+    - `CALENDAR_HISTORY_SETS_VISIBLE`
+
+    Keep `CALENDAR_CATEGORY_FILTER_MATCH_ALL`.
+  - Old backups still restore. `SettingsSnapshot` reads only keys in `PrefKeys.all`, so it skips the six. Add a test that restores a snapshot holding them. Nothing ever reads the values left in DataStore on an installed phone, so no migration is needed.
+  - FitNotes import:
+    - Drop the six from `SAME_NAME_FLAGS` in shared/.../backup/FitNotesSettings.kt.
+    - In contracts/fitnotes-import.md, move them from the same-name row to *Not mapped* (IronIndex has no such setting).
+    - FitNotesConverterTest (lines 377–382 and 463–465) checks that they are ignored.
+    - FitNotesFixture keeps its columns and values, because real FitNotes files have them.
+  - Drop the three lines in FreshInstall.kt (63–65) that set these keys.
+- [ ] T290 Show the workout panel by a fixed rule, give it a *Details* button, and make a day tap only select the day.
+  - In month view, the panel shows whenever the selected day has a workout, meaning counted sets (Detail §7). It is hidden when the day has none. A date with only a comment or a workout time gets no panel.
+  - With a filter applied, the panel shows only when the selected day passes the filter.
+  - The panel never shows in the list view, in a picking calendar (copy, move or select), or on the new user's *No workouts yet* screen.
+  - It keeps the long date and each exercise with its category dot and *N sets*. It stays below the grid in portrait and beside it in landscape. In portrait it is pinned to the bottom, just above the navigation bar, and the months scroll above it, as now (Calendar month (dark), redrawn 2026-12-19).
+  - Its last line becomes two buttons side by side, replacing the full-width *Go to selected date* (owner, 2026-12-19):
+    - *Details* opens workout detail for the selected date in Go to mode (`actions.onOpenDay(viewModel.selected)`), as the list view's day cards do. Add a `calendar_workout_details` string.
+    - *Go to date* opens Home on that date, as *Go to selected date* did. Change `calendar_go_to_selected`'s text to "Go to date".
+    - Both stay outlined, as the button is now: ActionStyle (15 sp, 700) labels, 12 dp side padding. They are equal in width, 8 dp apart, and each at least 48 dp tall. *Details* comes first and *Go to date* at the end.
+    - TalkBack reads each button with its date, as the canvas labels them: "Details, workout on Thursday, November 19" and "Go to Thursday, November 19". Put the long date into both spoken strings, with the year when it isn't the current year, as the panel's title does.
+    - At large text, if either label won't fit on one line, stack the buttons full width, with *Details* on top.
+  - Limit the panel's height so the grid keeps room, because the panel now shows on every workout day. In portrait the panel takes at most 40 % of the height below the weekday header. Beyond that, its exercise list scrolls inside the panel, and the date and the buttons stay in place. In landscape, the list scrolls when the panel would be taller than the screen.
+  - Base the rule on the calendar data. Add `hasSets` to `CalendarDay` (shared/.../history/CalendarQueries.kt), and show the panel when `data.days[selected]?.hasSets == true`. `data.days` already holds only the dates that pass the filter.
+  - While browsing, `onDayClick` in CalendarScreen.kt only selects the date (`viewModel.select(date)`). It no longer opens workout detail, which opens from the panel's *Details* and from the list view's day cards. The picking modes keep their taps.
+  - While browsing, the day cell's TalkBack action reads *Select*, from a new `calendar_select_day` string. In the picking modes it stays *Open*, because a tap there still opens something.
+  - The grid gets shorter when the panel appears in portrait. If the selected day's week would end up under the panel, scroll the grid so that week stays in view.
+  - Update `WorkoutPanel`'s KDoc, which names `calendar_detail_visible`.
+- [ ] T291 Update the tests and captures for T288–T290.
+  - In HistoryTest, `theWorkoutTimeCardOpensTheWorkoutTimeDialog` opens workout detail from the panel's *Details*, because a day tap no longer opens it.
+  - Add instrumented tests to HistoryTest:
+    - Selecting a workout day shows the panel with its exercises.
+    - The panel's *Details* opens workout detail on that date, and *Go to date* opens Home on it.
+    - Both buttons are at least 48 dp tall.
+    - With more exercises than fit, the panel stops at its height limit and its exercise list scrolls.
+    - Selecting an empty day, or a date with only a comment, shows no panel.
+    - With a filter applied, selecting a day that fails it shows no panel.
+    - The list view shows no panel.
+    - The app bar has no `calendar_more` button.
+  - In DesignReviewCapture.kt `calendar()`:
+    - Delete the `month-menu`, `list-menu` and `rings` captures, and the `captureCalendarMenu` and `calendarOption` helpers.
+    - Capture the month as the canvas draws it: dark with a workout day selected, so the panel shows, and light with an empty day selected, so there is none.
+    - Capture workout detail by opening it from the panel's *Details*.
+    - Update the test's KDoc.
+  - LargeTextTest `calendar()` selects a workout day, so the panel's buttons are checked at 200 % text.
+  - Run the unit tests, the full instrumented suite on ci_29, lint and detekt. Then recapture the calendar boards and compare them with Calendar month (dark), Calendar states and Calendar states 2.
+- [ ] T292 [P] Update the docs for T288–T290.
+  - In docs/ironindex-spec.md:
+    - The clarifications at lines 76, 83 and 84.
+    - §7's month and list view line (573–575): no optional navigation bar or workout panel, and no list view toggles.
+    - Delete "Previous / next move through the dates the calendar shows" (584).
+    - The picking calendar's "or navigation bar" (590).
+    - *Day tap* (648–650) and *Action bar* (651–654, which loses the overflow).
+    - *Workout Panel* (655–657): the fixed rule, the *Details* and *Go to date* buttons, and the height limit.
+    - Delete *Navigation bar* (658–663). First move its count rule into *Filter sheet*: *Show N workouts* counts every date that has sets and passes the whole filter; dates with only a comment, a time or a measurement don't count.
+    - *Month grid* (674–679): dots always, and no outline circle.
+    - §14's Calendar defaults (1092–1094): only `calendar_category_filter_match_all` is left.
+    - §16 Terminology (1146): drop "not the calendar's date navigation bar in section 7".
+  - In specs/001-ironindex-v1/spec.md, update the clarifications at lines 75–76, 86 (now *Details* and *Go to date* at the bottom of the panel) and 88, and add the 2026-12-19 decisions.
+  - In docs/design/tokens.md:
+    - Delete the cal.workoutRing row (line 96) and the Workout strip Spacing row (264).
+    - Delete "the workout strip's count (700)" from label.compact's uses (199).
+    - Delete the Icons rows bottom_panel_open, more_horiz, arrow_range, label and format_list_bulleted (472–476).
+    - In Conventions › Paging buttons (321), "workout detail's and the Calendar strip's are bare" becomes "workout detail's are bare".
+
 ---
 
 ## Dependencies & Execution Order
@@ -1185,6 +1290,8 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
 - **Release gates (Phase 15)**: depend on Phases 3–10. The refdata generator can start any time after Phase 2.
 - **Design review (Phase 15c)**: depends on Phases 3–10. Do its fixes before the benchmarks (T181–T183), since they change the screens being measured.
 - **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. The round 6 comps are drawn (docs/design-brief-round-6.md), so every task can start. Work in groups, one commit each: (1) T261, T273, T265, T276, T277, the app-wide changes (done); (2) T264, T267, T268, T266, Home, menus and shared components (done); (3) T263, T270, T272, T274, T275, Calendar, after group 2 (done); (4) T269, T271, T262, Routines and the timer (done); (5) T278 (done), then T279–T285, its findings (done), then T227 (parked). Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
+- **Phone testing (Phase 15e)**: no dependencies; T286 and T287 touch different files and can run in parallel. Do them before the benchmarks (T181–T183).
+- **Calendar simplification (Phase 15f)**: no dependencies on other open tasks. T288, T289 and T290 share CalendarScreen.kt and CalendarViewModel.kt, so run them in that order, then T291. T292 touches only docs and can run alongside them. Do them before the benchmarks (T181–T183).
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

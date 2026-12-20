@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -154,6 +155,7 @@ private fun StepperField(
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
     )
+    val scope = rememberCoroutineScope()
     FieldValueBox(height = height, modifier = modifier, shape = look.boxShape) {
         BasicTextField(
             state = state,
@@ -165,6 +167,7 @@ private fun StepperField(
             ),
             modifier = Modifier
                 .fillMaxWidth()
+                .selectAllOnFocus(state, scope)
                 .semantics { contentDescription = spoken },
         )
     }

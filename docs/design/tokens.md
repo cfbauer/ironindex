@@ -300,13 +300,15 @@ Rules the design review of 2026-12-17 set, so the same thing looks the same ever
 - **Dates.** There are two formats, in the locale's order. The year follows after a comma only when it isn't the
   current year.
   - **Long** (`EEEE, MMMM d`: "Tuesday, November 24"; "Tuesday, November 24, 2025") for a date on its own line and in
-    sentences. This covers Home's date title, workout detail's title, the workout sheet's header, the workout panel's
+    sentences. This covers the line under Home's *Today*, *Yesterday* or *Tomorrow*, workout detail's title, the workout sheet's header, the workout panel's
     date, History's and the list view's day headers, the workout time dialog's date, and a dialog's sentence such as
     "…copy the selected sets to Thursday, November 26?".
   - **Short** (`EEE, MMM d`: "Tue, Nov 24") where the date shares a compact line with other words. Examples: an action
     title such as "Copy to Thu, Nov 26", the subtitle "From Tue, Nov 24", the copy and move notices, *Copy previous
     workout*'s line, and Delete workout history's dates.
   - A range joins two short dates without their weekdays: "Aug 26 – Nov 24".
+  - Home's title on any other day splits the long date: the weekday ("Wednesday") as the title, and `MMMM d`
+    ("September 30") under it, so it never wraps (2026-12-19).
   - Exceptions: a time on another day keeps `MMM d` after the time ("10:33 AM Dec 7", Detail §4.6), the month grid's
     title stays `MONTH yyyy`, and shared text always carries the year. Review 2026-12-17: there were five formats.
 - **Menus.** Every item in an action menu (opened from ⋮ or a long press) leads with an 18–20 dp icon, so the labels

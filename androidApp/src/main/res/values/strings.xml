@@ -65,7 +65,6 @@
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
     <string name="tomorrow">Tomorrow</string>
-    <string name="home_title_hint">Tap the title to return to Today</string>
     <string name="home_date_description">%1$s. Tap to go to today</string>
     <string name="home_previous_day">Previous day</string>
     <string name="home_next_day">Next day</string>

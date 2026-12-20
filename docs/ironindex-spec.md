@@ -316,8 +316,9 @@ chain of migrations, one per version step, applied on app upgrade and on restore
 - Home has no app bar and no IRONINDEX badge. The date bar is the top row and holds the overflow menu (⋮) at its
   right end.
 - Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
-  *Yesterday*, *Tomorrow* or the date (`EEEE, MMMM d`, with the year when not the current year). Tapping the title returns
-  to today.
+  *Yesterday* or *Tomorrow* over the date (`EEEE, MMMM d`), or the weekday (`EEEE`) over the date without it
+  (`MMMM d`), each with the year when not the current year. Tapping the title returns to today; TalkBack reads the full
+  date.
 - **Navigation bar** (Material 3 Expressive's 64 dp short navigation bar, at the bottom of the screen): it is shown on the top-level screens
   (Home, Calendar, Settings, and later Analysis and Body tracker) and hidden on the training screen and other detail
   screens. The app has no navigation drawer.

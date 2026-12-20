@@ -341,6 +341,15 @@ below. Its look-only decisions are in docs/design/tokens.md (Conventions) and do
   Expressive connected button group, the chosen button marked with a ✓ as well as its fill, in place of the segmented
   control (Detail §7.1, tokens.md)
 
+### Session 2026-12-19
+
+From the owner's testing on their phone.
+
+- Q: What does Home's title show on a day that isn't Today, Yesterday or Tomorrow? → A: The weekday ("Wednesday") as
+  the title, with the date ("September 30"; "September 30, 2025" in another year) under it, as *Today* already sits
+  over its date. The full date often wrapped the title onto two lines. The "Tap the title to return to Today" hint is
+  gone: the tap is easy to find. TalkBack still reads the full date, and the tap still returns to today (Detail §4.1)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)
