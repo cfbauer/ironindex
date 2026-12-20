@@ -552,21 +552,10 @@
     <string name="calendar_month_view">Month view</string>
     <string name="calendar_filter">Filter</string>
     <string name="calendar_filter_on">Filter, on</string>
-    <string name="calendar_more">More options</string>
-    <string name="calendar_workout_panel">Workout panel</string>
-    <string name="calendar_category_dots">Category dots</string>
-    <string name="calendar_navigation_bar">Navigation bar</string>
-    <string name="calendar_category_names">Category names</string>
-    <string name="calendar_show_sets">Show sets</string>
-    <string name="calendar_previous_workout">Previous workout</string>
-    <string name="calendar_next_workout">Next workout</string>
-    <plurals name="calendar_workouts">
-        <item quantity="one">%d workout</item>
-        <item quantity="other">%d workouts</item>
-    </plurals>
-    <string name="calendar_no_more">No more workouts found</string>
-    <string name="calendar_workouts_title">Workouts</string>
-    <string name="calendar_go_to_selected">Go to selected date</string>
+    <string name="calendar_workout_details">Details</string>
+    <string name="calendar_workout_details_spoken">Details, workout on %1$s</string>
+    <string name="calendar_go_to_selected">Go to date</string>
+    <string name="calendar_go_to_date_spoken">Go to %1$s</string>
     <string name="calendar_empty_title">No workouts yet</string>
     <string name="calendar_empty_message">Log your first set on Today and the day shows up here.</string>
     <string name="calendar_go_to_today">Go to Today</string>
@@ -575,6 +564,7 @@
     <string name="calendar_day_workout_comment">workout comment</string>
     <string name="calendar_day_workout_time">workout time</string>
     <string name="calendar_open_day">Open</string>
+    <string name="calendar_select_day">Select</string>
     <string name="calendar_filtered">Filtered · %1$s</string>
     <string name="calendar_filter_clear">Clear filter</string>
     <string name="calendar_filter_match_all_join">" + "</string>
@@ -814,5 +804,4 @@
     <string name="time_range_open_spoken">from %1$s</string>
     <string name="bullet_line">• %1$s</string>
     <string name="sentence_then">%1$s. %2$s</string>
-    <string name="list_category_suffix">" · %1$s"</string>
 </resources>

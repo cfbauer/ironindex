@@ -404,44 +404,38 @@ class DesignReviewCapture {
     }
 
     /**
-     * The Calendar boards (CalendarScreen.dc.html): the month, the workout panel, rings without category dots, the
-     * list view with sets, the filter sheet and its result, and a workout's detail.
+     * The Calendar boards (CalendarScreen.dc.html): the month with a day without a workout selected (no panel) and
+     * with a workout day selected (the panel, pinned at the bottom), the list view, the filter sheet and its result,
+     * and a workout's detail, opened from the panel's *Details*.
      */
     @Test
     fun calendar() {
         seedCalendar()
         val detailDay = today.minus(DatePeriod(days = DETAIL_DAYS_AGO))
+        val emptyDay = today.minus(DatePeriod(days = EMPTY_DAYS_AGO))
         for (dark in listOf(false, true)) {
             val theme = if (dark) "dark" else "light"
             launch(dark)
             rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
             waitFor(hasContentDescription(str(R.string.calendar_filter)))
+            selectDay(emptyDay)
             settle()
             capture("calendar-$theme-month")
-            captureCalendarMenu("calendar-$theme-month-menu")
 
-            calendarOption(R.string.calendar_workout_panel)
-            rule.onAllNodes(verticalList())[0].performScrollToNode(dayCell(detailDay))
-            rule.onNode(dayCell(detailDay)).performClick()
+            selectDay(detailDay)
+            waitFor(hasText(str(R.string.calendar_workout_details)))
             settle()
             capture("calendar-$theme-panel")
-            calendarOption(R.string.calendar_workout_panel)
 
-            calendarOption(R.string.calendar_category_dots)
-            capture("calendar-$theme-rings")
-            calendarOption(R.string.calendar_category_dots)
-
-            // Show Sets is on by default.
             rule.onNodeWithContentDescription(str(R.string.calendar_list_view)).performClick()
             settle()
             capture("calendar-$theme-list-sets")
-            captureCalendarMenu("calendar-$theme-list-menu")
             rule.onNodeWithContentDescription(str(R.string.calendar_month_view)).performClick()
 
             captureFilter(theme)
 
-            rule.onAllNodes(verticalList())[0].performScrollToNode(dayCell(detailDay))
-            rule.onNode(dayCell(detailDay)).performClick()
+            selectDay(detailDay)
+            rule.onNodeWithText(str(R.string.calendar_workout_details)).performClick()
             waitFor(hasText(DEADLIFT_NAME))
             settle()
             capture("calendar-$theme-detail")
@@ -561,22 +555,11 @@ class DesignReviewCapture {
         koin.get<Recompute>().all()
     }
 
-    /** Calendar's ⋮ menu open, in whichever view is showing (round 6 Calendar ⋮ frames); then closes it. */
-    private fun captureCalendarMenu(name: String) {
-        rule.onNodeWithContentDescription(str(R.string.calendar_more)).performClick()
-        settle()
-        capture(name)
-        Espresso.pressBack()
-        settle()
-    }
-
-    /** Ticks or unticks a toggle in the calendar's ⋮ menu, and closes the menu if it stays open. */
-    private fun calendarOption(@StringRes option: Int) {
-        rule.onNodeWithContentDescription(str(R.string.calendar_more)).performClick()
-        rule.onNodeWithText(str(option)).performClick()
+    /** Selects [date] in the calendar's month grid, scrolling to it first. */
+    private fun selectDay(date: LocalDate) {
+        rule.onAllNodes(verticalList())[0].performScrollToNode(dayCell(date))
+        rule.onNode(dayCell(date)).performClick()
         rule.waitForIdle()
-        if (rule.onAllNodesWithText(str(option)).fetchSemanticsNodes().isNotEmpty()) Espresso.pressBack()
-        settle()
     }
 
     /**
@@ -1021,6 +1004,9 @@ class DesignReviewCapture {
         const val DAY_BENCH = "Day 2 · Bench"
         const val YEAR_AGO_DAYS = 362
         const val DETAIL_DAYS_AGO = 5
+
+        /** A day with nothing seeded: the light month board selects a day without a workout. */
+        const val EMPTY_DAYS_AGO = 2
         const val WORKOUT_START_HOUR = 18
         const val WORKOUT_END_MINUTE = 10
     }

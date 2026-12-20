@@ -1197,11 +1197,12 @@ CalendarScreen.dc.html and the re-exported Calendar month (dark) PNG.
 This undoes T279 and the strip and menu parts of earlier tasks. Record the decisions in spec.md under the Session
 2026-12-19 clarification.
 
-- [ ] T288 Remove the workout strip, the floating "‹ N workouts ›" pill below the month grid. Nothing replaces it.
+- [X] T288 Remove the workout strip, the floating "‹ N workouts ›" pill below the month grid. Nothing replaces it.
   - ui/calendar/CalendarScreen.kt: delete `NavigationPill`, `STRIP_HEIGHT`, `WorkoutsDialog` with its `workoutsOpen` state, and `MonthContent`'s `onStep` and `onOpenWorkouts`. The grid takes the space the strip held.
   - ui/calendar/CalendarViewModel.kt: delete `selectPrevious`, `selectNext`, `CalendarData.workoutCount` and `eventDates`, and the `queries.workoutCount(categoryOnly)` call in `load`. Keep `workoutCount(filter)`, which the filter sheet's *Show N workouts* uses.
   - Delete the strings `calendar_previous_workout`, `calendar_next_workout`, `calendar_no_more` and `calendar_workouts_title`, and the plurals `calendar_workouts`. Only the strip uses them.
-- [ ] T289 Remove Calendar's ⋮ menu in both views, and its five settings: Workout panel, Category dots, Navigation bar, Category names and Show sets. Nothing in Settings replaces them. The app bar becomes the title *Calendar*, then *Go to today*, the Month / List toggle and *Filter*, last at the right.
+  - (done: the pill, the *Workouts* dialog, `selectPrevious` / `selectNext`, `CalendarData.workoutCount` and its query call, and the five strings are gone. `eventDates` stays, because the list view lists those dates.)
+- [X] T289 Remove Calendar's ⋮ menu in both views, and its five settings: Workout panel, Category dots, Navigation bar, Category names and Show sets. Nothing in Settings replaces them. The app bar becomes the title *Calendar*, then *Go to today*, the Month / List toggle and *Filter*, last at the right.
   - CalendarScreen.kt: delete `CalendarOverflow`, `ViewOption`, `CHECK_SLOT` and `CHECK_ICON`.
   - CalendarViewModel.kt: delete the six setters and the matching `CalendarSettings` fields, keeping the week start. Drop `@Suppress("TooManyFunctions")` if detekt allows it.
   - Category dots always show under workout days. Remove the `categoryDots` switch from `MonthGridStyle` (MonthGrid.kt), `DayCell` (DayCell.kt) and `PickSettings` (CalendarModes.kt). `PickSettings` then observes only `FIRST_DAY_OF_WEEK`.
@@ -1224,7 +1225,8 @@ This undoes T279 and the strip and menu parts of earlier tasks. Record the decis
     - FitNotesConverterTest (lines 377–382 and 463–465) checks that they are ignored.
     - FitNotesFixture keeps its columns and values, because real FitNotes files have them.
   - Drop the three lines in FreshInstall.kt (63–65) that set these keys.
-- [ ] T290 Show the workout panel by a fixed rule, give it a *Details* button, and make a day tap only select the day.
+  - (done: the ⋮ menu, its option rows and the six keys are gone. `CalendarSettings` and `PickSettings` became a `firstDayOfWeek` flow, and `MonthGridStyle`'s `categoryDots` became the day cell's TalkBack action label. The ring, `calWorkoutRing`, the six strings, `list_category_suffix` and the five drawables are deleted. FitNotes now lists the six switches under *Not mapped*. SettingsSnapshotTest `theRemovedCalendarSwitchesInAnOlderBackupAreIgnored` restores a backup holding them.)
+- [X] T290 Show the workout panel by a fixed rule, give it a *Details* button, and make a day tap only select the day.
   - In month view, the panel shows whenever the selected day has a workout, meaning counted sets (Detail §7). It is hidden when the day has none. A date with only a comment or a workout time gets no panel.
   - With a filter applied, the panel shows only when the selected day passes the filter.
   - The panel never shows in the list view, in a picking calendar (copy, move or select), or on the new user's *No workouts yet* screen.
@@ -1241,7 +1243,8 @@ This undoes T279 and the strip and menu parts of earlier tasks. Record the decis
   - While browsing, the day cell's TalkBack action reads *Select*, from a new `calendar_select_day` string. In the picking modes it stays *Open*, because a tap there still opens something.
   - The grid gets shorter when the panel appears in portrait. If the selected day's week would end up under the panel, scroll the grid so that week stays in view.
   - Update `WorkoutPanel`'s KDoc, which names `calendar_detail_visible`.
-- [ ] T291 Update the tests and captures for T288–T290.
+  - (done: `CalendarDay.hasSets` is derived from `categoryIds`, because every exercise has a category. `PanelButtons` puts the buttons side by side, or stacks them when a label is wider than half. `PanelColumn` measures the date and buttons first and gives the exercise list what's left of the limit (at least 48 dp). Without that, at 200 % the date overlapped *Details* (LargeTextTest). The selected cell scrolls clear of the panel through `MonthGridStyle.revealRequest` and a BringIntoViewRequester, acting only on a change. On ci_29 the list already keeps a tapped day in view when it gets shorter, so the request covers selections made without tapping the day.)
+- [X] T291 Update the tests and captures for T288–T290.
   - In HistoryTest, `theWorkoutTimeCardOpensTheWorkoutTimeDialog` opens workout detail from the panel's *Details*, because a day tap no longer opens it.
   - Add instrumented tests to HistoryTest:
     - Selecting a workout day shows the panel with its exercises.
@@ -1259,7 +1262,8 @@ This undoes T279 and the strip and menu parts of earlier tasks. Record the decis
     - Update the test's KDoc.
   - LargeTextTest `calendar()` selects a workout day, so the panel's buttons are checked at 200 % text.
   - Run the unit tests, the full instrumented suite on ci_29, lint and detekt. Then recapture the calendar boards and compare them with Calendar month (dark), Calendar states and Calendar states 2.
-- [ ] T292 [P] Update the docs for T288–T290.
+  - (done: HistoryTest gained `thePanelShowsOnlyForAWorkoutDay`, `aDayTheFilterHidesHasNoPanel`, `aLongWorkoutScrollsInsideThePanel` and `theSelectedWeekIsScrolledClearOfThePanel`. Its two filter tests now tap the picker's row inside the dialog, since the panel may show the same exercise behind it. The "no `calendar_more`" check is the string's deletion: nothing can refer to it. The captures `calendar-*-month` (empty day selected) and `calendar-*-panel` match the boards, and the list view shows dots and sets with no category names. Full suite on ci_29: 116 tests, 0 failures. Shared JVM tests, lint (the 4 known warnings) and detekt are clean. Landscape wasn't checked.)
+- [X] T292 [P] Update the docs for T288–T290.
   - In docs/ironindex-spec.md:
     - The clarifications at lines 76, 83 and 84.
     - §7's month and list view line (573–575): no optional navigation bar or workout panel, and no list view toggles.
@@ -1277,6 +1281,7 @@ This undoes T279 and the strip and menu parts of earlier tasks. Record the decis
     - Delete "the workout strip's count (700)" from label.compact's uses (199).
     - Delete the Icons rows bottom_panel_open, more_horiz, arrow_range, label and format_list_bulleted (472–476).
     - In Conventions › Paging buttons (321), "workout detail's and the Calendar strip's are bare" becomes "workout detail's are bare".
+  - (done: docs/ironindex-spec.md has a Session 2026-12-19 for the Calendar, and §7, §14 and §16 are updated; the count rule moved into *Filter sheet*. spec.md and tokens.md are updated as listed.)
 
 ---
 

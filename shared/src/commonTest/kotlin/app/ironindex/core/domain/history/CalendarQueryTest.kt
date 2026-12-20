@@ -44,6 +44,8 @@ class CalendarQueryTest {
             ),
             days,
         )
+        // Only the workout gets the workout panel (Detail §7.1).
+        assertEquals(listOf(true, false, false), days.map { it.hasSets })
     }
 
     @Test

@@ -36,7 +36,6 @@ data class IronColors(
     val calToday: Color,
     val calSelectedFill: Color,
     val calSelectedEdge: Color,
-    val calWorkoutRing: Color,
     val calFilterActive: Color,
     /** Main option card fill; its title, text and icon circle are [onVolt] (tokens.md "Option cards"). */
     val dialogOptionMain: Color,
@@ -83,7 +82,6 @@ internal val DarkIronColors = IronColors(
     calToday = Color(0xFFF1F2F4),
     calSelectedFill = Volt,
     calSelectedEdge = Volt,
-    calWorkoutRing = Color(0xFFA8AEB9),
     calFilterActive = Volt,
     dialogOptionMain = Volt,
     dialogOptionDestructive = Color(0xFFFF7A5C),
@@ -126,7 +124,6 @@ internal val LightIronColors = IronColors(
     calToday = Color(0xFF121418),
     calSelectedFill = Volt,
     calSelectedEdge = OnVolt,
-    calWorkoutRing = Color(0xFF4A505B),
     calFilterActive = Volt,
     dialogOptionMain = Volt,
     dialogOptionDestructive = Color(0xFFC23B17),

@@ -374,12 +374,6 @@ class FitNotesConverterTest {
             "graph_show_trend_line" to true,
             "graph_start_at_zero" to true,
             "estimated_1rm_max_apply_to_graph" to true,
-            "calendar_detail_visible" to true,
-            "calendar_category_dots_visible" to false,
-            "calendar_navigation_bar_visible" to false,
-            "calendar_history_category_dots_visible" to false,
-            "calendar_history_category_names_visible" to false,
-            "calendar_history_sets_visible" to false,
             "category_show_colours" to true,
             "home_screen_skip_empty_dates" to true,
         )
@@ -460,9 +454,7 @@ class FitNotesConverterTest {
             "track_personal_records", "mark_sets_complete", "auto_select_next_set", "keep_screen_on",
             "rest_timer_vibrate", "rest_timer_sound", "rest_timer_auto_start", "graph_show_points",
             "graph_show_trend_line", "graph_start_at_zero", "estimated_1rm_max_apply_to_graph",
-            "calendar_detail_visible", "calendar_category_dots_visible", "calendar_navigation_bar_visible",
-            "calendar_history_category_dots_visible", "calendar_history_category_names_visible",
-            "calendar_history_sets_visible", "category_show_colours", "home_screen_skip_empty_dates",
+            "category_show_colours", "home_screen_skip_empty_dates",
         )
         (renamed + sameName.associateWith { it }).forEach { (column, key) ->
             assertEquals(mapOf(key to true), mapped(column, 1L), column)
@@ -479,6 +471,10 @@ class FitNotesConverterTest {
             "body_weight_show_in_workout_log", "measurement_tracker_initial_load", "workout_graph_default_graph_type",
             "workout_graph_default_time_period", "analysis_breakdown_breakdown_type", "analysis_breakdown_time_period",
             "home_screen_limit_type_id", "home_screen_limit_value", "home_screen_category_visibility_id",
+            // IronIndex's calendar has no display switches since 2026-12-19.
+            "calendar_detail_visible", "calendar_category_dots_visible", "calendar_navigation_bar_visible",
+            "calendar_history_category_dots_visible", "calendar_history_category_names_visible",
+            "calendar_history_sets_visible",
         )
         assertEquals(emptyMap(), FitNotesSettings.map(unmapped.associateWith { 1L }))
         val keys = PrefKeys.all.map { it.name }.toSet()

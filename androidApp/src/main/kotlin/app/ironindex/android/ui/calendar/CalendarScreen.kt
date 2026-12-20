@@ -1,16 +1,5 @@
 package app.ironindex.android.ui.calendar
 
-import app.ironindex.android.ui.format.longDate
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import app.ironindex.android.ui.components.EmptyState
-import app.ironindex.android.ui.components.EmptyStateButton
-import app.ironindex.android.ui.components.MoreButton
-import app.ironindex.android.ui.components.IronMenuItem
-import app.ironindex.android.ui.components.IronDropdownMenu
-import app.ironindex.android.ui.components.outlinedButtonBorder
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -27,69 +17,75 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
+import app.ironindex.android.ui.components.EmptyState
+import app.ironindex.android.ui.components.EmptyStateButton
+import app.ironindex.android.ui.components.outlinedButtonBorder
 import app.ironindex.android.ui.exercises.CategoryDot
+import app.ironindex.android.ui.format.longDate
+import app.ironindex.android.ui.theme.ActionStyle
+import app.ironindex.android.ui.theme.CardTitleStyle
+import app.ironindex.android.ui.theme.ChipLabelStyle
 import app.ironindex.android.ui.theme.IronTheme
+import app.ironindex.android.ui.theme.withWeight
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.layout.PaddingValues
-import app.ironindex.android.ui.theme.withWeight
-import app.ironindex.android.ui.theme.ChipLabelStyle
-import app.ironindex.android.ui.theme.CompactLabelStyle
-import app.ironindex.android.ui.theme.CardTitleStyle
-import app.ironindex.android.ui.theme.ActionStyle
 
 /**
- * The Calendar tab (Detail §7, §7.1): the month grid or the history list, the filter, the navigation bar with the
- * workout count, and the optional workout panel. Tapping a day selects it; with the panel off it also opens the day.
+ * The Calendar tab (Detail §7, §7.1): the month grid or the history list, and the filter. Tapping a day selects it;
+ * while the selected day has a workout that passes the filter, the workout panel shows it, with *Details* and *Go to
+ * date*. The list view's day cards open workout detail.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarScreen(viewModel: CalendarViewModel, actions: CalendarActions) {
     val data by viewModel.data.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val weekStart by viewModel.firstDayOfWeek.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val reference by viewModel.days.reference.collectAsStateWithLifecycle()
@@ -97,16 +93,12 @@ fun CalendarScreen(viewModel: CalendarViewModel, actions: CalendarActions) {
     val scope = rememberCoroutineScope()
     val monthList = rememberLazyListState(initialFirstVisibleItemIndex = monthIndex(viewModel.selected))
     var filtering by rememberSaveable { mutableStateOf(false) }
-    var workoutsOpen by rememberSaveable { mutableStateOf(false) }
     val todaySelected = stringResource(R.string.calendar_today_selected)
     val removed = stringResource(R.string.filter_removed)
-    val firstDay = firstDayOfWeek(settings.firstDayOfWeek)
-
-    fun showMonthOf(date: LocalDate) {
-        scope.launch { monthList.animateScrollToItem(monthIndex(date)) }
-    }
+    val firstDay = firstDayOfWeek(weekStart)
 
     Column(Modifier.fillMaxSize()) {
+        // Calendar design: the title, then Go to today, the Month / List toggle and Filter, last at the right.
         TopAppBar(
             title = {
                 Text(
@@ -116,14 +108,14 @@ fun CalendarScreen(viewModel: CalendarViewModel, actions: CalendarActions) {
             },
             actions = {
                 IconButton(onClick = {
-                    showMonthOf(viewModel.selectToday())
+                    val today = viewModel.selectToday()
+                    scope.launch { monthList.animateScrollToItem(monthIndex(today)) }
                     Toast.makeText(context, todaySelected, Toast.LENGTH_SHORT).show()
                 }) {
                     Icon(painterResource(R.drawable.ic_today), stringResource(R.string.calendar_today))
                 }
                 ViewToggle(viewModel)
                 FilterAction(active = filter.isActive, onClick = { filtering = true })
-                CalendarOverflow(viewModel, settings)
             },
         )
         if (filter.isActive) {
@@ -143,27 +135,13 @@ fun CalendarScreen(viewModel: CalendarViewModel, actions: CalendarActions) {
                     today = viewModel.today,
                     selected = viewModel.selected,
                     firstDayOfWeek = firstDay,
-                    categoryDots = settings.categoryDots,
+                    clickLabel = R.string.calendar_select_day,
                     categories = categories,
                 ),
-                settings = settings,
                 monthList = monthList,
-                onDayClick = { date ->
-                    viewModel.select(date)
-                    if (!settings.workoutPanel) actions.onOpenDay(date)
-                },
-                onStep = { step ->
-                    val date = if (step < 0) viewModel.selectPrevious() else viewModel.selectNext()
-                    if (date == null) {
-                        Toast.makeText(context, R.string.calendar_no_more, Toast.LENGTH_SHORT).show()
-                    } else {
-                        showMonthOf(date)
-                    }
-                },
-                onOpenWorkouts = { workoutsOpen = true },
                 actions = actions,
             )
-            CalendarView.LIST -> CalendarListView(viewModel, data, settings, onOpenDay = actions.onOpenDay)
+            CalendarView.LIST -> CalendarListView(viewModel, data, onOpenDay = actions.onOpenDay)
         }
     }
 
@@ -183,60 +161,68 @@ fun CalendarScreen(viewModel: CalendarViewModel, actions: CalendarActions) {
             onDismiss = { filtering = false },
         )
     }
-    if (workoutsOpen) {
-        WorkoutsDialog(viewModel, data, settings, onOpenDay = actions.onOpenDay, onDismiss = { workoutsOpen = false })
-    }
 }
 
-@Suppress("LongParameterList")
+/**
+ * The month view: the grid, and the workout panel while the selected day has a workout that passes the filter (Detail
+ * §7.1). In portrait the panel is pinned under the grid and takes at most [PANEL_MAX_SHARE] of the height; in
+ * landscape it sits beside the grid. A day tap only selects the day.
+ */
 @Composable
 private fun MonthContent(
     viewModel: CalendarViewModel,
     data: CalendarData,
     style: MonthGridStyle,
-    settings: CalendarSettings,
-    monthList: androidx.compose.foundation.lazy.LazyListState,
-    onDayClick: (LocalDate) -> Unit,
-    onStep: (Int) -> Unit,
-    onOpenWorkouts: () -> Unit,
+    monthList: LazyListState,
     actions: CalendarActions,
 ) {
+    val newUser = data.loaded && !data.hasHistory
+    val showPanel = !newUser && data.days[style.selected]?.hasSets == true
+    // When the panel appears or the selection moves, the selected week is scrolled clear of the panel.
+    var reveal by remember { mutableIntStateOf(0) }
+    LaunchedEffect(showPanel, style.selected) { if (showPanel) reveal++ }
+    val gridStyle = style.copy(revealRequest = reveal)
+
     Column(Modifier.fillMaxSize()) {
         WeekdayHeader(style.firstDayOfWeek)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
+            val panelMaxHeight = maxHeight * PANEL_MAX_SHARE
+            val besideMaxHeight = maxHeight - 32.dp
+            // The empty-state card sits under today's month, never over a day, so every day keeps its whole touch
+            // target (SC-010).
             val grid: @Composable (Modifier) -> Unit = { modifier ->
-                // The pill sits below the grid and the empty-state card under today's month, never over a day, so
-                // every day keeps its whole touch target (SC-010).
-                val newUser = data.loaded && !data.hasHistory
-                Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-                    MonthGrid(
-                        monthList,
-                        data.days,
-                        style,
-                        onDayClick,
-                        Modifier.weight(1f).fillMaxWidth(),
-                        belowToday = if (newUser) ({ EmptyCalendar { actions.onGoTo(viewModel.today) } }) else null,
-                    )
-                    if (settings.navigationBar && !newUser) {
-                        Box(Modifier.padding(vertical = 8.dp)) {
-                            NavigationPill(data.workoutCount, onStep, onOpenWorkouts)
-                        }
-                    }
-                }
+                MonthGrid(
+                    monthList,
+                    data.days,
+                    gridStyle,
+                    viewModel::select,
+                    modifier,
+                    belowToday = if (newUser) ({ EmptyCalendar { actions.onGoTo(viewModel.today) } }) else null,
+                )
             }
-            val panel: @Composable (Modifier) -> Unit = { modifier ->
-                WorkoutPanel(viewModel, viewModel.selected, onGoTo = { actions.onGoTo(viewModel.selected) }, modifier)
+            val panel: @Composable (Dp, Modifier) -> Unit = { limit, modifier ->
+                WorkoutPanel(
+                    viewModel = viewModel,
+                    date = style.selected,
+                    maxHeight = limit,
+                    onDetails = { actions.onOpenDay(style.selected) },
+                    onGoTo = { actions.onGoTo(style.selected) },
+                    modifier = modifier,
+                )
             }
             when {
-                !settings.workoutPanel -> grid(Modifier.fillMaxSize())
+                !showPanel -> grid(Modifier.fillMaxSize())
                 landscape -> Row(Modifier.fillMaxSize()) {
                     grid(Modifier.weight(1f).fillMaxHeight())
-                    panel(Modifier.width(PANEL_WIDTH).padding(16.dp))
+                    panel(besideMaxHeight, Modifier.width(PANEL_WIDTH).padding(16.dp))
                 }
                 else -> Column(Modifier.fillMaxSize()) {
                     grid(Modifier.weight(1f).fillMaxWidth())
-                    panel(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                    panel(
+                        panelMaxHeight,
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
                 }
             }
         }
@@ -244,7 +230,7 @@ private fun MonthContent(
 }
 
 private val PANEL_WIDTH = 320.dp
-private val STRIP_HEIGHT = 52.dp
+private const val PANEL_MAX_SHARE = 0.4f
 
 @Composable
 private fun ViewToggle(viewModel: CalendarViewModel) {
@@ -279,99 +265,6 @@ private fun FilterAction(active: Boolean, onClick: () -> Unit) {
         }
     }
 }
-
-@Composable
-private fun CalendarOverflow(viewModel: CalendarViewModel, settings: CalendarSettings) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        MoreButton(description = stringResource(R.string.calendar_more), open = open, onClick = { open = true })
-        IronDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            // Each item leads with its icon (tokens.md Conventions, Menus; the round 6 Calendar ⋮ frames).
-            val items = if (viewModel.view == CalendarView.MONTH) {
-                listOf(
-                    ViewOption(
-                        R.string.calendar_workout_panel,
-                        R.drawable.ic_bottom_panel_open,
-                        settings.workoutPanel,
-                        viewModel::setWorkoutPanel,
-                    ),
-                    ViewOption(
-                        R.string.calendar_category_dots,
-                        R.drawable.ic_more_horiz,
-                        settings.categoryDots,
-                        viewModel::setCategoryDots,
-                    ),
-                    ViewOption(
-                        R.string.calendar_navigation_bar,
-                        R.drawable.ic_arrow_range,
-                        settings.navigationBar,
-                        viewModel::setNavigationBar,
-                    ),
-                )
-            } else {
-                listOf(
-                    ViewOption(
-                        R.string.calendar_category_dots,
-                        R.drawable.ic_more_horiz,
-                        settings.listCategoryDots,
-                        viewModel::setListCategoryDots,
-                    ),
-                    ViewOption(
-                        R.string.calendar_category_names,
-                        R.drawable.ic_label,
-                        settings.listCategoryNames,
-                        viewModel::setListCategoryNames,
-                    ),
-                    ViewOption(
-                        R.string.calendar_show_sets,
-                        R.drawable.ic_format_list_bulleted,
-                        settings.listSets,
-                        viewModel::setListSets,
-                    ),
-                )
-            }
-            items.forEach { option ->
-                IronMenuItem(
-                    text = stringResource(option.label),
-                    icon = option.icon,
-                    // Calendar design: a plain 20 dp ✓ in a 24 dp slot while the option is on, an empty slot while
-                    // it is off. TalkBack reads the item as a checkbox with its state.
-                    trailingIcon = {
-                        Box(Modifier.size(CHECK_SLOT), contentAlignment = Alignment.Center) {
-                            if (option.checked) {
-                                Icon(
-                                    painterResource(R.drawable.ic_check),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(CHECK_ICON),
-                                )
-                            }
-                        }
-                    },
-                    onClick = {
-                        option.set(!option.checked)
-                        open = false
-                    },
-                    modifier = Modifier.semantics {
-                        role = Role.Checkbox
-                        toggleableState = ToggleableState(option.checked)
-                    },
-                )
-            }
-        }
-    }
-}
-
-private val CHECK_SLOT = 24.dp
-private val CHECK_ICON = 20.dp
-
-/** One of the ⋮ menu's display options: its label, its leading icon, whether it is on, and how to change it. */
-private data class ViewOption(
-    @StringRes val label: Int,
-    @DrawableRes val icon: Int,
-    val checked: Boolean,
-    val set: (Boolean) -> Unit,
-)
 
 /**
  * "Filtered · Barbell Squat · weight ≥ 150 kg", with a clear button (tokens.md cal.filterActive; Calendar design). The
@@ -419,45 +312,6 @@ private val CHIP_END_OVERHANG = 2.dp
 private val CHIP_CORNER = 8.dp
 private const val FILTERED_CHIP_WEIGHT = 650
 
-/** ‹ N workouts ›: previous and next jump to the nearest date with events; the count opens the list (§7.1). */
-@Composable
-private fun NavigationPill(count: Int, onStep: (Int) -> Unit, onOpenWorkouts: () -> Unit) {
-    Surface(
-        shape = CircleShape,
-        color = if (IronTheme.colors.isDark) {
-            MaterialTheme.colorScheme.surfaceContainerHighest
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
-        },
-        shadowElevation = 3.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.heightIn(min = STRIP_HEIGHT).padding(horizontal = 2.dp),
-        ) {
-            IconButton(onClick = { onStep(-1) }) {
-                Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.calendar_previous_workout))
-            }
-            TextButton(
-                onClick = onOpenWorkouts,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                contentPadding = PaddingValues(horizontal = 8.dp),
-                modifier = Modifier.heightIn(min = IronTheme.spacing.touchTarget),
-            ) {
-                Text(
-                    pluralStringResource(R.plurals.calendar_workouts, count, count),
-                    style = CompactLabelStyle.withWeight(FontWeight.Bold),
-                    textAlign = TextAlign.Center,
-                )
-            }
-            IconButton(onClick = { onStep(1) }) {
-                Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.calendar_next_workout))
-            }
-        }
-    }
-}
-
 /** The new-user state (Calendar design): no workout, comment or time anywhere yet. */
 @Composable
 private fun EmptyCalendar(onGoToToday: () -> Unit) {
@@ -469,82 +323,146 @@ private fun EmptyCalendar(onGoToToday: () -> Unit) {
     ) { EmptyStateButton(stringResource(R.string.calendar_go_to_today), onGoToToday) }
 }
 
-/** The workout panel (Detail §7.1, `calendar_detail_visible`): the selected day's exercises and set counts. */
+/**
+ * The workout panel (Detail §7.1): the selected day's date, its exercises with their dots and set counts, then
+ * *Details* (workout detail) and *Go to date* (Home on that date). The panel stays within [maxHeight] by scrolling its
+ * exercises; the date and the buttons always show in full, even if at large text they alone are taller.
+ */
+@Suppress("LongParameterList") // The day, its height limit, its two actions and the modifier.
 @Composable
 private fun WorkoutPanel(
     viewModel: CalendarViewModel,
     date: LocalDate,
+    maxHeight: Dp,
+    onDetails: () -> Unit,
     onGoTo: () -> Unit,
     modifier: Modifier,
 ) {
     val day by remember(date) { viewModel.days.observe(date) }.collectAsStateWithLifecycle(initialValue = null)
+    val title = longDate(date, includeYear = date.year != viewModel.today.year)
     Surface(color = IronTheme.colors.ironCard, shape = IronTheme.shapes.ironCard, modifier = modifier) {
-        Column(
-            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        PanelColumn(
+            maxHeight = maxHeight - PANEL_PADDING_VERTICAL * 2,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = PANEL_PADDING_VERTICAL),
         ) {
-            Text(
-                longDate(date, includeYear = date.year != viewModel.today.year),
-                style = CardTitleStyle,
-                modifier = Modifier.semantics { heading() },
-            )
-            val exercises = day?.exercises.orEmpty().filter { it.countedSets.isNotEmpty() }
-            if (exercises.isEmpty()) {
-                Text(
-                    stringResource(R.string.home_nothing_logged),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            exercises.forEach { exercise ->
-                val count = exercise.countedSets.size
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    exercise.category?.let { CategoryDot(it.colour, size = 8) }
-                    Spacer(Modifier.size(8.dp))
-                    Text(exercise.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    Text(
-                        pluralStringResource(R.plurals.sets_count, count, count),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            Text(title, style = CardTitleStyle, modifier = Modifier.semantics { heading() })
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            ) {
+                day?.exercises.orEmpty().filter { it.countedSets.isNotEmpty() }.forEach { exercise ->
+                    val count = exercise.countedSets.size
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        exercise.category?.let { CategoryDot(it.colour, size = 8) }
+                        Spacer(Modifier.size(8.dp))
+                        Text(
+                            exercise.name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            pluralStringResource(R.plurals.sets_count, count, count),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
-            OutlinedButton(
-                onClick = onGoTo,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                border = outlinedButtonBorder(),
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = IronTheme.spacing.touchTarget),
-            ) { Text(stringResource(R.string.calendar_go_to_selected), style = ActionStyle) }
+            PanelButtons(
+                modifier = Modifier.padding(top = 6.dp),
+                first = {
+                    PanelButton(
+                        label = stringResource(R.string.calendar_workout_details),
+                        spoken = stringResource(R.string.calendar_workout_details_spoken, title),
+                        onClick = onDetails,
+                    )
+                },
+                second = {
+                    PanelButton(
+                        label = stringResource(R.string.calendar_go_to_selected),
+                        spoken = stringResource(R.string.calendar_go_to_date_spoken, title),
+                        onClick = onGoTo,
+                    )
+                },
+            )
         }
     }
 }
 
-/** The navigation bar's *Workouts* dialog: the history list (Detail §7.1). */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The panel's date, exercise list and buttons, 6 dp apart. The date and the buttons are measured first; the list gets
+ * what is left of [maxHeight], but never less than [PANEL_LIST_MIN], and scrolls inside it.
+ */
 @Composable
-private fun WorkoutsDialog(
-    viewModel: CalendarViewModel,
-    data: CalendarData,
-    settings: CalendarSettings,
-    onOpenDay: (LocalDate) -> Unit,
-    onDismiss: () -> Unit,
+private fun PanelColumn(maxHeight: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val (titleMeasurable, listMeasurable, buttonsMeasurable) = measurables
+        val gap = PANEL_GAP.roundToPx()
+        val free = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+        val title = titleMeasurable.measure(free)
+        val buttons = buttonsMeasurable.measure(free)
+        val fixed = title.height + buttons.height + gap * 2
+        val listLimit = maxOf(maxHeight.roundToPx() - fixed, PANEL_LIST_MIN.roundToPx())
+        val list = listMeasurable.measure(free.copy(maxHeight = listLimit))
+        layout(constraints.maxWidth, fixed + list.height) {
+            title.placeRelative(0, 0)
+            list.placeRelative(0, title.height + gap)
+            buttons.placeRelative(0, title.height + gap + list.height + gap)
+        }
+    }
+}
+
+private val PANEL_PADDING_VERTICAL = 14.dp
+private val PANEL_GAP = 6.dp
+private val PANEL_LIST_MIN = 48.dp
+
+/** One of the panel's outlined buttons: at least 48 dp tall, 12 dp at the sides, its date in what TalkBack reads. */
+@Composable
+private fun PanelButton(label: String, spoken: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        border = outlinedButtonBorder(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        modifier = modifier
+            .heightIn(min = IronTheme.spacing.touchTarget)
+            .semantics { contentDescription = spoken },
+    ) { Text(label, style = ActionStyle, textAlign = TextAlign.Center) }
+}
+
+/**
+ * The panel's two buttons side by side, equal in width and 8 dp apart, or stacked full width (first on top) when
+ * either label won't fit on one line in half the width, as at large text.
+ */
+@Composable
+private fun PanelButtons(
+    first: @Composable () -> Unit,
+    second: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
-            Column {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.calendar_workouts_title)) },
-                    navigationIcon = {
-                        IconButton(onClick = onDismiss) {
-                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.action_close))
-                        }
-                    },
-                )
-                CalendarListView(viewModel, data, settings, onOpenDay = {
-                    onDismiss()
-                    onOpenDay(it)
-                })
+    Layout(content = { first(); second() }, modifier = modifier) { measurables, constraints ->
+        val gap = PANEL_BUTTON_GAP.roundToPx()
+        val width = constraints.maxWidth
+        val half = (width - gap) / 2
+        val sideBySide = measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half }
+        if (sideBySide) {
+            val height = measurables.maxOf { it.minIntrinsicHeight(half) }
+            val placeables = measurables.map {
+                it.measure(Constraints(minWidth = half, maxWidth = half, minHeight = height))
+            }
+            val rowHeight = placeables.maxOf { it.height }
+            layout(width, rowHeight) {
+                placeables[0].placeRelative(0, 0)
+                placeables[1].placeRelative(width - half, 0)
+            }
+        } else {
+            val placeables = measurables.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
+            layout(width, placeables.sumOf { it.height } + gap) {
+                placeables[0].placeRelative(0, 0)
+                placeables[1].placeRelative(0, placeables[0].height + gap)
             }
         }
     }
 }
+
+private val PANEL_BUTTON_GAP = 8.dp

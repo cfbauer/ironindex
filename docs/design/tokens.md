@@ -93,7 +93,6 @@ contrast is carried by its content.
 | cal.today | Today number, weight 800 | `#F1F2F4` (`#0D0E11`) | `#121418` (`#EFF1F4`) | 4.5 | Bold + underline (2 dp, 3 dp below the baseline), not colour |
 | cal.selectedFill | Selected day circle | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Number is onVolt |
 | cal.selectedEdge | Selected circle edge | `#C5F23A` (`#0D0E11`) | `#172000` (`#EFF1F4`) | 3 | 1.5 dp edge |
-| cal.workoutRing | Day with workout, dots off | `#A8AEB9` (`#0D0E11`) | `#4A505B` (`#EFF1F4`) | 3 | 1.5 dp ring |
 | cal.filterActive | Filter action badge | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Filled icon + badge with onVolt edge + "Filtered" chip |
 | dialog.optionMain | Main option card fill | `#C5F23A` (`#1B1E23`) | `#C5F23A` (`#F7F8FA`) | 0 | Title, text and icon circle in onVolt `#172000` |
 | dialog.optionDestructive | Destructive option outline, 1.5 dp | `#FF7A5C` (`#1B1E23`) | `#C23B17` (`#F7F8FA`) | 3 | Plus errorContainer icon circle; never colour alone |
@@ -196,7 +195,7 @@ Numeral styles use tabular figures.
 | label.menuItem | 400 | 100 | 15 | 20 | 0 | no | Menu items |
 | label.summary | 400 | 100 | 12 | 16 | 0 | no | Home summary tile labels, History statistic labels, what each Edit sets option does |
 | title.card | 700 | 100 | 16 | 20 | 0 | no | The empty day's *Copy previous workout* title; the workout panel's and list view's dates; at 650: workout detail's exercise names, the routine list's names, the days in *Move to another day* |
-| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, Selection's category chips, the workout strip's count (700), a routine day's *Add exercise* (700), *Log all* (800), the import summary's *Not imported* heading (700) |
+| label.compact | 600 / 700 | 100 | 14 | 20 | 0 | no | Filter condition names and *Match* options (selected 700), list view exercise names, Selection's category chips, a routine day's *Add exercise* (700), *Log all* (800), the import summary's *Not imported* heading (700) |
 | routine.day | 800 | 100 | 13 | 18 | 0.8 | no | A routine day's heading ("DAY 1 · SQUAT"), in ultraviolet |
 | label.fieldCompact | 700 | 100 | 11 | 16 | 0.6 | no | A compact field card's label in Edit sets ("WEIGHT (KG)"), onSurfaceVariant |
 | list.exerciseName | 500 | 100 | 16 | 22 | 0 | no | Selection's exercise names; while searching 400, with the matched letters 800 |
@@ -261,7 +260,6 @@ Material 3 Expressive shape steps.
 | Filter sheet bottom row | 56 dp | Pinned under the criteria: *Reset* (outlined pill, only while a filter is applied) at the left, then *Show N workouts* (Volt) taking the rest of the width, 8 dp apart. Review 2026-12-17: *Reset* was an underlined text button beside the title |
 | Filter value box | 48 dp | A criterion's typed value: 1 dp `outline` border, 12 dp corners, no fill, like the comparison dropdown beside it. Review 2026-12-17: was filled |
 | Compact field card | 48 dp controls | Edit sets' fields: 20 dp corners, 8 dp padding, label indented 4 dp and 6 dp above; − / + 48 × 48 dp with 14 dp corners in surfaceContainerHighest, 4 dp apart; the value box at least 48 dp with 10 dp corners in surface. 8 dp between cards |
-| Workout strip | 52 dp | ‹ N workouts ›: menu colours, 1 dp outline border, level 2 shadow |
 | Touch target | 48 × 48 dp minimum | Small visuals (checkbox 22, dots, chips) get transparent padding to 48 |
 
 ## Elevation
@@ -320,8 +318,8 @@ Rules the design review of 2026-12-17 set, so the same thing looks the same ever
   routine, New routine and Edit sets. ✕ discards the changes, asking first when anything changed. A screen that saves
   as it goes, or only shows, keeps ←. A screen that has ← needs no *OK* or *Close* button too. Review 2026-12-17: Edit
   sets had ←, and workout detail had an *OK* beside its ←.
-- **Paging buttons.** Home's previous and next chevrons sit in tonal circles; workout detail's and the Calendar
-  strip's are bare, and Home's ⋮ is bare. This difference is deliberate and stays as drawn (review 2026-12-17).
+- **Paging buttons.** Home's previous and next chevrons sit in tonal circles; workout detail's are bare, and
+  Home's ⋮ is bare. This difference is deliberate and stays as drawn (review 2026-12-17).
 - **Ellipsis.** Use the … character, never three dots: "Adding workouts…".
 
 ## Settings sections (design "Settings › Data — dark")
@@ -471,11 +469,6 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | select_all | *Select all* in selection mode's ⋮ |
 | timer_off | *Cancel timer* in the workout time dialog's ⋮ |
 | palette | *Colours* in the category list's ⋮ |
-| bottom_panel_open | *Workout panel* in Calendar's ⋮ (month view) |
-| more_horiz | *Category dots* in Calendar's ⋮ |
-| arrow_range | *Navigation bar* (the ‹ N workouts › strip) in Calendar's ⋮ (month view) |
-| label | *Category names* in Calendar's ⋮ (list view) |
-| format_list_bulleted | *Show sets* in Calendar's ⋮ (list view) |
 | arrow_drop_down | Unit and graph-type pickers |
 | bar_chart | Stats (later), in the training screen's ⋮ too |
 | calculate | Calculators (later), in the training screen's ⋮ too |

@@ -118,11 +118,13 @@ class LargeTextTest {
         assertTextFitsOnEveryPage("training")
     }
 
+    /** Today has a workout, so the panel shows, and its two buttons are checked at 200 % (they stack if need be). */
     @Test
     fun calendar() {
         launch()
         rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
         waitFor(hasContentDescription(str(R.string.calendar_filter)))
+        waitFor(hasText(str(R.string.calendar_workout_details)))
         assertTextFitsOnEveryPage("calendar")
     }
 

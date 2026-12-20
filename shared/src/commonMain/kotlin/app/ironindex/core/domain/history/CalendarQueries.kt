@@ -48,7 +48,13 @@ data class CalendarDay(
     val categoryIds: Set<Long>,
     val hasComment: Boolean,
     val hasTime: Boolean,
-)
+) {
+    /**
+     * Whether the date is a workout (counted sets), not only a comment or a time: the workout panel shows only for
+     * one (Detail §7.1). Every exercise has a category, so a workout always has at least one.
+     */
+    val hasSets: Boolean get() = categoryIds.isNotEmpty()
+}
 
 /**
  * Calendar and history-list queries (Detail §7, §7.1, FR-050). A workout is a date with counted sets (not pending,

@@ -51,7 +51,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -74,9 +73,6 @@ data class CalendarPickActions(
     val onTransferred: (TransferRequest) -> Unit,
     val onOpenDay: (LocalDate) -> Unit,
 )
-
-/** The month grid's switches that apply while picking. */
-data class PickSettings(val categoryDots: Boolean = true, val firstDayOfWeek: Int? = null)
 
 /** A picking calendar for [date], the date Home is showing: every date with events, no filter. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -102,11 +98,9 @@ class CalendarPickViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
-    val settings: StateFlow<PickSettings> = combine(
-        preferences.observe(PrefKeys.CALENDAR_CATEGORY_DOTS_VISIBLE),
-        preferences.observe(PrefKeys.FIRST_DAY_OF_WEEK),
-    ) { dots, week -> PickSettings(dots, week) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, PickSettings())
+    /** The week's first day: ISO (1 Monday … 7 Sunday), or null for the locale's. */
+    val firstDayOfWeek: StateFlow<Int?> = preferences.observe(PrefKeys.FIRST_DAY_OF_WEEK)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val categories: StateFlow<List<CategoryInfo>> = transfer.days.reference.map { it.categories }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -129,7 +123,7 @@ class CalendarPickViewModel(
 @Composable
 fun CalendarPickScreen(viewModel: CalendarPickViewModel, actions: CalendarPickActions) {
     val days by viewModel.days.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val weekStart by viewModel.firstDayOfWeek.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -168,7 +162,7 @@ fun CalendarPickScreen(viewModel: CalendarPickViewModel, actions: CalendarPickAc
             },
         )
         Notice(noticeText(mode, viewModel.date, viewModel.today))
-        val firstDay = firstDayOfWeek(settings.firstDayOfWeek)
+        val firstDay = firstDayOfWeek(weekStart)
         WeekdayHeader(firstDay)
         MonthGrid(
             state = monthList,
@@ -177,7 +171,7 @@ fun CalendarPickScreen(viewModel: CalendarPickViewModel, actions: CalendarPickAc
                 today = viewModel.today,
                 selected = viewModel.selected,
                 firstDayOfWeek = firstDay,
-                categoryDots = settings.categoryDots,
+                clickLabel = R.string.calendar_open_day,
                 categories = categories,
             ),
             onDayClick = ::onDayClick,

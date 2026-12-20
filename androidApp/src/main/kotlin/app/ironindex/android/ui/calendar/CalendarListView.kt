@@ -50,13 +50,12 @@ import app.ironindex.android.ui.theme.SummaryLabelStyle
 
 /**
  * The calendar's list view (Detail §7): every date the calendar would mark, newest first, each with its time, workout
- * comment and exercises. The overflow's Category dots, Category names and Show sets switches apply at once.
+ * comment and exercises, each exercise with its category dot and its sets. Tapping a day opens its workout detail.
  */
 @Composable
 fun CalendarListView(
     viewModel: CalendarViewModel,
     data: CalendarData,
-    settings: CalendarSettings,
     onOpenDay: (LocalDate) -> Unit,
 ) {
     val dates = remember(data.eventDates) { data.eventDates.asReversed() }
@@ -79,13 +78,13 @@ fun CalendarListView(
         modifier = Modifier.fillMaxSize(),
     ) {
         items(dates, key = { it.toString() }) { date ->
-            DayCard(viewModel, date, settings, onClick = { onOpenDay(date) })
+            DayCard(viewModel, date, onClick = { onOpenDay(date) })
         }
     }
 }
 
 @Composable
-private fun DayCard(viewModel: CalendarViewModel, date: LocalDate, settings: CalendarSettings, onClick: () -> Unit) {
+private fun DayCard(viewModel: CalendarViewModel, date: LocalDate, onClick: () -> Unit) {
     val day by remember(date) { viewModel.days.observe(date) }.collectAsStateWithLifecycle(initialValue = null)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
@@ -121,7 +120,7 @@ private fun DayCard(viewModel: CalendarViewModel, date: LocalDate, settings: Cal
                 }
             }
             day?.exercises.orEmpty().filter { it.countedSets.isNotEmpty() }.forEach { exercise ->
-                ExerciseLine(exercise, settings, viewModel.numbers)
+                ExerciseLine(exercise, viewModel.numbers)
             }
         }
     }
@@ -129,30 +128,18 @@ private fun DayCard(viewModel: CalendarViewModel, date: LocalDate, settings: Cal
 
 /** An exercise: an 8 dp dot, 8 dp, its name; its sets on the line below, under the name (List view design). */
 @Composable
-private fun ExerciseLine(exercise: DayExercise, settings: CalendarSettings, numbers: NumberFormatter) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+private fun ExerciseLine(exercise: DayExercise, numbers: NumberFormatter) {
     Row(verticalAlignment = Alignment.Top) {
-        if (settings.listCategoryDots && exercise.category != null) {
-            Box(Modifier.padding(top = 6.dp, end = 8.dp)) { CategoryDot(exercise.category.colour, size = 8) }
+        exercise.category?.let { category ->
+            Box(Modifier.padding(top = 6.dp, end = 8.dp)) { CategoryDot(category.colour, size = 8) }
         }
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(exercise.name, style = CompactLabelStyle)
-                if (settings.listCategoryNames && exercise.category != null) {
-                    Text(
-                        stringResource(R.string.list_category_suffix, exercise.category.displayName),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = muted,
-                    )
-                }
-            }
-            if (settings.listSets) {
-                Text(
-                    dotText(exercise.countedSets.map { compactSet(it, exercise, numbers) }),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = muted,
-                )
-            }
+            Text(exercise.name, style = CompactLabelStyle)
+            Text(
+                dotText(exercise.countedSets.map { compactSet(it, exercise, numbers) }),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -3,6 +3,8 @@ package app.ironindex.android.ui.calendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +17,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,8 +72,17 @@ internal fun DayCell(
     val isToday = date == style.today
     val isSelected = date == style.selected
     val trained = style.categories.filter { day?.categoryIds?.contains(it.id) == true }
-    val ring = !style.categoryDots && trained.isNotEmpty() && !isSelected
     val description = dayDescription(date, day, trained, isToday)
+    val reveal = remember { BringIntoViewRequester() }
+    // Only a change counts: a cell that comes into composition, as a month scrolls in, starts out handled.
+    var handled by remember { mutableIntStateOf(style.revealRequest) }
+    LaunchedEffect(style.revealRequest, isSelected) {
+        if (isSelected && style.revealRequest != handled) {
+            withFrameNanos { } // Let the panel's layout land first, so the list measures its new height.
+            reveal.bringIntoView()
+        }
+        handled = style.revealRequest
+    }
     val numberColour = when {
         isSelected -> iron.onVolt
         isToday -> iron.calToday
@@ -80,9 +94,10 @@ internal fun DayCell(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
+            .bringIntoViewRequester(reveal)
             .heightIn(min = CELL_MIN_HEIGHT)
             .clip(MaterialTheme.shapes.medium)
-            .clickable(onClickLabel = stringResource(R.string.calendar_open_day)) { onClick(date) }
+            .clickable(onClickLabel = stringResource(style.clickLabel)) { onClick(date) }
             .semantics(mergeDescendants = true) {
                 contentDescription = description
                 selected = isSelected
@@ -95,12 +110,12 @@ internal fun DayCell(
             modifier = Modifier
                 .size(DAY_CIRCLE)
                 .then(
-                    when {
-                        isSelected -> Modifier
+                    if (isSelected) {
+                        Modifier
                             .background(iron.calSelectedFill, CircleShape)
                             .border(1.5.dp, iron.calSelectedEdge, CircleShape)
-                        ring -> Modifier.border(1.5.dp, iron.calWorkoutRing, CircleShape)
-                        else -> Modifier
+                    } else {
+                        Modifier
                     },
                 ),
         ) {
@@ -110,9 +125,7 @@ internal fun DayCell(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier.height(8.dp).padding(top = 3.dp),
         ) {
-            if (style.categoryDots) {
-                trained.take(MAX_DOTS).forEach { Dot(it.colour) }
-            }
+            trained.take(MAX_DOTS).forEach { Dot(it.colour) }
         }
     }
 }

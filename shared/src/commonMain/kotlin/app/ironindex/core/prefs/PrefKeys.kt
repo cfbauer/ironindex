@@ -68,14 +68,8 @@ object PrefKeys {
     val HOME_SCREEN_SKIP_EMPTY_DATES = PrefKey.Bool("home_screen_skip_empty_dates", false)
     val HOME_SCREEN_CONFIRM_EXIT = PrefKey.Bool("home_screen_confirm_exit", false)
 
-    // Calendar
-    val CALENDAR_CATEGORY_DOTS_VISIBLE = PrefKey.Bool("calendar_category_dots_visible", true)
-    val CALENDAR_DETAIL_VISIBLE = PrefKey.Bool("calendar_detail_visible", false)
-    val CALENDAR_NAVIGATION_BAR_VISIBLE = PrefKey.Bool("calendar_navigation_bar_visible", true)
+    // Calendar. Its display switches were removed on 2026-12-19: the dots, list view sets and workout panel are fixed.
     val CALENDAR_CATEGORY_FILTER_MATCH_ALL = PrefKey.Bool("calendar_category_filter_match_all", false)
-    val CALENDAR_HISTORY_CATEGORY_DOTS_VISIBLE = PrefKey.Bool("calendar_history_category_dots_visible", true)
-    val CALENDAR_HISTORY_CATEGORY_NAMES_VISIBLE = PrefKey.Bool("calendar_history_category_names_visible", true)
-    val CALENDAR_HISTORY_SETS_VISIBLE = PrefKey.Bool("calendar_history_sets_visible", true)
 
     // Copy
     val COPY_COMMENTS = PrefKey.Bool("copy_comments", false)
@@ -144,9 +138,7 @@ object PrefKeys {
         REST_TIMER_AUTO_START, REST_TIMER_SECONDS, REST_TIMER_VIBRATE, REST_TIMER_SOUND, REST_TIMER_VOLUME,
         REST_TIMER_SHOW_HINT,
         HOME_SCREEN_SKIP_EMPTY_DATES, HOME_SCREEN_CONFIRM_EXIT,
-        CALENDAR_CATEGORY_DOTS_VISIBLE, CALENDAR_DETAIL_VISIBLE, CALENDAR_NAVIGATION_BAR_VISIBLE,
-        CALENDAR_CATEGORY_FILTER_MATCH_ALL, CALENDAR_HISTORY_CATEGORY_DOTS_VISIBLE,
-        CALENDAR_HISTORY_CATEGORY_NAMES_VISIBLE, CALENDAR_HISTORY_SETS_VISIBLE,
+        CALENDAR_CATEGORY_FILTER_MATCH_ALL,
         COPY_COMMENTS, COPY_WORKOUT_COMMENTS, COPY_WORKOUT_TIME,
         EXERCISE_LIST_SHOW_DETAILS_TYPE, CATEGORY_SORT_ORDER, CATEGORY_SHOW_COLOURS,
         GRAPH_SHOW_POINTS, GRAPH_SHOW_TREND_LINE, GRAPH_START_AT_ZERO, GRAPH_SHARE_INCLUDE_GRAPH_DETAILS,
