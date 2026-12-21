@@ -188,6 +188,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: When does the workout panel show? → A: In month view, whenever the selected day has a workout that passes the filter; never in the list view, a picking calendar or the new-user state. A day tap only selects the day (7.1)
 - Q: How is workout detail opened from the month view? → A: From the panel's *Details*, beside *Go to date*; the list view's day cards still open it (7.1)
 - Q: What do the month grid and the list view show? → A: Category dots always, with no outline-circle alternative; the list view always shows each exercise's sets and dot, never its category name (7, 7.1)
+- Q: How does a tester find which version they have? → A: Settings › Other › About shows the version name and build number, and tapping it copies them with the app's name for a bug report. Other holds only About until the privacy policy, help, feedback and change log pages exist (14.1)
 
 ---
 
@@ -1125,7 +1126,12 @@ cm, Imperial gives lbs and in. "Your selections can be changed from the Settings
   Personal Records on offers to calculate records now.
 - **Home Screen Settings:** Skip Empty Dates (asks to restart), Confirm Exit.
 - **Data:** Backup, Restore / Import (13.2), Automatic Backup, Spreadsheet Export, Calculate Personal Records, Delete Workout History.
-  **Other:** Rate, Help, Feedback (email), Change Log, Show Tutorials Again, Privacy Policy, About.
+  **Other:** Rate, Help, Feedback (email), Change Log, Show Tutorials Again, Privacy Policy, About. For now Other
+  holds only About; the other rows join it when their pages exist.
+- **About:** a sub-screen with the app's name, the installed version as "Version 0.1.0 (1)" (version name, then build
+  number), one sentence on what the app is, and its licence (GNU GPL, version 3). Settings › Other's About row shows the
+  version too. Tapping the version copies "IronIndex 0.1.0 (1)" for a bug report; Android 13 and later confirm the copy
+  themselves, below that a toast *Version copied* does. No links yet.
 - **Delete Workout History:** choose all or a date range, and all or specific exercises; confirmation needs a ticked
   "cannot be undone" box. Deletion rules for the day's comment and time are in section 7; it offers a
   personal-record recalculation after a date-range delete.

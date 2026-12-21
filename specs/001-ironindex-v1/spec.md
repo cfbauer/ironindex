@@ -358,6 +358,10 @@ From the owner's testing on their phone.
   tap only selects. The panel ends with *Details* (workout detail) and *Go to date* (Home on that date) side by side;
   in portrait it is pinned at the bottom and takes at most 40 % of the height, its exercises scrolling past that
   (Detail §7.1)
+- Q: How does a tester find which version they have? → A: Settings gets an *Other* section with one row, *About*,
+  showing the version. About shows the app's name, "Version 0.1.0 (1)" (version name, then build number), one sentence
+  on what the app is, and the licence (GNU GPL, version 3). Tapping the version copies "IronIndex 0.1.0 (1)" for a bug
+  report. The other Other rows (privacy policy, help, feedback, change log) join when their pages exist (Detail §14.1)
 
 ## User Scenarios & Testing *(mandatory)*
 

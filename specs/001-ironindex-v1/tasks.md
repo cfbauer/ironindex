@@ -1283,6 +1283,24 @@ This undoes T279 and the strip and menu parts of earlier tasks. Record the decis
     - In Conventions › Paging buttons (321), "workout detail's and the Calendar strip's are bare" becomes "workout detail's are bare".
   - (done: docs/ironindex-spec.md has a Session 2026-12-19 for the Calendar, and §7, §14 and §16 are updated; the count rule moved into *Filter sheet*. spec.md and tokens.md are updated as listed.)
 
+## Phase 15g: About Screen (2026-12-19)
+
+**Purpose**: Show what the app is and which version is installed. Testers now sideload release builds (signed with the
+tester key, see androidApp/build.gradle.kts), and a bug report needs the version. Detail §12 already lists About under
+Settings › Other; no Other section is built yet. There is no comp: build it from the existing Settings patterns, and if
+the owner wants a comp, the design agent draws it before this task starts.
+
+- [X] T293 Add an About screen, opened from a new *Other* section at the end of Settings (after *Data*) holding one row, *About*, in the same row style as *Data*'s rows (ui/settings/SettingsRows.kt). The screen is a sub-screen with a back arrow and the title *About*, like Delete workout history, and shows, top to bottom:
+  - The app name, from `app_name`, so the rename in T189 carries through (the debug build shows "IronIndex Debug").
+  - The version as "Version 0.1.0 (1)": `versionName` with `versionCode` in brackets, read from `PackageManager.getPackageInfo` (don't turn on BuildConfig for this). The debug build shows "0.1.0-debug". Tapping the version copies "IronIndex 0.1.0 (1)" to the clipboard for a bug report; on API 33+ the system shows its own copy confirmation, below that show a snackbar "Version copied". Its TalkBack action label is "Copy version".
+  - One sentence on what the app is: "A simple workout log for lifting and cardio and stays out of your way, kept on your phone."
+  - The licence: "Free software under the GNU General Public License, version 3" (LICENSE at the repo root).
+  - No links yet: the privacy policy (T188), help, feedback and change log rows join Settings › Other when their pages exist. Third-party licence notices are out of scope unless the owner asks for them.
+  - Strings in strings.xml; text in the screen's existing styles (title, body, label), 48 dp targets, and it fits at 200% text (add the screen to LargeTextTest).
+  - Add an instrumented test (SettingsTest or a new AboutTest): Settings › About shows the app name and a version matching `PackageInfo.versionName` and `longVersionCode`, and tapping the version puts that text on the clipboard.
+  - Docs: in docs/ironindex-spec.md §12, say what About shows and that Other holds only About for now; add the decision to spec.md's Session 2026-12-19.
+  - (done: ui/settings/AboutScreen.kt, opened from Settings › Other (route `settings/about`). Its row has the ic_info icon and shows "Version 0.1.0 (1)" as its summary. The screen is one card: the name as a heading (titleLarge), the version (a 48 dp row that copies on tap), a divider, the description (bodyLarge) and the licence (bodySmall). The version comes from ui/settings/AppVersion.kt (`PackageManager`, no BuildConfig). Below API 33 the copy is confirmed by a toast, not a snackbar: the app has no snackbars, and every other confirmation is a toast. AboutTest checks the row, the screen, the click label and the clipboard; LargeTextTest `about` passes at 200 %. Full suite on ci_29: 118 tests, 0 failures. Detail §14.1 (the task said §12) and Session 2026-12-19, and spec.md, are updated.)
+
 ---
 
 ## Dependencies & Execution Order
@@ -1297,6 +1315,7 @@ This undoes T279 and the strip and menu parts of earlier tasks. Record the decis
 - **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. The round 6 comps are drawn (docs/design-brief-round-6.md), so every task can start. Work in groups, one commit each: (1) T261, T273, T265, T276, T277, the app-wide changes (done); (2) T264, T267, T268, T266, Home, menus and shared components (done); (3) T263, T270, T272, T274, T275, Calendar, after group 2 (done); (4) T269, T271, T262, Routines and the timer (done); (5) T278 (done), then T279–T285, its findings (done), then T227 (parked). Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
 - **Phone testing (Phase 15e)**: no dependencies; T286 and T287 touch different files and can run in parallel. Do them before the benchmarks (T181–T183).
 - **Calendar simplification (Phase 15f)**: no dependencies on other open tasks. T288, T289 and T290 share CalendarScreen.kt and CalendarViewModel.kt, so run them in that order, then T291. T292 touches only docs and can run alongside them. Do them before the benchmarks (T181–T183).
+- **About screen (Phase 15g)**: no dependencies; T293 touches SettingsScreen.kt and navigation, so don't run it alongside other Settings work. T188 later adds the privacy policy row to the same *Other* section.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

@@ -55,9 +55,9 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * FR-097 at 200 % text on the 360 dp emulators: Home, the training screen, Calendar, Routines, Settings, and the
- * restore choice and summary dialogs. The system font scale is set, as a person would set it, so dialogs, menus and
- * sheets, which are windows of their own, are at 200 % too. On every screen, page by page down each scrolling list:
+ * FR-097 at 200 % text on the 360 dp emulators: Home, the training screen, Calendar, Routines, Settings, About, and
+ * the restore choice and summary dialogs. The system font scale is set, as a person would set it, so dialogs, menus
+ * and sheets, which are windows of their own, are at 200 % too. On every screen, page by page down each scrolling list:
  * - every piece of text is laid out at 200 %;
  * - no text is cut short: no ellipsis and no overflow of the space it was given;
  * - no two pieces of text overlap;
@@ -151,6 +151,15 @@ class LargeTextTest {
         rule.onNode(hasText(str(R.string.nav_settings)) and navigationItem()).performClick()
         waitFor(hasText(str(R.string.settings_backup)))
         assertTextFitsOnEveryPage("settings")
+    }
+
+    @Test
+    fun about() {
+        launch()
+        rule.onNode(hasText(str(R.string.nav_settings)) and navigationItem()).performClick()
+        rule.onNodeWithText(str(R.string.about_title)).performScrollTo().performClick()
+        waitFor(hasText(str(R.string.about_license)))
+        assertTextFitsOnEveryPage("about")
     }
 
     /** The restore choice's option cards, then the *Add workouts* summary with every count line. */

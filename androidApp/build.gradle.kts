@@ -1,4 +1,12 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+// Signs release builds for sideloaded testing when keystore.properties (gitignored) is at the repo root, with
+// storeFile, storePassword, keyAlias and keyPassword. Without it, release builds are unsigned and CI is unaffected.
+// Every build sent to testers must use the same key, or it won't install over the one they have.
+val testerSigning: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }
+}
 
 plugins {
     // AGP 9 compiles Kotlin itself (built-in Kotlin), so org.jetbrains.kotlin.android is not applied.
@@ -23,6 +31,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (testerSigning != null) {
+            create("tester") {
+                storeFile = file(testerSigning.getProperty("storeFile"))
+                storePassword = testerSigning.getProperty("storePassword")
+                keyAlias = testerSigning.getProperty("keyAlias")
+                keyPassword = testerSigning.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Installs beside the release build; the launcher label comes from src/debug/res/values/strings.xml.
@@ -33,6 +52,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("tester")?.let { signingConfig = it }
         }
         // Release-like build that Macrobenchmark can install and profile (benchmark module, SC-002 to SC-003b).
         create("benchmark") {
