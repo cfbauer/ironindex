@@ -10,12 +10,14 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
@@ -144,6 +146,32 @@ class LogWorkoutTest {
         rule.onNode(setRow(1)).performClick()
         waitFor(hasContentDescription(weightLabel("lbs")) and hasText("102.5"))
         rule.onNode(setRow(1)).assert(hasContentDescription("102.5 lbs", substring = true))
+    }
+
+    /**
+     * The tap that puts the cursor in a number box selects its whole value, so typing replaces it (45 → 135). A
+     * second tap only places the cursor, for a small edit.
+     */
+    @Test
+    fun tappingANumberBoxSelectsItsValue() {
+        seed(BENCH, today.minus(DatePeriod(days = 7)), 45.0 to 5)
+        launch()
+        openFromPicker(BENCH_NAME)
+        val weight = hasContentDescription(weightLabel("kg")) and hasSetTextAction()
+        waitFor(weight and hasText("45.0"))
+
+        rule.onNode(weight).performClick()
+        rule.waitForIdle()
+        rule.onNode(weight).performTextInput("135")
+        rule.onNode(weight and hasText("135")).assertExists()
+
+        // Well past the double-tap timeout, or the second tap would select the word.
+        rule.onNode(weight).assertIsFocused()
+        rule.mainClock.advanceTimeBy(DOUBLE_TAP_GAP_MS)
+        rule.onNode(weight).performClick()
+        rule.waitForIdle()
+        val selection = rule.onNode(weight).fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
+        assertTrue("a second tap places the cursor, not $selection", selection.collapsed)
     }
 
     /** Scenario 4: reordering exercises on Home is stored, so it survives a restart. */
@@ -373,6 +401,7 @@ class LogWorkoutTest {
 
     private companion object {
         const val TIMEOUT = 5_000L
+        const val DOUBLE_TAP_GAP_MS = 1_000L
         const val LONG_PRESS_MARGIN_MS = 200L
         const val DRAG_STEPS = 10
         const val EIGHT = 8

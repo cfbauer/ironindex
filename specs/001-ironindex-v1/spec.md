@@ -72,8 +72,8 @@ corrected (Constitution, Principle IV).
 - Q: What counts as a workout in the calendar? → A: A date with counted sets. Dates with only planned or all-zero sets
   get no dots and aren't counted; dates with only a comment or time show only when no filter is on and are never
   counted (Detail §7)
-- Q: Which filter does a workout count use? → A: The filter sheet's *Show N workouts* uses the whole filter; the
-  navigation bar's *N workouts* uses the category filter only (Detail §7.1)
+- Q: Which filter does a workout count use? → A: The filter sheet's *Show N workouts* uses the whole filter (Detail
+  §7.1). The navigation bar's *N workouts*, which used the category filter only, was removed (Session 2026-12-19)
 - Q: Do planned or all-zero sets count as sets remaining on a date after a move or delete? → A: Yes, so the day's
   comment and time stay (Detail §7)
 
@@ -84,9 +84,9 @@ corrected (Constitution, Principle IV).
 - Q: Can the workout time be edited in workout detail? → A: Not yet; it is read-only until the workout timer
   (User Story 7) adds editing. Workout and set comments can be edited there (Detail §7.1)
 - Q: Where is *Go to selected date*? → A: A button at the bottom of the workout panel, not in the action bar
-  (Detail §7.1)
-- Q: Where does the navigation bar sit? → A: Below the month grid, never over a day, so every day keeps its whole
-  touch target (Detail §7.1)
+  (Detail §7.1). It is now *Go to date*, beside *Details* (Session 2026-12-19)
+- Q: Where does the navigation bar sit? → A: Below the month grid, never over a day (Detail §7.1). It was removed
+  (Session 2026-12-19)
 - Q: How is the filter's exercise chosen? → A: From a full-screen search picker, so the keyboard never hides the
   results (Detail §7.1)
 - Q: How many category dots can a day show? → A: Six at most, in category order (Detail §7.1)
@@ -340,6 +340,24 @@ below. Its look-only decisions are in docs/design/tokens.md (Conventions) and do
 - Q: What picks one of a few options in a row, such as *Match any* / *Match all* or a graph's period? → A: A Material 3
   Expressive connected button group, the chosen button marked with a ✓ as well as its fill, in place of the segmented
   control (Detail §7.1, tokens.md)
+
+### Session 2026-12-19
+
+From the owner's testing on their phone.
+
+- Q: What does Home's title show on a day that isn't Today, Yesterday or Tomorrow? → A: The weekday ("Wednesday") as
+  the title, with the date ("September 30"; "September 30, 2025" in another year) under it, as *Today* already sits
+  over its date. The full date often wrapped the title onto two lines. The "Tap the title to return to Today" hint is
+  gone: the tap is easy to find. TalkBack still reads the full date, and the tap still returns to today (Detail §4.1)
+- Q: What does the Calendar keep? → A: The owner removed the navigation bar (‹ N workouts ›) and the ⋮ menu with its
+  five display settings (Workout panel, Category dots, Navigation bar, Category names, Show sets), to simplify the
+  screen; nothing in Settings replaces them. Category dots always show, with no outline ring, and the list view always
+  shows each exercise's sets and dot, never its category name (Detail §7, §7.1)
+- Q: When does the workout panel show, and how does workout detail open? → A: In month view, whenever the selected
+  day has a workout that passes the filter; never in the list view, a picking calendar or the new-user state. A day
+  tap only selects. The panel ends with *Details* (workout detail) and *Go to date* (Home on that date) side by side;
+  in portrait it is pinned at the bottom and takes at most 40 % of the height, its exercises scrolling past that
+  (Detail §7.1)
 
 ## User Scenarios & Testing *(mandatory)*
 

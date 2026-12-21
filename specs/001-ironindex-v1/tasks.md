@@ -1023,7 +1023,7 @@ spec disagree, the task says so and the owner decides; nothing is guessed.
     - The summary's 24 sp title and numbers.
     - The refusal's icon and wording.
     - At 200 %, both dialogs scroll and nothing is cut off.)
-- [ ] T227 Once T211–T226 and the fix tasks they add (T228 onward) are done, turn the reviewed captures into reference screenshots that fail a test when a screen's look changes, so the app can't drift from the comps again. Pick the tool (Compose screenshot testing or Roborazzi) and run it in CI on one emulator.
+- [ ] T227 Once T211–T226 and the fix tasks they add (T228 onward) are done, turn the reviewed captures into reference screenshots that fail a test when a screen's look changes, so the app can't drift from the comps again. Pick the tool (Compose screenshot testing or Roborazzi) and run it in CI on one emulator. (Parked 2026-12-18, nothing kept: Robolectric 4.18.1 with Roborazzi 1.82.0 drew the boards well on the JVM, with today fixed to the comps' Tuesday, but runs froze at random for 10 minutes or more, with the test's main thread at 100 % CPU inside the Compose test rule's frame loop (idling, `waitUntil` or a capture). It froze on Java 21 and 25, with hardware or software pixel copy, and with only the C1 compiler, and no stack dump could be taken. Also found: Robolectric needs Java 21 for SDK 36, but CI's checks job runs Java 17. Next options: the older (non-v2) Compose test rule or a newer Robolectric, or compare the emulator captures on CI's API 29 job.)
 
 
 ## Phase 15d: Design Review Decisions (2026-12-17)
@@ -1060,38 +1060,52 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
     - 53 strings rewritten, plus the sentence "Auto stop needs Mark sets complete, which is off." No others were found; the spreadsheet export's column names keep their capitals, as they are a file format, not the app's words.
     - Also updated: RoutinesTest.kt, LargeTextTest.kt, and ScreenReaderJourneyTest.kt, whose `trackLabel` helper is gone.
     - LogWorkoutTest and PersonalRecordsUiTest now tap the dialog's *Save* and *Delete* through `hasAnyAncestor(isDialog())`. The training screen's buttons now have the same labels, where the capitals used to tell them apart.)
-- [ ] T262 After the comp: show the rest's progress inside the timer pill (spec.md Session 2026-12-17, Detail §4.5, tokens.md `timer.elapsed`):
+- [X] T262 After the comp: show the rest's progress inside the timer pill (spec.md Session 2026-12-17, Detail §4.5, tokens.md `timer.elapsed`):
   - Remove `RestTimerProgress` (ui/training/RestTimerDialog.kt) and its call at ui/training/TrainingScreen.kt:123, and the KDoc that mentions the line (TrainingScreen.kt:47).
   - In `RunningPill`, draw a bar from the start edge across (total − remaining) ÷ total of the pill in `timer.elapsed`, so it fills up as the rest runs, with the rest of the pill in primaryContainer, clipped to the pill's shape. Text and icon stay onPrimaryContainer. In a right-to-left layout the bar starts at the right.
   - Add `timerElapsed` to ui/theme/IronTokens.kt and Color.kt: `#4F6117` dark, `#A6CC1F` light, or the comp's values if it changes them.
   - The bar moves once a second with the text. TalkBack's label is unchanged.
-- [ ] T263 Give the Calendar list view's Month view toggle the calendar_view_month glyph. Add androidApp/src/main/res/drawable/ic_calendar_view_month.xml (Material Symbols Rounded, weight 500, like the other drawables) and use it in place of ic_calendar_month in ui/calendar/CalendarScreen.kt:253 (tokens.md Icons).
-- [ ] T264 [P] Draw the filled comment bubble in violet on Home's and workout detail's rows. In ui/components/SetRowCells.kt `HomeMarks`, tint it `IronTheme.colors.commentFilled` in place of the row's text colour, on PR rows too (tokens.md `comment.filled`).
+  - (done: `RunningPill` draws the bar with `drawBehind` over primaryContainer, inside the pill's clip, from the end edge in a right-to-left layout. `timerElapsed` is in IronTokens.kt only: Color.kt holds just the Material scheme, and the other IronIndex colours live in IronTokens.kt. `RestTimerProgress` and its call are gone, and the app bar no longer needs the Box around it. The ci_29 captures at 0:29, 0:14 and 0:02 of 0:30 match the board.)
+- [X] T263 Give the Calendar list view's Month view toggle the calendar_view_month glyph. Add androidApp/src/main/res/drawable/ic_calendar_view_month.xml (Material Symbols Rounded, weight 500, like the other drawables) and use it in place of ic_calendar_month in ui/calendar/CalendarScreen.kt:253 (tokens.md Icons). (done: the upstream wght500 file with its tint removed, as docs/licenses/MaterialSymbols.md describes. The list view's toggle now shows the grid, so it no longer looks like *Today*'s calendar beside it.)
+- [X] T264 [P] Draw the filled comment bubble in violet on Home's and workout detail's rows. In ui/components/SetRowCells.kt `HomeMarks`, tint it `IronTheme.colors.commentFilled` in place of the row's text colour, on PR rows too (tokens.md `comment.filled`). (done: `HomeMarks` no longer takes the row's colours. The ci_29 captures show the violet bubble on Home and on workout detail's PR rows.)
 - [X] T265 Draw section headings in `uv.text` (tokens.md Conventions):
   - The filter sheet's CATEGORIES, in ui/calendar/FilterSheet.kt `SectionLabel`. EXERCISE is a field label and stays onSurfaceVariant, so give the two kinds separate composables.
   - Edit sets' WHEN APPLIED and PLANNED SETS, in ui/routines/EditSetsScreen.kt `SectionLabel`.
   - (done: FilterSheet.kt has `SectionHeading` (CATEGORIES, uv.text) and `FieldLabel` (EXERCISE, onSurfaceVariant, still a heading to TalkBack as before). Edit sets' `SectionLabel` is uv.text.)
-- [ ] T266 [P] Lead each selected chip in Selection with a ✓, before its dot or icon, as the filter sheet's chips do (FilterSheet.kt:285). In ui/exercises/ExerciseListScreen.kt `Chip`, at 16 dp unless the comp says otherwise. TalkBack already reads the selection (radio role).
-- [ ] T267 Fill Home's summary tiles: ironCard, no border, 16 dp corners. They are now surfaceContainerLow with an outlineVariant border, in ui/home/HomeDayContent.kt `SummaryTile` (tokens.md Elevation, Number tiles).
+- [X] T266 [P] Lead each selected chip in Selection with a ✓, before its dot or icon, as the filter sheet's chips do (FilterSheet.kt:285). In ui/exercises/ExerciseListScreen.kt `Chip`, at 16 dp unless the comp says otherwise. TalkBack already reads the selection (radio role). (done: a 16 dp ic_check in the chip's content colour, 8 dp before the dot or star, as the comp draws it. The selected *All* reads "✓ All".)
+- [X] T267 Fill Home's summary tiles: ironCard, no border, 16 dp corners. They are now surfaceContainerLow with an outlineVariant border, in ui/home/HomeDayContent.kt `SummaryTile` (tokens.md Elevation, Number tiles).
   - Also check the total-weight tile at 360 dp. In the ci_29 capture home-light-day, "kg" wraps under "4,560", where the 390 dp comp keeps them on one line.
-- [ ] T268 Put an icon on every action-menu item (spec.md Session 2026-12-17, tokens.md Icons):
+  - (done: ironCard, no border, `shapes.large` (16 dp). The wrap at 360 dp stays. The comp's own sizes need about 82 dp for "4,560 kg" and a 360 dp tile has 76 dp inside its padding, so the comp would wrap there too. Wrapping the unit under the number is the FR-097 fallback the tile already has.)
+- [X] T268 Put an icon on every action-menu item (spec.md Session 2026-12-17, tokens.md Icons):
   - Selection mode's ⋮ (ui/home/HomeSelectionMode.kt:137–160): select_all (new ic_select_all.xml), arrow_upward and arrow_downward. Remove the comment there that cites Session 2026-12-16.
   - The workout time dialog's ⋮ (ui/home/WorkoutTimeDialog.kt:304, 312): settings, and timer_off (new ic_timer_off.xml).
   - The category list's ⋮ (ui/categories/CategoryListScreen.kt:154): palette (new ic_palette.xml).
   - After the comp: the Calendar ⋮ (ui/calendar/CalendarScreen.kt:302), with the icons the round 6 Calendar ⋮ frame names.
   - Choice lists stay text only: FilterSheet.kt:470 (comparisons), SetFields.kt:235 (units), ExerciseEditScreen.kt:293, and ExerciseNotesDialog.kt:168 and 176.
   - The training screen's later ⋮ (Stats, Calculators) is in T155.
-- [ ] T269 Close Edit sets with ✕ in ui/routines/EditSetsScreen.kt:89–91: use ic_close with "Close without saving" (`routine_close_without_saving`), keeping the same discard-and-ask (Detail §6). DesignReviewCapture.kt:648 taps Edit sets' `action_back`; make it tap the new label.
-- [ ] T270 Remove workout detail's *OK* (Detail §7.1). In ui/calendar/WorkoutDetailScreen.kt `DetailButtons`:
+  - (done:
+    - Eight new drawables, taken from the upstream repo as docs/licenses/MaterialSymbols.md describes: ic_select_all, ic_timer_off, ic_palette, ic_bottom_panel_open, ic_more_horiz, ic_arrow_range, ic_label and ic_format_list_bulleted.
+    - The Calendar ⋮ uses the icons the tokens board names: bottom_panel_open for *Workout panel*, more_horiz for *Category dots*, arrow_range for *Navigation bar*, label for *Category names* and format_list_bulleted for *Show sets*. tokens.md's icon list now has them too.
+    - Only the five choice lists above are still text only.)
+- [X] T269 Close Edit sets with ✕ in ui/routines/EditSetsScreen.kt:89–91: use ic_close with "Close without saving" (`routine_close_without_saving`), keeping the same discard-and-ask (Detail §6). DesignReviewCapture.kt:648 taps Edit sets' `action_back`; make it tap the new label. (done: ic_close with `routine_close_without_saving`, the same discard-and-ask. RoutineEditingTest already used that label for edit mode's ✕.)
+- [X] T270 Remove workout detail's *OK* (Detail §7.1). In ui/calendar/WorkoutDetailScreen.kt `DetailButtons`:
   - The plain view (`WorkoutDetailMode.OK`, renamed `VIEW`) shows no button row and no divider above it.
   - Go to mode shows one full-width Volt *Go to this day* (`workout_detail_go_to`).
   - Select mode keeps *Cancel* and *Select*.
   - Update the KDoc. DesignReviewCapture.kt:752, 777 and 782 tap `action_ok`; make them use the back arrow.
-- [ ] T271 After the comp: show the shared empty state for a routine with no days (Detail §6):
+  - (done:
+    - `VIEW` shows no divider or buttons; its last card keeps clear of the system navigation bar. Go to mode shows one 56 dp Volt *Go to this day*; Select mode keeps *Cancel* and *Select*.
+    - The capture lines above tap the restore dialogs' *OK*, not workout detail's, and no test tapped workout detail's *OK*, so no test changed.
+    - Nothing opens workout detail in `VIEW` yet: it is the route's default, and Calendar opens Go to mode and the pick screens Select mode.)
+- [X] T271 After the comp: show the shared empty state for a routine with no days (Detail §6):
   - In ui/routines/RoutineScreen.kt, replace the `routine_no_days` line with `EmptyState`: the comp's icon, *No days yet*, the comp's message, and a 56 dp Volt *Add day* with ic_add. Split `routine_no_days` into a title and a message.
   - *Add day* opens edit mode with its Add day dialog showing (RoutineEditMode.kt `EditDialog.AddDay`), for example through a start argument on the edit route (ui/RoutineRoutes.kt).
   - Tests: update DesignReviewCapture.kt:592. Add a test that *Add day* opens the dialog prefilled "Day 1" and that *Done* saves the new day.
-- [ ] T272 Use two date formats (spec.md Session 2026-12-17, tokens.md Conventions). Add `shortDate(date, includeYear)` beside `longDate` in ui/format/Dates.kt, and switch:
+  - (done:
+    - The comp's icon is view_agenda (two stacked cards): new ic_view_agenda.xml and a tokens.md Icons row. `routine_no_days` is now `routine_no_days_title` and `routine_no_days_message`.
+    - The edit route takes `addDay`. Edit mode opens its Add day dialog once the routine has loaded, and only once: a saveable flag stops a rotation from reopening it.
+    - RoutineEditingTest `aRoutineWithNoDaysOffersAddDayWhichAsksForTheFirstDay`: the dialog shows "Day 1", its *Save* adds the day, and *Done* saves it to the routine.)
+- [X] T272 Use two date formats (spec.md Session 2026-12-17, tokens.md Conventions). Add `shortDate(date, includeYear)` beside `longDate` in ui/format/Dates.kt, and switch:
   - ui/calendar/WorkoutDetailScreen.kt:90 (`EEEEMMMdy`): long, with the year only when it isn't this year.
   - ui/calendar/CalendarScreen.kt:428 (the workout panel, `EEEEMMMd`): long, with the same year rule.
   - ui/calendar/CalendarModes.kt:233 and 247, and TransferDialogs.kt:79 and 81: short, now with the year when it isn't this year.
@@ -1100,6 +1114,10 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
   - ui/home/HomeDayContent.kt:313: use `shortDate`.
   - Unchanged: MonthGrid.kt's `MONTH yyyy`, the `MMM d` after a time on another day (ui/format/Times.kt, WorkoutTimeDialog.kt:363) and ShareWorkoutDialog's text.
   - Unit tests for both helpers: this year, another year, and a locale with another order (de-DE).
+  - (done:
+    - `shortDate` and `formatShortDate` (for toasts) are beside `longDate`. Every site in the list uses one of them, with the year only when it isn't this year. Today comes from the screen's view model, or from `CurrentDay` in the transfer dialogs.
+    - The transfer dialog's target date now compares its year with this year, not with the source date's.
+    - The tests are androidTest/…/format/DatesTest.kt: instrumented, because `getBestDateTimePattern` needs Android and the project has no Robolectric. HistoryTest's expected date uses the same rule.)
 - [X] T273 Use titleLarge for every app bar title except Home's date (tokens.md Type):
   - ui/training/TrainingScreen.kt:106 and ui/calendar/WorkoutDetailScreen.kt:91 use `TrainingTitleStyle` (19 sp, 650).
   - ui/routines/RoutineListScreen.kt:68, RoutineScreen.kt:92, RoutineEditMode.kt:145, EditSetsScreen.kt:88 and ui/home/HomeSelectionMode.kt:112 use `SelectionTitleStyle` (20 sp, 600).
@@ -1111,15 +1129,20 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
     - titleLarge carries `LineBreak.Heading`, so dialog titles and the workout sheet header, which use it too, also wrap evenly.
     - At 360 dp *Barbell Squat · Edit sets* wrapped before the dot, starting its second line with "·". `routine_edit_sets_title` now has a no-break space before the dot, so it wraps as "Barbell Squat · / Edit sets".
     - LargeTextTest passes on ci_29. The ci_29 captures show "Barbell Flat / Bench Press" on the training screen.)
-- [ ] T274 After the comp: move the filter sheet's *Reset* to the bottom row and outline its value boxes (Detail §7.1, tokens.md Spacing). In ui/calendar/FilterSheet.kt:
+- [X] T274 After the comp: move the filter sheet's *Reset* to the bottom row and outline its value boxes (Detail §7.1, tokens.md Spacing). In ui/calendar/FilterSheet.kt:
   - Move *Reset* from the header (around line 175) to the pinned bottom row. It is an outlined 56 dp pill (label.actionLarge at 700, onSurface, 1 dp `outline`) at the start, with *Show N workouts* filling the rest, 8 dp apart.
   - *Reset* shows only while a filter is applied; otherwise *Show N workouts* spans the row.
   - `ValueBox` (around line 490): 1 dp `outline` border, 12 dp corners, no fill (now surfaceContainerHigh).
   - DesignReviewCapture.kt:452 waits for *Reset*, and still finds it by its text.
-- [ ] T275 Make *Match any* / *Match all* a connected button group (tokens.md Spacing, Button group):
+  - (done: *Reset* is an `OutlinedButton` with `outlinedButtonBorder()`, 24 dp at the sides, 56 dp, 16 sp at 700, and *Show N workouts* takes the rest of the row. The header is the title alone. The value box has a 1 dp outline that turns into the 2 dp error edge for an unreadable value.)
+- [X] T275 Make *Match any* / *Match all* a connected button group (tokens.md Spacing, Button group):
   - Replace `MatchToggle` (ui/calendar/FilterSheet.kt:295) with Material 3's `ButtonGroup` and two `ToggleButton`s using `ButtonGroupDefaults.connectedLeadingButtonShapes()` and `connectedTrailingButtonShapes()`. These are stable in material3 1.5.0, which BOM 2026.11.01 brings.
   - The chosen button is secondaryContainer with a ✓ before its label; the other is outlined; both 48 dp. TalkBack keeps radio semantics.
   - Graph's periods use the same component (T154, T155).
+  - (done:
+    - A `Row` spaced by `ButtonGroupDefaults.ConnectedSpaceBetween` (2 dp) holding the two `ToggleButton`s, as Google's single-select connected sample does. `ButtonGroup` itself is the standard group, with an overflow menu, which this doesn't need.
+    - The chosen button is secondaryContainer, fully rounded (M3's checked shape), with an 18 dp ✓ 6 dp before its label at 700. The other is transparent with `outlinedButtonBorder()` and its label at 600. Both are 48 dp.
+    - Each button has `Role.RadioButton` in a `selectableGroup()` Row, and tapping the chosen one changes nothing.)
 - [X] T276 [P] Switch to the 64 dp navigation bar (Detail §4.1, tokens.md):
   - In ui/AppNavHost.kt `IronNavigationBar`, replace `NavigationBar` and `NavigationBarItem` with `ShortNavigationBar` and `ShortNavigationBarItem` (material3 1.5.0).
   - Keep surfaceContainerLow, the 1 dp outlineVariant top edge, the Volt indicator with an onVolt icon, and the 700 / 500 labels.
@@ -1132,11 +1155,133 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
   - In ui/components/Dialogs.kt `ProgressDialog` (line 339), remove `gapSize = 0.dp` and `drawStopIndicator = {}`, so Compose draws its 4 dp gap and stop dot. Keep the 6 dp height and the tokens.
   - Give ui/settings/RecalculateRecordsScreen.kt:134 and 136 the same colours, height and gap as the dialog's bar.
   - (done: both of Calculate personal records' bars are 6 dp with round ends and the progress.* colours. The one shown before the count is known is indeterminate, so Compose draws no stop dot on it.)
-- [ ] T278 After the round 6 comps are drawn, check the app against them:
+- [X] T278 After the round 6 comps are drawn, check the app against them:
   - Add the new states to DesignReviewCapture.kt: the timer pill near the start, halfway and near the end, the Calendar ⋮ in both views, the filter sheet without a filter, and the routine with no days.
   - First fix `loggingDistanceAndTime`: on ci_29 it times out in `openFromHome(TREADMILL_NAME)` waiting for *Save*. It fails the same way at commit 8d4eb8c, before Phase 15d.
   - Re-capture every board in both themes and compare each with its new board. Add any difference as a task here.
   - Then do T227.
+  - (done:
+    - `loggingDistanceAndTime`: the treadmill is the day's last card, and scrolled into view it sits under Home's FAB, so the tap at the card's centre opened *Add exercise*. `openFromHome` now taps the exercise's name.
+    - New captures: `restTimerPill` (a 30 s rest caught at 0:29, 0:14 and 0:02, the same share gone as the board's 2:55, 1:24 and 0:12 of 3:00) and Calendar's ⋮ in both views. The filter sheet without a filter and the routine with no days were already captured.
+    - All 16 capture tests pass on ci_29. 22 boards compared; Color roles is a reference board, and Graph is a later release. T279–T285 are the differences.
+    - Not app differences: the comp's filter sheet with no filter shows Weight and Reps under *Any exercise*, but criteria need a chosen exercise (Detail §7), so the app is right. Differences that come from the capture data (workout times, seeded categories, sort order) or from 360 dp against the comps' 390 dp aren't listed. At 200 % text, large numerals grow less than small text: that is Compose's nonlinear font scaling, which the app doesn't cap.)
+- [X] T279 After the comp: mark Calendar ⋮'s options with a plain ✓, not a checkbox (Calendar states 2, CalendarScreen.dc.html). In ui/calendar/CalendarScreen.kt:336, replace the `Checkbox` with a 20 dp ic_check in onSurface in a 24 dp slot at the item's end while the option is on, and an empty slot while it is off. TalkBack keeps reading each item as a checkbox and its state. (done: a 24 dp slot holds a 20 dp on-surface ic_check when the option is on and is empty when it's off; the row keeps its checkbox role and on/off state for TalkBack. Recaptured in both views and themes.)
+- [X] T280 Let the training screen's tab row grow at large text (Logging at 200 % text). In ui/training/TrainingScreen.kt:183, `height(IronTheme.spacing.tabRow)` fixes the row at 48 dp; at 200 % the tabs are taller, so the indicator and divider land below the row and the content paints over them. Use `heightIn(min = …)`, then check LargeTextTest and the 200 % captures. (done: `heightIn(min = …tabRow)`; at 200 % the row grows and the indicator and divider show again.)
+- [X] T281 After the comp: put the trophy right after the values on the logging set rows (Track and History), 10 dp after the reps in the same wrapping line, as PLANNED is (Logging boards, History boards). In ui/components/SetRowCells.kt:50 `LoggingCells`, move `Trophy` into the `FlowRow`; it now sits at the row's end, beside the comment button. Home's grid keeps its end column. (done: the trophy moved into the values' FlowRow after PLANNED, so it follows the reps and wraps with them; Track and History.)
+- [X] T282 After the comp: give Selection's no-results tile the zoom_out glyph, a magnifier with a minus (Selection board, SelectScreen.dc.html), in place of ic_search in ui/exercises/ExerciseListScreen.kt:406. Add ic_zoom_out.xml as docs/licenses/MaterialSymbols.md describes, and a tokens.md Icons row. (done: res/drawable/ic_zoom_out.xml, Material Symbols Rounded weight 500; listed in docs/design/tokens.md.)
+- [X] T283 After the comp: give the routine day menu's *Add from workout* the content_copy glyph (Routines states 1, RoutinesScreen.dc.html), in place of ic_history in ui/routines/RoutineEditMode.kt:393. Add the tokens.md Icons use. (done: ic_content_copy, already used for Copy; tokens.md's content_copy row names both uses.)
+- [X] T284 Wrap long file names at their separators (Restore / import boards). At 360 dp the replace confirmation breaks "IronIndex_Backup_2026_12_01.ironinde / x.", and at 200 % the choice dialog breaks "IronIndex_Backup_20 / 26_12_01.ironindex"; the comp breaks after an underscore. In ui/backup/RestoreFlow.kt, show the name with a zero-width space after each `_` and `.`, so a line breaks there before it splits a word. Keep the name TalkBack reads unchanged. (done: both dialogs draw the name with a zero-width space after each `_` and `.`; their text for TalkBack and tests is the plain name, through `clearAndSetSemantics` and ConfirmDialog's new `spokenMessage`. The confirmation now breaks "…_12_01. / ironindex.")
+- [X] T285 Keep a title's middle dot with the word before it. At 360 dp the routine "Meet Prep · Block 2" wraps as "Meet Prep / · Block 2" in view mode (T273 fixed only Edit sets' own string). In ui/components/WrappingTopAppBar.kt, replace the space before each " · " with a no-break space, so a wrapped title never starts a line with the dot. (done: a no-break space before each " · " in the drawn title; the title TalkBack reads is unchanged. View mode wraps "Meet Prep · / Block 2".)
+
+## Phase 15e: Phone Testing (2026-12-19)
+
+**Purpose**: Fix what the owner found using the app on their phone. The owner chose each design (2026-12-19): no comp
+change is needed. Record each decision in spec.md under a Session 2026-12-19 clarification.
+
+- [X] T286 Drop the "Tap the title to return to Today" hint from Home's title (owner: unneeded, and the tap is easy to find), and show a date as the weekday over the date. On a day that isn't Today, Yesterday or Tomorrow the title is now the full date ("Wednesday, September 30") in DayTitleStyle (20 sp, 700), which often wraps to two lines (about 136 dp between the arrows at 360 dp), with "Tap the title to return to Today" under it. Show the weekday ("Wednesday") as the title and the date without it ("September 30"; "September 30, 2025" when not the current year) as the second line, as Today, Yesterday and Tomorrow already put their word over the date. In ui/format/Formats.kt (`dayTitle`, the `DateTitle.Date` case) and ui/format/Dates.kt (a `MMMM d` skeleton beside `longDate`). Delete the `home_title_hint` string. TalkBack still reads the full date (`DayTitleText.spoken`), and tapping the title still returns to today (`home_date_description`). Update the Home date bar line in docs/ironindex-spec.md §4.1 and the date list in docs/design/tokens.md (Conventions, Dates), and add the new format to DatesTest. (done: Dates.kt has `formatWeekday` and `formatMonthDay`, and `dayTitle` shows "Wednesday" over "December 16". `DayTitleText.inSentence` keeps the full date where the day sits in a sentence, so Log all's "Adds planned sets to Wednesday, December 16" is unchanged. `home_title_hint` is deleted. DatesTest covers the new formats, and the docs and spec.md's Session 2026-12-19 are updated. Checked on ci_29.)
+- [X] T287 Select a number box's whole value when a tap puts the cursor in it, so typing replaces it. Weights often jump (45 → 135 → 225), and today each change means deleting every digit first. Every number box does it: weight, reps and distance (ui/components/NumberStepper.kt, its `BasicTextField`) and the time parts (ui/components/SetFields.kt, `TimeField`), on the training screen's Track tab and in Edit sets. A second tap while the box has the cursor places the cursor at the tap, as now, for a small edit. The tap that gives the box focus also places the cursor, so select all after that tap has been handled, not in the focus callback alone; check on a phone. − and + are unchanged. Add an instrumented test: tap the weight box holding 45, type 135, and the box reads 135. (done: ui/components/SelectAllOnFocus.kt selects the value when the box gains focus. If the focusing tap then moves the cursor within 500 ms and the text hasn't changed, it selects the value again; typing ends that window. NumberStepper's field and every TimePart use it. LogWorkoutTest `tappingANumberBoxSelectsItsValue` taps 45, types 135 and reads 135, then checks that a later tap leaves a cursor, not a selection. That check needs the test clock moved past the double-tap timeout, because two quick taps select the word. Full suite on ci_29: 112 tests, 0 failures. Not yet tried on a real phone.)
+
+## Phase 15f: Calendar Simplification (2026-12-19)
+
+**Purpose**: Make the Calendar screen simpler. Remove the workout strip, and the ⋮ menu with its five display settings,
+and fix the behaviour those settings controlled. The owner decided each change (2026-12-19). The canvas and the PNGs in
+docs/design/IronIndex-png already show the result:
+
+- Calendar month (dark): day 19 is selected and its panel shows.
+- Calendar states: the light month selects day 18, which has no workout, so there is no panel.
+- The rings frame and both ⋮ menu frames are gone, and Calendar states 2 holds only the filter sheet with no filter.
+
+The owner added the panel's two buttons, *Details* and *Go to date* (T290), on 2026-12-19. They are in
+CalendarScreen.dc.html and the re-exported Calendar month (dark) PNG.
+
+This undoes T279 and the strip and menu parts of earlier tasks. Record the decisions in spec.md under the Session
+2026-12-19 clarification.
+
+- [X] T288 Remove the workout strip, the floating "‹ N workouts ›" pill below the month grid. Nothing replaces it.
+  - ui/calendar/CalendarScreen.kt: delete `NavigationPill`, `STRIP_HEIGHT`, `WorkoutsDialog` with its `workoutsOpen` state, and `MonthContent`'s `onStep` and `onOpenWorkouts`. The grid takes the space the strip held.
+  - ui/calendar/CalendarViewModel.kt: delete `selectPrevious`, `selectNext`, `CalendarData.workoutCount` and `eventDates`, and the `queries.workoutCount(categoryOnly)` call in `load`. Keep `workoutCount(filter)`, which the filter sheet's *Show N workouts* uses.
+  - Delete the strings `calendar_previous_workout`, `calendar_next_workout`, `calendar_no_more` and `calendar_workouts_title`, and the plurals `calendar_workouts`. Only the strip uses them.
+  - (done: the pill, the *Workouts* dialog, `selectPrevious` / `selectNext`, `CalendarData.workoutCount` and its query call, and the five strings are gone. `eventDates` stays, because the list view lists those dates.)
+- [X] T289 Remove Calendar's ⋮ menu in both views, and its five settings: Workout panel, Category dots, Navigation bar, Category names and Show sets. Nothing in Settings replaces them. The app bar becomes the title *Calendar*, then *Go to today*, the Month / List toggle and *Filter*, last at the right.
+  - CalendarScreen.kt: delete `CalendarOverflow`, `ViewOption`, `CHECK_SLOT` and `CHECK_ICON`.
+  - CalendarViewModel.kt: delete the six setters and the matching `CalendarSettings` fields, keeping the week start. Drop `@Suppress("TooManyFunctions")` if detekt allows it.
+  - Category dots always show under workout days. Remove the `categoryDots` switch from `MonthGridStyle` (MonthGrid.kt), `DayCell` (DayCell.kt) and `PickSettings` (CalendarModes.kt). `PickSettings` then observes only `FIRST_DAY_OF_WEEK`.
+  - Remove the 1.5 dp ring around workout days (`ring` in DayCell.kt) and `calWorkoutRing` from ui/theme/IronTokens.kt, in both themes.
+  - The list view always shows each exercise's sets and category dot, and never its category name. Remove `CalendarListView`'s three settings checks.
+  - Delete the strings `calendar_more`, `calendar_workout_panel`, `calendar_category_dots`, `calendar_navigation_bar`, `calendar_category_names` and `calendar_show_sets`. Delete the drawables ic_bottom_panel_open, ic_more_horiz, ic_arrow_range, ic_label and ic_format_list_bulleted. Only the menu uses them.
+  - Preferences: remove these keys from shared/.../prefs/PrefKeys.kt and from `PrefKeys.all`:
+    - `CALENDAR_DETAIL_VISIBLE`
+    - `CALENDAR_CATEGORY_DOTS_VISIBLE`
+    - `CALENDAR_NAVIGATION_BAR_VISIBLE`
+    - `CALENDAR_HISTORY_CATEGORY_DOTS_VISIBLE`
+    - `CALENDAR_HISTORY_CATEGORY_NAMES_VISIBLE`
+    - `CALENDAR_HISTORY_SETS_VISIBLE`
+
+    Keep `CALENDAR_CATEGORY_FILTER_MATCH_ALL`.
+  - Old backups still restore. `SettingsSnapshot` reads only keys in `PrefKeys.all`, so it skips the six. Add a test that restores a snapshot holding them. Nothing ever reads the values left in DataStore on an installed phone, so no migration is needed.
+  - FitNotes import:
+    - Drop the six from `SAME_NAME_FLAGS` in shared/.../backup/FitNotesSettings.kt.
+    - In contracts/fitnotes-import.md, move them from the same-name row to *Not mapped* (IronIndex has no such setting).
+    - FitNotesConverterTest (lines 377–382 and 463–465) checks that they are ignored.
+    - FitNotesFixture keeps its columns and values, because real FitNotes files have them.
+  - Drop the three lines in FreshInstall.kt (63–65) that set these keys.
+  - (done: the ⋮ menu, its option rows and the six keys are gone. `CalendarSettings` and `PickSettings` became a `firstDayOfWeek` flow, and `MonthGridStyle`'s `categoryDots` became the day cell's TalkBack action label. The ring, `calWorkoutRing`, the six strings, `list_category_suffix` and the five drawables are deleted. FitNotes now lists the six switches under *Not mapped*. SettingsSnapshotTest `theRemovedCalendarSwitchesInAnOlderBackupAreIgnored` restores a backup holding them.)
+- [X] T290 Show the workout panel by a fixed rule, give it a *Details* button, and make a day tap only select the day.
+  - In month view, the panel shows whenever the selected day has a workout, meaning counted sets (Detail §7). It is hidden when the day has none. A date with only a comment or a workout time gets no panel.
+  - With a filter applied, the panel shows only when the selected day passes the filter.
+  - The panel never shows in the list view, in a picking calendar (copy, move or select), or on the new user's *No workouts yet* screen.
+  - It keeps the long date and each exercise with its category dot and *N sets*. It stays below the grid in portrait and beside it in landscape. In portrait it is pinned to the bottom, just above the navigation bar, and the months scroll above it, as now (Calendar month (dark), redrawn 2026-12-19).
+  - Its last line becomes two buttons side by side, replacing the full-width *Go to selected date* (owner, 2026-12-19):
+    - *Details* opens workout detail for the selected date in Go to mode (`actions.onOpenDay(viewModel.selected)`), as the list view's day cards do. Add a `calendar_workout_details` string.
+    - *Go to date* opens Home on that date, as *Go to selected date* did. Change `calendar_go_to_selected`'s text to "Go to date".
+    - Both stay outlined, as the button is now: ActionStyle (15 sp, 700) labels, 12 dp side padding. They are equal in width, 8 dp apart, and each at least 48 dp tall. *Details* comes first and *Go to date* at the end.
+    - TalkBack reads each button with its date, as the canvas labels them: "Details, workout on Thursday, November 19" and "Go to Thursday, November 19". Put the long date into both spoken strings, with the year when it isn't the current year, as the panel's title does.
+    - At large text, if either label won't fit on one line, stack the buttons full width, with *Details* on top.
+  - Limit the panel's height so the grid keeps room, because the panel now shows on every workout day. In portrait the panel takes at most 40 % of the height below the weekday header. Beyond that, its exercise list scrolls inside the panel, and the date and the buttons stay in place. In landscape, the list scrolls when the panel would be taller than the screen.
+  - Base the rule on the calendar data. Add `hasSets` to `CalendarDay` (shared/.../history/CalendarQueries.kt), and show the panel when `data.days[selected]?.hasSets == true`. `data.days` already holds only the dates that pass the filter.
+  - While browsing, `onDayClick` in CalendarScreen.kt only selects the date (`viewModel.select(date)`). It no longer opens workout detail, which opens from the panel's *Details* and from the list view's day cards. The picking modes keep their taps.
+  - While browsing, the day cell's TalkBack action reads *Select*, from a new `calendar_select_day` string. In the picking modes it stays *Open*, because a tap there still opens something.
+  - The grid gets shorter when the panel appears in portrait. If the selected day's week would end up under the panel, scroll the grid so that week stays in view.
+  - Update `WorkoutPanel`'s KDoc, which names `calendar_detail_visible`.
+  - (done: `CalendarDay.hasSets` is derived from `categoryIds`, because every exercise has a category. `PanelButtons` puts the buttons side by side, or stacks them when a label is wider than half. `PanelColumn` measures the date and buttons first and gives the exercise list what's left of the limit (at least 48 dp). Without that, at 200 % the date overlapped *Details* (LargeTextTest). The selected cell scrolls clear of the panel through `MonthGridStyle.revealRequest` and a BringIntoViewRequester, acting only on a change. On ci_29 the list already keeps a tapped day in view when it gets shorter, so the request covers selections made without tapping the day.)
+- [X] T291 Update the tests and captures for T288–T290.
+  - In HistoryTest, `theWorkoutTimeCardOpensTheWorkoutTimeDialog` opens workout detail from the panel's *Details*, because a day tap no longer opens it.
+  - Add instrumented tests to HistoryTest:
+    - Selecting a workout day shows the panel with its exercises.
+    - The panel's *Details* opens workout detail on that date, and *Go to date* opens Home on it.
+    - Both buttons are at least 48 dp tall.
+    - With more exercises than fit, the panel stops at its height limit and its exercise list scrolls.
+    - Selecting an empty day, or a date with only a comment, shows no panel.
+    - With a filter applied, selecting a day that fails it shows no panel.
+    - The list view shows no panel.
+    - The app bar has no `calendar_more` button.
+  - In DesignReviewCapture.kt `calendar()`:
+    - Delete the `month-menu`, `list-menu` and `rings` captures, and the `captureCalendarMenu` and `calendarOption` helpers.
+    - Capture the month as the canvas draws it: dark with a workout day selected, so the panel shows, and light with an empty day selected, so there is none.
+    - Capture workout detail by opening it from the panel's *Details*.
+    - Update the test's KDoc.
+  - LargeTextTest `calendar()` selects a workout day, so the panel's buttons are checked at 200 % text.
+  - Run the unit tests, the full instrumented suite on ci_29, lint and detekt. Then recapture the calendar boards and compare them with Calendar month (dark), Calendar states and Calendar states 2.
+  - (done: HistoryTest gained `thePanelShowsOnlyForAWorkoutDay`, `aDayTheFilterHidesHasNoPanel`, `aLongWorkoutScrollsInsideThePanel` and `theSelectedWeekIsScrolledClearOfThePanel`. Its two filter tests now tap the picker's row inside the dialog, since the panel may show the same exercise behind it. The "no `calendar_more`" check is the string's deletion: nothing can refer to it. The captures `calendar-*-month` (empty day selected) and `calendar-*-panel` match the boards, and the list view shows dots and sets with no category names. Full suite on ci_29: 116 tests, 0 failures. Shared JVM tests, lint (the 4 known warnings) and detekt are clean. Landscape wasn't checked.)
+- [X] T292 [P] Update the docs for T288–T290.
+  - In docs/ironindex-spec.md:
+    - The clarifications at lines 76, 83 and 84.
+    - §7's month and list view line (573–575): no optional navigation bar or workout panel, and no list view toggles.
+    - Delete "Previous / next move through the dates the calendar shows" (584).
+    - The picking calendar's "or navigation bar" (590).
+    - *Day tap* (648–650) and *Action bar* (651–654, which loses the overflow).
+    - *Workout Panel* (655–657): the fixed rule, the *Details* and *Go to date* buttons, and the height limit.
+    - Delete *Navigation bar* (658–663). First move its count rule into *Filter sheet*: *Show N workouts* counts every date that has sets and passes the whole filter; dates with only a comment, a time or a measurement don't count.
+    - *Month grid* (674–679): dots always, and no outline circle.
+    - §14's Calendar defaults (1092–1094): only `calendar_category_filter_match_all` is left.
+    - §16 Terminology (1146): drop "not the calendar's date navigation bar in section 7".
+  - In specs/001-ironindex-v1/spec.md, update the clarifications at lines 75–76, 86 (now *Details* and *Go to date* at the bottom of the panel) and 88, and add the 2026-12-19 decisions.
+  - In docs/design/tokens.md:
+    - Delete the cal.workoutRing row (line 96) and the Workout strip Spacing row (264).
+    - Delete "the workout strip's count (700)" from label.compact's uses (199).
+    - Delete the Icons rows bottom_panel_open, more_horiz, arrow_range, label and format_list_bulleted (472–476).
+    - In Conventions › Paging buttons (321), "workout detail's and the Calendar strip's are bare" becomes "workout detail's are bare".
+  - (done: docs/ironindex-spec.md has a Session 2026-12-19 for the Calendar, and §7, §14 and §16 are updated; the count rule moved into *Filter sheet*. spec.md and tokens.md are updated as listed.)
 
 ---
 
@@ -1149,7 +1294,9 @@ androidApp/src/androidTest/kotlin/app/ironindex/android/.
 - **Release 1 stories (Phases 3–10)**: depend on Foundational.
 - **Release gates (Phase 15)**: depend on Phases 3–10. The refdata generator can start any time after Phase 2.
 - **Design review (Phase 15c)**: depends on Phases 3–10. Do its fixes before the benchmarks (T181–T183), since they change the screens being measured.
-- **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. The round 6 comps are drawn (docs/design-brief-round-6.md), so every task can start. Work in groups, one commit each: (1) T261, T273, T265, T276, T277, the app-wide changes (done); (2) T264, T267, T268, T266, Home, menus and shared components; (3) T263, T270, T272, T274, T275, Calendar, after group 2; (4) T269, T271, T262, Routines and the timer; (5) T278, then T227. Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
+- **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. The round 6 comps are drawn (docs/design-brief-round-6.md), so every task can start. Work in groups, one commit each: (1) T261, T273, T265, T276, T277, the app-wide changes (done); (2) T264, T267, T268, T266, Home, menus and shared components (done); (3) T263, T270, T272, T274, T275, Calendar, after group 2 (done); (4) T269, T271, T262, Routines and the timer (done); (5) T278 (done), then T279–T285, its findings (done), then T227 (parked). Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
+- **Phone testing (Phase 15e)**: no dependencies; T286 and T287 touch different files and can run in parallel. Do them before the benchmarks (T181–T183).
+- **Calendar simplification (Phase 15f)**: no dependencies on other open tasks. T288, T289 and T290 share CalendarScreen.kt and CalendarViewModel.kt, so run them in that order, then T291. T292 touches only docs and can run alongside them. Do them before the benchmarks (T181–T183).
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

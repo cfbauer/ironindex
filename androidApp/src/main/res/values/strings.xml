@@ -65,7 +65,6 @@
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
     <string name="tomorrow">Tomorrow</string>
-    <string name="home_title_hint">Tap the title to return to Today</string>
     <string name="home_date_description">%1$s. Tap to go to today</string>
     <string name="home_previous_day">Previous day</string>
     <string name="home_next_day">Next day</string>
@@ -553,21 +552,10 @@
     <string name="calendar_month_view">Month view</string>
     <string name="calendar_filter">Filter</string>
     <string name="calendar_filter_on">Filter, on</string>
-    <string name="calendar_more">More options</string>
-    <string name="calendar_workout_panel">Workout panel</string>
-    <string name="calendar_category_dots">Category dots</string>
-    <string name="calendar_navigation_bar">Navigation bar</string>
-    <string name="calendar_category_names">Category names</string>
-    <string name="calendar_show_sets">Show sets</string>
-    <string name="calendar_previous_workout">Previous workout</string>
-    <string name="calendar_next_workout">Next workout</string>
-    <plurals name="calendar_workouts">
-        <item quantity="one">%d workout</item>
-        <item quantity="other">%d workouts</item>
-    </plurals>
-    <string name="calendar_no_more">No more workouts found</string>
-    <string name="calendar_workouts_title">Workouts</string>
-    <string name="calendar_go_to_selected">Go to selected date</string>
+    <string name="calendar_workout_details">Details</string>
+    <string name="calendar_workout_details_spoken">Details, workout on %1$s</string>
+    <string name="calendar_go_to_selected">Go to date</string>
+    <string name="calendar_go_to_date_spoken">Go to %1$s</string>
     <string name="calendar_empty_title">No workouts yet</string>
     <string name="calendar_empty_message">Log your first set on Today and the day shows up here.</string>
     <string name="calendar_go_to_today">Go to Today</string>
@@ -576,6 +564,7 @@
     <string name="calendar_day_workout_comment">workout comment</string>
     <string name="calendar_day_workout_time">workout time</string>
     <string name="calendar_open_day">Open</string>
+    <string name="calendar_select_day">Select</string>
     <string name="calendar_filtered">Filtered · %1$s</string>
     <string name="calendar_filter_clear">Clear filter</string>
     <string name="calendar_filter_match_all_join">" + "</string>
@@ -617,7 +606,7 @@
     <!-- Workout detail (Detail §7.1) -->
     <string name="workout_detail_previous">Previous date</string>
     <string name="workout_detail_next">Next date</string>
-    <string name="workout_detail_go_to">Go to</string>
+    <string name="workout_detail_go_to">Go to this day</string>
     <string name="workout_detail_select">Select</string>
     <string name="workout_detail_add_comment">Add a comment</string>
     <!-- Workout detail's time and comment cards are one button each; the label ends in the action (design). -->
@@ -694,7 +683,8 @@
     <string name="routine_log_all_of">Log all of %1$s</string>
     <string name="routine_copy_previous_sets">Copy previous sets</string>
     <string name="routine_exercise_options">%1$s options</string>
-    <string name="routine_no_days">No days yet. Tap the pencil to add one.</string>
+    <string name="routine_no_days_title">No days yet</string>
+    <string name="routine_no_days_message">A day holds the exercises for one workout.</string>
     <string name="routine_day_empty">This day has no exercises yet.</string>
     <string name="routine_no_planned_sets">This exercise has no planned sets.</string>
     <string name="routine_edit_title">Edit routine</string>
@@ -814,5 +804,4 @@
     <string name="time_range_open_spoken">from %1$s</string>
     <string name="bullet_line">• %1$s</string>
     <string name="sentence_then">%1$s. %2$s</string>
-    <string name="list_category_suffix">" · %1$s"</string>
 </resources>

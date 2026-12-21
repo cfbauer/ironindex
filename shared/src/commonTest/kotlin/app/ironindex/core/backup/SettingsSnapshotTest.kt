@@ -60,6 +60,27 @@ class SettingsSnapshotTest {
         assertEquals(source.preferences.snapshot(), target.preferences.snapshot())
     }
 
+    /** A backup from before 2026-12-19 still has the calendar's six display switches; they are skipped. */
+    @Test
+    fun theRemovedCalendarSwitchesInAnOlderBackupAreIgnored() = withInstalls { source, target ->
+        BackupData.customise(source.preferences)
+        val name = "older.ironindex"
+        val file = source.folder.openBackup(source.backupCreator().create(includeTimestamp = false).bytes, name)
+        val removed = listOf(
+            "calendar_detail_visible", "calendar_category_dots_visible", "calendar_navigation_bar_visible",
+            "calendar_history_category_dots_visible", "calendar_history_category_names_visible",
+            "calendar_history_sets_visible",
+        )
+        removed.forEach { column ->
+            file.exec("ALTER TABLE settings ADD COLUMN $column INTEGER")
+            file.exec("UPDATE settings SET $column = 0")
+        }
+        assertTrue(removed.none { it in SettingsSnapshot.read(file) })
+
+        assertEquals(RestoreResult.Restored, target.restoreService().restore(source.folder.bytesOf(name)))
+        assertEquals(source.preferences.snapshot(), target.preferences.snapshot())
+    }
+
     @Test
     fun missingKeysAreResetToTheirDefaultsNotKeptFromTheLiveSettings() = withInstalls { source, target ->
         source.preferences.set(PrefKeys.KEEP_SCREEN_ON, true)

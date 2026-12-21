@@ -1,5 +1,7 @@
 package app.ironindex.android.ui.calendar
 
+import app.ironindex.android.ui.CurrentDay
+import app.ironindex.android.ui.format.shortDate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +32,6 @@ import app.ironindex.android.ui.components.selectableSet
 import app.ironindex.android.ui.components.SetSelection
 import app.ironindex.android.ui.components.SetSelectionDialog
 import app.ironindex.android.ui.format.longDate
-import app.ironindex.android.ui.format.skeletonDate
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.domain.history.CopyOptions
@@ -51,6 +52,7 @@ import org.koin.compose.koinInject
 fun TransferDialogs(request: TransferRequest, onDone: (TransferRequest) -> Unit, onDismiss: () -> Unit) {
     val transfer = koinInject<WorkoutTransfer>()
     val numbers = koinInject<NumberFormatter>()
+    val today = koinInject<CurrentDay>().today()
     val scope = rememberCoroutineScope()
     // Wait for the exercise names: the first emission can come before they have loaded.
     val day by remember(request) { transfer.days.observe(request.from).filter { it.exercises.isNotEmpty() } }
@@ -76,9 +78,12 @@ fun TransferDialogs(request: TransferRequest, onDone: (TransferRequest) -> Unit,
         SetSelectionDialog(
             title = stringResource(
                 if (copying) R.string.transfer_copy_to else R.string.transfer_move_to,
-                skeletonDate(request.to, "EEEMMMd"),
+                shortDate(request.to, includeYear = request.to.year != today.year),
             ),
-            subtitle = stringResource(R.string.transfer_from, skeletonDate(request.from, "EEEMMMd")),
+            subtitle = stringResource(
+                R.string.transfer_from,
+                shortDate(request.from, includeYear = request.from.year != today.year),
+            ),
             selection = selection,
             onSelectionChange = { ticked = it.selected },
             actionLabel = stringResource(if (copying) R.string.transfer_copy else R.string.transfer_move),
@@ -237,7 +242,9 @@ private fun OptionRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
     }
 }
 
-/** The target as "Thursday, November 26", with the year when it differs from the source's. */
+/** The target as "Thursday, November 26", with the year when it isn't this year's. */
 @Composable
-private fun targetDate(request: TransferRequest): String =
-    longDate(request.to, includeYear = request.to.year != request.from.year)
+private fun targetDate(request: TransferRequest): String {
+    val today = koinInject<CurrentDay>().today()
+    return longDate(request.to, includeYear = request.to.year != today.year)
+}

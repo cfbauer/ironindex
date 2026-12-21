@@ -204,7 +204,7 @@ fun HomeScreen(
             request = request,
             onDone = {
                 transfer = null
-                Toast.makeText(context, transferredMessage(context, it), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, transferredMessage(context, it, viewModel.today()), Toast.LENGTH_SHORT).show()
             },
             onDismiss = { transfer = null },
         )

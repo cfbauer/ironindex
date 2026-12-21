@@ -84,9 +84,13 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
         topBar = {
             WrappingTopAppBar(
                 title = stringResource(R.string.routine_edit_sets_title, label?.name.orEmpty()),
+                // ✕, like edit mode: closing drops the changes, after asking if there are any (Detail §6).
                 navigationIcon = {
                     IconButton(onClick = back) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
+                        Icon(
+                            painterResource(R.drawable.ic_close),
+                            stringResource(R.string.routine_close_without_saving),
+                        )
                     }
                 },
                 actions = { DoneButton(enabled = true, onClick = { viewModel.applySets() }) },

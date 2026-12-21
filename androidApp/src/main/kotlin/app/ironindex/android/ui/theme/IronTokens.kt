@@ -36,7 +36,6 @@ data class IronColors(
     val calToday: Color,
     val calSelectedFill: Color,
     val calSelectedEdge: Color,
-    val calWorkoutRing: Color,
     val calFilterActive: Color,
     /** Main option card fill; its title, text and icon circle are [onVolt] (tokens.md "Option cards"). */
     val dialogOptionMain: Color,
@@ -46,6 +45,8 @@ data class IronColors(
     val progressTrack: Color,
     /** Progress bar fill, 6 dp. Light uses onSurface: Volt on a light track is under 3 : 1. */
     val progressIndicator: Color,
+    /** The rest-timer pill's time gone: a bar from its start edge over primaryContainer (decorative). */
+    val timerElapsed: Color,
     val chartSeries: List<Color>,
     /** 3 dp focus outline, 2 dp offset (tokens.md, Motion and states). */
     val focusRing: Color,
@@ -81,12 +82,12 @@ internal val DarkIronColors = IronColors(
     calToday = Color(0xFFF1F2F4),
     calSelectedFill = Volt,
     calSelectedEdge = Volt,
-    calWorkoutRing = Color(0xFFA8AEB9),
     calFilterActive = Volt,
     dialogOptionMain = Volt,
     dialogOptionDestructive = Color(0xFFFF7A5C),
     progressTrack = Color(0xFF2D323A),
     progressIndicator = Volt,
+    timerElapsed = Color(0xFF4F6117),
     chartSeries = listOf(
         Color(0xFFC5F23A), Color(0xFFA48BFF), Color(0xFF5FD4E8), Color(0xFFFF9E6B), Color(0xFFFFD54F),
         Color(0xFF4DD0A1), Color(0xFFFF8AB8), Color(0xFF8FB3FF), Color(0xFFE0E0E0), Color(0xFFD7A86E),
@@ -123,12 +124,12 @@ internal val LightIronColors = IronColors(
     calToday = Color(0xFF121418),
     calSelectedFill = Volt,
     calSelectedEdge = OnVolt,
-    calWorkoutRing = Color(0xFF4A505B),
     calFilterActive = Volt,
     dialogOptionMain = Volt,
     dialogOptionDestructive = Color(0xFFC23B17),
     progressTrack = Color(0xFFDCE0E6),
     progressIndicator = Color(0xFF121418),
+    timerElapsed = Color(0xFFA6CC1F),
     chartSeries = listOf(
         Color(0xFF121418), Color(0xFF5B3FD6), Color(0xFF00788C), Color(0xFFB3501A), Color(0xFF3E6B8A),
         Color(0xFF187A45), Color(0xFFB0245F), Color(0xFF2F5BD3), Color(0xFF6B4E9B), Color(0xFF7A5230),

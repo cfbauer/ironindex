@@ -95,13 +95,16 @@ The tutorial flags are turned off, as for an IronIndex backup.
 | `exercise_list_detail_type_id` | `exercise_list_show_details_type` | Within IronIndex's range |
 | `measurement_show_in_workout_log` | `measurement_tracker_show_in_workout_log` | 0/1 |
 | `workout_timer_auto_start_enabled`, `workout_timer_auto_stop_enabled` | `workout_time_auto_start_enabled`, `workout_time_auto_stop_enabled` | 0/1 |
-| `track_personal_records`, `mark_sets_complete`, `auto_select_next_set`, `keep_screen_on`, `rest_timer_vibrate`, `rest_timer_sound`, `rest_timer_auto_start`, `graph_show_points`, `graph_show_trend_line`, `graph_start_at_zero`, `estimated_1rm_max_apply_to_graph`, `calendar_detail_visible`, `calendar_category_dots_visible`, `calendar_navigation_bar_visible`, `calendar_history_category_dots_visible`, `calendar_history_category_names_visible`, `calendar_history_sets_visible`, `category_show_colours`, `home_screen_skip_empty_dates` | same name | 0/1 |
+| `track_personal_records`, `mark_sets_complete`, `auto_select_next_set`, `keep_screen_on`, `rest_timer_vibrate`, `rest_timer_sound`, `rest_timer_auto_start`, `graph_show_points`, `graph_show_trend_line`, `graph_start_at_zero`, `estimated_1rm_max_apply_to_graph`, `category_show_colours`, `home_screen_skip_empty_dates` | same name | 0/1 |
 
 Not mapped (left at the IronIndex default): `selected_navigation_item_id`, `body_weight_increment`,
 `body_weight_goal`, `body_weight_goal_weight`, `body_weight_show_in_workout_log`, `measurement_tracker_initial_load`,
 `workout_graph_default_graph_type`, `workout_graph_default_time_period`, `analysis_breakdown_breakdown_type`,
-`analysis_breakdown_time_period`, `home_screen_limit_type_id`, `home_screen_limit_value` and
-`home_screen_category_visibility_id`. Their encodings differ from IronIndex's, or IronIndex has no such setting.
+`analysis_breakdown_time_period`, `home_screen_limit_type_id`, `home_screen_limit_value`,
+`home_screen_category_visibility_id`, `calendar_detail_visible`, `calendar_category_dots_visible`,
+`calendar_navigation_bar_visible`, `calendar_history_category_dots_visible`, `calendar_history_category_names_visible`
+and `calendar_history_sets_visible`. Their encodings differ from IronIndex's, or IronIndex has no such setting (the
+calendar's display switches were removed on 2026-12-19).
 
 Confirmed on 2026-12-09 against three FitNotes exports of the same data with different settings:
 

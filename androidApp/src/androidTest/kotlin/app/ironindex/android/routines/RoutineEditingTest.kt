@@ -145,6 +145,29 @@ class RoutineEditingTest {
     }
 
     /**
+     * A routine with no days shows the empty state (Detail §6). Its *Add day* opens edit mode asking for the first day,
+     * prefilled "Day 1"; saving the dialog and then *Done* keeps the new day.
+     */
+    @Test
+    fun aRoutineWithNoDaysOffersAddDayWhichAsksForTheFirstDay() {
+        val id = routine("Hotel Gym")
+        launch()
+        rule.onNodeWithText("Hotel Gym").performClick()
+        waitFor(hasText(str(R.string.routine_no_days_title)))
+        rule.onNode(hasText(str(R.string.routine_no_days_message))).assertExists()
+
+        rule.onNode(hasText(str(R.string.routine_add_day)) and hasClickAction()).performClick()
+        val dayName = str(R.string.routine_day_default_name, 1)
+        waitFor(hasSetTextAction() and hasText(dayName) and hasAnyAncestor(isDialog()))
+        rule.onNode(hasText(str(R.string.action_save)) and hasAnyAncestor(isDialog())).performClick()
+        waitFor(hasText(dayName.uppercase()))
+        rule.onNodeWithText(str(R.string.action_done)).performClick()
+
+        waitFor(hasContentDescription(str(R.string.routine_log_all_of, dayName)))
+        assertEquals(listOf(dayName), routines.days(id).map { it.name })
+    }
+
+    /**
      * Routines design: the name and notes sit under their labels, and TalkBack reads each label as its field's name.
      * Done with no name marks the name field with the error.
      */

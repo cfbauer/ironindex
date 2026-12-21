@@ -1,5 +1,7 @@
 package app.ironindex.android.ui.calendar
 
+import app.ironindex.android.ui.format.formatShortDate
+import app.ironindex.android.ui.format.shortDate
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
@@ -38,8 +40,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.ironindex.android.R
 import app.ironindex.android.ui.CurrentDay
-import app.ironindex.android.ui.format.currentLocale
-import app.ironindex.android.ui.format.formatSkeleton
 import app.ironindex.android.ui.theme.IronTheme
 import app.ironindex.core.data.CategoryInfo
 import app.ironindex.core.domain.history.CalendarDay
@@ -51,7 +51,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -74,9 +73,6 @@ data class CalendarPickActions(
     val onTransferred: (TransferRequest) -> Unit,
     val onOpenDay: (LocalDate) -> Unit,
 )
-
-/** The month grid's switches that apply while picking. */
-data class PickSettings(val categoryDots: Boolean = true, val firstDayOfWeek: Int? = null)
 
 /** A picking calendar for [date], the date Home is showing: every date with events, no filter. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -102,11 +98,9 @@ class CalendarPickViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
-    val settings: StateFlow<PickSettings> = combine(
-        preferences.observe(PrefKeys.CALENDAR_CATEGORY_DOTS_VISIBLE),
-        preferences.observe(PrefKeys.FIRST_DAY_OF_WEEK),
-    ) { dots, week -> PickSettings(dots, week) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, PickSettings())
+    /** The week's first day: ISO (1 Monday … 7 Sunday), or null for the locale's. */
+    val firstDayOfWeek: StateFlow<Int?> = preferences.observe(PrefKeys.FIRST_DAY_OF_WEEK)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val categories: StateFlow<List<CategoryInfo>> = transfer.days.reference.map { it.categories }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -129,7 +123,7 @@ class CalendarPickViewModel(
 @Composable
 fun CalendarPickScreen(viewModel: CalendarPickViewModel, actions: CalendarPickActions) {
     val days by viewModel.days.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val weekStart by viewModel.firstDayOfWeek.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -167,8 +161,8 @@ fun CalendarPickScreen(viewModel: CalendarPickViewModel, actions: CalendarPickAc
                 }
             },
         )
-        Notice(noticeText(mode, viewModel.date))
-        val firstDay = firstDayOfWeek(settings.firstDayOfWeek)
+        Notice(noticeText(mode, viewModel.date, viewModel.today))
+        val firstDay = firstDayOfWeek(weekStart)
         WeekdayHeader(firstDay)
         MonthGrid(
             state = monthList,
@@ -177,7 +171,7 @@ fun CalendarPickScreen(viewModel: CalendarPickViewModel, actions: CalendarPickAc
                 today = viewModel.today,
                 selected = viewModel.selected,
                 firstDayOfWeek = firstDay,
-                categoryDots = settings.categoryDots,
+                clickLabel = R.string.calendar_open_day,
                 categories = categories,
             ),
             onDayClick = ::onDayClick,
@@ -227,10 +221,10 @@ private fun Notice(text: String) {
 }
 
 @Composable
-private fun noticeText(mode: CalendarMode, date: LocalDate): String = when (mode) {
+private fun noticeText(mode: CalendarMode, date: LocalDate, today: LocalDate): String = when (mode) {
     CalendarMode.COPY_TO -> stringResource(R.string.calendar_mode_copy_to_notice)
     CalendarMode.COPY_FROM ->
-        stringResource(R.string.calendar_mode_copy_from_notice, formatSkeleton(date, "EEEMMMd", currentLocale()))
+        stringResource(R.string.calendar_mode_copy_from_notice, shortDate(date, includeYear = date.year != today.year))
     CalendarMode.MOVE_TO -> stringResource(R.string.calendar_mode_move_to_notice)
     CalendarMode.SELECT -> stringResource(R.string.calendar_mode_select_notice)
 }
@@ -242,9 +236,16 @@ private val CalendarMode.title: Int
         CalendarMode.SELECT -> R.string.calendar_mode_select_title
     }
 
-/** "Sets copied to Thu, Nov 26" or "Sets moved to …": the toast after a copy or move. */
-internal fun transferredMessage(context: Context, request: TransferRequest): String {
-    val date = formatSkeleton(request.to, "EEEMMMd", context.resources.configuration.locales[0])
+/**
+ * "Sets copied to Thu, Nov 26" or "Sets moved to …": the toast after a copy or move, with the year only when it
+ * isn't [today]'s.
+ */
+internal fun transferredMessage(context: Context, request: TransferRequest, today: LocalDate): String {
+    val date = formatShortDate(
+        request.to,
+        includeYear = request.to.year != today.year,
+        locale = context.resources.configuration.locales[0],
+    )
     return context.getString(
         if (request.kind == TransferKind.COPY) R.string.transfer_copied else R.string.transfer_moved,
         date,

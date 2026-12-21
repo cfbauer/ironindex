@@ -1,5 +1,6 @@
 package app.ironindex.android.ui.calendar
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,13 +60,19 @@ private fun firstOfMonth(index: Int): LocalDate =
     LocalDate(FIRST_YEAR + index / MONTHS_PER_YEAR, index % MONTHS_PER_YEAR + 1, 1)
 
 /** What a day cell needs besides its date. */
-internal class MonthGridStyle(
+internal data class MonthGridStyle(
     val today: LocalDate,
     val selected: LocalDate,
     val firstDayOfWeek: DayOfWeek,
-    val categoryDots: Boolean,
+    /** What TalkBack says a tap does: *Select* while browsing, *Open* where a tap opens something. */
+    @StringRes val clickLabel: Int,
     /** Categories in the chosen order, so dots line up the same way every day. */
     val categories: List<CategoryInfo>,
+    /**
+     * Raised to scroll the selected day into view, such as when the workout panel appears under it. A day cell acts
+     * on a change it sees, never on the value it starts with, so scrolling a month in never yanks the list.
+     */
+    val revealRequest: Int = 0,
 )
 
 /** The seven weekday initials, starting on [firstDayOfWeek] (Detail §7.1). Decorative: each day says its weekday. */

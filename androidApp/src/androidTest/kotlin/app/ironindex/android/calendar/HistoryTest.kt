@@ -4,6 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -17,6 +23,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -147,7 +154,7 @@ class HistoryTest {
         openMove(to)
         rule.onNode(hasText("90", substring = true) and isToggleable()).performClick()
         rule.onNodeWithText(str(R.string.transfer_move)).performClick()
-        waitFor(hasText(str(R.string.transfer_move_message, longDate(to, includeYear = to.year != from.year))))
+        waitFor(hasText(str(R.string.transfer_move_message, longDate(to, includeYear = to.year != today.year))))
         rule.onNode(hasText(str(R.string.transfer_option_workout_comment))).assertDoesNotExist()
         rule.onNodeWithText(str(R.string.transfer_move)).performClick()
 
@@ -176,7 +183,8 @@ class HistoryTest {
             "${str(R.string.filter_exercise)}, ${str(R.string.filter_any_exercise)}",
         ).performScrollTo().performClick()
         rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("flat bench")
-        rule.onNodeWithText(BENCH_NAME).performClick()
+        // The workout panel behind the picker may show the same name.
+        rule.onNode(hasText(BENCH_NAME) and hasAnyAncestor(isDialog())).performClick()
         // The count is read on Dispatchers.IO, which Compose's idling doesn't wait for; until it arrives the button
         // reads *Filter*.
         waitFor(hasText(plural(R.plurals.filter_show, 1)))
@@ -185,6 +193,117 @@ class HistoryTest {
         waitFor(hasText(str(R.string.calendar_filtered, ""), substring = true))
         assertTrue(dayDescription(matching).let { CHEST_NAME in it && QUADS_NAME in it })
         assertFalse("a day the filter hides shows no dots", QUADS_NAME in dayDescription(other))
+    }
+
+    /**
+     * T290: tapping a day only selects it. The workout panel shows for a workout day, with *Details* (workout detail)
+     * and *Go to date* (Home on that date), each a 48 dp target; an empty day, a comment-only day and the list view
+     * show none.
+     */
+    @Test
+    fun thePanelShowsOnlyForAWorkoutDay() {
+        val workout = today.minus(DatePeriod(days = 3))
+        val empty = today.minus(DatePeriod(days = 2))
+        val commentOnly = today.minus(DatePeriod(days = 1))
+        log.insert(BENCH, workout, SetValues(100.0, 5))
+        comments.saveWorkoutComment(commentOnly, "Rest day")
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+
+        select(workout)
+        waitFor(details(workout))
+        rule.onNodeWithText(BENCH_NAME).assertExists()
+        rule.onNode(details(workout)).assertIsTouchTarget()
+        rule.onNode(goToDate(workout)).assertIsTouchTarget()
+        val label = rule.onNode(dayCell(workout)).fetchSemanticsNode().config[SemanticsActions.OnClick].label
+        assertEquals("a browsing tap selects", str(R.string.calendar_select_day), label)
+
+        rule.onNode(details(workout)).performClick()
+        waitFor(hasText(str(R.string.workout_detail_go_to)))
+        rule.onNodeWithContentDescription(str(R.string.action_back)).performClick()
+        waitFor(details(workout))
+
+        for (date in listOf(empty, commentOnly)) {
+            select(date)
+            rule.onAllNodes(hasText(str(R.string.calendar_workout_details))).assertCountEquals(0)
+        }
+
+        select(workout)
+        waitFor(details(workout))
+        rule.onNodeWithContentDescription(str(R.string.calendar_list_view)).performClick()
+        rule.onAllNodes(hasText(str(R.string.calendar_workout_details))).assertCountEquals(0)
+        rule.onNodeWithContentDescription(str(R.string.calendar_month_view)).performClick()
+
+        rule.onNode(goToDate(workout)).performClick()
+        rule.waitUntil(TIMEOUT) { currentDay.date.value == workout }
+    }
+
+    /** T290: with a filter applied, the panel shows only while the selected day passes it. */
+    @Test
+    fun aDayTheFilterHidesHasNoPanel() {
+        val squatDay = today.minus(DatePeriod(days = 1))
+        log.insert(BENCH, today, SetValues(100.0, 5))
+        log.insert(SQUAT, squatDay, SetValues(140.0, 5))
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        select(squatDay)
+        waitFor(details(squatDay))
+
+        rule.onNodeWithContentDescription(str(R.string.calendar_filter)).performClick()
+        rule.onNodeWithContentDescription(
+            "${str(R.string.filter_exercise)}, ${str(R.string.filter_any_exercise)}",
+        ).performScrollTo().performClick()
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("flat bench")
+        // The workout panel behind the picker may show the same name.
+        rule.onNode(hasText(BENCH_NAME) and hasAnyAncestor(isDialog())).performClick()
+        waitFor(hasText(plural(R.plurals.filter_show, 1)))
+        rule.onNodeWithText(plural(R.plurals.filter_show, 1)).performClick()
+
+        waitFor(hasText(str(R.string.calendar_filtered, ""), substring = true))
+        rule.onAllNodes(hasText(str(R.string.calendar_workout_details))).assertCountEquals(0)
+        select(today)
+        waitFor(details(today))
+    }
+
+    /** T290: a day with more exercises than fit keeps the panel at its limit; its exercises scroll, the grid stays. */
+    @Test
+    fun aLongWorkoutScrollsInsideThePanel() {
+        (1L..PANEL_OVERFLOW_EXERCISES).forEach { log.insert(it, today, SetValues(10.0, 5)) }
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        waitFor(details(today))
+
+        val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        val sets = hasText(plural(R.plurals.sets_count, 1))
+        val list = rule.onNode(hasScrollAction() and hasAnyDescendant(sets)).fetchSemanticsNode().boundsInRoot
+        assertTrue("the exercises scroll in a short box ($list)", list.height < root.height * PANEL_MAX_SHARE)
+        rule.onNode(details(today)).assertIsDisplayed()
+        rule.onNode(dayCell(today)).assertIsDisplayed()
+    }
+
+    /** T290: when the panel appears under the tapped day's week, the grid scrolls so that week stays in view. */
+    @Test
+    fun theSelectedWeekIsScrolledClearOfThePanel() {
+        val ahead = (1..REVEAL_DAYS_AHEAD).map { today.plus(DatePeriod(days = it)) }
+        ahead.forEach { log.insert(BENCH, it, SetValues(100.0, 5)) }
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        waitFor(dayCell(today))
+
+        // The lowest day on screen: with no panel yet, the panel will cover where it is.
+        val screen = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        val lowest = ahead.mapNotNull { date ->
+            rule.onAllNodes(dayCell(date)).fetchSemanticsNodes().singleOrNull()
+                ?.boundsInRoot?.takeIf { it.bottom < screen.bottom * VISIBLE_SHARE }?.let { date to it.bottom }
+        }.maxBy { it.second }.first
+        rule.onNode(dayCell(lowest)).performClick()
+        waitFor(details(lowest))
+        rule.waitForIdle()
+
+        val cell = rule.onNode(dayCell(lowest)).fetchSemanticsNode().boundsInRoot
+        val title = hasText(longDate(lowest, includeYear = lowest.year != today.year)) and isHeading()
+        val panelTop = rule.onNode(title).fetchSemanticsNode().boundsInRoot.top
+        assertTrue("the day ($cell) sits above the panel (from $panelTop)", cell.bottom <= panelTop)
     }
 
     /**
@@ -211,7 +330,8 @@ class HistoryTest {
             "${str(R.string.filter_exercise)}, ${str(R.string.filter_any_exercise)}",
         ).performScrollTo().assertIsTouchTarget().performClick()
         rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("flat bench")
-        rule.onNodeWithText(BENCH_NAME).performClick()
+        // The workout panel behind the picker may show the same name.
+        rule.onNode(hasText(BENCH_NAME) and hasAnyAncestor(isDialog())).performClick()
         val weight = str(R.string.filter_weight)
         rule.onNodeWithContentDescription(str(R.string.filter_comparison_description, weight), substring = true)
             .performScrollTo().assertIsTouchTarget().performClick()
@@ -238,6 +358,7 @@ class HistoryTest {
         rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
         rule.onNode(hasScrollToNodeAction()).performScrollToNode(dayCell(day))
         rule.onNode(dayCell(day)).performClick()
+        rule.onNode(details(day)).performClick()
 
         val (prefix, suffix) = str(R.string.workout_detail_time, "|").split("|")
         val card = hasContentDescription(prefix, substring = true) and hasClickAction()
@@ -324,6 +445,24 @@ class HistoryTest {
         rule.onNode(day).performClick()
     }
 
+    /** Taps [date] in the month grid, scrolling to it first. */
+    private fun select(date: LocalDate) {
+        val day = dayCell(date)
+        rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(day)
+        rule.onNode(day).performClick()
+        rule.waitForIdle()
+    }
+
+    /** The workout panel's *Details* for [date], by what TalkBack reads. */
+    private fun details(date: LocalDate) = hasContentDescription(
+        str(R.string.calendar_workout_details_spoken, longDate(date, includeYear = date.year != today.year)),
+    )
+
+    /** The workout panel's *Go to date* for [date]. */
+    private fun goToDate(date: LocalDate) = hasContentDescription(
+        str(R.string.calendar_go_to_date_spoken, longDate(date, includeYear = date.year != today.year)),
+    )
+
     /** Two days in the past, ten and nine days ago, so the move never involves today. */
     private fun moveDates(): Pair<LocalDate, LocalDate> =
         today.minus(DatePeriod(days = 10)) to today.minus(DatePeriod(days = 9))
@@ -375,6 +514,14 @@ class HistoryTest {
 
     private companion object {
         const val TIMEOUT = 5_000L
+        const val PANEL_OVERFLOW_EXERCISES = 12L
+        const val REVEAL_DAYS_AHEAD = 42
+
+        /** Above the navigation bar: day cells lower than this share of the screen are hidden behind it. */
+        const val VISIBLE_SHARE = 0.85f
+
+        /** The panel's height limit: a share of the space below the weekday header, so less of the screen. */
+        const val PANEL_MAX_SHARE = 0.4f
         val TOUCH_TARGET = 48.dp
 
         // Seeded exercises and categories (docs/seed-data.md).

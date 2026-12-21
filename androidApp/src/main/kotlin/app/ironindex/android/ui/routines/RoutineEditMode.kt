@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -103,9 +104,18 @@ private sealed interface EditDialog {
 @OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
-fun RoutineEditMode(viewModel: RoutineEditViewModel, actions: RoutineEditActions) {
+fun RoutineEditMode(viewModel: RoutineEditViewModel, actions: RoutineEditActions, addDay: Boolean = false) {
     val labels by viewModel.labels.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<EditDialog?>(null) }
+    // From a routine with no days' *Add day*: ask for the day once the routine has loaded, and only the first time,
+    // not again after a rotation.
+    var addDayPending by rememberSaveable { mutableStateOf(addDay) }
+    LaunchedEffect(viewModel.loaded) {
+        if (viewModel.loaded && addDayPending) {
+            addDayPending = false
+            dialog = EditDialog.AddDay
+        }
+    }
     val context = LocalContext.current
     val resources = LocalResources.current
     val current by rememberUpdatedState(actions)
@@ -380,7 +390,7 @@ private fun DayHeaderRow(
     val moveDown = stringResource(R.string.a11y_move_down)
     val deleteDay = stringResource(R.string.routine_delete_day)
     val choices = buildList {
-        add(MenuChoice(addFromWorkout, R.drawable.ic_history, onClick = onAddFromWorkout))
+        add(MenuChoice(addFromWorkout, R.drawable.ic_content_copy, onClick = onAddFromWorkout))
         add(MenuChoice(editDay, R.drawable.ic_edit, onClick = onRename))
         if (row.index > 0) add(MenuChoice(moveUp, R.drawable.ic_arrow_upward) { onMove(-1) })
         if (row.index < row.dayCount - 1) add(MenuChoice(moveDown, R.drawable.ic_arrow_downward) { onMove(1) })

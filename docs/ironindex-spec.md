@@ -73,15 +73,15 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Where does a copied or moved workout time land? → A: On the new date with the same clock times and duration; start and end move by the number of days between the dates (7)
 - Q: Does Delete Workout History recompute records itself? → A: Yes, for exercises that lost a PR set, in the same transaction; the app still offers a full recalculation afterwards (7, 12)
 - Q: What does the calendar treat as a workout? → A: A date with counted sets. Planned-only and all-zero-only dates get no dots and aren't counted; comment- or time-only dates show only with no filter and are never counted (7)
-- Q: Does *Show N workouts* use the whole filter? → A: Yes; the navigation bar's *N workouts* uses the category filter only (7.1)
+- Q: Does *Show N workouts* use the whole filter? → A: Yes (7.1). The navigation bar's *N workouts*, which used the category filter only, was removed on 2026-12-19
 - Q: Do planned or all-zero sets count as sets that remain after a move or a history delete? → A: Yes; every row on the date counts, so the day's comment and time stay (7)
 
 ### Session 2026-12-04
 
 - Q: Is workout detail a dialog? → A: No, a full screen with a back arrow and previous / next arrows in the app bar; *Go to* (now *Go to this day*) removes it from the back stack, so returning to the Calendar tab shows the calendar (7.1)
 - Q: Can the workout time be edited in workout detail? → A: Not in release 1's calendar work; it is shown read-only until the workout timer (4.6) adds editing. The workout comment and set comments are editable there (7.1)
-- Q: Where is *Go to selected date*? → A: A button at the bottom of the workout panel, not in the action bar, so it is there exactly when the panel is (7.1)
-- Q: Where does the navigation bar sit? → A: Below the month grid, never over it, so every day keeps its whole touch target (7.1)
+- Q: Where is *Go to selected date*? → A: A button at the bottom of the workout panel, not in the action bar, so it is there exactly when the panel is (7.1). Since 2026-12-19 it is *Go to date*, beside *Details*
+- Q: Where does the navigation bar sit? → A: Below the month grid, never over it (7.1). It was removed on 2026-12-19
 - Q: How is the exercise filter's exercise chosen? → A: From a full-screen search picker with *Any exercise* first and plain rows, so the keyboard never hides the results (5, 7.1)
 - Q: How many category dots can a day show? → A: Six at most, in category order; more don't fit a day cell on a 320 dp screen (7.1)
 - Q: Is the calendar filter saved? → A: Only the match-any / match-all choice (`calendar_category_filter_match_all`). The filter itself lasts until it is cleared or the app is closed (7)
@@ -181,6 +181,13 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How does *Add workouts* stay safe? → A: It runs in one transaction on the live database, so everything is added or nothing is, and the app doesn't restart. A crash leaves the data as it was (13.2, SC-007)
 - Q: What doesn't come over from FitNotes? → A: Workout groups (supersets and workout groups are out of scope), goal titles, the first-PR flag (records are recalculated) and rows IronIndex can't hold, such as comments on sets that no longer exist (13.5)
 - Q: What if one FitNotes row breaks an IronIndex data rule (a goal with distance unit 0, two bars for one exercise, a malformed date)? → A: It is fixed by a stated rule or dropped and counted; one row never fails the import. Only a missing required column or an unreadable file refuses it. A goal whose target date is before its start keeps the goal and loses the target date (13.5)
+
+### Session 2026-12-19
+
+- Q: Which Calendar features stay? → A: The owner removed the navigation bar (‹ N workouts ›, its previous / next and its *Workouts* dialog) and the ⋮ menu with its five display settings (Workout panel, Category dots, Navigation bar, Category names, Show sets), to simplify the screen. Nothing in Settings replaces them, and their preferences are gone (7, 7.1, 14)
+- Q: When does the workout panel show? → A: In month view, whenever the selected day has a workout that passes the filter; never in the list view, a picking calendar or the new-user state. A day tap only selects the day (7.1)
+- Q: How is workout detail opened from the month view? → A: From the panel's *Details*, beside *Go to date*; the list view's day cards still open it (7.1)
+- Q: What do the month grid and the list view show? → A: Category dots always, with no outline-circle alternative; the list view always shows each exercise's sets and dot, never its category name (7, 7.1)
 
 ---
 
@@ -316,8 +323,9 @@ chain of migrations, one per version step, applied on app upgrade and on restore
 - Home has no app bar and no IRONINDEX badge. The date bar is the top row and holds the overflow menu (⋮) at its
   right end.
 - Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
-  *Yesterday*, *Tomorrow* or the date (`EEEE, MMMM d`, with the year when not the current year). Tapping the title returns
-  to today.
+  *Yesterday* or *Tomorrow* over the date (`EEEE, MMMM d`), or the weekday (`EEEE`) over the date without it
+  (`MMMM d`), each with the year when not the current year. Tapping the title returns to today; TalkBack reads the full
+  date.
 - **Navigation bar** (Material 3 Expressive's 64 dp short navigation bar, at the bottom of the screen): it is shown on the top-level screens
   (Home, Calendar, Settings, and later Analysis and Body tracker) and hidden on the training screen and other detail
   screens. The app has no navigation drawer.
@@ -570,9 +578,8 @@ Plate calculator: section 11.
 
 - Modes: browse, copy current to a date, copy another date to current, move current to a date, select a date (for "add
   from workout"). A notice line tells the user what to do in the non-browse modes. Month view (infinite vertical list,
-  category colour dots per day, optional navigation bar, optional workout panel) and a List view (newest first; sets,
-  workout comments, times, optional measurements per date). The list view's overflow has three checkable toggles,
-  Category dots, Category names and Show sets, each flipping its preference and redrawing at once.
+  category colour dots per day, and the workout panel for a selected workout day) and a List view (newest first; per
+  date the time, the workout comment, optional measurements, and each exercise with its category dot and sets).
 - Filters (in a filter sheet, a modal bottom sheet opened from the action bar): **category** set with match-any (default) or match-all; **exercise** filter = one exercise
   plus optional weight/reps/distance/duration criteria (exactly / at least / at most / any), ANDed on the same set row. While an exercise filter is active, a matching day still shows the
   dots of all categories that have sets that day. Only the match-any / match-all choice is saved
@@ -580,14 +587,14 @@ Plate calculator: section 11.
 - **What the calendar counts as a workout:** a date with counted sets (section 9: not pending, not all-zero). A date
   with only planned or all-zero sets gets no dots and is not counted. With no filter on, the calendar also shows dates
   that have only a workout comment or a workout time; a filter hides them, and they are never counted as workouts.
-  Previous / next move through the dates the calendar shows. Filters compare only counted sets; weights compare in kg
+  Filters compare only counted sets; weights compare in kg
   and distances in metres, both to 2 decimals, and durations in seconds. A filter passes a date when the category part
   and the exercise part both pass.
 - **Copy Workout** (Home menu, *Copy*) is a dialog offering Copy This Workout and Move This Workout (only when the day
   has sets) and Copy Previous Workout, each opening the calendar in the matching mode. Unlike the empty day's button,
   Copy Previous Workout here lets the user pick any date.
 - **Picking calendar** (copy to, copy from, move to, select): a full screen with a close button, the mode's title, the
-  notice line and the month grid only (no filter, list view or navigation bar), and no bottom navigation bar. Tapping
+  notice line and the month grid only (no filter, list view or workout panel), and no bottom navigation bar. Tapping
   the current date itself toasts *Choose a different date*; in copy-from and select modes, tapping a date with no sets
   toasts *Nothing logged on this date*. Copy and move then open the set selection dialog ("Copy to Thu, Nov 26", "From
   Tue, Nov 24"), which offers every set on the source date, planned ones included, then the confirmation. Afterwards Home shows the date the sets went to and toasts *Sets copied to …* or
@@ -645,38 +652,38 @@ Plate calculator: section 11.
   when it is opened only to look; **Go to this day** (opens the home screen on that date) in Go to mode; **Cancel**
   and **Select** (returns the date to the calendar's select mode) in Select mode. *Go to this day* also takes workout
   detail off the back stack, so returning to the Calendar tab shows the calendar.
-- **Day tap** by mode: copy from or to the current date, move to the tapped date, select, or (browsing) update the
-  workout panel if it is showing (`calendar_detail_visible`, default off) or open the detail view in Go to mode. The
-  dates offered to the pager are the dates with events plus the tapped date.
-- **Action bar:** *Today* selects today and shows it (toast *Today selected*); a List / Month toggle; *Filter* (a
-  filled accent circle while a filter is on); the overflow toggles Workout Panel, Category Dots and Navigation Bar (in
-  the list view: Category dots, Category names and Show sets). While a filter is on, a *Filtered · …* chip under the
-  action bar summarises it and has a clear button (toast *Filter removed*).
-- **Workout Panel:** the selected date, then each exercise with counted sets, its category dot and *N sets*. It sits
-  below the grid in portrait and beside it in landscape. Its last line is the *Go to selected date* button, which opens
-  home on that date; it is there exactly while the panel is (not in the action bar).
-- **Navigation bar** (`calendar_navigation_bar_visible`, default on): a pill below the month grid, never over it, so
-  every day keeps its whole touch target. Previous and next jump to the nearest date with
-  events, or toast *No more workouts found*; the text *N workouts* opens a *Workouts* dialog with the history list. N
-  counts every date in the whole history that has sets and passes the category filter (comment-, time- or
-  measurement-only dates are not counted). The filter sheet's *Show N workouts* counts the same way with the whole
-  filter, exercise criteria included.
+- **Day tap** by mode: copy from or to the current date, move to the tapped date, select, or (browsing) select the
+  date, which shows or hides the workout panel. Workout detail opens in Go to mode from the panel's *Details* or a
+  list view day card. The dates offered to the pager are the dates with events plus the opened date.
+- **Action bar:** the title *Calendar*, then *Today*, which selects today and shows it (toast *Today selected*); a
+  List / Month toggle; and *Filter*, last (a filled accent circle while a filter is on). There is no overflow menu.
+  While a filter is on, a *Filtered · …* chip under the action bar summarises it and has a clear button (toast *Filter
+  removed*).
+- **Workout Panel:** in month view, shown whenever the selected date has a workout (counted sets) that passes the
+  filter, and hidden otherwise: a comment- or time-only date gets none. Never in the list view, a picking calendar or
+  the new-user state. It holds the selected date, then each exercise with counted sets, its category dot and *N sets*,
+  then two outlined buttons side by side, equal in width and 8 dp apart: **Details** (workout detail in Go to mode) and
+  **Go to date** (home on that date). TalkBack reads each with the date ("Details, workout on Thursday, November 19").
+  At large text, when a label won't fit on one line, the buttons stack, *Details* on top. In portrait the panel is
+  pinned below the grid, takes at most 40 % of the height below the weekday header (its exercises scroll past that;
+  the date and buttons stay), and the grid scrolls so the selected week stays clear of it. In landscape it sits beside
+  the grid.
 - **Filter sheet:** category chips (a tick on each chosen one) with a *Match any* / *Match all* connected button group
   (a tick on the chosen one); an *Exercise* field
   that opens a full-screen search picker (*Any exercise* first, then plain rows), so the keyboard never hides the
   results; once an exercise is chosen, a comparison and an outlined value box for each of its fields; and *Show N
-  workouts*, which applies the filter. *Reset*, an outlined button to the left of *Show N workouts* that is there only
+  workouts*, which applies the filter. N counts every date in the whole history that has sets and passes the whole
+  filter, exercise criteria included; dates with only a comment, a time or a measurement don't count. *Reset*, an outlined button to the left of *Show N workouts* that is there only
   while a filter is applied, clears it, unchecks the categories, keeps the match mode, toasts *Filter removed* and
   closes. The criteria scroll while the row with *Reset* and *Show N workouts* stays pinned at the bottom of the
   sheet. On a short screen the sheet expands no higher than a 48 dp strip below the status bar, so its
   drag handle is never under the status bar and the dimmed area above the sheet (tap to close) is a full touch
   target.
 - **Month grid:** `MONTH yyyy` title in capitals; seven weekday columns from `first_day_of_week`; today bold, selected day
-  a filled circle; days with events show one dot per category colour under the number (when `calendar_category_dots_visible`
-  is on, default true) or an outline circle around the number (when off). Today also has a short bar under the number,
+  a filled circle; days with workouts show one dot per category colour under the number. Today also has a short bar under the number,
   so it isn't marked by colour alone. Dots follow the category order and stop at six, the most a day cell holds on a
   320 dp screen. Day cells share the width equally: 48 dp or more from 360 dp up, about 44 dp on a 320 dp screen (the
-  48 dp touch-target check runs at 360 dp); the selected day's filled circle replaces the outline. With no history at all, a card below the grid
+  48 dp touch-target check runs at 360 dp). With no history at all, a card below the grid
   says so and offers *Go to today*.
 
 ## 8. Analysis
@@ -1089,9 +1096,7 @@ false, `auto_select_next_set` false, `keep_screen_on` false,
 `workout_time_auto_start_enabled` false, `workout_time_auto_stop_enabled` false. Rest timer: `rest_timer_auto_start`
 false, `rest_timer_seconds` 180 (long), `rest_timer_vibrate` false, `rest_timer_sound` false, `rest_timer_volume` 0.5
 (float), `rest_timer_show_hint` true. Home: `home_screen_skip_empty_dates` false, `home_screen_confirm_exit` false.
-Calendar: `calendar_category_dots_visible` true, `calendar_detail_visible` false, `calendar_navigation_bar_visible` true,
-`calendar_category_filter_match_all` false, `calendar_history_category_dots_visible` true,
-`calendar_history_category_names_visible` true, `calendar_history_sets_visible` true. Copy: `copy_comments` false, `copy_workout_comments` false, `copy_workout_time` false. Graphs: `graph_show_points` true,
+Calendar: `calendar_category_filter_match_all` false (its display switches were removed on 2026-12-19). Copy: `copy_comments` false, `copy_workout_comments` false, `copy_workout_time` false. Graphs: `graph_show_points` true,
 `graph_show_trend_line` false, `graph_start_at_zero` false, `graph_share_include_graph_details` true,
 `workout_graph_settings_graph_type` and `..._time_period` (int, unset), `analysis_breakdown_settings_breakdown_type` (0)
 and `..._time_period` (1). Estimated 1RM: `estimated_1rm_max_reps_to_include` (int, 0),
@@ -1143,7 +1148,7 @@ cm, Imperial gives lbs and in. "Your selections can be changed from the Settings
 ## 16. Terminology
 
 User-facing terms and what they mean in this spec: **Navigation bar** (the bottom bar of
-top-level destinations, 4.1; not the calendar's date navigation bar in section 7), **Workout bar / Workout sheet** (the training screen's bottom bar and the day's exercise
+top-level destinations, 4.1), **Workout bar / Workout sheet** (the training screen's bottom bar and the day's exercise
 list it opens, 4.1), **Personal Records: Estimated / Actual** (section 12), **Records** (the rep-max grid,
 section 8), **Re-order a Workout** (Home day-summary reorder, 4.3), **Show Exercise Details** (the exercise list detail line,
 section 5), **Settings > Data** (backup, restore, export, delete history, section 13).

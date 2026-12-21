@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -38,6 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
@@ -104,21 +106,11 @@ fun RestTimerAction(viewModel: TrainingViewModel) {
     }
 }
 
-/** The 3 dp line along the app bar's bottom edge, shrinking with the time left (design "Logging — rest timer"). */
-@Composable
-fun RestTimerProgress(viewModel: TrainingViewModel, modifier: Modifier = Modifier) {
-    val state by viewModel.restTimerState.collectAsStateWithLifecycle()
-    val running = state as? RestTimerState.Running ?: return
-    val left = running.remainingSeconds.toFloat() / running.totalSeconds
-    Box(
-        modifier
-            .fillMaxWidth(left)
-            .height(PROGRESS_HEIGHT)
-            .clip(RoundedCornerShape(topEnd = PROGRESS_HEIGHT, bottomEnd = PROGRESS_HEIGHT))
-            .background(IronTheme.colors.tabIndicator),
-    )
-}
-
+/**
+ * The pill while a rest runs (Detail §4.5, design "Logging — rest timer"): the time left, over a `timer.elapsed` bar
+ * that grows from the start edge as the rest runs, empty at the start and full at 0:00. The rest of the pill is
+ * primaryContainer. The bar moves once a second with the time; TalkBack reads only the time left.
+ */
 @Composable
 private fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
     val description = pluralStringResource(
@@ -127,6 +119,12 @@ private fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
         running.remainingSeconds,
     )
     val scheme = MaterialTheme.colorScheme
+    val elapsed = IronTheme.colors.timerElapsed
+    val gone = if (running.totalSeconds > 0) {
+        (running.totalSeconds - running.remainingSeconds).toFloat().div(running.totalSeconds).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -144,6 +142,11 @@ private fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
                 .heightIn(min = IronTheme.spacing.chipVisual)
                 .clip(IronTheme.shapes.full)
                 .background(scheme.primaryContainer)
+                .drawBehind {
+                    val width = size.width * gone
+                    val start = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+                    drawRect(elapsed, topLeft = Offset(start, 0f), size = Size(width, size.height))
+                }
                 .padding(start = 10.dp, end = 12.dp),
         ) {
             Icon(
@@ -409,4 +412,3 @@ private fun NotificationsOffBanner(onOpenSettings: () -> Unit) {
     }
 }
 
-private val PROGRESS_HEIGHT = 3.dp

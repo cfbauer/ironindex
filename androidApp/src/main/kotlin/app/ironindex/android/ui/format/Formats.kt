@@ -75,22 +75,38 @@ fun spokenSet(number: Int, values: List<SetValue>): String =
 fun totalWeight(value: Double): String =
     NumberFormat.getIntegerInstance(currentLocale()).format(kotlin.math.round(value))
 
-/** The day's title, its second line, and the full date (Detail §4.1, Home design). */
+/**
+ * The day's title, its second line, and the full date (Detail §4.1, Home design). The title is *Today*, *Yesterday*,
+ * *Tomorrow* or the weekday ("Wednesday"); the second line is the full date under a relative word, or the date without
+ * its weekday ("September 30") under a weekday, so a date never wraps the title onto two lines.
+ */
 data class DayTitleText(val title: String, val subtitle: String, val fullDate: String, val isRelative: Boolean) {
     /** What TalkBack reads: "Today, Sunday, November 29", or just the date. */
     val spoken: String
         @Composable @ReadOnlyComposable
         get() = if (isRelative) listText(listOf(title, fullDate)) else fullDate
+
+    /** The day in a sentence: the relative word, or the full date ("Adds planned sets to Wednesday, September 30"). */
+    val inSentence: String get() = if (isRelative) title else fullDate
 }
 
 @Composable
 fun dayTitle(date: LocalDate, today: LocalDate): DayTitleText {
-    val full = longDate(date, includeYear = date.year != today.year)
+    val includeYear = date.year != today.year
+    val full = longDate(date, includeYear)
     return when (DateTitle.of(date, today)) {
         DateTitle.Today -> DayTitleText(stringResource(R.string.today), full, full, isRelative = true)
         DateTitle.Yesterday -> DayTitleText(stringResource(R.string.yesterday), full, full, isRelative = true)
         DateTitle.Tomorrow -> DayTitleText(stringResource(R.string.tomorrow), full, full, isRelative = true)
-        is DateTitle.Date -> DayTitleText(full, stringResource(R.string.home_title_hint), full, isRelative = false)
+        is DateTitle.Date -> {
+            val locale = currentLocale()
+            DayTitleText(
+                title = formatWeekday(date, locale),
+                subtitle = formatMonthDay(date, includeYear, locale),
+                fullDate = full,
+                isRelative = false,
+            )
+        }
     }
 }
 
