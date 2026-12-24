@@ -70,7 +70,8 @@ import java.text.NumberFormat
  * Every button is at least 48 dp tall (tokens.md touch target), its label 15 sp with no tracking: 800 on the Volt and
  * Ember pills, 700 on the others. Every dialog is an [IronAlertDialog], for the comps' title and body type. Choices
  * that each need a sentence are [OptionCard]s instead, and work that must finish shows a [ProgressDialog] (design
- * "Restore / Import — states 1 and 2").
+ * "Restore / Import — states 1 and 2"). The rest timer has no text buttons at all, only a play or pause circle, and
+ * closes by tapping outside it or Back (RestTimerDialog.kt).
  */
 
 

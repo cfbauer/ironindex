@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -251,7 +252,11 @@ private fun TimeField(form: SetForm, compact: Boolean) {
     val style = if (compact) IronTheme.numerals.stepperCompact else IronTheme.numerals.timePart
     val height = if (compact) valueBoxHeight(style, IronTheme.spacing.touchTarget) else valueBoxHeight(style)
     val part = TimePartLook(style, height, if (compact) RoundedCornerShape(COMPACT_BOX_CORNER) else null)
-    FieldCard(label = stringResource(R.string.field_time), compact = compact) {
+    FieldCard(
+        label = stringResource(R.string.field_time),
+        compact = compact,
+        modifier = Modifier.testTag(TIME_FIELD_TAG),
+    ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TimePart(form.hours, R.string.field_hours, R.string.field_hours_unit, part, Modifier.weight(1f))
             TimeSeparator(height)
@@ -261,6 +266,9 @@ private fun TimeField(form: SetForm, compact: Boolean) {
         }
     }
 }
+
+/** The time card's test tag: its label and units have no semantics, so a test can't find its edges otherwise. */
+internal const val TIME_FIELD_TAG = "set-fields-time"
 
 /** A time part's number style and box: the time card's 40 sp, or a compact card's 30 sp with 10 dp corners. */
 private class TimePartLook(val style: TextStyle, val height: Dp, val shape: Shape?)

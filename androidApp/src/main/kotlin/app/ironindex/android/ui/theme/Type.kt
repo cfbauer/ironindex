@@ -153,9 +153,6 @@ internal val MainActionStyle: TextStyle = style(weight = 800, size = 15, line = 
 internal val LargeActionStyle: TextStyle = style(weight = 700, size = 16, line = 20, tracking = 0f)
 internal val LargeMainActionStyle: TextStyle = style(weight = 800, size = 16, line = 20, tracking = 0f)
 
-/** The rest timer's −10 and +10 (14 sp, 800; logging design). */
-internal val TimerStepStyle: TextStyle = style(weight = 800, size = 14, line = 20, tracking = 0f)
-
 /**
  * A dialog's body text (15 sp, line height 1.5, no tracking; Routines and Restore designs), and a routine with no
  * days ("No days yet. Tap the pencil to add one.").

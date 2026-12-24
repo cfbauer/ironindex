@@ -173,7 +173,8 @@ class PersonalRecordsUiTest {
 
     private fun save() {
         val before = log.daySets(today).size
-        rule.onNodeWithText(saveLabel()).performClick()
+        // With the keyboard open the screen ends at its top, so Save may need a scroll first, as by hand (T294).
+        rule.onNodeWithText(saveLabel()).performScrollTo().performClick()
         rule.waitUntil(TIMEOUT) { log.daySets(today).size == before + 1 }
     }
 

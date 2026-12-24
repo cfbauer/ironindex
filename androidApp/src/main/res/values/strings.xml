@@ -756,16 +756,20 @@
         <item quantity="one">Rest timer, %d second left. Open timer</item>
         <item quantity="other">Rest timer, %d seconds left. Open timer</item>
     </plurals>
-    <string name="rest_timer_start">Start</string>
-    <string name="rest_timer_stop">Stop</string>
-    <string name="rest_timer_minus_ten">−10</string>
-    <string name="rest_timer_plus_ten">+10</string>
     <string name="rest_timer_less">10 seconds less</string>
     <string name="rest_timer_more">10 seconds more</string>
-    <string name="rest_timer_seconds_label">Rest time in seconds</string>
-    <string name="rest_timer_seconds_summary">seconds · %1$s</string>
-    <string name="rest_timer_seconds_left_summary">seconds left · %1$s</string>
-    <string name="rest_timer_out_of_range">Enter 1–3600 seconds</string>
+    <plurals name="rest_timer_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="rest_timer_play">
+        <item quantity="one">Start rest timer, %d second</item>
+        <item quantity="other">Start rest timer, %d seconds</item>
+    </plurals>
+    <plurals name="rest_timer_pause">
+        <item quantity="one">Pause rest timer, %d second left</item>
+        <item quantity="other">Pause rest timer, %d seconds left</item>
+    </plurals>
     <string name="rest_timer_notifications_off">Notifications are off, so the countdown won’t show outside the app.</string>
     <string name="rest_timer_notifications_settings">Turn on</string>
     <string name="rest_timer_notification_left">%1$s left</string>

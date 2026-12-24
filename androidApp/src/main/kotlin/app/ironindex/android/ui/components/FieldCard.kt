@@ -31,7 +31,8 @@ import app.ironindex.android.ui.theme.IronTheme
 /**
  * One field of the training screen's form in its own card (logging design): an uppercase label such as
  * `WEIGHT (KG)` at the top, with an optional control at its end (the distance unit), then [content]. The label is
- * visual only: each field carries its own spoken label, so TalkBack doesn't read it twice.
+ * visual only: each field carries its own spoken label, so TalkBack doesn't read it twice. While a field inside has
+ * focus, the whole card is kept above the keyboard ([keepAboveKeyboard]).
  *
  * [compact] is Edit sets' smaller card (Routines design): 20 dp corners, 8 dp padding, an 11 sp label indented 4 dp
  * and 6 dp above the content.
@@ -51,6 +52,7 @@ fun FieldCard(
     Column(
         modifier
             .fillMaxWidth()
+            .keepAboveKeyboard()
             .clip(IronShapes.ironCard)
             .background(IronTheme.colors.ironCard)
             .padding(start = CARD_SIDE, end = CARD_SIDE, top = CARD_TOP, bottom = CARD_SIDE),
@@ -90,6 +92,7 @@ private fun CompactFieldCard(
         verticalArrangement = Arrangement.spacedBy(COMPACT_GAP),
         modifier = modifier
             .fillMaxWidth()
+            .keepAboveKeyboard()
             .clip(RoundedCornerShape(COMPACT_CORNER))
             .background(IronTheme.colors.ironCard)
             .padding(COMPACT_PADDING),

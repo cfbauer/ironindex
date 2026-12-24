@@ -56,8 +56,9 @@ import kotlin.math.abs
 
 /**
  * FR-097 at 200 % text on the 360 dp emulators: Home, the training screen, Calendar, Routines, Settings, About, and
- * the restore choice and summary dialogs. The system font scale is set, as a person would set it, so dialogs, menus
- * and sheets, which are windows of their own, are at 200 % too. On every screen, page by page down each scrolling list:
+ * the rest timer, restore choice and summary dialogs. The system font scale is set, as a person would set it, so
+ * dialogs, menus and sheets, which are windows of their own, are at 200 % too. On every screen, page by page down each
+ * scrolling list:
  * - every piece of text is laid out at 200 %;
  * - no text is cut short: no ellipsis and no overflow of the space it was given;
  * - no two pieces of text overlap;
@@ -119,6 +120,28 @@ class LargeTextTest {
     }
 
     /** Today has a workout, so the panel shows, and its two buttons are checked at 200 % (they stack if need be). */
+    /**
+     * The rest timer dialog: − and + restack below the number, and the title and the play circle can be reached. On
+     * Android 13 and later notifications start off, so its banner shows too.
+     */
+    @Test
+    fun restTimerDialog() {
+        launch()
+        rule.onNodeWithText(BENCH_NAME).performScrollTo().performClick()
+        waitFor(hasText(str(R.string.track_save)))
+        rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
+        waitFor(hasContentDescription(str(R.string.rest_timer_less)))
+        assertTextFitsOnEveryPage("rest-timer")
+        val play = context.resources.getQuantityString(R.plurals.rest_timer_play, 2, 2).substringBefore("2")
+        assertReachable(
+            "rest-timer",
+            hasText(str(R.string.rest_timer_title)),
+            hasContentDescription(str(R.string.rest_timer_less)),
+            hasContentDescription(str(R.string.rest_timer_more)),
+            hasContentDescription(play, substring = true),
+        )
+    }
+
     @Test
     fun calendar() {
         launch()
@@ -275,9 +298,13 @@ class LargeTextTest {
      * Scrolls to each of [texts] in the top window, as TalkBack does when it moves to them, and checks each then shows
      * whole. Text that nothing scrolls must already show whole where it is.
      */
-    private fun assertReachable(screen: String, vararg texts: String) {
-        val problems = texts.mapNotNull { text ->
-            val target = rule.onNode(hasText(text) and inTopWindow())
+    private fun assertReachable(screen: String, vararg texts: String) =
+        assertReachable(screen, *texts.map { hasText(it) }.toTypedArray())
+
+    /** [assertReachable] for nodes found by [targets], such as a button known only by its label. */
+    private fun assertReachable(screen: String, vararg targets: SemanticsMatcher) {
+        val problems = targets.mapNotNull { matcher ->
+            val target = rule.onNode(matcher and inTopWindow())
             if (scrollingAncestor(target.fetchSemanticsNode()) != null) target.performScrollTo()
             rule.waitForIdle()
             val node = target.fetchSemanticsNode()

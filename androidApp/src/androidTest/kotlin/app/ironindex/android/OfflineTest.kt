@@ -18,6 +18,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -150,11 +151,14 @@ class OfflineTest {
         saveSet(weight = "100", reps = "5") // The day's first set starts the workout timer.
         rule.waitUntil(TIMEOUT) { runBlocking { workoutTimer.running.first() } != null }
 
+        // The dialog's seconds are stepped, not typed: it opens on the global default, set to 60 here.
+        runBlocking { preferences.set(PrefKeys.REST_TIMER_SECONDS, 60L) }
         rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
-        waitFor(hasContentDescription(str(R.string.rest_timer_seconds_label)))
-        rule.onNodeWithContentDescription(str(R.string.rest_timer_seconds_label)).performTextReplacement("60")
-        rule.onNode(hasText(str(R.string.rest_timer_start)) and hasAnyAncestor(isDialog())).performClick()
+        val play = context.resources.getQuantityString(R.plurals.rest_timer_play, 60, 60)
+        waitFor(hasContentDescription(play) and hasAnyAncestor(isDialog()))
+        rule.onNode(hasContentDescription(play) and hasAnyAncestor(isDialog())).performClick()
         rule.waitUntil(TIMEOUT) { restTimer.state.value is RestTimerState.Running }
+        assertEquals(60, (restTimer.state.value as RestTimerState.Running).totalSeconds)
     }
 
     private fun launch() {
@@ -172,7 +176,8 @@ class OfflineTest {
     private fun saveSet(weight: String, reps: String) {
         rule.onNodeWithContentDescription("${str(R.string.field_weight)} (kg)").performTextReplacement(weight)
         rule.onNodeWithContentDescription(str(R.string.field_reps)).performTextReplacement(reps)
-        rule.onNodeWithText(str(R.string.track_save)).performClick()
+        // With the keyboard open the screen ends at its top, so Save may need a scroll first, as by hand (T294).
+        rule.onNodeWithText(str(R.string.track_save)).performScrollTo().performClick()
     }
 
     private fun waitFor(matcher: SemanticsMatcher) {

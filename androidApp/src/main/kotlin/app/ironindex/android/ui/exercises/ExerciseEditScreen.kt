@@ -52,6 +52,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.categories.CategoryEditDialog
 import app.ironindex.android.ui.components.DiscardChangesDialog
+import app.ironindex.android.ui.components.keepAboveKeyboard
+import app.ironindex.android.ui.components.keyboardPadding
 import app.ironindex.android.ui.format.weightUnit
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -111,7 +113,7 @@ fun ExerciseEditScreen(viewModel: ExerciseEditViewModel, onDone: () -> Unit) {
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
-                .padding(padding)
+                .keyboardPadding(padding)
                 .fillMaxSize()
                 .verticalScroll(scroll)
                 .padding(horizontal = IronTheme.spacing.screenMargin, vertical = 8.dp),
@@ -133,7 +135,7 @@ fun ExerciseEditScreen(viewModel: ExerciseEditViewModel, onDone: () -> Unit) {
                 label = { Text(stringResource(R.string.exercise_notes)) },
                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
                 colors = IronComponentColors.outlinedTextField(),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().keepAboveKeyboard(),
             )
             Actions(viewModel)
         }

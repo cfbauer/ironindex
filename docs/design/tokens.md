@@ -172,7 +172,6 @@ Numeral styles use tabular figures.
 | title.emptyCard | 700 | 100 | 18 | 24 | 0 | no | Calendar's empty-state card, "No workouts yet" |
 | label.action | 700 / 800 | 100 | 15 | 20 | 0 | no | Dialog, workout sheet and 48 dp empty-state buttons (filled ones 800) |
 | label.actionLarge | 700 / 800 | 100 | 16 | 20 | 0 | no | 56 dp buttons: workout detail's *Cancel* in Select mode and the filter sheet's *Reset* (700); the main action (800), such as *New routine*, *Add day*, *Create "…"*, *Show N workouts*, *Go to this day* |
-| label.timerStep | 800 | 100 | 14 | 20 | 0 | no | The rest timer's −10 and +10 |
 | cal.weekday | 700 | 100 | 12 | 16 | 0 | no | The month grid's weekday letters (onSurfaceVariant) |
 | cal.monthTitle | 800 | 100 | 13 | 18 | 1 | no | Month titles in the grid ("DECEMBER 2026") |
 | cal.day | 400 / 800 | 100 | 14 | 20 | 0 | yes | Day numbers in the grid (today 800) |
@@ -342,9 +341,14 @@ All are `full` shape (pills), at least 48 dp tall, label.action (15 sp, no track
 in `androidApp/.../ui/components/Dialogs.kt`. Every dialog's title is titleLarge and its body body.dialog
 (`IronAlertDialog`); the rest timer, the restore choice and the import summary keep headlineSmall titles, as drawn.
 
+**Rest timer.** No text buttons and no *Cancel*: − and + (64 × 56 dp, surfaceVariant, 10 seconds each, icons 26 dp)
+either side of the seconds (num.timer at 48 / width 62), then one centred 64 dp Volt circle with a 30 dp play icon in
+onPrimary, which becomes pause while a rest runs. Tapping outside the dialog or Back closes it.
+
 **Dialogs with their own frame.** `IronAlertDialog` is Material's AlertDialog, which pads every side 24 dp and can't
 be re-padded. Four dialogs whose comps are spaced differently are built on `BasicAlertDialog` and a `Surface` instead,
-with the same shape, `dialogContainerColor()` and elevation:
+with the same shape, `dialogContainerColor()` and elevation. The rest timer is built the same way, since it has no
+button row at all:
 
 | Dialog | File | Why |
 |---|---|---|
@@ -352,6 +356,7 @@ with the same shape, `dialogContainerColor()` and elevation:
 | History's day and set dialog | `ui/training/HistoryTab.kt` | Wider, so *Close*, *Edit* and *Copy* fit on one row at 360 dp |
 | Set selection | `ui/components/SetSelectionDialog.kt` | 20 / 8 / 16 dp padding, the list between dividers |
 | Import summary | `ui/backup/ImportSummaryDialog.kt` | 12 dp below *OK*, *OK* 16 dp from the side, full-width dividers when the list scrolls |
+| Rest timer | `ui/training/RestTimerDialog.kt` | No button row: 20 dp between the title, − / seconds / + and the play circle |
 
 This may be revisited: moving some back to `IronAlertDialog` would trade the comps' spacing for one dialog frame.
 
@@ -431,8 +436,8 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | arrow_back | Back (logging, selection, routines, detail) |
 | chevron_left / chevron_right | Previous / next day, previous / next workout, graph detail |
 | more_vert | Day options, row menus, routine menu |
-| add | Add exercise, New exercise, New routine, Add set, Add day, *Add workouts* |
-| remove | Stepper minus |
+| add | Add exercise, New exercise, New routine, Add set, Add day, *Add workouts*, the rest timer's + (10 seconds more) |
+| remove | Stepper minus, the rest timer's − (10 seconds less) |
 | search | Search field |
 | zoom_out | Selection's no-matches empty state (round 6 Selection board) |
 | close | Clear search, exit selection, remove from routine |
@@ -445,6 +450,8 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | drag_indicator | Drag handles |
 | check | Tick, selected |
 | timer | Rest timer |
+| play_arrow (fill 1) | Play in the rest timer dialog, read as "Start rest timer, 180 seconds" |
+| pause (fill 1) | Pause in the rest timer dialog while a rest runs, read as "Pause rest timer, 53 seconds left". Not on the canvas: the dialog during a rest has no comp |
 | description | Exercise notes, routine notes, the file in the restore choice |
 | chat_bubble (fill 0 / 1) | Set comment empty / filled, workout comment |
 | emoji_events | PR trophy, Calculate Personal Records |

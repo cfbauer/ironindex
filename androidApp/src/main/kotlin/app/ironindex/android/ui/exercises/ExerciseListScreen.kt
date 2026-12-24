@@ -20,11 +20,13 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -63,6 +65,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.EmptyState
 import app.ironindex.android.ui.components.EmptyStateButton
+import app.ironindex.android.ui.components.keyboardPadding
 import app.ironindex.android.ui.format.relativeAge
 import app.ironindex.android.ui.theme.CompactLabelStyle
 import app.ironindex.android.ui.theme.ExerciseNameStyle
@@ -120,7 +123,7 @@ fun ExerciseListScreen(viewModel: ExerciseListViewModel, mode: PickerMode, actio
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        Column(Modifier.keyboardPadding(padding).fillMaxSize()) {
             SearchField(viewModel)
             CategoryChips(state, onChoose = viewModel::choose)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -404,7 +407,9 @@ private fun NoMatches(query: String, onCreate: ((Long?, String?) -> Unit)?, cate
         title = stringResource(R.string.picker_no_matches_title),
         message = stringResource(R.string.picker_no_matches_message, query.trim()),
         icon = R.drawable.ic_zoom_out,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+        // Scrolls: with the keyboard open the screen ends at its top, and *Create "…"* must still be reachable (T294).
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 48.dp),
         action = onCreate?.let {
             {
                 EmptyStateButton(

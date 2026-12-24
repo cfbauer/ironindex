@@ -48,6 +48,7 @@ import app.ironindex.android.ui.components.ReorderableList
 import app.ironindex.android.ui.components.SetFields
 import app.ironindex.android.ui.components.SetRow
 import app.ironindex.android.ui.components.WrappingTopAppBar
+import app.ironindex.android.ui.components.keyboardPadding
 import app.ironindex.android.ui.components.outlinedButtonBorder
 import app.ironindex.android.ui.format.setValues
 import app.ironindex.android.ui.theme.ActionStyle
@@ -102,7 +103,7 @@ fun EditSetsScreen(viewModel: RoutineEditViewModel, editor: SetsEditor, label: E
             key = { it.key },
             onMove = editor::move,
             contentPadding = PaddingValues(bottom = IronTheme.spacing.screenMargin),
-            modifier = Modifier.padding(padding).fillMaxSize(),
+            modifier = Modifier.keyboardPadding(padding).fillMaxSize(),
             header = {
                 Column(Modifier.padding(horizontal = IronTheme.spacing.screenMargin)) {
                     SectionLabel(stringResource(R.string.routine_when_applied))

@@ -158,16 +158,16 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: What about a rest duration outside 1–3600 s? → A: It is refused, not adjusted; the dialog's − and + (10 s steps) keep the value inside the range, so only bad input reaches the limit (4.5)
 - Q: How does the rest timer keep time? → A: It counts against the clock, not the number of ticks, so a late tick never makes it run long; the display drops once a second. Pause is a cancel and a new start from the seconds shown (4.5)
 - Q: Where does a workout timer that crosses midnight save its time? → A: On the date it started, with the end on the next day (4.6)
-- Q: What does the rest timer dialog show while a rest runs? → A: The seconds left, counting down, with *Stop* and *Close*; −10 and +10 are disabled. *Stop* cancels silently and leaves those seconds in the dialog, so *Start* carries on from them (the pause). The dialog closes when the rest ends or is cancelled from the notification (4.5)
+- Q: What does the rest timer dialog show while a rest runs? → A: The seconds left, counting down, with the pause button in place of play; − and + are disabled. Pause cancels silently and leaves those seconds in the dialog, so play carries on from them. The dialog closes when the rest ends or is cancelled from the notification. Until Session 2026-12-20 the dialog had *Stop* and *Close* instead (4.5)
 - Q: How does the training screen show a running rest? → A: As the design draws it: a Volt-tone pill with the time left (`0:53`) in place of the timer button, opening the dialog. A bar inside the pill, in a stronger Volt tone, fills up with the time gone, from empty at the start to full at 0:00; there is no line along the app bar's bottom edge (changed in the design review of 2026-12-17: the line looked like a second tab indicator). It shows on every exercise's screen, since there is one rest timer (4.5)
 - Q: Where is the finish beep heard, and does a locked phone alert on time? → A: The beep plays as media and briefly ducks other audio, so with headphones in it is heard in them over music rather than from the speaker. The vibration uses the alarm usage, so it runs with the screen off, and the app keeps the CPU awake while a rest counts down (at most the rest's length plus a minute), so the alert comes on time (4.5)
 - Q: How are a workout's start and end entered by hand? → A: As clock times on the dialog's date. An end earlier than the start is on the next day and shows its date ("10:33 AM Dec 7"), so a workout that crossed midnight can be entered as well as timed. The end can be picked once there is a start; Save needs a start (4.6)
 - Q: Do the copy, move and routine-apply set selection dialogs have an *Edit* button? → A: No; they show Cancel and the action (Copy, Move, *Log*). Copied sets arrive pending and applied sets planned, and both are confirmed or changed on the training screen when logged, so editing them in the dialog would only repeat that step. Edit on Move would also rewrite logged history, since moved sets keep their ids. The designs' Edit buttons are dropped (7)
 - Q: What does the workout time dialog do while a timer runs? → A: On the timer's own date the start is the timer's, the end reads "Timer running", the duration counts up and Save is hidden: *Stop Timer* saves. On another date the dialog names the date the timer runs for and offers *Stop Timer* for it. *Cancel Timer* is in ⋮ only while a timer runs (4.6)
 - Q: What do the timer notifications open? → A: The rest timer's opens its exercise's training screen, and the workout timer's opens the workout time dialog for the running timer's date (the date being logged if it has stopped since), over whatever screen is showing (4.5, 4.6)
-- Q: When is notification permission asked for? → A: On Android 13 and later, the first time *Start* is tapped in the rest timer dialog or *Start Timer* in the workout time dialog while notifications aren't allowed. The timer starts either way; only the notification is missing until they are (4.5, 4.6)
+- Q: When is notification permission asked for? → A: On Android 13 and later, the first time play is tapped in the rest timer dialog or *Start Timer* in the workout time dialog while notifications aren't allowed. The timer starts either way; only the notification is missing until they are (4.5, 4.6)
 - Q: Which saves start the rest timer automatically? → A: A save that logs a set: a new set, a placeholder or planned set filled in, or a planned set selected and updated. It starts when `rest_timer_auto_start` is on, or when the set was planned by a routine or a copy (`timer_auto_start`), with the exercise's default duration; a rest already running is left alone. Editing a set already logged never starts it (4.2, 4.5)
-- Q: Where are the rest timer's settings? → A: In Settings › Rest Timer, between General and Data: Auto Start, Vibrate, Sound and Volume. Volume is a 0–100% slider in 10% steps, usable while Sound is on; letting go of it plays the beep at the new level. An automatic rest never passes the dialog's *Start*, so on Android 13 and later turning Auto Start on asks for notification permission instead (4.5, 14.1)
+- Q: Where are the rest timer's settings? → A: In Settings › Rest Timer, between General and Data: Auto Start, Vibrate, Sound and Volume. Volume is a 0–100% slider in 10% steps, usable while Sound is on; letting go of it plays the beep at the new level. An automatic rest never passes the dialog's play button, so on Android 13 and later turning Auto Start on asks for notification permission instead (4.5, 14.1)
 
 ### Session 2026-12-09
 
@@ -189,6 +189,15 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: How is workout detail opened from the month view? → A: From the panel's *Details*, beside *Go to date*; the list view's day cards still open it (7.1)
 - Q: What do the month grid and the list view show? → A: Category dots always, with no outline-circle alternative; the list view always shows each exercise's sets and dot, never its category name (7, 7.1)
 - Q: How does a tester find which version they have? → A: Settings › Other › About shows the version name and build number, and tapping it copies them with the app's name for a bug report. Other holds only About until the privacy policy, help, feedback and change log pages exist (14.1)
+
+### Session 2026-12-20
+
+- Q: What may the keyboard cover? → A: Nothing being typed, on any full screen. The focused field shows whole above the keyboard, a multi-line *Notes* field and a time box with its unit included, and the screen's own actions (*Save*, *Save and new*, *Add set*) can be scrolled to while it is open. Bottom bars, such as the training screen's workout bar, stay behind it; dialogs move above it by themselves. This widens the exercise filter picker's rule that the keyboard never hides the results (Session 2026-12-04) to every screen. From the owner's bug report: *Notes* on New exercise stayed hidden while they typed (4.1)
+- Q: What does the simpler rest timer dialog do? → A: The owner dropped the "seconds · 3:00" line, turned −10 and +10 into − and + icons (still read as "10 seconds less" and "10 seconds more"), and replaced *Cancel* and *Start* with one 64 dp Volt play circle, read as "Start rest timer, 180 seconds". Tapping outside the dialog or Back closes it (4.5)
+- Q: What happens after play? → A: The rest starts and the dialog closes, as *Start* did; the pill shows the countdown (4.5)
+- Q: How is a rest paused now? → A: Play turns into pause while a rest runs. Pause stays the light pause *Stop* was: the rest stops silently, the seconds left stay in the dialog, and play carries on from them. Closing the dialog while paused drops them (4.5)
+- Q: Can the seconds still be typed? → A: No. Only − and + change them, so they can't leave 1–3600; − is disabled at 1 and + at 3600. An exercise's default rest time is still typed in its notes, so the dialog can open on 75 (4.5)
+- Q: Do − and + adjust a running rest? → A: No; they stay disabled while it runs, as before (4.5)
 
 ---
 
@@ -359,6 +368,10 @@ chain of migrations, one per version step, applied on app upgrade and on restore
 
   The sheet has no reorder or per-item menu. The screen reader announces the bar as one button, for example
   "Workout, exercise 2 of 5, open".
+- **The keyboard** never hides what is being typed. On every full screen with a text field, the focused field shows
+  whole above the keyboard (a multi-line *Notes* field, and a time box with its unit), and the screen's own actions
+  (*Save*, *Add set*) can be scrolled to while it is open. Bottom bars, such as the workout bar, stay behind it.
+  Dialogs move above it by themselves.
 
 ### 4.2 Set lifecycle on the Track tab
 
@@ -421,8 +434,12 @@ empty text is refused and Delete confirms. Deleting a set deletes its comment.
 - One timer at a time; starting while one runs is ignored. Ticks every second; remaining seconds shown in the action
   bar and in a foreground notification (silent channel, Cancel action; tapping opens the exercise).
 - On finish: optional vibration (pattern 0/1500/1000/1500 ms) and optional beep at `rest_timer_volume` (0..1,
-  default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds: while a rest
-  runs the dialog shows the seconds left with Stop and Close, and Stop leaves those seconds in the dialog for Start.
+  default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds.
+- The dialog: the title, − / seconds / +, and one play button (a Volt circle). The seconds are only stepped, never typed,
+  so they stay in 1..3600. Play starts the rest and closes the dialog. While a rest runs (the dialog opened from the
+  pill) the number counts down, − and + are disabled, and play becomes pause: it stops the rest silently and leaves the
+  seconds left in the dialog, so play carries on from them. Closing the dialog while paused drops those seconds. The
+  dialog has no text buttons; tapping outside it or Back closes it.
   The action bar shows the time left in a pill; a bar inside the pill fills up as the rest runs.
 - `rest_timer_auto_start`: start automatically after a save that logs a set (a new set, or a placeholder or planned set
   filled in), with the exercise's default duration. A set planned by a routine or a copy (`timer_auto_start`) starts it

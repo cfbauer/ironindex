@@ -50,6 +50,7 @@ import app.ironindex.android.ui.components.IronAlertDialog
 import app.ironindex.android.ui.components.IronDropdownMenu
 import app.ironindex.android.ui.components.IronMenuItem
 import app.ironindex.android.ui.components.MoreButton
+import app.ironindex.android.ui.components.keepAboveKeyboard
 import app.ironindex.android.ui.exercises.nameProblemText
 import app.ironindex.android.ui.format.dotText
 import app.ironindex.android.ui.theme.CompactLabelStyle
@@ -209,7 +210,7 @@ fun LabelledField(
 ) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.keepAboveKeyboard(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             label.uppercase(),
             style = MaterialTheme.typography.labelMedium,
