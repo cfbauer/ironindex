@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.IronAlertDialog
@@ -25,6 +26,8 @@ import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DialogConfirmButton
 import app.ironindex.android.ui.components.DialogDismissButton
 import app.ironindex.android.ui.components.DialogSecondaryButton
+import app.ironindex.android.ui.components.cursorAtEnd
+import app.ironindex.android.ui.components.focusWhenShown
 import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.theme.IronComponentColors
 import app.ironindex.android.ui.theme.IronTheme
@@ -32,7 +35,8 @@ import kotlinx.datetime.LocalDate
 
 /**
  * The workout comment for one date (Detail §4.4). An existing comment opens read-only (Edit, Done); a new one opens in
- * edit mode (Cancel, Save), and editing an existing one adds Delete, which confirms. Empty text can't be saved.
+ * edit mode (Cancel, Save), and editing an existing one adds Delete, which confirms. Empty text can't be saved. In
+ * edit mode the cursor is in the text box, after the last character, and the keyboard is open (T296).
  */
 @Composable
 fun WorkoutCommentDialog(
@@ -45,13 +49,13 @@ fun WorkoutCommentDialog(
     var loaded by rememberSaveable(date) { mutableStateOf(false) }
     var existing by rememberSaveable(date) { mutableStateOf<String?>(null) }
     var editing by rememberSaveable(date) { mutableStateOf(false) }
-    var text by rememberSaveable(date) { mutableStateOf("") }
+    var text by rememberSaveable(date, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var confirmDelete by rememberSaveable(date) { mutableStateOf(false) }
 
     LaunchedEffect(date) {
         if (!loaded) {
             existing = load()
-            text = existing.orEmpty()
+            text = cursorAtEnd(existing.orEmpty())
             editing = existing == null
             loaded = true
         }
@@ -68,7 +72,8 @@ fun WorkoutCommentDialog(
                     onValueChange = { text = it },
                     label = { Text(stringResource(R.string.workout_comment_hint)) },
                     colors = IronComponentColors.outlinedTextField(),
-                    modifier = Modifier.fillMaxWidth(),
+                    // The box shows only to be typed in: a new comment, or after Edit (T296).
+                    modifier = Modifier.fillMaxWidth().focusWhenShown(),
                 )
             } else {
                 // The person's own words, in onSurface as the routine notes comp draws them.
@@ -80,10 +85,10 @@ fun WorkoutCommentDialog(
                 DialogConfirmButton(
                     label = stringResource(R.string.action_save),
                     onClick = {
-                        onSave(text)
+                        onSave(text.text)
                         onDismiss()
                     },
-                    enabled = text.isNotBlank(),
+                    enabled = text.text.isNotBlank(),
                 )
             } else {
                 DialogConfirmButton(stringResource(R.string.action_done), onDismiss)

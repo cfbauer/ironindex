@@ -16,8 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -58,3 +62,19 @@ fun Modifier.keepAboveKeyboard(): Modifier = composed {
     }
     bringIntoViewRequester(requester).onFocusChanged { focused = it.hasFocus }
 }
+
+/**
+ * Puts the cursor in this text field as soon as it shows, which opens the keyboard (T296). For a box that is there to
+ * be typed in, such as a comment dialog's in edit mode, so nobody has to tap it first.
+ */
+fun Modifier.focusWhenShown(): Modifier = composed {
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(requester) { requester.requestFocus() }
+    focusRequester(requester)
+}
+
+/**
+ * [text] with the cursor after its last character, for a box that [focusWhenShown] focuses. A box holding a plain
+ * String puts its cursor before the first character until it's tapped.
+ */
+fun cursorAtEnd(text: String): TextFieldValue = TextFieldValue(text, TextRange(text.length))

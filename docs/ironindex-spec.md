@@ -199,6 +199,10 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 - Q: Can the seconds still be typed? → A: No. Only − and + change them, so they can't leave 1–3600; − is disabled at 1 and + at 3600. An exercise's default rest time is still typed in its notes, so the dialog can open on 75 (4.5)
 - Q: Do − and + adjust a running rest? → A: No; they stay disabled while it runs, as before (4.5)
 
+### Session 2026-12-24
+
+- Q: Does a comment dialog open with the keyboard? → A: Yes, whenever it shows its text box: a new set or workout comment opens with the cursor in the box and the keyboard open, and an existing comment's *Edit* does the same with the cursor after the last character. An existing comment still opens read-only, with no keyboard. At the owner's request (4.4)
+
 ---
 
 ## 1. Product summary
@@ -423,7 +427,9 @@ Set comment: one per set, a `Comment` row (owner_type 1), non-empty text, timest
 comment: exactly one `WorkoutComment` row per date. Saving a comment on a date with no row inserts it; saving over an
 existing comment updates that row. Multiple rows for the same date are not retained. The comment dialog opens read-only
 for an existing comment (Edit, Done) and in edit mode for a new one (Cancel, Delete for an existing comment, Save);
-empty text is refused and Delete confirms. Deleting a set deletes its comment.
+empty text is refused and Delete confirms. In edit mode, a new comment or after Edit, the cursor is in the text box,
+after the last character, and the keyboard is open, so nobody has to tap the box first. Deleting a set deletes its
+comment.
 
 ### 4.5 Rest timer
 

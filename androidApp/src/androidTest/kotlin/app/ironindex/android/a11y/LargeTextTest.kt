@@ -15,14 +15,20 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
@@ -31,6 +37,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.ironindex.android.R
 import app.ironindex.android.testing.FreshInstall
+import app.ironindex.android.testing.SoftKeyboard
 import app.ironindex.android.testing.SystemFontScale
 import app.ironindex.android.ui.AppNavHost
 import app.ironindex.android.ui.CurrentDay
@@ -119,7 +126,6 @@ class LargeTextTest {
         assertTextFitsOnEveryPage("training")
     }
 
-    /** Today has a workout, so the panel shows, and its two buttons are checked at 200 % (they stack if need be). */
     /**
      * The rest timer dialog: − and + restack below the number, and the title and the play circle can be reached. On
      * Android 13 and later notifications start off, so its banner shows too.
@@ -142,6 +148,36 @@ class LargeTextTest {
         )
     }
 
+    /**
+     * A new set comment opens with the keyboard up (T296), which leaves the dialog little room at 200 %. Its title,
+     * text box, Cancel and Save can still be reached.
+     */
+    @Test
+    fun newSetCommentWithTheKeyboardOpen() {
+        launch()
+        rule.onNodeWithText(BENCH_NAME).performScrollTo().performClick()
+        waitFor(hasText(str(R.string.track_save)))
+        // Set 1 has a comment; set 2 is the first without one.
+        val add = hasContentDescription(str(R.string.set_comment_add))
+        val list = hasScrollToNodeAction() and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        rule.onAllNodes(list).onFirst().performScrollToNode(add)
+        rule.onAllNodes(add).onFirst().performClick()
+        val box = hasSetTextAction() and hasAnyAncestor(isDialog())
+        waitFor(box)
+        SoftKeyboard.awaitShown(rule, SoftKeyboard.dialogWindow())
+
+        assertTextFitsOnEveryPage("set-comment")
+        assertReachable(
+            "set-comment",
+            hasText(str(R.string.set_comment_title, 2)),
+            box,
+            hasText(str(R.string.action_cancel)),
+            hasText(str(R.string.action_save)),
+        )
+    }
+
+    /** Today has a workout, so the panel shows, and its two buttons are checked at 200 % (they stack if need be). */
     @Test
     fun calendar() {
         launch()

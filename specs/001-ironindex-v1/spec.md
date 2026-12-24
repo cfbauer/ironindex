@@ -381,6 +381,12 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
 - Q: Can the seconds still be typed? → A: No; only − and + change them, within 1–3600 (Detail §4.5)
 - Q: Do − and + adjust a running rest? → A: No; they stay disabled while it runs (Detail §4.5)
 
+### Session 2026-12-24
+
+- Q: Does a comment dialog open with the keyboard? → A: Yes, at the owner's request, whenever it shows its text box. A
+  new set or workout comment opens with the cursor in the box and the keyboard open; *Edit* on an existing comment
+  does the same, with the cursor after the last character. An existing comment still opens read-only (Detail §4.4)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)

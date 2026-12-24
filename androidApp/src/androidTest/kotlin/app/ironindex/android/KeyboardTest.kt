@@ -1,22 +1,24 @@
 package app.ironindex.android
 
-import android.os.Looper
-import android.os.SystemClock
 import android.view.View
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -24,25 +26,32 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.compose.ui.text.TextRange
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.ironindex.android.testing.FreshInstall
+import app.ironindex.android.testing.SoftKeyboard
+import app.ironindex.android.ui.CurrentDay
 import app.ironindex.android.ui.components.TIME_FIELD_TAG
+import app.ironindex.core.data.CommentRepository
+import app.ironindex.core.data.TrainingLogRepository
+import app.ironindex.core.model.SetValues
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 
 /**
  * T294: on a full screen, the focused text field and the screen's own actions can be scrolled above the soft keyboard
  * (Detail §4.1). The app runs in [MainActivity], not a bare test activity, so its window is set up as
  * people get it: edge to edge, with the manifest's `adjustResize`.
+ *
+ * T296: a comment dialog that shows its text box puts the cursor in it and opens the keyboard (Detail §4.4).
  *
  * Each test waits for the keyboard to finish opening, then measures against its top edge. The emulator needs a soft
  * keyboard (the ci AVDs set `hw.keyboard=no`). If none shows, the test fails rather than passing unchecked.
@@ -52,8 +61,11 @@ class KeyboardTest {
     @get:Rule
     val rule = createEmptyComposeRule()
 
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val context = instrumentation.targetContext
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val koin = GlobalContext.get()
+    private val log: TrainingLogRepository = koin.get()
+    private val comments: CommentRepository = koin.get()
+    private val today: LocalDate = koin.get<CurrentDay>().today()
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var decorView: View
 
@@ -130,43 +142,62 @@ class KeyboardTest {
         assertAbove(top, rule.onNode(save).fetchSemanticsNode(), "Save")
     }
 
+    /** T296: a new set comment opens with the cursor in its text box and the keyboard open. */
+    @Test
+    fun aNewSetCommentOpensWithTheKeyboard() {
+        log.insert(BENCH, today, SetValues(100.0, 5))
+        openTraining()
+        rule.onNodeWithContentDescription(str(R.string.set_comment_add)).performClick()
+        waitFor(commentBox())
+        rule.onNode(commentBox()).assertIsFocused()
+        SoftKeyboard.awaitShown(rule, SoftKeyboard.dialogWindow())
+    }
+
+    /** T296: an existing set comment opens read-only with no keyboard. *Edit* puts the cursor after its last letter. */
+    @Test
+    fun editingASetCommentPutsTheCursorAtTheEnd() {
+        comments.saveSetComment(log.insert(BENCH, today, SetValues(100.0, 5)), COMMENT)
+        openTraining()
+        rule.onNodeWithContentDescription(str(R.string.set_comment_edit)).performClick()
+        waitFor(hasText(COMMENT) and hasAnyAncestor(isDialog()))
+        rule.onNode(commentBox()).assertDoesNotExist()
+        val dialog = SoftKeyboard.dialogWindow()
+        SoftKeyboard.assertStaysClosed(rule, dialog)
+
+        rule.onNode(hasText(str(R.string.action_edit)) and hasAnyAncestor(isDialog())).performClick()
+        waitFor(commentBox())
+        rule.onNode(commentBox())
+            .assertIsFocused()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(COMMENT.length)))
+        SoftKeyboard.awaitShown(rule, dialog)
+    }
+
+    /** T296: the day menu's *Workout comment*, on a day with none, opens with the cursor in its text box. */
+    @Test
+    fun aNewWorkoutCommentOpensWithTheKeyboard() {
+        rule.onNodeWithContentDescription(str(R.string.home_day_options)).performClick()
+        rule.onNodeWithText(str(R.string.day_menu_workout_comment)).performClick()
+        waitFor(commentBox())
+        rule.onNode(commentBox()).assertIsFocused()
+        SoftKeyboard.awaitShown(rule, SoftKeyboard.dialogWindow())
+    }
+
+    private fun openTraining() {
+        waitFor(hasText(BENCH_NAME))
+        rule.onNodeWithText(BENCH_NAME).performClick()
+        waitFor(hasText(str(R.string.track_save)))
+    }
+
+    /** A comment dialog's text box: the training screen behind it has text fields too. */
+    private fun commentBox(): SemanticsMatcher = hasSetTextAction() and hasAnyAncestor(isDialog())
+
     private fun openPicker() {
         rule.onNodeWithText(str(R.string.home_start_new_workout)).performClick()
         waitFor(resultsList())
     }
 
-    /**
-     * Waits until the soft keyboard is open and has stopped moving, lets the screen settle around it, and returns its
-     * top edge in window pixels.
-     */
-    private fun keyboardTop(): Float {
-        var last = -1
-        var since = 0L
-        try {
-            rule.waitUntil(KEYBOARD_TIMEOUT_MILLIS) {
-                val ime = onMain { imeBottom() }
-                val now = SystemClock.uptimeMillis()
-                if (ime != last) {
-                    last = ime
-                    since = now
-                }
-                ime > 0 && now - since >= KEYBOARD_SETTLE_MILLIS
-            }
-        } catch (_: ComposeTimeoutException) {
-            fail("The soft keyboard never showed. This test needs an on-screen keyboard (an AVD with hw.keyboard=no).")
-        }
-        rule.waitForIdle()
-        return onMain { rootHeight() - imeBottom() }.toFloat()
-    }
-
-    /** The keyboard's height above the window's bottom edge, or 0 while it's hidden. */
-    private fun imeBottom(): Int {
-        val insets = ViewCompat.getRootWindowInsets(decorView) ?: return 0
-        val ime = WindowInsetsCompat.Type.ime()
-        return if (insets.isVisible(ime)) insets.getInsets(ime).bottom else 0
-    }
-
-    private fun rootHeight(): Int = decorView.height
+    /** The keyboard's top edge in the activity's window, once it's open (it fails if no keyboard shows). */
+    private fun keyboardTop(): Float = SoftKeyboard.awaitTop(rule, decorView)
 
     /** All of [node], unclipped, ends at or above the keyboard's [top]: a clipped part would still be hidden. */
     private fun assertAbove(top: Float, node: SemanticsNode, name: String) {
@@ -187,21 +218,14 @@ class KeyboardTest {
         rule.waitUntil(TIMEOUT_MILLIS) { rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    /** Runs [block] on the main thread, from whichever thread `waitUntil` checks its condition on. */
-    private fun <T> onMain(block: () -> T): T {
-        if (Looper.myLooper() == Looper.getMainLooper()) return block()
-        var result: Result<T>? = null
-        instrumentation.runOnMainSync { result = runCatching(block) }
-        return checkNotNull(result).getOrThrow()
-    }
-
     private fun str(@StringRes id: Int): String = context.getString(id)
 
     private companion object {
         const val CARDIO_NAME = "Outdoor Running"
+        const val BENCH = 37L
+        const val BENCH_NAME = "Barbell Flat Bench Press"
+        const val COMMENT = "Paused at the chest"
         const val TIMEOUT_MILLIS = 10_000L
-        const val KEYBOARD_TIMEOUT_MILLIS = 15_000L
-        const val KEYBOARD_SETTLE_MILLIS = 500L
         const val TO_THE_END = 100_000f
         const val TOLERANCE_PX = 1f
     }

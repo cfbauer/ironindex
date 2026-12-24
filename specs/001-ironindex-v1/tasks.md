@@ -1392,6 +1392,45 @@ during a rest has no comp: it follows the owner's decisions of 2026-12-20, recor
     - DesignReviewCapture `log-*-rest-timer-dialog` on ci_29 matches the comp: 235 dp tall (comp 236), 64 × 56 steppers, 20 dp above the circle, 24 dp below. Material Symbols' − / + and play are a little lighter than the comp's drawn strokes. On ci_37 the capture stops after play: the capture doesn't grant notification permission, so the system prompt covers the app (Start did the same). Checked by hand on ci_29: pause shows during a rest with − / + greyed, and after pause 147 stays, play returns and the pill goes.
     - Docs: Detail §4.5 has the dialog paragraph, and its clarifications say play and pause. Session 2026-12-20 in both specs has the owner's change and four decisions. tokens.md: label.timerStep dropped, add / remove name the rest timer, play_arrow and pause rows, the Rest timer note under Dialog buttons and its row among the dialogs with their own frame.)
 
+## Phase 15j: Comment Dialogs Open the Keyboard (2026-12-24)
+
+**Purpose**: The owner asked that a comment dialog put the cursor in its text box and open the keyboard, so a comment
+can be typed straight away. Today the field has to be tapped first: nothing has focus when the dialog opens. No comp
+change is needed.
+
+- [X] T296 Focus the comment text box and open the keyboard whenever a comment dialog shows the text box.
+  - **Where**: change the two dialogs, so every place that opens them gets it.
+    - SetCommentDialog (ui/training/SetCommentDialog.kt), opened from the Track tab, the History tab and workout detail.
+    - WorkoutCommentDialog (ui/home/WorkoutCommentDialog.kt), opened from the day menu and workout detail.
+  - **When**:
+    - A new comment opens in edit mode. The text box has focus and the keyboard opens with the dialog.
+    - An existing comment still opens read-only (Detail §4.4), with no text box and no keyboard. Tapping *Edit* focuses the text box with the cursor after the last character, and opens the keyboard.
+  - **How**:
+    - Put a `FocusRequester` on the OutlinedTextField and request focus when edit mode starts (`LaunchedEffect(editing)`). FilterSheet.kt's exercise picker already requests focus this way when it opens.
+    - On its first frame a dialog's window may not have window focus yet, so the field takes focus but no keyboard shows. If that happens on ci_37, wait for `LocalWindowInfo.current.isWindowFocused` before requesting, or show the keyboard with `LocalSoftwareKeyboardController`.
+    - The text is held as a String, and a field focused from code may put the cursor at the start. If it does, hold a `TextFieldValue` (or `TextFieldState`) and move the selection to the end when edit mode starts.
+    - T294 found that Android moves a dialog above the keyboard, so *Cancel* and *Save* stay on screen.
+  - **Test**: run on ci_37 (soft keyboard) and ci_29. Add these to KeyboardTest, which fails if no keyboard shows. Its check reads the activity's root view; with a dialog focused it may need the dialog's own window.
+    - Track tab, a set with no comment: tap its comment icon. The text box has focus and the keyboard shows.
+    - A set with a comment: the dialog opens read-only with no keyboard. Tap *Edit*. The text box has focus, the cursor is after the last character (`TextSelectionRange`), and the keyboard shows.
+    - The day menu's *Workout comment* on a day with none: the text box has focus and the keyboard shows.
+    - At 200 % (LargeTextTest), a new set comment's text box, *Cancel* and *Save* can be reached with the keyboard open.
+    - Run the full suite on ci_37 too. Tests that open a comment dialog will now have the keyboard up.
+  - Check on the owner's phone after ci_37.
+  - **Docs**: in docs/ironindex-spec.md §4.4, the comment dialog paragraph: edit mode (a new comment, or after *Edit*) puts the cursor at the end of the text box and opens the keyboard. Record the owner's request in a Session 2026-12-24 in both specs.
+  - (done: ui/components/KeyboardPadding.kt has two more helpers. `focusWhenShown()` requests focus for a text field when it enters composition. `cursorAtEnd(text)` is a `TextFieldValue` with the cursor after the last character.
+    - Both dialogs hold their text as a `TextFieldValue` (saved with `TextFieldValue.Saver`) that starts at `cursorAtEnd`, and put `focusWhenShown()` on the text box. The box shows only in edit mode, so a new comment and *Edit* both focus it.
+    - The plain request was enough: the keyboard opened with the dialog on ci_37 and ci_29 with no wait for window focus. Checked by hand on both with *Workout comment*; `dumpsys input_method` reports `mInputShown=true`. Before the change the box had no focus, and as a String it held its cursor at 0 even with "Paused at the chest" in it.
+    - Tests: the keyboard wait moved from KeyboardTest to testing/SoftKeyboard.kt, so LargeTextTest can use it. Android moves a dialog's window above the keyboard, so the keyboard covers none of it and its `ime` inset is 0. `awaitShown` reads the window's `isVisible(ime)` from Android 11. Before that it asks the input method service (`mInputShown=true`), because on API 29 WindowInsetsCompat can only tell how much of a window the keyboard covers.
+    - KeyboardTest has three new tests, which failed before the change (no focus) and pass after on both emulators:
+      - `aNewSetCommentOpensWithTheKeyboard`: the box has focus, and the keyboard shows.
+      - `editingASetCommentPutsTheCursorAtTheEnd`: read-only, with no box, and the keyboard stays closed. After *Edit*, the box has focus, the cursor is at 19 of 19, and the keyboard shows.
+      - `aNewWorkoutCommentOpensWithTheKeyboard`: from the day menu, the box has focus and the keyboard shows.
+    - LargeTextTest's `newSetCommentWithTheKeyboardOpen` checks set 2's new comment at 200 % with the keyboard up. Everything fits, and the title, box, *Cancel* and *Save* can be reached. The calendar test's KDoc, which T295 had left above the rest timer test, is back above it.
+    - Full suite: ci_37 128 tests, 0 failures; ci_29 128 tests, 0 failures (16 skipped on each). KeyboardTest and the 200 % test were rerun on ci_37 after the API 29 change to SoftKeyboard. Lint has only the 4 known warnings; detekt and the shared tests are clean.
+    - Docs: Detail §4.4 has the rule, and both specs have Session 2026-12-24.
+    - Still to do: the check on the owner's phone.)
+
 ---
 
 ## Dependencies & Execution Order
@@ -1409,6 +1448,7 @@ during a rest has no comp: it follows the owner's decisions of 2026-12-20, recor
 - **About screen (Phase 15g)**: no dependencies; T293 touches SettingsScreen.kt and navigation, so don't run it alongside other Settings work. T188 later adds the privacy policy row to the same *Other* section.
 - **Keyboard covers text fields (Phase 15h)**: no dependencies. T294 touches ExerciseEditScreen.kt, ExerciseListScreen.kt, TrackTab.kt / TrainingScreen.kt, EditSetsScreen.kt and RoutineEditMode.kt, so don't run it alongside other work on those screens. Do it before the benchmarks (T181–T183).
 - **Simpler rest timer dialog (Phase 15i)**: no dependencies. T295 touches RestTimerDialog.kt, strings.xml, tokens.md and the timer, offline, large-text and design-capture tests, none of which T294 touches, so the two can run in parallel. Both add to Session 2026-12-20 in the two specs: whichever runs second adds to the session the first one created.
+- **Comment dialogs open the keyboard (Phase 15j)**: no dependencies on open tasks. T296 touches SetCommentDialog.kt, WorkoutCommentDialog.kt, KeyboardTest and LargeTextTest. It adds to T294's KeyboardTest.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies
