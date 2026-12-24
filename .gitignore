@@ -16,5 +16,10 @@ captures/
 *.aab
 *.hprof
 
+# Release signing for sideloaded tester builds (androidApp/build.gradle.kts)
+keystore.properties
+*.jks
+*.keystore
+
 # CI artifacts downloaded for local inspection
 /artifacts/

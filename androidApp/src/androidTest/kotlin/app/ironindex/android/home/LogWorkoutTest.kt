@@ -29,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -122,7 +123,8 @@ class LogWorkoutTest {
         rule.onNodeWithContentDescription(weightLabel("kg")).performTextReplacement("0")
         rule.onNodeWithContentDescription(str(R.string.field_reps)).performTextReplacement("0")
 
-        rule.onNodeWithText(saveLabel()).performClick()
+        // With the keyboard open the screen ends at its top, so Save may need a scroll first, as by hand (T294).
+        rule.onNodeWithText(saveLabel()).performScrollTo().performClick()
         rule.waitForIdle()
 
         assertTrue(log.daySets(today).isEmpty())
@@ -137,12 +139,13 @@ class LogWorkoutTest {
         openFromPicker(BENCH_NAME)
         rule.onNodeWithContentDescription(weightLabel("lbs")).performTextReplacement("102.5")
         rule.onNodeWithContentDescription(str(R.string.field_reps)).performTextReplacement("8")
-        rule.onNodeWithText(saveLabel()).performClick()
+        // With the keyboard open the screen ends at its top, so Save may need a scroll first, as by hand (T294).
+        rule.onNodeWithText(saveLabel()).performScrollTo().performClick()
 
         rule.waitUntil(TIMEOUT) { log.daySets(today).isNotEmpty() }
         assertEquals(Units.lbsToKg(102.5), log.daySets(today).single().values.metricWeight, 1e-9)
 
-        rule.onNodeWithText(str(R.string.track_clear)).performClick()
+        rule.onNodeWithText(str(R.string.track_clear)).performScrollTo().performClick()
         rule.onNode(setRow(1)).performClick()
         waitFor(hasContentDescription(weightLabel("lbs")) and hasText("102.5"))
         rule.onNode(setRow(1)).assert(hasContentDescription("102.5 lbs", substring = true))

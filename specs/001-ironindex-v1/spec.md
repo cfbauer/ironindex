@@ -204,8 +204,8 @@ corrected (Constitution, Principle IV).
 - Q: Which timer does auto-stop stop? → A: Only a running timer, when every counted set on its own date is complete
   (Detail §4.6)
 - Q: What about a rest duration outside 1–3600 s? → A: It is refused; the dialog's steps stay in range (Detail §4.5)
-- Q: How is a rest paused? → A: *Stop* in the running dialog leaves the seconds left there, and *Start* carries on
-  from them (Detail §4.5)
+- Q: How is a rest paused? → A: Pause in the running dialog leaves the seconds left there, and play carries on from
+  them. Until Session 2026-12-20 these were *Stop* and *Start* (Detail §4.5)
 - Q: Do the copy, move and routine-apply dialogs have *Edit*? → A: No; copied sets arrive pending and applied sets
   planned, both changed when logged, and Edit on Move would rewrite history. The designs' Edit is dropped (Detail §7)
 - Q: How is a workout that crossed midnight entered by hand? → A: An end earlier than the start is on the next day
@@ -358,6 +358,34 @@ From the owner's testing on their phone.
   tap only selects. The panel ends with *Details* (workout detail) and *Go to date* (Home on that date) side by side;
   in portrait it is pinned at the bottom and takes at most 40 % of the height, its exercises scrolling past that
   (Detail §7.1)
+- Q: How does a tester find which version they have? → A: Settings gets an *Other* section with one row, *About*,
+  showing the version. About shows the app's name, "Version 0.1.0 (1)" (version name, then build number), one sentence
+  on what the app is, and the licence (GNU GPL, version 3). Tapping the version copies "IronIndex 0.1.0 (1)" for a bug
+  report. The other Other rows (privacy policy, help, feedback, change log) join when their pages exist (Detail §14.1)
+
+### Session 2026-12-20
+
+From the owner's bug report: *Notes* on New exercise stayed hidden under the keyboard while they typed.
+
+- Q: What may the keyboard cover? → A: Nothing being typed. On every full screen the focused text field shows whole
+  above the keyboard, and the screen's own actions (*Save*, *Add set*) can be scrolled to while it is open. This
+  widens the filter picker's rule that the keyboard never hides the results. Bottom bars such as the workout bar stay
+  behind it, and dialogs move above it by themselves (Detail §4.1)
+
+The owner simplified the rest timer dialog: no "seconds · 3:00" line, − and + icons for −10 and +10, and one Volt play
+circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
+
+- Q: What happens after play? → A: The rest starts and the dialog closes (Detail §4.5)
+- Q: How is a rest paused now? → A: Play becomes pause while a rest runs, and stays the light pause: the rest stops
+  silently and the seconds left stay for play (Detail §4.5)
+- Q: Can the seconds still be typed? → A: No; only − and + change them, within 1–3600 (Detail §4.5)
+- Q: Do − and + adjust a running rest? → A: No; they stay disabled while it runs (Detail §4.5)
+
+### Session 2026-12-24
+
+- Q: Does a comment dialog open with the keyboard? → A: Yes, at the owner's request, whenever it shows its text box. A
+  new set or workout comment opens with the cursor in the box and the keyboard open; *Edit* on an existing comment
+  does the same, with the cursor after the last character. An existing comment still opens read-only (Detail §4.4)
 
 ## User Scenarios & Testing *(mandatory)*
 

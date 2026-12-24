@@ -1283,6 +1283,154 @@ This undoes T279 and the strip and menu parts of earlier tasks. Record the decis
     - In Conventions › Paging buttons (321), "workout detail's and the Calendar strip's are bare" becomes "workout detail's are bare".
   - (done: docs/ironindex-spec.md has a Session 2026-12-19 for the Calendar, and §7, §14 and §16 are updated; the count rule moved into *Filter sheet*. spec.md and tokens.md are updated as listed.)
 
+## Phase 15g: About Screen (2026-12-19)
+
+**Purpose**: Show what the app is and which version is installed. Testers now sideload release builds (signed with the
+tester key, see androidApp/build.gradle.kts), and a bug report needs the version. Detail §12 already lists About under
+Settings › Other; no Other section is built yet. There is no comp: build it from the existing Settings patterns, and if
+the owner wants a comp, the design agent draws it before this task starts.
+
+- [X] T293 Add an About screen, opened from a new *Other* section at the end of Settings (after *Data*) holding one row, *About*, in the same row style as *Data*'s rows (ui/settings/SettingsRows.kt). The screen is a sub-screen with a back arrow and the title *About*, like Delete workout history, and shows, top to bottom:
+  - The app name, from `app_name`, so the rename in T189 carries through (the debug build shows "IronIndex Debug").
+  - The version as "Version 0.1.0 (1)": `versionName` with `versionCode` in brackets, read from `PackageManager.getPackageInfo` (don't turn on BuildConfig for this). The debug build shows "0.1.0-debug". Tapping the version copies "IronIndex 0.1.0 (1)" to the clipboard for a bug report; on API 33+ the system shows its own copy confirmation, below that show a snackbar "Version copied". Its TalkBack action label is "Copy version".
+  - One sentence on what the app is: "A simple workout log for lifting and cardio and stays out of your way, kept on your phone."
+  - The licence: "Free software under the GNU General Public License, version 3" (LICENSE at the repo root).
+  - No links yet: the privacy policy (T188), help, feedback and change log rows join Settings › Other when their pages exist. Third-party licence notices are out of scope unless the owner asks for them.
+  - Strings in strings.xml; text in the screen's existing styles (title, body, label), 48 dp targets, and it fits at 200% text (add the screen to LargeTextTest).
+  - Add an instrumented test (SettingsTest or a new AboutTest): Settings › About shows the app name and a version matching `PackageInfo.versionName` and `longVersionCode`, and tapping the version puts that text on the clipboard.
+  - Docs: in docs/ironindex-spec.md §12, say what About shows and that Other holds only About for now; add the decision to spec.md's Session 2026-12-19.
+  - (done: ui/settings/AboutScreen.kt, opened from Settings › Other (route `settings/about`). Its row has the ic_info icon and shows "Version 0.1.0 (1)" as its summary. The screen is one card: the name as a heading (titleLarge), the version (a 48 dp row that copies on tap), a divider, the description (bodyLarge) and the licence (bodySmall). The version comes from ui/settings/AppVersion.kt (`PackageManager`, no BuildConfig). Below API 33 the copy is confirmed by a toast, not a snackbar: the app has no snackbars, and every other confirmation is a toast. AboutTest checks the row, the screen, the click label and the clipboard; LargeTextTest `about` passes at 200 %. Full suite on ci_29: 118 tests, 0 failures. Detail §14.1 (the task said §12) and Session 2026-12-19, and spec.md, are updated.)
+
+## Phase 15h: Keyboard Covers Text Fields (2026-12-20)
+
+**Purpose**: Fix a bug the owner found on their phone: on *New exercise*, tapping *Notes* opens the keyboard over the
+field, so what they type is hidden. Reproduced on ci_37 (2026-12-20). The same cause hides fields, results and *Save*
+on other full screens. No comp change is needed.
+
+- [X] T294 Keep the focused text field, and the screen's own actions, scrollable above the keyboard on every full screen with a text field.
+  - **Why it happens**: MainActivity calls `enableEdgeToEdge()`, and targetSdk 37 makes edge-to-edge mandatory on Android 15 and later anyway. An edge-to-edge window no longer shrinks for the keyboard: the manifest's `adjustResize` only reports it as an inset (`WindowInsets.ime`), which each screen has to apply itself. None of the full screens do. AppNavHost's Scaffold has zero `contentWindowInsets`, and each screen's own Scaffold uses the default, which covers the system bars but not the keyboard. Compose does scroll a focused field into view, but only within its scroll container, and that container still reaches down under the keyboard. So the field counts as visible and nothing moves. On *New exercise* the screen scrolled 23 dp to show *Notes* in full, but behind the keyboard. Only the two full-screen exercise pickers (Delete workout history's and the Calendar filter's) pad their lists with `imePadding()`, which is why their results stay reachable.
+  - **Where** (reproduced on ci_37 unless marked):
+    - *New exercise* / *Update exercise* (ui/exercises/ExerciseEditScreen.kt): *Notes*, *Save* and *Save and new* are behind the keyboard. This is the bug report.
+    - The exercise picker's search (ui/exercises/ExerciseListScreen.kt): "run" finds 6 matches, 2 show, and the other 4 can't be scrolled above the keyboard. Tapping where the third one is drawn types a letter instead. This breaks the rule in Detail §7.1 that the keyboard never hides the results.
+    - The training screen's Track tab (ui/training/TrackTab.kt in TrainingScreen.kt): a cardio exercise's time boxes are half hidden, and *Save* is behind the keyboard for every exercise type, so saving a typed set means closing the keyboard first.
+    - Routine *Edit sets* (ui/routines/EditSetsScreen.kt), not reproduced: the set fields and *Add set* sit below the planned sets, so after a few planned sets they are under the keyboard.
+    - Routine edit mode's name and notes (ui/routines/RoutineEditMode.kt): at the top of the list, so not hidden in practice. Apply the same fix so the screen behaves like the others.
+    - Not affected: every dialog (workout and set comments, exercise notes, category, routine name, rest timer), because Android moves a dialog window above the keyboard (checked with *Workout comment* on ci_37). Also not affected: the two full-screen pickers that already pad.
+  - **Fix**:
+    - On each screen above, pad the scrolling container for the keyboard after the Scaffold's own padding: `Modifier.padding(innerPadding).consumeWindowInsets(innerPadding).imePadding()`. Consuming first keeps the navigation bar or the workout bar from being counted twice.
+    - The container then ends at the keyboard's top, and Compose's own bring-into-view lifts the focused field above it, including a multi-line *Notes* field's cursor line as it grows. The screen's actions (*Save*, *Add set*) can then be scrolled to while the keyboard is open.
+    - Put it in one small helper in ui/components (for example `Modifier.keyboardPadding(innerPadding)`), with a KDoc saying why, so new screens get it right.
+    - Bottom bars stay behind the keyboard: the training screen's workout bar must not ride up over the Track tab, where it would take 56 dp of a small screen.
+    - Don't change `windowSoftInputMode`, and don't turn edge-to-edge off.
+  - **Test**: add an instrumented KeyboardTest, run on both ci emulators (they have a soft keyboard, `hw.keyboard=no`). After each tap, wait until the keyboard shows (`WindowInsetsCompat.isVisible(ime())` on the activity's root view). If it never shows, fail and say so; don't skip. Then check, against the keyboard's top (the root's height minus the `ime` bottom inset):
+    - *New exercise*: tap *Notes*. Its bottom edge is at or above the keyboard's top, and *Save* can be scrolled to above it.
+    - The picker: search for something with more matches than fit. The last match can be scrolled to above the keyboard.
+    - The Track tab of a cardio exercise: tap *Seconds*. The time row is fully above the keyboard, and *Save* can be scrolled to above it.
+  - Check on the owner's phone after ci_37.
+  - **Docs**: in docs/ironindex-spec.md, add the general rule beside the picker's "the keyboard never hides the results" clarification (Session 2026-12-20): a focused text field and its screen's actions can always be scrolled above the keyboard, and bottom bars stay behind it. Record the decision in spec.md's Session 2026-12-20 too.
+  - (done: ui/components/KeyboardPadding.kt has two helpers.
+    - `keyboardPadding(innerPadding)` (padding, then `consumeWindowInsets`, then `imePadding`) is on the content of ExerciseEditScreen, ExerciseListScreen, TrainingScreen, EditSetsScreen and RoutineEditMode. On the training screen the tabs end at the keyboard and the workout bar stays behind it.
+    - It wasn't enough alone: Compose brings only a text field's cursor line into view, so *Notes* showed just its first line and the time boxes' bottoms and units stayed hidden. `keepAboveKeyboard()` brings the whole field or card into view each time the keyboard moves while focus is inside. It's on New exercise's *Notes*, `LabelledField` (routine name and notes) and every `FieldCard` (the set form on the Track tab and Edit sets). The time card has a test tag (`TIME_FIELD_TAG`), since its label and units have no semantics.
+    - KeyboardTest runs in MainActivity, so the window is edge to edge with `adjustResize`, and fails if no keyboard shows. It passes on ci_37 and ci_29; with both helpers turned off, all three of its tests fail on ci_37. In the picker test only placed rows count: rows scrolled off the top stay composed at stale positions.
+    - Checked by hand on ci_37: *Notes* while typing, the search results, the Track tab's time card and *Save*, Edit sets with five planned sets (the Reps card and *Add set*), and routine notes.
+    - Full suite on ci_29: 121 tests, 0 failures. Detail §4.1 has the rule, and both specs have Session 2026-12-20.
+    - Found during T295: the full suite on ci_37 (soft keyboard) had 10 failures that ci_29 (no keyboard) hides. Tests that typed and then tapped *Save*, *Clear* or *Create "…"* without scrolling missed it, now that the screen ends at the keyboard's top (LogWorkoutTest's all-zero test passed only because its tap missed). They now scroll to the button first, as a person would. ScreenReaderJourneyTest's `reach()` scrolls a lazy list to a row it hasn't composed, as TalkBack does: with the keyboard open the Track tab composes only the set form. One was a real bug: the picker's no-match state didn't scroll, so its title and *Create "…"* were cut off above the keyboard. It scrolls now (ExerciseListScreen's `NoMatches`).
+    - Still to do: the check on the owner's phone.)
+
+## Phase 15i: Simpler Rest Timer Dialog (2026-12-20)
+
+**Purpose**: The owner simplified the rest timer dialog. The summary line goes, the −10 and +10 text becomes − and +
+icons, and one Volt play/pause circle replaces the text buttons. The canvas (LogScreen, and the Tokens board's Dialog
+buttons › Rest timer) and the logging PNG ("Dark · set rest timer") draw the dialog with no rest running. The dialog
+during a rest has no comp: it follows the owner's decisions of 2026-12-20, recorded below.
+
+- [X] T295 Rebuild the rest timer dialog (ui/training/RestTimerDialog.kt) as the comp draws it.
+  - **Layout**: the title *Rest timer* (headlineSmall, unchanged), then − / seconds / +, then one centred 64 dp circle. There's no button row: Cancel, Start, Stop and Close all go. Tapping outside the dialog or Back closes it, as now. The notifications-off banner stays above the steppers. The dialog still closes by itself when a rest ends or is cancelled from the notification.
+  - **Seconds**: only the number (`IronTheme.numerals.timerDialog`, 48 / width 62), with no "seconds · 3:00" or "seconds left · 2:53" line under it.
+    - It can no longer be typed (owner decision): the text field, `SecondsInput` and the "Enter 1–3600 seconds" error go, and only − and + change the number, so it can't leave 1–3600.
+    - It still opens on the exercise's default rest time, else the global one. An exercise's default is still typed in the exercise notes dialog, so the dialog can open on 75 and step to 65 or 85.
+    - TalkBack reads it as "180 seconds" (a plural). While no rest runs it's a polite live region, so each step is announced. It must not be one during a rest, or TalkBack would speak every second.
+  - **Steppers**: − and + become the `remove` and `add` icons (ic_remove and ic_add, 26 dp) in place of the "−10" and "+10" text. They keep the same 64 × 56 dp surfaceVariant blocks. TalkBack still reads "10 seconds less" and "10 seconds more".
+    - `RestTimer.step` is unchanged: 10 s steps, kept within 1–3600. With typing gone, − is disabled at 1 and + at 3600, so a tap that would do nothing looks it.
+    - During a rest both stay disabled, as now (owner decision: they don't adjust a running rest).
+    - At large font sizes they still restack below the number (FR-097).
+  - **Play / pause**: a 64 dp circle in Volt (primary), with a 30 dp icon in onPrimary, the colours the Save button uses.
+    - With no rest running, the icon is play_arrow (FILL 1). TalkBack reads "Start rest timer, 180 seconds", as a button.
+      - Tapping it does what *Start* does now: it starts the rest from the seconds shown and closes the dialog (owner decision). The pill then shows the countdown.
+      - As now, the start saves the global default when the exercise has none, and on Android 13+ asks for notification permission.
+    - While a rest runs (the dialog opened from the pill), the icon is pause (FILL 1). TalkBack reads "Pause rest timer, 53 seconds left".
+      - Tapping it does what *Stop* does now: it stops the rest silently and keeps the seconds left in the dialog. The icon turns back to play and − / + come back on; play carries on from those seconds.
+      - This stays the light pause (owner decision). Closing the dialog while paused drops those seconds, so the pill and notification go and the next open shows the default.
+  - **Cleanup**:
+    - Add ic_play_arrow and ic_pause (Material Symbols Rounded, FILL 1), drawn like the other drawables.
+    - Remove what nothing uses any more: rest_timer_start, rest_timer_stop, rest_timer_minus_ten, rest_timer_plus_ten, rest_timer_seconds_summary, rest_timer_seconds_left_summary, rest_timer_out_of_range and rest_timer_seconds_label (replaced by the new plural), and `TimerStepStyle` (label.timerStep).
+  - **Tests**:
+    - Update the tests that type into the dialog. TimersTest (`startRestFromDialog`, and the global-default scenario), OfflineTest and DesignReviewCapture find the field by `rest_timer_seconds_label`, type a duration and tap *Start*.
+      - Reach durations with − and +, or set `rest_timer_seconds` before the dialog opens. The global-default scenario steps 180 to 170 instead of typing 75. The finish scenario needs a 3 s rest, so it sets the preference to 3 first.
+      - Tap the play button by its full label inside the dialog: the app bar's timer button is also labelled "Start rest timer".
+    - Add a TimersTest scenario for the pause:
+      - Open the dialog during a rest. The circle reads "Pause rest timer, N seconds left", and − and + are disabled.
+      - Pause. The rest stops with no sound, the number keeps those seconds, the circle reads "Start rest timer, N seconds", and − and + are enabled.
+      - Play. The rest carries on from N, and the dialog closes.
+    - Also cover the steppers: stepping down to 1 disables −, and the number can't be focused or typed into.
+    - Add the dialog to LargeTextTest at 200 % (nothing covers it now) and run assertAccessible on it.
+    - Compare DesignReviewCapture's `log-*-rest-timer-dialog` screenshots with the comp.
+  - **Docs**:
+    - docs/ironindex-spec.md §4.5: replace "the dialog shows the seconds left with Stop and Close, and Stop leaves those seconds in the dialog for Start". The new text says the dialog has − / seconds / + and a play/pause button, the number is stepped only, and pause works as Stop did.
+    - In the same file, rewrite the clarification "What does the rest timer dialog show while a rest runs?". Then add the four decisions to Session 2026-12-20: Play closes the dialog, the light pause, steppers only, and − / + disabled during a rest.
+    - spec.md: update "How is a rest paused?" (*Stop* becomes the pause button) and record the same decisions in Session 2026-12-20.
+    - docs/design/tokens.md, to match the canvas's Tokens board:
+      - Drop label.timerStep.
+      - Add "the rest timer's + (10 seconds more)" to `add` and "the rest timer's − (10 seconds less)" to `remove`.
+      - Add icon rows for play_arrow (FILL 1, Start in the rest timer dialog) and pause (FILL 1, Pause in the rest timer dialog). pause isn't on the canvas yet, because the dialog during a rest has no comp.
+      - Under Dialog buttons, add the rest timer's exception: no text buttons, and no Cancel.
+  - (done: RestTimerDialog is a `BasicAlertDialog` and `Surface`, like the four dialogs with their own frame, since it has no button row: the title, the banner, − / seconds / + and the circle, 24 dp padding and 20 dp apart, in a scrolling column so everything can be reached at 200 %.
+    - The seconds are an Int, stepped by `RestTimer.step`. The number's semantics are cleared and set to the new plural `rest_timer_seconds`, a polite live region only while no rest runs. − is off at 1 and + at 3600, both during a rest. Pause keeps the seconds left (stop, then those seconds); play starts, asks for notification permission as before, and closes the dialog.
+    - New drawables ic_play_arrow_filled and ic_pause_filled (Material Symbols Rounded, weight 500, FILL 1, from material-design-icons, tint removed), named with `_filled` as docs/licenses/MaterialSymbols.md has it. New plurals rest_timer_seconds, rest_timer_play ("Start rest timer, N seconds") and rest_timer_pause ("Pause rest timer, N seconds left"). The eight old strings, `SecondsInput` and `TimerStepStyle` are gone; Dialogs.kt's note names the rest timer as the dialog with no text buttons.
+    - Tests: TimersTest sets `rest_timer_seconds` before opening the dialog and taps play by its full label in the dialog. The global-default scenario steps 180 to 170. New: `pauseKeepsTheSecondsLeftAndPlayCarriesOn` (waits for a tick, then checks the pause label, − / + off and no live region; pause keeps N with − / + on; play restarts from N and closes) and `theStepsStayWithinRangeAndTheNumberCantBeTyped` (15 → 5 → 1 with − off, + to 11; Back closes; 3595 → 3600 with + off; the number has no SetText or RequestFocus). OfflineTest and DesignReviewCapture tap play. LargeTextTest's `restTimerDialog` checks the dialog at 200 %, with the banner on ci_37, and that the title, −, + and play can be reached.
+    - Full suite: ci_37 124 tests, 0 failures; ci_29 124 tests, 0 failures (16 skipped on each). Lint has only the 4 known warnings; detekt and the shared tests are clean. Fixing the ci_37 run turned up T294's test fallout; see T294's note.
+    - DesignReviewCapture `log-*-rest-timer-dialog` on ci_29 matches the comp: 235 dp tall (comp 236), 64 × 56 steppers, 20 dp above the circle, 24 dp below. Material Symbols' − / + and play are a little lighter than the comp's drawn strokes. On ci_37 the capture stops after play: the capture doesn't grant notification permission, so the system prompt covers the app (Start did the same). Checked by hand on ci_29: pause shows during a rest with − / + greyed, and after pause 147 stays, play returns and the pill goes.
+    - Docs: Detail §4.5 has the dialog paragraph, and its clarifications say play and pause. Session 2026-12-20 in both specs has the owner's change and four decisions. tokens.md: label.timerStep dropped, add / remove name the rest timer, play_arrow and pause rows, the Rest timer note under Dialog buttons and its row among the dialogs with their own frame.)
+
+## Phase 15j: Comment Dialogs Open the Keyboard (2026-12-24)
+
+**Purpose**: The owner asked that a comment dialog put the cursor in its text box and open the keyboard, so a comment
+can be typed straight away. Today the field has to be tapped first: nothing has focus when the dialog opens. No comp
+change is needed.
+
+- [X] T296 Focus the comment text box and open the keyboard whenever a comment dialog shows the text box.
+  - **Where**: change the two dialogs, so every place that opens them gets it.
+    - SetCommentDialog (ui/training/SetCommentDialog.kt), opened from the Track tab, the History tab and workout detail.
+    - WorkoutCommentDialog (ui/home/WorkoutCommentDialog.kt), opened from the day menu and workout detail.
+  - **When**:
+    - A new comment opens in edit mode. The text box has focus and the keyboard opens with the dialog.
+    - An existing comment still opens read-only (Detail §4.4), with no text box and no keyboard. Tapping *Edit* focuses the text box with the cursor after the last character, and opens the keyboard.
+  - **How**:
+    - Put a `FocusRequester` on the OutlinedTextField and request focus when edit mode starts (`LaunchedEffect(editing)`). FilterSheet.kt's exercise picker already requests focus this way when it opens.
+    - On its first frame a dialog's window may not have window focus yet, so the field takes focus but no keyboard shows. If that happens on ci_37, wait for `LocalWindowInfo.current.isWindowFocused` before requesting, or show the keyboard with `LocalSoftwareKeyboardController`.
+    - The text is held as a String, and a field focused from code may put the cursor at the start. If it does, hold a `TextFieldValue` (or `TextFieldState`) and move the selection to the end when edit mode starts.
+    - T294 found that Android moves a dialog above the keyboard, so *Cancel* and *Save* stay on screen.
+  - **Test**: run on ci_37 (soft keyboard) and ci_29. Add these to KeyboardTest, which fails if no keyboard shows. Its check reads the activity's root view; with a dialog focused it may need the dialog's own window.
+    - Track tab, a set with no comment: tap its comment icon. The text box has focus and the keyboard shows.
+    - A set with a comment: the dialog opens read-only with no keyboard. Tap *Edit*. The text box has focus, the cursor is after the last character (`TextSelectionRange`), and the keyboard shows.
+    - The day menu's *Workout comment* on a day with none: the text box has focus and the keyboard shows.
+    - At 200 % (LargeTextTest), a new set comment's text box, *Cancel* and *Save* can be reached with the keyboard open.
+    - Run the full suite on ci_37 too. Tests that open a comment dialog will now have the keyboard up.
+  - Check on the owner's phone after ci_37.
+  - **Docs**: in docs/ironindex-spec.md §4.4, the comment dialog paragraph: edit mode (a new comment, or after *Edit*) puts the cursor at the end of the text box and opens the keyboard. Record the owner's request in a Session 2026-12-24 in both specs.
+  - (done: ui/components/KeyboardPadding.kt has two more helpers. `focusWhenShown()` requests focus for a text field when it enters composition. `cursorAtEnd(text)` is a `TextFieldValue` with the cursor after the last character.
+    - Both dialogs hold their text as a `TextFieldValue` (saved with `TextFieldValue.Saver`) that starts at `cursorAtEnd`, and put `focusWhenShown()` on the text box. The box shows only in edit mode, so a new comment and *Edit* both focus it.
+    - The plain request was enough: the keyboard opened with the dialog on ci_37 and ci_29 with no wait for window focus. Checked by hand on both with *Workout comment*; `dumpsys input_method` reports `mInputShown=true`. Before the change the box had no focus, and as a String it held its cursor at 0 even with "Paused at the chest" in it.
+    - Tests: the keyboard wait moved from KeyboardTest to testing/SoftKeyboard.kt, so LargeTextTest can use it. Android moves a dialog's window above the keyboard, so the keyboard covers none of it and its `ime` inset is 0. `awaitShown` reads the window's `isVisible(ime)` from Android 11. Before that it asks the input method service (`mInputShown=true`), because on API 29 WindowInsetsCompat can only tell how much of a window the keyboard covers.
+    - KeyboardTest has three new tests, which failed before the change (no focus) and pass after on both emulators:
+      - `aNewSetCommentOpensWithTheKeyboard`: the box has focus, and the keyboard shows.
+      - `editingASetCommentPutsTheCursorAtTheEnd`: read-only, with no box, and the keyboard stays closed. After *Edit*, the box has focus, the cursor is at 19 of 19, and the keyboard shows.
+      - `aNewWorkoutCommentOpensWithTheKeyboard`: from the day menu, the box has focus and the keyboard shows.
+    - LargeTextTest's `newSetCommentWithTheKeyboardOpen` checks set 2's new comment at 200 % with the keyboard up. Everything fits, and the title, box, *Cancel* and *Save* can be reached. The calendar test's KDoc, which T295 had left above the rest timer test, is back above it.
+    - Full suite: ci_37 128 tests, 0 failures; ci_29 128 tests, 0 failures (16 skipped on each). KeyboardTest and the 200 % test were rerun on ci_37 after the API 29 change to SoftKeyboard. Lint has only the 4 known warnings; detekt and the shared tests are clean.
+    - Docs: Detail §4.4 has the rule, and both specs have Session 2026-12-24.
+    - Still to do: the check on the owner's phone.)
+
 ---
 
 ## Dependencies & Execution Order
@@ -1297,6 +1445,10 @@ This undoes T279 and the strip and menu parts of earlier tasks. Record the decis
 - **Design review decisions (Phase 15d)**: depends on Phase 15c's fixes. The round 6 comps are drawn (docs/design-brief-round-6.md), so every task can start. Work in groups, one commit each: (1) T261, T273, T265, T276, T277, the app-wide changes (done); (2) T264, T267, T268, T266, Home, menus and shared components (done); (3) T263, T270, T272, T274, T275, Calendar, after group 2 (done); (4) T269, T271, T262, Routines and the timer (done); (5) T278 (done), then T279–T285, its findings (done), then T227 (parked). Tasks that share a file run one after another: FilterSheet.kt (T265, T274, T275), EditSetsScreen.kt (T261, T265, T269, T273), WorkoutDetailScreen.kt (T270, T272, T273), CalendarScreen.kt (T263, T268, T272), HomeSelectionMode.kt (T268, T273) and HomeDayContent.kt (T267, T272). T227's reference screenshots come after T278.
 - **Phone testing (Phase 15e)**: no dependencies; T286 and T287 touch different files and can run in parallel. Do them before the benchmarks (T181–T183).
 - **Calendar simplification (Phase 15f)**: no dependencies on other open tasks. T288, T289 and T290 share CalendarScreen.kt and CalendarViewModel.kt, so run them in that order, then T291. T292 touches only docs and can run alongside them. Do them before the benchmarks (T181–T183).
+- **About screen (Phase 15g)**: no dependencies; T293 touches SettingsScreen.kt and navigation, so don't run it alongside other Settings work. T188 later adds the privacy policy row to the same *Other* section.
+- **Keyboard covers text fields (Phase 15h)**: no dependencies. T294 touches ExerciseEditScreen.kt, ExerciseListScreen.kt, TrackTab.kt / TrainingScreen.kt, EditSetsScreen.kt and RoutineEditMode.kt, so don't run it alongside other work on those screens. Do it before the benchmarks (T181–T183).
+- **Simpler rest timer dialog (Phase 15i)**: no dependencies. T295 touches RestTimerDialog.kt, strings.xml, tokens.md and the timer, offline, large-text and design-capture tests, none of which T294 touches, so the two can run in parallel. Both add to Session 2026-12-20 in the two specs: whichever runs second adds to the session the first one created.
+- **Comment dialogs open the keyboard (Phase 15j)**: no dependencies on open tasks. T296 touches SetCommentDialog.kt, WorkoutCommentDialog.kt, KeyboardTest and LargeTextTest. It adds to T294's KeyboardTest.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

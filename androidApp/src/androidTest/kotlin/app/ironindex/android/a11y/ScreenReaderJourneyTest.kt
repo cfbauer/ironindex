@@ -18,12 +18,15 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.intent.Intents.intending
@@ -287,10 +290,18 @@ class ScreenReaderJourneyTest {
 
     /**
      * The one node matching [matcher] that TalkBack can move to: placed, in the top window, scrolled into view by its
-     * list's own scroll action, and with something to say.
+     * list's own scroll action, and with something to say. A lazy list composes only the rows that fit, and with the
+     * keyboard open that can be none of them (the Track tab then shows just the set form). TalkBack moving on scrolls
+     * the list to them, so this does too.
      */
     private fun reach(matcher: SemanticsMatcher): SemanticsNodeInteraction {
-        rule.waitUntil(TIMEOUT) { rule.onAllNodes(onTop(matcher)).fetchSemanticsNodes().isNotEmpty() }
+        val placed = runCatching { rule.waitUntil(TIMEOUT) { exists(onTop(matcher)) } }.isSuccess
+        if (!placed) {
+            val list = hasScrollToNodeAction() and
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+            rule.onAllNodes(onTop(list)).onFirst().performScrollToNode(matcher)
+            rule.waitUntil(TIMEOUT) { exists(onTop(matcher)) }
+        }
         val target = onTop(matcher)
         val node = rule.onNode(target)
         if (exists(target and hasAnyAncestor(hasScrollAction()))) node.performScrollTo()

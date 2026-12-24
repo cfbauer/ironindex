@@ -5,11 +5,18 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -24,6 +31,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.ironindex.android.R
@@ -124,25 +132,101 @@ class TimersTest {
         rule.onNode(hasContentDescription(runningPillPrefix(), substring = true)).assertExists()
     }
 
-    /** Scenario 2: a duration started from the dialog on an exercise with no default becomes the global default. */
+    /**
+     * Scenario 2: a duration started from the dialog on an exercise with no default becomes the global default. Play
+     * closes the dialog.
+     */
     @Test
     fun aDurationStartedFromTheDialogBecomesTheGlobalDefault() {
         launch()
         openFromPicker(BENCH_NAME)
-        rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
-        waitFor(hasContentDescription(str(R.string.rest_timer_seconds_label)) and hasText("180"))
+        openDialog()
+        waitFor(hasContentDescription(secondsText(180)))
 
-        rule.onNodeWithContentDescription(str(R.string.rest_timer_seconds_label)).performTextReplacement("75")
-        clickInDialog(str(R.string.rest_timer_start))
+        inDialog(str(R.string.rest_timer_less)).performClick()
+        waitFor(hasContentDescription(secondsText(170)))
+        playButton(170).performClick()
 
         // The start saves the duration before it sets Running: wait for both, or the cancel can come between them, do
-        // nothing, and leave a 75 s rest running into the next test.
+        // nothing, and leave a 170 s rest running into the next test.
         rule.waitUntil(TIMEOUT) { restTimer.state.value is RestTimerState.Running }
-        assertEquals(75L, runBlocking { preferences.get(PrefKeys.REST_TIMER_SECONDS) })
+        assertEquals(170L, runBlocking { preferences.get(PrefKeys.REST_TIMER_SECONDS) })
+        rule.waitUntil(TIMEOUT) { !rule.onAllNodes(isDialog()).isPresent() }
         restTimer.cancel()
         rule.waitUntil(TIMEOUT) { rule.onAllNodesWithContentDescription(str(R.string.rest_timer_open)).isPresent() }
-        rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
-        waitFor(hasContentDescription(str(R.string.rest_timer_seconds_label)) and hasText("75"))
+        openDialog()
+        waitFor(hasContentDescription(secondsText(170)))
+    }
+
+    /**
+     * The dialog during a rest (Detail §4.5): pause stops the rest silently and keeps the seconds left, with − and +
+     * back on; play carries on from them and closes the dialog. While the rest runs the number isn't a live region.
+     */
+    @Test
+    fun pauseKeepsTheSecondsLeftAndPlayCarriesOn() {
+        launch()
+        openFromPicker(BENCH_NAME)
+        startRestFromDialog(seconds = 120)
+        rule.waitUntil(TIMEOUT) { !rule.onAllNodes(isDialog()).isPresent() }
+        // A tick or two in, so the seconds kept are the seconds left, not the 120 started with.
+        rule.waitUntil(TIMEOUT) { (restTimer.state.value as? RestTimerState.Running)?.remainingSeconds in 1..119 }
+
+        rule.onNode(hasContentDescription(runningPillPrefix(), substring = true)).performClick()
+        waitFor(hasContentDescription(labelPrefix(R.plurals.rest_timer_pause), substring = true))
+        inDialog(str(R.string.rest_timer_less)).assertIsNotEnabled()
+        inDialog(str(R.string.rest_timer_more)).assertIsNotEnabled()
+        secondsValue().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+
+        rule.onNode(hasContentDescription(labelPrefix(R.plurals.rest_timer_pause), substring = true)).performClick()
+        rule.waitUntil(TIMEOUT) { restTimer.state.value is RestTimerState.Idle }
+        rule.waitUntil(TIMEOUT) { activeNotification(TimerNotifications.REST_NOTIFICATION_ID) == null }
+        val left = shownSeconds(rule.onNode(hasContentDescription(labelPrefix(R.plurals.rest_timer_play), true)))
+        assertTrue("paused with the seconds left of 120: $left", left in 1..119)
+        secondsValue().assert(hasContentDescription(secondsText(left)))
+        inDialog(str(R.string.rest_timer_less)).assertIsEnabled()
+        inDialog(str(R.string.rest_timer_more)).assertIsEnabled()
+
+        playButton(left).performClick()
+        rule.waitUntil(TIMEOUT) { restTimer.state.value is RestTimerState.Running }
+        assertEquals(left, (restTimer.state.value as RestTimerState.Running).totalSeconds)
+        rule.waitUntil(TIMEOUT) { !rule.onAllNodes(isDialog()).isPresent() }
+    }
+
+    /**
+     * − and + keep the seconds within 1–3600 and are off at either end; the number can't be focused or typed into,
+     * and is a live region while no rest runs. Back closes the dialog.
+     */
+    @Test
+    fun theStepsStayWithinRangeAndTheNumberCantBeTyped() {
+        runBlocking { preferences.set(PrefKeys.REST_TIMER_SECONDS, 15L) }
+        launch()
+        openFromPicker(BENCH_NAME)
+        openDialog()
+        waitFor(hasContentDescription(secondsText(15)))
+        secondsValue()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.RequestFocus))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+
+        inDialog(str(R.string.rest_timer_less)).performClick()
+        waitFor(hasContentDescription(secondsText(5)))
+        inDialog(str(R.string.rest_timer_less)).performClick()
+        waitFor(hasContentDescription(secondsText(1)))
+        inDialog(str(R.string.rest_timer_less)).assertIsNotEnabled()
+        inDialog(str(R.string.rest_timer_more)).assertIsEnabled().performClick()
+        waitFor(hasContentDescription(secondsText(11)))
+        playButton(11).assertExists()
+
+        Espresso.pressBack()
+        rule.waitUntil(TIMEOUT) { !rule.onAllNodes(isDialog()).isPresent() }
+        assertEquals(RestTimerState.Idle, restTimer.state.value)
+        runBlocking { preferences.set(PrefKeys.REST_TIMER_SECONDS, 3595L) }
+        openDialog()
+        waitFor(hasContentDescription(secondsText(3595)))
+        inDialog(str(R.string.rest_timer_more)).performClick()
+        waitFor(hasContentDescription(secondsText(3600)))
+        inDialog(str(R.string.rest_timer_more)).assertIsNotEnabled()
+        inDialog(str(R.string.rest_timer_less)).assertIsEnabled()
     }
 
     /** Scenario 3: with workout-timer auto-start on and no time for today, saving the day's first set starts it. */
@@ -260,23 +344,52 @@ class TimersTest {
         waitFor(hasText(saveLabel()))
     }
 
+    /** The seconds can't be typed, so the global default is set to [seconds] first and the dialog opens on it. */
     private fun startRestFromDialog(seconds: Int) {
         assertEquals("no rest left running", RestTimerState.Idle, restTimer.state.value)
-        rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
-        waitFor(hasContentDescription(str(R.string.rest_timer_seconds_label)))
-        rule.onNodeWithContentDescription(str(R.string.rest_timer_seconds_label))
-            .performTextReplacement(seconds.toString())
-        clickInDialog(str(R.string.rest_timer_start))
+        runBlocking { preferences.set(PrefKeys.REST_TIMER_SECONDS, seconds.toLong()) }
+        openDialog()
+        waitFor(hasContentDescription(secondsText(seconds)))
+        playButton(seconds).performClick()
     }
+
+    private fun openDialog() {
+        rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
+    }
+
+    /** By its full label, in the dialog: the app bar's timer button is labelled "Start rest timer" too. */
+    private fun playButton(seconds: Int): SemanticsNodeInteraction =
+        rule.onNode(hasContentDescription(plural(R.plurals.rest_timer_play, seconds)) and hasAnyAncestor(isDialog()))
+
+    private fun inDialog(description: String): SemanticsNodeInteraction =
+        rule.onNode(hasContentDescription(description) and hasAnyAncestor(isDialog()))
+
+    /** The dialog's number, read as "N seconds" (the play button's label holds those words too, after others). */
+    private fun secondsValue(): SemanticsNodeInteraction = rule.onNode(
+        hasAnyAncestor(isDialog()) and SemanticsMatcher("reads as N seconds") { node ->
+            val said = node.config.getOrNull(SemanticsProperties.ContentDescription)?.singleOrNull()
+            val count = said?.filter(Char::isDigit)?.toIntOrNull()
+            count != null && said == secondsText(count)
+        },
+    )
+
+    /** The number in a node's label, such as the 53 of "Start rest timer, 53 seconds". */
+    private fun shownSeconds(node: SemanticsNodeInteraction): Int =
+        node.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single().filter(Char::isDigit).toInt()
+
+    private fun secondsText(seconds: Int): String = plural(R.plurals.rest_timer_seconds, seconds)
+
+    /** A plural label's text before its number, such as "Pause rest timer, ". */
+    private fun labelPrefix(@PluralsRes id: Int): String = plural(id, 2).substringBefore("2")
+
+    private fun plural(@PluralsRes id: Int, count: Int): String =
+        context.resources.getQuantityString(id, count, count)
 
     private fun saveSet(weight: String, reps: String) {
         rule.onNodeWithContentDescription("${str(R.string.field_weight)} (kg)").performTextReplacement(weight)
         rule.onNodeWithContentDescription(str(R.string.field_reps)).performTextReplacement(reps)
-        rule.onNodeWithText(saveLabel()).performClick()
-    }
-
-    private fun clickInDialog(label: String) {
-        rule.onNode(hasText(label) and hasAnyAncestor(isDialog())).performClick()
+        // With the keyboard open the screen ends at its top, so Save may need a scroll first, as by hand (T294).
+        rule.onNodeWithText(saveLabel()).performScrollTo().performClick()
     }
 
     private fun activeNotification(id: Int): Notification? =

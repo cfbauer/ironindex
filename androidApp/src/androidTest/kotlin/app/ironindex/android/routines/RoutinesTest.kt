@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -148,7 +149,8 @@ class RoutinesTest {
         rule.onNodeWithText(BENCH_NAME).performClick()
         waitFor(hasContentDescription(weightLabel()) and hasText("100.0"))
         rule.onNodeWithContentDescription(weightLabel()).performTextReplacement("102.5")
-        rule.onNodeWithText(str(R.string.track_save)).performClick()
+        // With the keyboard open the screen ends at its top, so Save may need a scroll first, as by hand (T294).
+        rule.onNodeWithText(str(R.string.track_save)).performScrollTo().performClick()
 
         waitFor(hasContentDescription(weightLabel()) and hasText("105.0"))
         rule.onNode(hasContentDescription(str(R.string.field_reps)) and hasText("3")).assertExists()

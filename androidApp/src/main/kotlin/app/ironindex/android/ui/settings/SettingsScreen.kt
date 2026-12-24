@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -68,7 +69,7 @@ private const val VOLUME_STEPS = 9
 /**
  * Settings (Detail §14.1): General; Rest Timer (Detail §4.5); and Data with Backup, Restore / Import, Spreadsheet
  * Export, Calculate Personal Records and Delete Workout History. Turning Track Personal Records on offers to calculate
- * records now. Automatic Backup and Other arrive with their stories.
+ * records now. Other holds only About for now (T293); Automatic Backup arrives with its story.
  */
 @Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,12 +79,14 @@ fun SettingsScreen(
     onOpenHomeSettings: () -> Unit,
     onCalculateRecords: (startNow: Boolean) -> Unit,
     onDeleteHistory: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var choice by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
     var offerCalculate by rememberSaveable { mutableStateOf(false) }
     var dataDialog by rememberSaveable { mutableStateOf<DataDialog?>(null) }
     val restore = rememberRestoreFlow()
+    val context = LocalContext.current
     val localeFirstDay = WeekFields.of(currentLocale()).firstDayOfWeek.value
     val weekStart = settings.firstDayOfWeek ?: PrefKeys.firstDayOfWeekFor(localeFirstDay)
     val weightSymbol = if (settings.unitSystem == UnitSystem.IMPERIAL) "lbs" else "kg"
@@ -220,6 +223,14 @@ fun SettingsScreen(
                     summary = stringResource(R.string.delete_history_summary_row),
                     onClick = onDeleteHistory,
                     destructive = true,
+                )
+            }
+            SettingsSection(stringResource(R.string.settings_other)) {
+                DataRow(
+                    icon = R.drawable.ic_info,
+                    title = stringResource(R.string.about_title),
+                    summary = versionText(remember(context) { appVersion(context) }),
+                    onClick = onOpenAbout,
                 )
             }
         }

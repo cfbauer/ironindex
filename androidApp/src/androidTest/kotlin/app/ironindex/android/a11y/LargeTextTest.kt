@@ -15,14 +15,20 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
@@ -31,6 +37,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.ironindex.android.R
 import app.ironindex.android.testing.FreshInstall
+import app.ironindex.android.testing.SoftKeyboard
 import app.ironindex.android.testing.SystemFontScale
 import app.ironindex.android.ui.AppNavHost
 import app.ironindex.android.ui.CurrentDay
@@ -55,9 +62,10 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * FR-097 at 200 % text on the 360 dp emulators: Home, the training screen, Calendar, Routines, Settings, and the
- * restore choice and summary dialogs. The system font scale is set, as a person would set it, so dialogs, menus and
- * sheets, which are windows of their own, are at 200 % too. On every screen, page by page down each scrolling list:
+ * FR-097 at 200 % text on the 360 dp emulators: Home, the training screen, Calendar, Routines, Settings, About, and
+ * the rest timer, restore choice and summary dialogs. The system font scale is set, as a person would set it, so
+ * dialogs, menus and sheets, which are windows of their own, are at 200 % too. On every screen, page by page down each
+ * scrolling list:
  * - every piece of text is laid out at 200 %;
  * - no text is cut short: no ellipsis and no overflow of the space it was given;
  * - no two pieces of text overlap;
@@ -118,6 +126,57 @@ class LargeTextTest {
         assertTextFitsOnEveryPage("training")
     }
 
+    /**
+     * The rest timer dialog: − and + restack below the number, and the title and the play circle can be reached. On
+     * Android 13 and later notifications start off, so its banner shows too.
+     */
+    @Test
+    fun restTimerDialog() {
+        launch()
+        rule.onNodeWithText(BENCH_NAME).performScrollTo().performClick()
+        waitFor(hasText(str(R.string.track_save)))
+        rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
+        waitFor(hasContentDescription(str(R.string.rest_timer_less)))
+        assertTextFitsOnEveryPage("rest-timer")
+        val play = context.resources.getQuantityString(R.plurals.rest_timer_play, 2, 2).substringBefore("2")
+        assertReachable(
+            "rest-timer",
+            hasText(str(R.string.rest_timer_title)),
+            hasContentDescription(str(R.string.rest_timer_less)),
+            hasContentDescription(str(R.string.rest_timer_more)),
+            hasContentDescription(play, substring = true),
+        )
+    }
+
+    /**
+     * A new set comment opens with the keyboard up (T296), which leaves the dialog little room at 200 %. Its title,
+     * text box, Cancel and Save can still be reached.
+     */
+    @Test
+    fun newSetCommentWithTheKeyboardOpen() {
+        launch()
+        rule.onNodeWithText(BENCH_NAME).performScrollTo().performClick()
+        waitFor(hasText(str(R.string.track_save)))
+        // Set 1 has a comment; set 2 is the first without one.
+        val add = hasContentDescription(str(R.string.set_comment_add))
+        val list = hasScrollToNodeAction() and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        rule.onAllNodes(list).onFirst().performScrollToNode(add)
+        rule.onAllNodes(add).onFirst().performClick()
+        val box = hasSetTextAction() and hasAnyAncestor(isDialog())
+        waitFor(box)
+        SoftKeyboard.awaitShown(rule, SoftKeyboard.dialogWindow())
+
+        assertTextFitsOnEveryPage("set-comment")
+        assertReachable(
+            "set-comment",
+            hasText(str(R.string.set_comment_title, 2)),
+            box,
+            hasText(str(R.string.action_cancel)),
+            hasText(str(R.string.action_save)),
+        )
+    }
+
     /** Today has a workout, so the panel shows, and its two buttons are checked at 200 % (they stack if need be). */
     @Test
     fun calendar() {
@@ -151,6 +210,15 @@ class LargeTextTest {
         rule.onNode(hasText(str(R.string.nav_settings)) and navigationItem()).performClick()
         waitFor(hasText(str(R.string.settings_backup)))
         assertTextFitsOnEveryPage("settings")
+    }
+
+    @Test
+    fun about() {
+        launch()
+        rule.onNode(hasText(str(R.string.nav_settings)) and navigationItem()).performClick()
+        rule.onNodeWithText(str(R.string.about_title)).performScrollTo().performClick()
+        waitFor(hasText(str(R.string.about_license)))
+        assertTextFitsOnEveryPage("about")
     }
 
     /** The restore choice's option cards, then the *Add workouts* summary with every count line. */
@@ -266,9 +334,13 @@ class LargeTextTest {
      * Scrolls to each of [texts] in the top window, as TalkBack does when it moves to them, and checks each then shows
      * whole. Text that nothing scrolls must already show whole where it is.
      */
-    private fun assertReachable(screen: String, vararg texts: String) {
-        val problems = texts.mapNotNull { text ->
-            val target = rule.onNode(hasText(text) and inTopWindow())
+    private fun assertReachable(screen: String, vararg texts: String) =
+        assertReachable(screen, *texts.map { hasText(it) }.toTypedArray())
+
+    /** [assertReachable] for nodes found by [targets], such as a button known only by its label. */
+    private fun assertReachable(screen: String, vararg targets: SemanticsMatcher) {
+        val problems = targets.mapNotNull { matcher ->
+            val target = rule.onNode(matcher and inTopWindow())
             if (scrollingAncestor(target.fetchSemanticsNode()) != null) target.performScrollTo()
             rule.waitForIdle()
             val node = target.fetchSemanticsNode()

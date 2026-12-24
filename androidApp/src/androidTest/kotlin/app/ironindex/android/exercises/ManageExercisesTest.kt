@@ -125,7 +125,8 @@ class ManageExercisesTest {
         rule.onNodeWithText(str(R.string.picker_no_matches_title)).assertExists()
         rule.onNodeWithText(str(R.string.picker_new_exercise), useUnmergedTree = true).assertDoesNotExist()
 
-        rule.onNodeWithText(str(R.string.picker_create, "Cable Incline Fly")).performClick()
+        // With the keyboard open the screen ends at its top, so *Create* may need a scroll first, as by hand (T294).
+        rule.onNodeWithText(str(R.string.picker_create, "Cable Incline Fly")).performScrollTo().performClick()
 
         waitFor(hasText(str(R.string.exercise_new)))
         rule.onNode(hasSetTextAction() and hasText("Cable Incline Fly")).assertExists()

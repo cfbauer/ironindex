@@ -55,6 +55,7 @@ import app.ironindex.android.R
 import app.ironindex.android.ui.components.ConfirmDialog
 import app.ironindex.android.ui.components.DiscardChangesDialog
 import app.ironindex.android.ui.components.ReorderableList
+import app.ironindex.android.ui.components.keyboardPadding
 import app.ironindex.android.ui.exercises.nameProblemText
 import app.ironindex.android.ui.theme.ActionStyle
 import app.ironindex.android.ui.theme.IronTheme
@@ -198,7 +199,7 @@ fun RoutineEditMode(viewModel: RoutineEditViewModel, actions: RoutineEditActions
                 a != null && b != null && a.day.key == b.day.key
             },
             contentPadding = PaddingValues(bottom = IronTheme.spacing.screenMargin),
-            modifier = Modifier.padding(padding).fillMaxSize(),
+            modifier = Modifier.keyboardPadding(padding).fillMaxSize(),
             header = { NameFields(viewModel) },
             footer = { AddDayButton(onClick = { dialog = EditDialog.AddDay }) },
         ) { row, _, handle, moveActions ->

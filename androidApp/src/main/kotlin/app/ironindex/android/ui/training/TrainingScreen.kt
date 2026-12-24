@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ironindex.android.R
 import app.ironindex.android.ui.components.WrappingTopAppBar
+import app.ironindex.android.ui.components.keyboardPadding
 import app.ironindex.android.ui.format.currentLocale
 import app.ironindex.android.ui.format.formatLongDate
 import app.ironindex.android.ui.theme.IronTheme
@@ -126,7 +126,8 @@ fun TrainingScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        // The workout bar stays behind the keyboard; the tabs above it end at the keyboard's top (T294).
+        Column(Modifier.keyboardPadding(padding).fillMaxSize()) {
             TrainingTabs(selected = tab, onSelect = { tab = it })
             Box(Modifier.weight(1f)) {
                 val current = exercise ?: return@Box

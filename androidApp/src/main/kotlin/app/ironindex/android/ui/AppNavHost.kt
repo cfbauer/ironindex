@@ -47,6 +47,7 @@ import app.ironindex.android.ui.home.WorkoutTimeActions
 import app.ironindex.android.ui.home.WorkoutTimeDialog
 import app.ironindex.android.ui.training.TrainingTab
 import app.ironindex.android.ui.components.ConfirmDialog
+import app.ironindex.android.ui.settings.AboutScreen
 import app.ironindex.android.ui.settings.DeleteHistoryScreen
 import app.ironindex.android.ui.settings.DeleteHistoryViewModel
 import app.ironindex.android.ui.settings.HomeScreenSettingsScreen
@@ -135,6 +136,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     onOpenHomeSettings = { navController.navigate(Routes.HOME_SETTINGS) },
                     onCalculateRecords = { navController.navigate(Routes.calculateRecords(it)) },
                     onDeleteHistory = { navController.navigate(Routes.DELETE_HISTORY) },
+                    onOpenAbout = { navController.navigate(Routes.ABOUT) },
                 )
             }
             composable(
@@ -157,6 +159,9 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                         }
                     },
                 )
+            }
+            composable(Routes.ABOUT) {
+                AboutScreen(onBack = navController::popBackStack)
             }
             composable(Routes.HOME_SETTINGS) {
                 HomeScreenSettingsScreen(
