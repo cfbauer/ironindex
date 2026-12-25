@@ -30,6 +30,8 @@
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
@@ -37,11 +39,18 @@
         <!-- Lets Macrobenchmark and baseline-profile generation profile release-like builds. -->
         <profileable android:shell="true" />
 
-        <!-- singleTop: a timer notification tapped while the app is open arrives in onNewIntent (T138, T139). -->
+        <!--
+          singleTop: a timer notification tapped while the app is open arrives in onNewIntent (T138, T139).
+          The starting theme draws the splash screen; MainActivity then switches to postSplashScreenTheme (T300).
+          configChanges uiMode: the app sets its own night mode from app_theme (T300) and draws its theme in Compose,
+          so a night mode change needs no restart.
+        -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode"
             android:exported="true"
             android:launchMode="singleTop"
+            android:theme="@style/Theme.LiftMatrix.Starting"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

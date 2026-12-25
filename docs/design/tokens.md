@@ -485,6 +485,43 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | trending_up | Progress tab (later) |
 | monitor_weight | Body tab (later) |
 
+## App icon
+
+From the canvas's *Lift Matrix logo* page, boards *Final icon — step 1: 8D-4b, the locked mark*, *step 2: launcher,
+store and splash* and *step 2: notification icon* (read 2026-12-24). The owner chose 8D-4b on dark and N1 on
+2026-12-23 (spec.md Session 2026-12-24). The drawables and the Play PNG are generated from the boards' paths by
+`tools/icons/` (`make_icons.py`, then `render_png.py`), so change them there and run both again.
+
+**Launcher mark (8D-4b).** Three 25 kg plates and a bare sleeve end on a 108 dp canvas, drawn only with ellipses and
+arcs. The plates are 23.5 × 26 dp radii, with faces 5.25 dp apart along the bar and the front face centred at 61.75, 54.
+The front rim is an 18.75 × 20.75 dp ellipse, cut as a 1.5 dp gap. The sleeve end is a 5 × 5.5 dp face at 66, 54 with a
+1.3 dp ring. Every other part is separated by a 1.8 dp gap in the background colour. Everything sits inside the 66 dp
+safe zone; the widest point is 31.25 dp from the centre.
+
+| Layer | Colour | vs #0D0E11 |
+|---|---|---|
+| Back plate edge | `#6246E4` | 3.2 : 1 |
+| Back plate face | `#7457F0` | 4.0 : 1 |
+| Middle plate edge | `#9C80FF` | 6.4 : 1 |
+| Middle plate face | `#B09CFF` | 8.3 : 1 |
+| Front plate edge | `#9FC51F` | 9.6 : 1 |
+| Front plate face (Volt) | `#C5F23A` | 14.8 : 1 |
+| Sleeve side | `#8E96A3` | 6.5 : 1 |
+| Sleeve end | `#D9DDE4` | 14.2 : 1 |
+| Background and gaps | `#0D0E11` | — |
+
+The edges carry the silhouette, so the back edge was lifted from `#4B31C2` to `#6246E4` to keep 3 : 1.
+
+| Item | Spec |
+|---|---|
+| Adaptive icon | `mipmap-anydpi/ic_launcher` and `ic_launcher_round`. The background layer is solid `#0D0E11`. The foreground is the mark with its gaps drawn as `#0D0E11` strokes. The monochrome layer is one colour with every gap cut out, for themed icons on Android 13 and later. The debug build uses the same icon |
+| Splash, dark | The foreground alone on a `#0D0E11` window, with no icon background. Icon 288 dp; the mark sits in its 192 dp circle |
+| Splash, light | The mark on a `#0D0E11` icon background, on a `#EFF1F4` window, with dark status bar icons. Icon 240 dp; the mark sits in its 160 dp circle |
+| Splash theme | The app's `app_theme`, set as the application night mode on Android 12 and later. On Android 10 and 11 the system's dark mode decides |
+| Notification icon (N1 · Stack) | 24 dp, white on transparent, inside the 20 dp live area. Three plate silhouettes (7 × 9 dp radii, 2.75 dp apart) with 1 dp gaps, and the sleeve end (2.1 × 2.3 dp) cut out |
+| Notification colour | Volt `#C5F23A` while `app_theme` is Dark, Ultraviolet `#5B3FD6` while it is Light: the circle behind the small icon on Android 10 to 16. Android 17's shade shows the launcher icon instead |
+| Google Play icon | [`docs/store/play-icon-512.png`](../store/play-icon-512.png): 512 × 512, 32-bit RGBA, sRGB, a full square with no rounded corners or shadow. The 72 dp visible area of the background and foreground, scaled to fill it |
+
 ## Motion and states
 
 | Item | Spec |

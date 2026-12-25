@@ -19,7 +19,10 @@ import app.liftmatrix.core.platform.WorkoutTimerNotifier
  *
  * Without notification permission nothing is shown; the timer still runs and saves as usual.
  */
-class AndroidWorkoutTimerNotifier(private val context: Context) : WorkoutTimerNotifier {
+class AndroidWorkoutTimerNotifier(
+    private val context: Context,
+    private val accent: NotificationAccent,
+) : WorkoutTimerNotifier {
     @SuppressLint("MissingPermission") // canPost checks POST_NOTIFICATIONS.
     override fun show(startEpochMillis: Long) {
         if (!TimerNotifications.canPost(context)) return
@@ -29,7 +32,8 @@ class AndroidWorkoutTimerNotifier(private val context: Context) : WorkoutTimerNo
             LaunchRequests.openWorkoutTime(context),
         )
         val notification = NotificationCompat.Builder(context, TimerNotifications.WORKOUT_CHANNEL)
-            .setSmallIcon(R.drawable.ic_schedule)
+            .setSmallIcon(TimerNotifications.SMALL_ICON)
+            .setColor(accent.color())
             .setContentTitle(context.getString(R.string.workout_timer_notification_title))
             .setContentText(context.getString(R.string.workout_timer_notification_text))
             .setWhen(startEpochMillis)

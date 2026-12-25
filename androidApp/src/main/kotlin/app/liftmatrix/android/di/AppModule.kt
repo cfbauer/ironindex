@@ -11,6 +11,7 @@ import app.liftmatrix.android.platform.SystemClock
 import app.liftmatrix.android.platform.TaskRestarter
 import app.liftmatrix.android.service.AndroidTimerHost
 import app.liftmatrix.android.service.AndroidWorkoutTimerNotifier
+import app.liftmatrix.android.service.NotificationAccent
 import app.liftmatrix.android.service.RestTimerAlert
 import app.liftmatrix.android.ui.backup.BackupViewModel
 import app.liftmatrix.android.ui.backup.ExportViewModel
@@ -69,9 +70,10 @@ val appModule = module {
     single<DatabaseFiles> { AndroidDatabaseFiles(androidContext(), get()) }
     single<FileGateway> { AndroidFileGateway(androidContext()) }
     single<AppRestarter> { TaskRestarter(androidContext()) }
-    single<WorkoutTimerNotifier> { AndroidWorkoutTimerNotifier(androidContext()) }
+    single { NotificationAccent(get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
+    single<WorkoutTimerNotifier> { AndroidWorkoutTimerNotifier(androidContext(), get()) }
     single { RestTimerAlert(androidContext()) }
-    single { AndroidTimerHost(androidContext(), get()) }
+    single { AndroidTimerHost(androidContext(), get(), get()) }
     single<TimerHost> { get<AndroidTimerHost>() }
     single<PermissionGate> { AndroidPermissionGate(androidContext()) }
     single { LaunchRequests() }

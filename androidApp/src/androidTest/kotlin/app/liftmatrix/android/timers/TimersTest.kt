@@ -50,6 +50,7 @@ import app.liftmatrix.core.domain.timers.RestTimerState
 import app.liftmatrix.core.domain.timers.StartedBy
 import app.liftmatrix.core.domain.timers.WorkoutTimer
 import app.liftmatrix.core.model.SetValues
+import app.liftmatrix.core.prefs.AppTheme
 import app.liftmatrix.core.prefs.PrefKeys
 import app.liftmatrix.core.prefs.PreferenceStore
 import kotlinx.coroutines.flow.first
@@ -229,10 +230,16 @@ class TimersTest {
         inDialog(str(R.string.rest_timer_less)).assertIsEnabled()
     }
 
-    /** Scenario 3: with workout-timer auto-start on and no time for today, saving the day's first set starts it. */
+    /**
+     * Scenario 3: with workout-timer auto-start on and no time for today, saving the day's first set starts it. The app
+     * is in its dark theme, so the notification is Volt although the emulator's system theme is light (T300).
+     */
     @Test
     fun savingTheDaysFirstSetStartsTheWorkoutTimer() {
-        runBlocking { preferences.set(PrefKeys.WORKOUT_TIME_AUTO_START_ENABLED, true) }
+        runBlocking {
+            preferences.set(PrefKeys.WORKOUT_TIME_AUTO_START_ENABLED, true)
+            preferences.set(PrefKeys.APP_THEME, AppTheme.DARK.name)
+        }
         launch()
         openFromPicker(BENCH_NAME)
 
@@ -242,6 +249,7 @@ class TimersTest {
         val started = runBlocking { workoutTimer.running.first() }!!
         assertEquals(today.toString(), started.workoutDate)
         rule.waitUntil(TIMEOUT) { activeNotification(TimerNotifications.WORKOUT_NOTIFICATION_ID) != null }
+        assertLiftMatrixIcon(activeNotification(TimerNotifications.WORKOUT_NOTIFICATION_ID)!!, accent = VOLT)
 
         // The second set isn't the day's first, so the running timer keeps its start.
         saveSet(weight = "100", reps = "4")
@@ -311,6 +319,7 @@ class TimersTest {
         rule.waitUntil(TIMEOUT) { activeNotification(TimerNotifications.REST_NOTIFICATION_ID) != null }
         val first = activeNotification(TimerNotifications.REST_NOTIFICATION_ID)!!
         assertTrue(first.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)
+        assertLiftMatrixIcon(first, accent = ULTRAVIOLET) // The default Light theme.
 
         instrumentation.runOnMainSync { rule.activity.moveTaskToBack(true) }
         val seen = linkedSetOf<String>()
@@ -392,6 +401,12 @@ class TimersTest {
         rule.onNodeWithText(saveLabel()).performScrollTo().performClick()
     }
 
+    /** T300: the small icon is N1 (`ic_notification`), on the colour for the app's theme. */
+    private fun assertLiftMatrixIcon(notification: Notification, accent: Int) {
+        assertEquals(R.drawable.ic_notification, notification.smallIcon.resId)
+        assertEquals(accent, notification.color)
+    }
+
     private fun activeNotification(id: Int): Notification? =
         notifications.activeNotifications.firstOrNull { it.id == id }?.notification
 
@@ -435,5 +450,7 @@ class TimersTest {
         const val TIMEOUT = 5_000L
         const val BACKGROUND_TIMEOUT = 15_000L
         const val POLL_MILLIS = 100L
+        const val VOLT = 0xFFC5F23A.toInt()
+        const val ULTRAVIOLET = 0xFF5B3FD6.toInt()
     }
 }

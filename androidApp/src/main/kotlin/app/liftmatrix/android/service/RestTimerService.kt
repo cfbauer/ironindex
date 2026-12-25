@@ -111,7 +111,11 @@ class RestTimerService : Service() {
  *
  * Called from any thread; the state below is guarded by [lock].
  */
-class AndroidTimerHost(private val context: Context, private val alert: RestTimerAlert) : TimerHost {
+class AndroidTimerHost(
+    private val context: Context,
+    private val alert: RestTimerAlert,
+    private val accent: NotificationAccent,
+) : TimerHost {
     private class Session(
         val exerciseId: Long,
         val total: Int,
@@ -228,7 +232,8 @@ class AndroidTimerHost(private val context: Context, private val alert: RestTime
 
     private fun builder(): NotificationCompat.Builder =
         NotificationCompat.Builder(context, TimerNotifications.REST_CHANNEL)
-            .setSmallIcon(R.drawable.ic_timer)
+            .setSmallIcon(TimerNotifications.SMALL_ICON)
+            .setColor(accent.color())
             .setContentTitle(context.getString(R.string.rest_timer_title))
             .setOngoing(true)
             .setOnlyAlertOnce(true)

@@ -21,6 +21,15 @@ internal object TimerNotifications {
     const val REST_NOTIFICATION_ID = 1001
     const val WORKOUT_NOTIFICATION_ID = 1002
 
+    /** The notification colour while the app's theme is Dark: Volt (T300, [NotificationAccent]). */
+    const val ACCENT_DARK = 0xFFC5F23A.toInt()
+
+    /** The notification colour while the app's theme is Light: Ultraviolet (T300, [NotificationAccent]). */
+    const val ACCENT_LIGHT = 0xFF5B3FD6.toInt()
+
+    /** Both timers' small icon: N1 · Stack, the Lift Matrix mark as a silhouette (T300). */
+    val SMALL_ICON = R.drawable.ic_notification
+
     /** Creates the channels; creating one that exists changes nothing. Called at launch. */
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return

@@ -1605,7 +1605,7 @@ Follow these boards:
 
 The app still shows no logo on its own screens (Session 2026-12-16).
 
-- [ ] T300 Add the launcher icon, the splash screen and the notification icon from the canvas.
+- [X] T300 Add the launcher icon, the splash screen and the notification icon from the canvas. (done 2026-12-24: `tools/icons/make_icons.py` writes the four vectors from the boards' paths. The monochrome layer and `ic_notification` have their gaps cut by skia-pathops and match the boards' masks except for anti-aliasing. `render_png.py` renders `docs/store/play-icon-512.png` from the background and foreground drawables: 512 × 512, 32-bit RGBA, sRGB, 48 KB. core-splashscreen 1.2.0. `Theme.LiftMatrix.Starting` is on MainActivity, and the light one asks for dark status bar icons: Android 10 shows them, Android 17's system-drawn splash ignores them. MainActivity sets the application night mode from `app_theme` on Android 12 and later, with `configChanges="uiMode"` so a theme change doesn't restart it. It isn't set from the Application, because ImportTest's restore writes `app_theme` and would recreate the test's activity. The notification colour follows `app_theme` (`NotificationAccent`), the owner's choice, because the system's theme reads the same as the app's once the app sets its night mode. Android 17's shade shows the full launcher icon in place of the small icon, so the colour circle only appears on Android 10 to 16. Also fixed the stale placeholder comment above `applicationId`. Lint: 3 known warnings. jvmTest 474, 0 failures; ci_37 and ci_29 129 tests each, 0 failures, 16 skipped. By hand on ci_37: the icon in the launcher and drawer, the themed icon on the home screen, a cold start's splash in Dark and Light and with the system the other way (it follows the app), and the notification with the system dark and light. By hand on ci_29: the icon, the backported splash (it follows the system: a dark splash, then the Light app), and the notification in the shade header and status bar. Still to do: the check on the owner's phone, and exporting the three *Final icon* boards to the comps' PNG folder)
   - **Launcher icon (adaptive)**:
     - Add `res/mipmap-anydpi/ic_launcher.xml` and `ic_launcher_round.xml`. minSdk is 29, so no PNG fallbacks or `-v26` folder are needed. Set `android:icon` and `android:roundIcon` on the manifest's `<application>`.
     - **Background layer:** solid #0D0E11, fully opaque (`ic_launcher_background`).
@@ -1619,7 +1619,7 @@ The app still shows no logo on its own screens (Session 2026-12-16).
     - A 24 × 24 dp vector, white on transparent, in `res/drawable/ic_notification.xml`. The artwork stays inside the 20 dp live area, and the gaps are at least 1 dp, cut as real holes like the monochrome layer.
     - Use it as the small icon in RestTimerService (now `ic_timer`) and WorkoutTimerNotifier (now `ic_schedule`).
     - Set the notification colour to Volt #C5F23A in dark and Ultraviolet #5B3FD6 in light, so the circle behind the icon matches.
-    - "Dark" here means the notification shade's theme, which is the system's, because the circle sits on the shade. Read it from `Resources.getSystem().configuration`, which the app's own night mode below doesn't change. If the owner meant the app's theme instead, it's a one-line change.
+    - "Dark" means the app's theme, `app_theme` (the owner's choice, 2026-12-24). The plan was the shade's theme, the system's, read from `Resources.getSystem().configuration`. But on Android 12 and later that follows the app's own night mode below.
   - **Splash screen**:
     - Android 12 and later draw it from the icon, centred on the window background. Add `androidx.core:core-splashscreen` so Android 10 and 11 show the same thing. Call `installSplashScreen()` in MainActivity before `super.onCreate`.
     - Add a starting theme in `res/values/themes.xml` with parent `Theme.SplashScreen` and `postSplashScreenTheme` set to today's `@android:style/Theme.Material.NoActionBar`. Point the manifest's `<application>` or `<activity>` theme at it.
@@ -1638,7 +1638,7 @@ The app still shows no logo on its own screens (Session 2026-12-16).
   - **Test**:
     - Lint no longer reports MissingApplicationIcon, leaving 3 known warnings. It reports no new icon warnings, such as MonochromeLauncherIcon or IconLauncherShape.
     - Run the checks and :shared:jvmTest.
-    - TimersTest: the rest timer and workout timer notifications have `ic_notification` as their small icon, and the colour for the system's theme. TimersTest already reads `activeNotifications`. Run the full suite on ci_37 and ci_29.
+    - TimersTest: the rest timer and workout timer notifications have `ic_notification` as their small icon, and the colour for the app's theme. TimersTest already reads `activeNotifications`. Run the full suite on ci_37 and ci_29.
     - By hand on ci_37, compared with the boards:
       - The icon in the launcher and the app drawer.
       - Themed icons on (*Wallpaper & style › Themed icons*).

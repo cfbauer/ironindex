@@ -389,6 +389,13 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
 - Q: What is the product called? → A: **Lift Matrix**, with the application id `app.liftmatrix`, decided by the owner
   (T189). "IronIndex" was a working title; entries above keep it. Backup and export files carry the new name, and a
   backup from before the rename (`.ironindex`) still restores, since only its contents count (Detail §13.2)
+- Q: What are the app's icons? → A: The owner chose them on 2026-12-23 on the canvas's *Lift Matrix logo* page. The
+  launcher icon is **8D-4b on dark** (three 25 kg plates and a sleeve end, Ultraviolet to Volt, on #0D0E11). The
+  notification icon is **N1 · Stack**, the same plates as silhouettes. The app still shows no logo on its own screens
+  (Detail §2)
+- Q: Which theme picks the notification's accent? → A: The app's (`app_theme`), on every Android version: Volt in
+  Dark, Ultraviolet in Light, so the circle behind the icon matches the app. The system's theme can't be read once the
+  app sets its own night mode for the splash screen. Decided by the owner (Detail §2)
 
 ## User Scenarios & Testing *(mandatory)*
 

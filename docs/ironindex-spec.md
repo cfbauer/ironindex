@@ -203,6 +203,8 @@ This is the baseline behaviour Lift Matrix starts from. Everything here is a req
 
 - Q: Does a comment dialog open with the keyboard? → A: Yes, whenever it shows its text box: a new set or workout comment opens with the cursor in the box and the keyboard open, and an existing comment's *Edit* does the same with the cursor after the last character. An existing comment still opens read-only, with no keyboard. At the owner's request (4.4)
 - Q: What is the product called? → A: **Lift Matrix**, application id `app.liftmatrix`, decided by the owner (T189). "IronIndex" was a working title. Backups are `LiftMatrix_Backup….liftmatrix` and exports `LiftMatrix_Export….csv`; a backup from before the rename (`.ironindex`) still restores, since only the contents count (13.2)
+- Q: What are the app's icons? → A: The owner chose them on 2026-12-23 on the canvas's *Lift Matrix logo* page. The launcher icon is **8D-4b on dark**: three 25 kg plates and a sleeve end, stepping from deep Ultraviolet to Volt, on #0D0E11. The notification icon is **N1 · Stack**, the same plates as one-colour silhouettes. The app still shows no logo on its own screens (Session 2026-12-16) (2)
+- Q: Which theme picks the notification's accent, Volt or Ultraviolet? → A: The app's (`app_theme`), on every Android version, so the circle behind the icon matches the app, as the board says. The system's theme can't be read once the app sets its own night mode for the splash screen. On Android 17 the shade shows the full launcher icon instead, so the circle doesn't appear there. Decided by the owner (2)
 
 ---
 
@@ -250,6 +252,15 @@ available to every user.
   restore (13).
 - Outbound links (opened in the browser or store): privacy policy, help, release notes, the app's store page, feedback
   by email.
+- **Icons and splash screen** (tokens.md, App icon):
+  - The launcher icon is the 8D-4b mark on #0D0E11, as an adaptive icon. Its monochrome layer gives Android 13 and
+    later a themed icon.
+  - The splash screen shows the mark until `app_theme` is read, in the app's theme, not the system's. Dark is the mark
+    alone on #0D0E11; Light is the mark on a #0D0E11 circle on #EFF1F4. On Android 10 and 11 the splash follows the
+    system's dark mode instead, because those versions have no per-app night mode.
+  - Both timer notifications use the N1 silhouette as their small icon. The circle behind it is Volt while
+    `app_theme` is Dark and Ultraviolet while it is Light (Session 2026-12-24).
+  - The app shows no logo on its own screens (Session 2026-12-16).
 
 ## 3. Data model
 
