@@ -25,7 +25,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 
 /**
- * The IronIndex theme. [darkTheme] follows the `app_theme` preference (Light by default, Detail §14), not the system
+ * The Lift Matrix theme. [darkTheme] follows the `app_theme` preference (Light by default, Detail §14), not the system
  * setting.
  */
 @Composable
@@ -43,7 +43,7 @@ fun LiftMatrixTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     }
 }
 
-/** IronIndex tokens alongside `MaterialTheme`. */
+/** Lift Matrix tokens alongside `MaterialTheme`. */
 object IronTheme {
     val colors: IronColors
         @Composable @ReadOnlyComposable

@@ -6,7 +6,7 @@ import kotlin.system.exitProcess
 
 /**
  * Writes the reference history for the performance gates (plan.md, Performance Goals; SC-002 to SC-003b): 10 years of
- * training, about 100,000 sets, as an IronIndex backup and, from the same rows, as a FitNotes version 22 backup for
+ * training, about 100,000 sets, as a Lift Matrix backup and, from the same rows, as a FitNotes version 22 backup for
  * the import timings of SC-003b. It then reports the database size against Android cloud backup's 25 MB per-app
  * limit (research R14).
  *
@@ -26,7 +26,7 @@ fun main(args: Array<String>) {
         exitProcess(2)
     }
     val folder = File(options.out).apply { mkdirs() }
-    val liftMatrix = File(folder, "IronIndex_Reference.ironindex")
+    val liftMatrix = File(folder, "LiftMatrix_Reference.liftmatrix")
     val fitNotes = File(folder, "FitNotes_Reference.fitnotes")
 
     println("Generating ${options.sets} sets over ${options.years} years to ${options.end} (seed ${options.seed})…")

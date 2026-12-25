@@ -15,7 +15,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * *Add workouts* from an IronIndex or a FitNotes backup (contracts/backup-file.md "Add Workouts", Detail §13.2 *Add*,
+ * *Add workouts* from a Lift Matrix or a FitNotes backup (contracts/backup-file.md "Add Workouts", Detail §13.2 *Add*,
  * SC-012, T198). The source is a second install backed up as it is, or the FitNotes fixture.
  */
 class MergeImporterTest {
@@ -395,7 +395,7 @@ class MergeImporterTest {
 
         listOf(0, 1, 5, 10).forEach { failAfter ->
             val service = target.restoreService(faults = FaultHook().apply { failAfterStatements = failAfter })
-            assertIs<Identification.Identified>(service.identify(backup, "backup.ironindex"))
+            assertIs<Identification.Identified>(service.identify(backup, "backup.liftmatrix"))
 
             val result = service.add()
 
@@ -510,7 +510,7 @@ internal suspend fun TestInstall.add(source: TestInstall): MergeSummary = add(so
 /** Identifies [bytes] and adds them, expecting success. */
 internal suspend fun TestInstall.add(
     bytes: ByteArray,
-    fileName: String = "IronIndex_Backup.ironindex",
+    fileName: String = "LiftMatrix_Backup.liftmatrix",
     service: RestoreService = restoreService(),
 ): MergeSummary {
     assertIs<Identification.Identified>(service.identify(bytes, fileName))

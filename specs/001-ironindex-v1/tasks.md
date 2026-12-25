@@ -1,17 +1,17 @@
 ---
 
-description: "Task list for IronIndex v1"
+description: "Task list for Lift Matrix v1"
 ---
 
-# Tasks: IronIndex v1
+# Tasks: Lift Matrix v1
 
 **Input**: Design documents from `specs/001-ironindex-v1/`: [plan.md](plan.md), [spec.md](spec.md),
 [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md).
 Exact behaviour is in [`docs/ironindex-spec.md`](../../docs/ironindex-spec.md) (cited as "Detail §n") and
-[`docs/seed-data.md`](../../docs/seed-data.md). Visual design is the Claude Design canvas "IronIndex"
+[`docs/seed-data.md`](../../docs/seed-data.md). Visual design is the Claude Design canvas "Lift Matrix"
 (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>; read `project/canvas.json`, then each board's
-`project/<Board>.dc.html`). Use its **IronIndex screens** page (`ironindex2`) for screens and its **IronIndex tokens**
-page (`tokens`) for tokens; ignore the **IronIndex v1** page (early drafts). PNG exports of the screens are in
+`project/<Board>.dc.html`). Use its **Lift Matrix screens** page (`ironindex2`) for screens and its **Lift Matrix tokens**
+page (`tokens`) for tokens and its **Lift Matrix logo** page for the app icon; ignore the **IronIndex v1** page (early drafts). PNG exports of the screens are in
 `docs/design/IronIndex-png/`, for anyone who can't open the canvas. The detail spec decides behaviour, the comps decide
 layout, wording and look, and the canvas wins over a PNG; raise any conflict rather than guessing.
 
@@ -507,10 +507,10 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 - [X] T186 [P] Add the airplane-mode check for logging, history, routines and timers (SC-006) in androidApp/src/androidTest/kotlin/app/liftmatrix/android/OfflineTest.kt
 - [X] T187 [P] Audit for hard-coded strings and locale formatting (FR-005) and fix them in androidApp/src/main/res/values/strings.xml (joins and numbers now come from string resources and the locale; `Units.parseDecimal` reads native digits such as Arabic-Indic; androidApp/src/test/kotlin/app/liftmatrix/android/ui/HardcodedTextTest.kt guards against regressions)
 - [ ] T188 [P] Write the privacy policy page linked from Settings › Other in docs/privacy-policy.md. Include that app data (the database and preferences) is part of Android cloud backup and device transfer, end-to-end encrypted when the device has a screen lock, and can be turned off in system settings (research R14)
-- [ ] T189 Confirm the final product name and application id with the owner, then update the application id, launcher label and store listing name (research R13) in androidApp/build.gradle.kts. "IronIndex" is a working title: no build may be uploaded to Google Play, on any track including internal testing, and no Google Cloud OAuth client may be registered for Drive (US11), until this task is done (confirmed 2026-12-24: **Lift Matrix**, `app.liftmatrix`. Phase 15k does the rename; T298 ticks this task. Until T298 is done, builds still carry `app.ironindex`, so the upload and OAuth ban stands until then)
+- [X] T189 Confirm the final product name and application id with the owner, then update the application id, launcher label and store listing name (research R13) in androidApp/build.gradle.kts. "IronIndex" is a working title: no build may be uploaded to Google Play, on any track including internal testing, and no Google Cloud OAuth client may be registered for Drive (US11), until this task is done (confirmed 2026-12-24: **Lift Matrix**, `app.liftmatrix`. Phase 15k does the rename; T298 ticks this task. Until T298 is done, builds still carry `app.ironindex`, so the upload and OAuth ban stands until then) (done 2026-12-24 by T298: the build carries `app.liftmatrix` and the label "Lift Matrix", and research R13 records the decision. Google Play uploads and the Drive OAuth client are now allowed. There is no store listing yet: the first upload names it "Lift Matrix", with T300's 512 px icon)
 - [X] T190 [P] Write the atomicity tests with the harness for every multi-step operation (copy, move, exercise reorder, set reorder, replace exercise, delete set, delete exercise, delete category, delete history, exercise type and unit change, apply routine, copy routine, restore, add workouts): a forced failure partway through leaves every table row-identical (SC-007) in shared/src/commonTest/kotlin/app/liftmatrix/core/db/AtomicityTest.kt
 - [X] T191 Write the instrumented process-kill tests: kill the app at each step of restore (after validation, after the swap, after preferences) and during backup creation and *Add workouts* (mid-merge: the relaunch shows the data unchanged and no staging copy), relaunch, and assert the app holds either the complete old data or the complete restored data with matching preferences, never a mix, and that no partial backup file is left (SC-007) in androidApp/src/androidTest/kotlin/app/liftmatrix/android/backup/ProcessKillTest.kt (found: a killed backup or FitNotes conversion left its working copy in `databases/`, which Android backup would upload; LiftMatrixApplication now deletes both at launch)
-- [ ] T192 Validate CSV exports in real spreadsheet apps (SC-009). Create the fixture backup tools/refdata/fixtures/csv-edge-cases.ironindex with exercise, category and comment text containing `,`, `"`, a line break, non-ASCII letters (`é`, `ß`, `ü`) and an emoji, plus decimal weights and distances. Restore it, export workout data with comments on, and open the file in Excel (Windows and macOS), Google Sheets and Apple Numbers, with at least Excel and Sheets set to the `de-DE` locale. Check that every row has the header's column count, that text appears unaltered in the right column (line breaks shown as a space, per contracts/csv-export.md), that non-ASCII text is not garbled, and that `62.5` reads as sixty-two and a half. If an app fails (for example Numbers or Sheets showing the BOM as stray characters in the `Date` header), update contracts/csv-export.md, T115 and the exporter before release. Record results in specs/001-ironindex-v1/checklists/release-1.md
+- [ ] T192 Validate CSV exports in real spreadsheet apps (SC-009). Create the fixture backup tools/refdata/fixtures/csv-edge-cases.liftmatrix with exercise, category and comment text containing `,`, `"`, a line break, non-ASCII letters (`é`, `ß`, `ü`) and an emoji, plus decimal weights and distances. Restore it, export workout data with comments on, and open the file in Excel (Windows and macOS), Google Sheets and Apple Numbers, with at least Excel and Sheets set to the `de-DE` locale. Check that every row has the header's column count, that text appears unaltered in the right column (line breaks shown as a space, per contracts/csv-export.md), that non-ASCII text is not garbled, and that `62.5` reads as sixty-two and a half. If an app fails (for example Numbers or Sheets showing the BOM as stray characters in the `Date` header), update contracts/csv-export.md, T115 and the exporter before release. Record results in specs/001-ironindex-v1/checklists/release-1.md
 - [ ] T193 Run every quickstart.md scenario on both emulators and the benchmarks on the reference phone, and record results in specs/001-ironindex-v1/checklists/release-1.md
 
 ---
@@ -1484,7 +1484,7 @@ Where the old name stays:
       - `./gradlew :tools:refdata:run` writes both reference files.
     - **Left for T298:** `git grep -i "app\.ironindex\|app/ironindex\|IronIndexDb"` finds only the application id and this phase's text. The `IronIndex` words in prose, strings, KDoc, capture names (`restore-…-ironindex`), the wake-lock tag `IronIndex:RestTimer` and the written file names wait for T298.)
 
-- [ ] T298 Put the name Lift Matrix and the application id `app.liftmatrix` in the app (T189).
+- [X] T298 Put the name Lift Matrix and the application id `app.liftmatrix` in the app (T189).
   - **Application id**:
     - In androidApp/build.gradle.kts, `applicationId = "app.liftmatrix"`.
     - Debug builds become `app.liftmatrix.debug`, labelled "Lift Matrix Debug" in androidApp/src/debug/res/values/strings.xml.
@@ -1528,14 +1528,39 @@ Where the old name stays:
       - contracts/: backup-file.md's title, extension and names; drive-backup.md; csv-export.md; fitnotes-import.md; platform-interfaces.md
       - docs/guides/running-tests.md and docs/seed-data.md
       - docs/design/tokens.md: the title, the canvas page (now *Lift Matrix tokens*) and the "Names keep their capitals" line.
-    - In tokens.md, replace the IRONINDEX badge rows (`wordmark.fill`, `wordmark.ink`) with the canvas's Wordmark C6 tokens: `wordmark.letters`, `wordmark.lNear`, `wordmark.lBack`, `wordmark.mNear` and `wordmark.mBack`. Copy their colours and ratios from the Tokens board. They are still for boards and brand only: the app shows no logo on its own screens (Session 2026-12-16), and no code uses them.
       - checklists/requirements.md
+    - In tokens.md, replace the IRONINDEX badge rows (`wordmark.fill`, `wordmark.ink`) with the canvas's Wordmark C6 tokens: `wordmark.letters`, `wordmark.lNear`, `wordmark.lBack`, `wordmark.mNear` and `wordmark.mBack`. Copy their colours and ratios from the Tokens board. They are still for boards and brand only: the app shows no logo on its own screens (Session 2026-12-16), and no code uses them.
     - backup-file.md also says that files named `.ironindex`, from before the rename, restore like any other.
     - Constitution: change the title, Principle I and Principle III's `.liftmatrix`. This is a PATCH amendment (1.1.3, Last Amended 2026-12-24).
     - Rewrite research R13's decision: the name is final and the id is `app.liftmatrix`. Google Play uploads and the Drive OAuth client (US11) are allowed once this task is done. Register the client against `app.liftmatrix` and the release key's SHA-1.
     - Add the owner's decision to Session 2026-12-24 in both specs (T296 created it).
     - Implementation Strategy step 4 no longer waits on the name.
     - Tick T189, with a done note pointing here. There is no store listing yet: the first upload names it "Lift Matrix".
+  - (done:
+    - **Id and label:** `applicationId = "app.liftmatrix"` (debug `app.liftmatrix.debug`), `app_name` "Lift Matrix" and "Lift Matrix Debug". The working-title comment is gone. The 8 strings say Lift Matrix, with "a Lift Matrix" where the comps have it.
+    - **Stored names:** `liftmatrix.db`, `liftmatrix.preferences_pb`, `liftmatrix_workout_timer.preferences_pb` and the `LiftMatrix/` share folder (FilesPlatform and file_paths.xml), with the manifest and backup-rule comments.
+    - **File names:** `.liftmatrix`, `LiftMatrix_Backup…`, `LiftMatrix_Automatic_Backup…`, `LiftMatrix_Export…` and `LiftMatrix_BodyTracker_Export…`. refdata writes `LiftMatrix_Reference.liftmatrix`.
+    - **Words in code:** one script made 154 replacements in 47 code files: KDoc and comments, test file names, capture names (`restore-…-liftmatrix`), the wake-lock tag `LiftMatrix:RestTimer` and the restore marker's text. The marker is only written, never compared. The comps-folder path stays for T299. One comment was rewrapped to fit 120 columns.
+    - **Tests first:**
+      - BackupRoundTripTest's and CsvExportTest's name tests expected the new names and failed (2 of 2) before the change. CsvExportTest now also checks the body tracker export name, which no test covered.
+      - The old-name test went into ImportTest, not BackupRestoreTest, because ImportTest already drives *Add workouts*. `aBackupNamedBeforeTheRenameStillAddsAndRestores` saves a backup as `IronIndex_Backup.ironindex`, adds it onto other data (2 sets added), then restores it with *Replace all data* and compares every row. `liftMatrixFile()` takes a name for it.
+    - **Results:**
+      - Checks: lint has the same 4 known warnings, detekt is clean, and :shared:jvmTest has 474 tests, 0 failures. The benchmark and refdata compiles pass.
+      - Full suite: ci_37 and ci_29 each 129 tests, 0 failures, 16 skipped (128 plus the new test).
+      - Uninstalled an old `app.ironindex` build from ci_29. ci_37 had none.
+    - **By hand on ci_37:**
+      - The launcher and About show "Lift Matrix Debug".
+      - *Save backup*'s system picker offered `LiftMatrix_Backup.liftmatrix`.
+      - Through the real picker, *Replace all data* restored an `IronIndex_Backup.ironindex` from Dec 4, made by an old build, and then `IronIndex_Reference.ironindex` (100,000 sets). Both used the new wording. Afterwards `databases/liftmatrix.db` was 11.3 MB, and Today and Calendar showed the history.
+    - **Docs:**
+      - The living docs and the constitution (1.1.3, 2026-12-24) say Lift Matrix. The two specs' past sessions, spec.md's quoted input, the design briefs and done notes keep IronIndex.
+      - Detail §13.2 and backup-file.md say an `IronIndex_Backup….ironindex` restores like any other backup.
+      - Home has "no Lift Matrix wordmark".
+      - tokens.md has the five Wordmark C6 rows in place of the badge rows, and the shape row no longer lists the badge.
+      - R13 is rewritten as decided, with the rename and package notes.
+      - Session 2026-12-24 in both specs records the decision.
+      - The tasks.md header names the canvas's Lift Matrix pages, T192's fixture is `csv-edge-cases.liftmatrix`, and Implementation Strategy step 4 no longer waits.
+    - **Still to do:** moving the owner's data on the phone (above), and a new tester APK with a bumped `versionCode`.)
 
 - [ ] T299 Rename the project's own names. Do it last, between commits, with no other work open: spec-kit finds the specs folder from the branch name.
   - **In the repo** (me):
@@ -1717,7 +1742,7 @@ Task: "Implement the share-text formatter in shared/src/commonMain/kotlin/app/li
 1. Add US2 and US3 (the rest of P1), validating each on its own.
 2. Add US4, US5, US6, US7 and US12 (P2).
 3. Run Phase 15: benchmarks on the reference phone, accessibility checks, quickstart scenarios 1–19.
-4. Confirm the final product name and application id (T189), then ship.
+4. Ship. The name and application id are final (Lift Matrix, `app.liftmatrix`; T189, T298).
 
 ### Later Updates
 

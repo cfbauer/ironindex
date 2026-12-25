@@ -240,7 +240,7 @@ class AndroidTimerHost(private val context: Context, private val alert: RestTime
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
 
     private companion object {
-        const val WAKE_LOCK_TAG = "IronIndex:RestTimer"
+        const val WAKE_LOCK_TAG = "LiftMatrix:RestTimer"
         const val WAKE_LOCK_SLACK_SECONDS = 60
         const val MILLIS_PER_SECOND = 1000L
         const val OPEN_EXERCISE_REQUEST = 1

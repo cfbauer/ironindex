@@ -33,21 +33,21 @@ class RestoreValidationTest {
         other.exec("PRAGMA user_version = 1")
         assertRefusedUnchanged(target, target.folder.bytesOf("other.db"), RestoreResult.NotABackup)
 
-        val noLog = target.folder.openBackup(backupOf(this), "no-log.ironindex")
+        val noLog = target.folder.openBackup(backupOf(this), "no-log.liftmatrix")
         noLog.exec("DROP TABLE training_log")
-        assertRefusedUnchanged(target, target.folder.bytesOf("no-log.ironindex"), RestoreResult.NotABackup)
+        assertRefusedUnchanged(target, target.folder.bytesOf("no-log.liftmatrix"), RestoreResult.NotABackup)
     }
 
     @Test
     fun aBackupFromANewerVersionIsRefusedWithTheLiveBytesUnchanged() = withTarget { target ->
-        val newer = target.folder.openBackup(backupOf(this), "newer.ironindex")
+        val newer = target.folder.openBackup(backupOf(this), "newer.liftmatrix")
         newer.exec("PRAGMA user_version = ${DatabaseFactory.Schema.version + 1}")
         target.timer.start(RunningWorkoutTimer("2026-11-28", 1_000L))
         target.preferences.set(PrefKeys.KEEP_SCREEN_ON, true)
 
         assertRefusedUnchanged(
             target,
-            target.folder.bytesOf("newer.ironindex"),
+            target.folder.bytesOf("newer.liftmatrix"),
             RestoreResult.NewerVersion(
                 fileVersion = DatabaseFactory.Schema.version + 1,
                 appVersion = DatabaseFactory.Schema.version,

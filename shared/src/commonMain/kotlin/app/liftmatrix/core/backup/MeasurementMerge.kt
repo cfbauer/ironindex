@@ -96,7 +96,7 @@ internal class MeasurementMerge(database: LiftMatrixDb, private val tally: Tally
     private data class LiveMeasurement(val id: Long, val name: String, val builtinKey: String?, val unitId: Long)
 
     private companion object {
-        // The seeded units (seed-data.md) have the same ids in every IronIndex database and every converted FitNotes
+        // The seeded units (seed-data.md) have the same ids in every Lift Matrix database and every converted FitNotes
         // backup: 2 kg, 3 lbs, 4 cm, 5 in.
         const val KG = 2L
         const val LBS = 3L

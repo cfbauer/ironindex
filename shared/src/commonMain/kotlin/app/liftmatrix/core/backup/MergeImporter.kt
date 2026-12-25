@@ -23,7 +23,7 @@ data class MergeSummary(
     val workoutCommentsKept: Int = 0,
     /** Workout times not added because the date already had one. */
     val workoutTimesKept: Int = 0,
-    /** FitNotes rows the conversion left out, by kind (Detail §13.5); empty for an IronIndex backup. */
+    /** FitNotes rows the conversion left out, by kind (Detail §13.5); empty for a Lift Matrix backup. */
     val notImported: Map<DroppedKind, Int> = emptyMap(),
 ) {
     /**
@@ -44,7 +44,7 @@ class MergeImporter(
     private val transactions: Transactions,
 ) {
     /**
-     * Adds [staging] (a current-version IronIndex database) to the live data. Personal records of the exercises that
+     * Adds [staging] (a current-version Lift Matrix database) to the live data. Personal records of the exercises that
      * got sets are recalculated in the same transaction when [tracksRecords] (the live `track_personal_records`).
      * [onProgress] gets the rows done and the total after each row. Throws, with nothing added, when anything fails.
      */

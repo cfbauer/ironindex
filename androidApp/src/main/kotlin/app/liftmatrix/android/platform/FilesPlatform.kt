@@ -115,7 +115,7 @@ class ReopenableDriver(private val open: () -> SqlDriver) : SqlDriver {
 }
 
 /**
- * The live database file on Android (contracts/platform-interfaces.md): `databases/ironindex.db`, which Android
+ * The live database file on Android (contracts/platform-interfaces.md): `databases/liftmatrix.db`, which Android
  * backup includes (research R14). [name] is only ever changed by tests.
  */
 class AndroidDatabaseFiles(
@@ -154,7 +154,7 @@ class AndroidDatabaseFiles(
 }
 
 /**
- * Files in and out (research R9): exports and shares are written to the private `IronIndex/` folder in the cache
+ * Files in and out (research R9): exports and shares are written to the private `LiftMatrix/` folder in the cache
  * directory, which no Android backup includes (research R14), and handed out through the file provider; save and
  * restore go through Storage Access Framework documents the user picks.
  */
@@ -195,7 +195,7 @@ class AndroidFileGateway(private val context: Context) : FileGateway {
 
     companion object {
         /** The private export and share folder in the cache directory (res/xml/file_paths.xml). */
-        const val FOLDER = "IronIndex"
+        const val FOLDER = "LiftMatrix"
 
         /**
          * Larger than any real backup (ten years of training is about 15 MB) with room to spare, but small enough to

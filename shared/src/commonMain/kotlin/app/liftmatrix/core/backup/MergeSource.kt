@@ -64,9 +64,9 @@ internal data class StagedRecord(
 )
 
 /**
- * The staging copy as *Add workouts* reads it (Detail §13.2 *Add*): a current-version IronIndex database, whatever the
- * backup's kind. Rows come in `_id` order. Sets and measurement records, the only tables that grow with years of use,
- * are read one row at a time; everything else is read when this is made.
+ * The staging copy as *Add workouts* reads it (Detail §13.2 *Add*): a current-version Lift Matrix database, whatever
+ * the backup's kind. Rows come in `_id` order. Sets and measurement records, the only tables that grow with years of
+ * use, are read one row at a time; everything else is read when this is made.
  */
 internal class MergeSource(private val driver: SqlDriver) {
     val categories: List<StagedCategory> =

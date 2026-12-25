@@ -6,7 +6,7 @@ package app.liftmatrix.core.backup
  * committed.
  *
  * The rows plant every conversion rule, and [planted] names a row that breaks each `CHECK`, `UNIQUE` and foreign key
- * of the IronIndex schema, so the conversion must fix or drop it. Variants: [statements] can leave out whole tables
+ * of the Lift Matrix schema, so the conversion must fix or drop it. Variants: [statements] can leave out whole tables
  * or single columns (`"Goal"`, `"training_log.unit"`) and override `settings` columns.
  *
  * The fixture is plain SQL with no driver or file access, so it is shared by the shared module's tests (which write it
@@ -16,7 +16,7 @@ package app.liftmatrix.core.backup
 object FitNotesFixture {
     const val USER_VERSION: Long = 22
 
-    /** A row that breaks one IronIndex constraint: the ids the conversion keeps (fixed) and the ids it leaves out. */
+    /** A row that breaks one Lift Matrix constraint: the ids the conversion keeps (fixed) and the ids it leaves out. */
     data class Planted(val table: String, val kept: List<Long> = emptyList(), val removed: List<Long> = emptyList()) {
         val ids: List<Long> get() = kept + removed
     }
@@ -116,7 +116,7 @@ object FitNotesFixture {
     )
 
     /**
-     * One planted case per IronIndex constraint, keyed as the constraint-coverage test names them:
+     * One planted case per Lift Matrix constraint, keyed as the constraint-coverage test names them:
      * `CHECK table.column`, `CHECK table` (a table constraint), `UNIQUE table(columns)` and `FK table.column`.
      */
     val planted: Map<String, Planted> = mapOf(
@@ -536,7 +536,7 @@ object FitNotesFixture {
             r(2, 0, 99, 0, 0, 1, 0), // missing exercise: dropped
             r(3, 0, 1, 30, 0, 2, 0), // unknown graph: dropped
             r(4, 0, 1, 1, 9, 3, 0), // period 9 → 0
-            r(5, 0, 1, 2, 5, 4, 0), // period 5 (IronIndex's custom range) → 0
+            r(5, 0, 1, 2, 5, 4, 0), // period 5 (Lift Matrix's custom range) → 0
             r(6, 0, 1, 3, 1, 5, 2), // default 2 → 1
         ),
         table(

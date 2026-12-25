@@ -23,7 +23,7 @@ android {
     defaultConfig {
         // Placeholder until the owner confirms the final product name and id (research R13, T189).
         // Do not upload any build to Google Play while this is the id.
-        applicationId = "app.ironindex"
+        applicationId = "app.liftmatrix"
         minSdk = 29
         targetSdk = 37
         versionCode = 1

@@ -92,7 +92,7 @@ internal val IronTypography = Typography(
     labelSmall = style(weight = 800, size = 11, line = 16, tracking = 0.5f),
 )
 
-/** IronIndex numeral styles: condensed, heavy, tabular figures (tokens.md, num.*). */
+/** Lift Matrix numeral styles: condensed, heavy, tabular figures (tokens.md, num.*). */
 @Immutable
 data class IronNumerals(
     /** Weight / reps / distance field in the stepper. */

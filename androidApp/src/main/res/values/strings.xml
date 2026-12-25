@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- "IronIndex" is a working title (research R13, T189). -->
-    <string name="app_name">IronIndex</string>
+    <string name="app_name">Lift Matrix</string>
 
     <!-- Navigation bar (Detail §4.1) -->
     <string name="nav_today">Today</string>
@@ -357,7 +356,7 @@
     <string name="settings_backup">Backup</string>
     <string name="settings_backup_summary">Save everything to a file you can keep or move</string>
     <string name="settings_restore">Restore / import</string>
-    <string name="settings_restore_summary">Replace or add to your data from an IronIndex or FitNotes backup</string>
+    <string name="settings_restore_summary">Replace or add to your data from a Lift Matrix or FitNotes backup</string>
     <string name="settings_export">Spreadsheet export</string>
     <string name="settings_export_summary">Save your workouts as a CSV file</string>
     <string name="backup_title">Backup</string>
@@ -375,23 +374,23 @@
     <string name="restore_add">Add workouts</string>
     <string name="restore_add_text">Add the workouts and body measurements from this file to your log. Sets you already have are skipped. Your settings, routines and goals stay as they are.</string>
     <string name="restore_replace">Replace all data</string>
-    <string name="restore_replace_text">Replace everything in IronIndex, settings included, with this file.</string>
+    <string name="restore_replace_text">Replace everything in Lift Matrix, settings included, with this file.</string>
     <string name="restore_choice_note">Neither choice can be undone.</string>
     <string name="restore_confirm_title">Restore backup?</string>
     <string name="import_confirm_title">Import FitNotes backup?</string>
     <!-- %1$s is the file name, shown in bold. -->
-    <string name="restore_confirm_message">Everything in IronIndex, settings included, will be replaced with %1$s. This can\'t be undone.</string>
+    <string name="restore_confirm_message">Everything in Lift Matrix, settings included, will be replaced with %1$s. This can\'t be undone.</string>
     <string name="restore_confirm">Restore</string>
     <string name="import_confirm">Import</string>
     <string name="restore_working">Restoring…</string>
     <string name="import_working">Importing…</string>
-    <string name="restore_working_message">IronIndex restarts when it\'s done.</string>
+    <string name="restore_working_message">Lift Matrix restarts when it\'s done.</string>
     <string name="restore_adding">Adding workouts…</string>
     <string name="restore_adding_message">Checking for sets you already have.</string>
     <string name="restore_failed_title">Couldn\'t restore</string>
-    <string name="restore_not_a_backup">This file isn\'t an IronIndex or FitNotes backup. Nothing was changed.</string>
-    <string name="restore_newer_version">This backup was made by a newer version of IronIndex. Update the app, then restore it again. Nothing was changed.</string>
-    <string name="restore_migration_failed">This backup couldn\'t be upgraded to this version of IronIndex (%1$s). Nothing was changed.</string>
+    <string name="restore_not_a_backup">This file isn\'t a Lift Matrix or FitNotes backup. Nothing was changed.</string>
+    <string name="restore_newer_version">This backup was made by a newer version of Lift Matrix. Update the app, then restore it again. Nothing was changed.</string>
+    <string name="restore_migration_failed">This backup couldn\'t be upgraded to this version of Lift Matrix (%1$s). Nothing was changed.</string>
     <string name="restore_unreadable">The file couldn\'t be read. Nothing was changed.</string>
     <string name="restore_fitnotes_missing_column">This FitNotes backup can\'t be read: it\'s missing %1$s. Nothing was changed.</string>
     <string name="restore_conversion_failed">This FitNotes backup couldn\'t be converted (%1$s). Nothing was changed.</string>
@@ -406,7 +405,7 @@
     <string name="import_records_added">Body measurement records added</string>
     <string name="import_renamed_note">Exercises that share a name with one of a different type were added as “Name (2)”.</string>
     <string name="import_not_imported">Not imported</string>
-    <string name="import_not_imported_note">Already in your log, or can\'t be stored in IronIndex.</string>
+    <string name="import_not_imported_note">Already in your log, or can\'t be stored in Lift Matrix.</string>
     <string name="import_workout_comments_kept">Workout comments (date already had one)</string>
     <string name="import_workout_times_kept">Workout times (date already had one)</string>
     <string name="import_dropped_exercises">Exercises (FitNotes)</string>

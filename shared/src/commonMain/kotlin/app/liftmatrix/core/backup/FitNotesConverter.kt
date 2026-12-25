@@ -46,13 +46,13 @@ enum class DroppedKind {
 data class FitNotesConversion(val settings: Map<String, Any?>, val dropped: Map<DroppedKind, Int>)
 
 /**
- * Converts a FitNotes backup into an IronIndex database (Detail §13.5, contracts/fitnotes-import.md "Conversion").
+ * Converts a FitNotes backup into a Lift Matrix database (Detail §13.5, contracts/fitnotes-import.md "Conversion").
  *
  * The target is a new database with the current schema and no seed rows (`DatabaseFiles.create` with the unseeded
  * schema), on one connection. The FitNotes file is attached and each table copied with `INSERT … SELECT`, keeping
  * `_id`, in `_id` order, with foreign keys on, in one transaction. **One row never fails the conversion:** every row
  * that would break a `CHECK`, `UNIQUE` or foreign key of the schema is fixed by a rule below or left out and counted.
- * A column missing from the file takes the IronIndex default.
+ * A column missing from the file takes the Lift Matrix default.
  */
 internal object FitNotesConverter {
     private const val SOURCE = "fitnotes"
@@ -75,7 +75,7 @@ internal object FitNotesConverter {
     private val MEASUREMENT_GOAL_TYPES = idRange(MeasurementGoalType.entries.map { it.id })
     private val PLATE_UNITS = idRange(PlateUnit.entries.map { it.id })
 
-    /** FitNotes' periods: IronIndex's custom period needs dates FitNotes doesn't have. */
+    /** FitNotes' periods: Lift Matrix's custom period needs dates FitNotes doesn't have. */
     private val GRAPH_PERIODS = idRange(TimePeriod.entries.filter { it != TimePeriod.CUSTOM }.map { it.id })
 
     private val DEFAULT_DISTANCE_UNIT = DistanceUnit.DEFAULT.id.toString()

@@ -236,7 +236,7 @@ class ScreenReaderJourneyTest {
         val missing = log.insert(BENCH, today, SetValues(90.0, 5))
         comments.saveSetComment(missing, "Paused")
         koin.get<Recompute>().all() // Records as a restore recalculates them, so the rows compare equal.
-        val saved = File(documents, "IronIndex_Backup.ironindex")
+        val saved = File(documents, "LiftMatrix_Backup.liftmatrix")
         answer(Intent.ACTION_CREATE_DOCUMENT, saved)
         answer(Intent.ACTION_OPEN_DOCUMENT, saved)
         launch()

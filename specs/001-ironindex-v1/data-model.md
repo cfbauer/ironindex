@@ -1,4 +1,4 @@
-# Data Model: IronIndex v1
+# Data Model: Lift Matrix v1
 
 The storage design for [plan.md](plan.md). Column names, encodings and enumerations come from Detail §3; this document
 adds SQL types, keys, cascades, indexes, validation and state. **Schema version 1 contains every table below**,
@@ -200,9 +200,9 @@ from the dialog becomes `rest_timer_seconds` when the exercise has no `default_r
 ### Restore and import
 ```text
 SELECTED → STAGED (copy next to the DB) → IDENTIFYING
-   → (unreadable, not a backup, newer IronIndex, FitNotes missing a required column) REFUSED, copy deleted
-   → CHOOSING (IronIndex | FitNotes) → (Cancel, here or in REPLACE's confirmation) copy deleted
-   → PREPARING: older IronIndex → MIGRATING_COPY; FitNotes → CONVERTING_COPY (Detail §13.5)
+   → (unreadable, not a backup, newer Lift Matrix, FitNotes missing a required column) REFUSED, copy deleted
+   → CHOOSING (Lift Matrix | FitNotes) → (Cancel, here or in REPLACE's confirmation) copy deleted
+   → PREPARING: older Lift Matrix → MIGRATING_COPY; FitNotes → CONVERTING_COPY (Detail §13.5)
        → (fail) FAILED, live DB untouched, copy deleted
    → REPLACE: PRS_RECOMPUTED (in the copy, when its settings track records) → READY
        → MARKER_WRITTEN → SWAPPING → PREFS_RESTORED → TIMER_STOPPED → MARKER_DELETED → RESTARTED
@@ -213,7 +213,7 @@ SELECTED → STAGED (copy next to the DB) → IDENTIFYING
 - While the marker exists, the next launch settles the restore before the database opens: if the copy is still there
   the swap never happened and it rolls back; otherwise it finishes from PREFS_RESTORED (each step is safe to repeat).
 - ADD never writes the marker. A copy found without a marker is deleted at launch, whatever state it reached.
-- After PREPARING the copy is always a current-version IronIndex database with a `settings` row. REPLACE and ADD don't
+- After PREPARING the copy is always a current-version Lift Matrix database with a `settings` row. REPLACE and ADD don't
   depend on the file's kind.
 - ADD's matching and duplicate rules are in [contracts/backup-file.md](contracts/backup-file.md). The FitNotes
   conversion is in [contracts/fitnotes-import.md](contracts/fitnotes-import.md).

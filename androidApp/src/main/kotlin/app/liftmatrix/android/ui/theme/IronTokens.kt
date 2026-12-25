@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** IronIndex colour tokens beyond the Material roles (docs/design/tokens.md, "Colour · IronIndex tokens"). */
+/** Lift Matrix colour tokens beyond the Material roles (docs/design/tokens.md, "Colour · Lift Matrix tokens"). */
 @Immutable
 data class IronColors(
     val isDark: Boolean,

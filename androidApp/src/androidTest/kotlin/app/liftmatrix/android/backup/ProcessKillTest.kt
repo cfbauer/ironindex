@@ -205,7 +205,7 @@ class ProcessKillTest {
         return ProcessKillState.settings(runBlocking { preferences.snapshot() } + shown)
     }
 
-    private fun backupFile(): File = File(documents, "IronIndex_Backup.ironindex").apply {
+    private fun backupFile(): File = File(documents, "LiftMatrix_Backup.liftmatrix").apply {
         writeBytes(runBlocking { koin.get<BackupCreator>().create(includeTimestamp = false) }.bytes)
     }
 

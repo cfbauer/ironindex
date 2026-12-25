@@ -49,7 +49,7 @@ class WorkoutTimerStore(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         /** File name; the platform puts it where no backup reaches (Android: `noBackupFilesDir`). */
-        const val FILE_NAME: String = "ironindex_workout_timer.preferences_pb"
+        const val FILE_NAME: String = "liftmatrix_workout_timer.preferences_pb"
 
         private val WORKOUT_DATE = stringPreferencesKey("workout_date")
         private val START_MILLIS = longPreferencesKey("start_millis")

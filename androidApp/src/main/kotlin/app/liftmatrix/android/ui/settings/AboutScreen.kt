@@ -41,7 +41,7 @@ internal fun versionText(version: AppVersion): String =
 
 /**
  * About (Detail §14.1, T293), opened from Settings › Other: the app's name, the installed version, what the app is and
- * its licence, in one card. Tapping the version copies "IronIndex 0.1.0 (1)" for a bug report. Android 13 and later
+ * its licence, in one card. Tapping the version copies "Lift Matrix 0.1.0 (1)" for a bug report. Android 13 and later
  * confirm a copy themselves; below that a toast does, as the app's other confirmations do.
  */
 @OptIn(ExperimentalMaterial3Api::class)

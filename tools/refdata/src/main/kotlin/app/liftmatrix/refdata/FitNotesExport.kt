@@ -6,10 +6,10 @@ import java.sql.Connection
 import java.sql.DriverManager
 
 /**
- * Writes the reference history again as a FitNotes version 22 backup, from the IronIndex backup's rows, for SC-003b's
+ * Writes the reference history again as a FitNotes version 22 backup, from the Lift Matrix backup's rows, for SC-003b's
  * import timings (*Replace all data* from FitNotes). The tables come from the version 22 schema the shared tests use
  * ([FitNotesFixture.DDL], from contracts/fitnotes-import.md), and every row is one the conversion keeps, so the
- * import does the full work with nothing dropped: ids, names and values are the IronIndex ones, `unit` stays 2–5,
+ * import does the full work with nothing dropped: ids, names and values are the Lift Matrix ones, `unit` stays 2–5,
  * no routine link is 0 and every comment sits on a set. The `settings` row keeps metric units and record tracking on,
  * so the import also recalculates records.
  */
@@ -35,7 +35,7 @@ internal object FitNotesExport {
         createStatement().use { it.execute(sql) }
     }
 
-    /** One statement per FitNotes table, from the attached IronIndex backup. */
+    /** One statement per FitNotes table, from the attached Lift Matrix backup. */
     private val COPIES = listOf(
         "INSERT INTO android_metadata (locale) VALUES ('en_US')",
         copy("Category", "_id, name, colour, sort_order"),

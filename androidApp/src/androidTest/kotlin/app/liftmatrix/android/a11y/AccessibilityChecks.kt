@@ -36,7 +36,7 @@ fun IronComposeRule.assertAccessible() {
 }
 
 /**
- * The validator every IronIndex screen test uses. It throws on ERROR results only. Accepted exceptions are suppressed
+ * The validator every Lift Matrix screen test uses. It throws on ERROR results only. Accepted exceptions are suppressed
  * here, one by one, each with the spec reference that allows it: none yet. When the category dot on the violet
  * selected chip (about 2.7 : 1) is built, suppress the image-contrast result for that dot only (research R7,
  * Detail §5).

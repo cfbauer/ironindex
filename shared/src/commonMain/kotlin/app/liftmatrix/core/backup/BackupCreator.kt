@@ -8,7 +8,7 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 
-/** A backup ready to save or share: its file name and the bytes of the `.ironindex` file. */
+/** A backup ready to save or share: its file name and the bytes of the `.liftmatrix` file. */
 class BackupFile(val name: String, val bytes: ByteArray) {
     companion object {
         const val MIME_TYPE: String = "application/octet-stream"

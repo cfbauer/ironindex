@@ -33,7 +33,7 @@ sealed interface RestoreResult {
     /** Not SQLite, unreadable or damaged, or missing `Category`, `exercise` or `training_log`. */
     data object NotABackup : RestoreResult
 
-    /** Made by a newer IronIndex: the user needs to update the app. */
+    /** Made by a newer Lift Matrix: the user needs to update the app. */
     data class NewerVersion(val fileVersion: Long, val appVersion: Long) : RestoreResult
 
     /** Upgrading the older file failed with [message]. */
@@ -62,12 +62,12 @@ enum class RestoreRecovery {
 }
 
 /**
- * Restores an IronIndex backup or imports a FitNotes one (Detail §13.2, contracts/backup-file.md,
+ * Restores a Lift Matrix backup or imports a FitNotes one (Detail §13.2, contracts/backup-file.md,
  * contracts/fitnotes-import.md, data-model.md "Restore and import").
  *
  * 0. **Identify** ([identify]): copy the file next to the live database (the staging copy) and decide by its contents
- *    whether it is an IronIndex or a FitNotes backup. Nothing else changes; [cancel] deletes the copy.
- * 1. **Prepare the copy** ([replace] or [add]): convert a FitNotes backup into a new IronIndex copy, refuse a newer
+ *    whether it is a Lift Matrix or a FitNotes backup. Nothing else changes; [cancel] deletes the copy.
+ * 1. **Prepare the copy** ([replace] or [add]): convert a FitNotes backup into a new Lift Matrix copy, refuse a newer
  *    schema and migrate an older one. A refusal deletes the copy and leaves the live database untouched.
  *
  * *Replace all data* ([replace]) then readies the copy (personal records recalculated when the copy's settings track
@@ -273,7 +273,7 @@ class RestoreService(
 
     /**
      * Brings the staged copy to the current schema (Detail §13.2 *Prepare*): a FitNotes backup is converted, an older
-     * IronIndex backup migrated. Null when it worked, else the refusal.
+     * Lift Matrix backup migrated. Null when it worked, else the refusal.
      */
     private fun prepareCopy(kind: BackupKind): RestoreResult? {
         val refusal = if (kind == BackupKind.FITNOTES) convertStaged() else null
@@ -299,7 +299,7 @@ class RestoreService(
     }
 
     /**
-     * Converts the staged FitNotes file into a new, unseeded IronIndex database, which then takes the staging copy's
+     * Converts the staged FitNotes file into a new, unseeded Lift Matrix database, which then takes the staging copy's
      * place. Returns the refusal when the conversion fails; the half-made copy is deleted.
      */
     @Suppress("TooGenericExceptionCaught") // The conversion can fail in any way; the user is shown its message.
@@ -342,7 +342,7 @@ class RestoreService(
         null
     }
 
-    /** The file's schema version, or null when it isn't an IronIndex database. */
+    /** The file's schema version, or null when it isn't a Lift Matrix database. */
     @Suppress("SwallowedException") // As openStaging: a file SQLite can't read is not a backup.
     private fun schemaVersionOf(driver: SqlDriver): Long? = try {
         val tables = SqliteFiles.tableNames(driver)
@@ -421,10 +421,10 @@ class RestoreService(
 
         private fun reasonFor(failure: Exception): String = failure.message ?: failure::class.simpleName.orEmpty()
 
-        /** Every IronIndex database has these (Detail §13.2); table names compare lower-cased. */
+        /** Every Lift Matrix database has these (Detail §13.2); table names compare lower-cased. */
         private val CORE_TABLES = listOf("category", "exercise", "training_log")
 
-        private const val MARKER_TEXT = "An IronIndex restore is swapping in a backup. See RestoreService.recover.\n"
+        private const val MARKER_TEXT = "A Lift Matrix restore is swapping in a backup. See RestoreService.recover.\n"
 
         /** The copy being prepared: next to the live database, so the swap is a rename on the same storage. */
         fun stagingPath(databasePath: String): String = "$databasePath.restore"
@@ -432,7 +432,7 @@ class RestoreService(
         /** Present only while a prepared copy is being swapped in and finished. */
         fun markerPath(databasePath: String): String = "$databasePath.restoring"
 
-        /** The new IronIndex copy a FitNotes backup is converted into, before it replaces the staging copy. */
+        /** The new Lift Matrix copy a FitNotes backup is converted into, before it replaces the staging copy. */
         fun conversionPath(databasePath: String): String = "$databasePath.restore-converting"
     }
 }

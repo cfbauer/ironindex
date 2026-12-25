@@ -14,11 +14,11 @@ sealed interface Identification {
 }
 
 /**
- * Decides by contents, never by name or MIME type, whether a staged file is an IronIndex or a FitNotes backup
+ * Decides by contents, never by name or MIME type, whether a staged file is a Lift Matrix or a FitNotes backup
  * (contracts/fitnotes-import.md "Identification"). Table and column names compare without regard to letter case.
  */
 internal object BackupIdentifier {
-    /** Every IronIndex and FitNotes database has these. */
+    /** Every Lift Matrix and FitNotes database has these. */
     private val CORE_TABLES = listOf("category", "exercise", "training_log")
 
     /** The columns a FitNotes file must have, in the order they are checked (Detail §13.5). */
@@ -40,7 +40,7 @@ internal object BackupIdentifier {
     }
 
     /**
-     * Identifies the database [driver] has open. An IronIndex backup newer than [appVersion], or with no schema
+     * Identifies the database [driver] has open. A Lift Matrix backup newer than [appVersion], or with no schema
      * version, is refused here, before the choice.
      */
     @Suppress("SwallowedException") // The file is untrusted input: any failure to read it means it isn't a backup.

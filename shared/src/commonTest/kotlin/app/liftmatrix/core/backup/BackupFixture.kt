@@ -96,7 +96,7 @@ fun TestScope.dataStore(path: Path): DataStore<Preferences> =
     )
 
 /** Writes [bytes] to a new file in this folder and opens it as it is, to look inside a backup. */
-fun TempFolder.openBackup(bytes: ByteArray, name: String = "inspect-${Random.nextInt(0, Int.MAX_VALUE)}.ironindex"):
+fun TempFolder.openBackup(bytes: ByteArray, name: String = "inspect-${Random.nextInt(0, Int.MAX_VALUE)}.liftmatrix"):
     SqlDriver {
     val path = file(name)
     FileSystem.SYSTEM.write(path.toPath()) { write(bytes) }

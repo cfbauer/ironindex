@@ -17,7 +17,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Writes a [ReferenceHistory] as an IronIndex backup (contracts/backup-file.md): a database created and seeded as on a
+ * Writes a [ReferenceHistory] as a Lift Matrix backup (contracts/backup-file.md): a database created and seeded as on a
  * fresh install, the history added, personal records recalculated with the app's own rules, the `settings` row built
  * from the default settings, and the file compacted with a rollback journal, as Save Backup leaves it.
  */

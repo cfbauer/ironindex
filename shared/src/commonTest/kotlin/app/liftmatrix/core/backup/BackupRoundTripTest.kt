@@ -82,13 +82,13 @@ class BackupRoundTripTest {
         val install = TestInstall(this)
         try {
             val creator = install.backupCreator()
-            assertEquals("IronIndex_Backup.ironindex", creator.create(includeTimestamp = false).name)
+            assertEquals("LiftMatrix_Backup.liftmatrix", creator.create(includeTimestamp = false).name)
             assertEquals(
-                "IronIndex_Backup_2026_11_28_09_00_00.ironindex",
+                "LiftMatrix_Backup_2026_11_28_09_00_00.liftmatrix",
                 creator.create(includeTimestamp = true).name,
             )
             assertEquals(
-                "IronIndex_Automatic_Backup_2026_11_28_09_00_00.ironindex",
+                "LiftMatrix_Automatic_Backup_2026_11_28_09_00_00.liftmatrix",
                 creator.createAutomatic().name,
             )
             assertEquals("application/octet-stream", BackupFile.MIME_TYPE)

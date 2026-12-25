@@ -21,7 +21,7 @@ import app.liftmatrix.db.RoutineSectionExerciseSet
 import app.liftmatrix.db.Training_log
 
 /**
- * Opens the IronIndex database on a platform driver (Detail §3.5, data-model.md).
+ * Opens the Lift Matrix database on a platform driver (Detail §3.5, data-model.md).
  *
  * Every platform driver must:
  * - run `PRAGMA foreign_keys = ON` on every connection (research R3),
@@ -33,7 +33,7 @@ import app.liftmatrix.db.Training_log
  */
 object DatabaseFactory {
     /** File name in the platform's default databases directory, which Android backup includes (research R14). */
-    const val DATABASE_NAME: String = "ironindex.db"
+    const val DATABASE_NAME: String = "liftmatrix.db"
 
     /** The SQLDelight schema, plus seeding when a new database is created (seed-data.md). */
     val Schema: SqlSchema<QueryResult.Value<Unit>> = SeedingSchema(LiftMatrixDb.Schema)

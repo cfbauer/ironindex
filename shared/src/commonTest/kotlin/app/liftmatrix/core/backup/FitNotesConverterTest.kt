@@ -471,14 +471,14 @@ class FitNotesConverterTest {
             "body_weight_show_in_workout_log", "measurement_tracker_initial_load", "workout_graph_default_graph_type",
             "workout_graph_default_time_period", "analysis_breakdown_breakdown_type", "analysis_breakdown_time_period",
             "home_screen_limit_type_id", "home_screen_limit_value", "home_screen_category_visibility_id",
-            // IronIndex's calendar has no display switches since 2026-12-19.
+            // Lift Matrix's calendar has no display switches since 2026-12-19.
             "calendar_detail_visible", "calendar_category_dots_visible", "calendar_navigation_bar_visible",
             "calendar_history_category_dots_visible", "calendar_history_category_names_visible",
             "calendar_history_sets_visible",
         )
         assertEquals(emptyMap(), FitNotesSettings.map(unmapped.associateWith { 1L }))
         val keys = PrefKeys.all.map { it.name }.toSet()
-        assertTrue(FitNotesSettings.map(FitNotesFixture.SETTINGS).keys.all { it in keys }, "only IronIndex keys")
+        assertTrue(FitNotesSettings.map(FitNotesFixture.SETTINGS).keys.all { it in keys }, "only Lift Matrix keys")
     }
 
     @Test
@@ -608,7 +608,7 @@ class FitNotesConverterTest {
 }
 
 /**
- * Every `CHECK`, `UNIQUE` and foreign key in the IronIndex schema, read from `sqlite_master`, so a constraint added
+ * Every `CHECK`, `UNIQUE` and foreign key in the Lift Matrix schema, read from `sqlite_master`, so a constraint added
  * later is found without changing this test.
  */
 private sealed class SchemaConstraint(val key: String, val table: String) {

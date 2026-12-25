@@ -1,6 +1,6 @@
-# Contract: `.ironindex` backup file
+# Contract: `.liftmatrix` backup file
 
-The backup file is a stable, versioned format between IronIndex versions and platforms (Constitution III). The
+The backup file is a stable, versioned format between Lift Matrix versions and platforms (Constitution III). The
 behaviour is defined in Detail §13.1–13.2; this contract adds the guarantees that tests check.
 
 ## Format
@@ -8,12 +8,12 @@ behaviour is defined in Detail §13.1–13.2; this contract adds the guarantees 
 | Property | Value |
 |---|---|
 | Container | A plain SQLite 3 database file (no encryption in v1) |
-| Extension / MIME | `.ironindex` / `application/octet-stream` |
+| Extension / MIME | `.liftmatrix` / `application/octet-stream` |
 | Schema version | `PRAGMA user_version` of the file. It equals the app's schema version at backup time |
 | Contents | Every table in [data-model.md](../data-model.md), plus a `settings` table with exactly one row |
 | `settings` table | One `TEXT`/`INTEGER`/`REAL` column per preference key in the Detail §14 registry (not the workout timer's running state, Detail §4.6). A key the app doesn't know is ignored on restore. A key missing from the file, or holding a value of the wrong type or outside the key's choices, is reset to that key's defined default, never inherited from live app settings |
 | Journal | Self-contained: copied after `PRAGMA wal_checkpoint(TRUNCATE)`, then set to `journal_mode = DELETE`, so it opens with no `-wal`/`-shm` side files |
-| Names | Manual: `IronIndex_Backup[_yyyy_MM_dd_HH_mm_ss].ironindex`. Automatic: `IronIndex_Automatic_Backup_<ts>.ironindex` |
+| Names | Manual: `LiftMatrix_Backup[_yyyy_MM_dd_HH_mm_ss].liftmatrix`. Automatic: `LiftMatrix_Automatic_Backup_<ts>.liftmatrix` |
 
 ## Create (guarantees)
 
@@ -23,15 +23,17 @@ behaviour is defined in Detail §13.1–13.2; this contract adds the guarantees 
 
 ## Restore (guarantees)
 
-Settings › Restore / Import identifies the picked file by its contents (Detail §13.2). An IronIndex backup has
+Settings › Restore / Import identifies the picked file by its contents (Detail §13.2). A Lift Matrix backup has
 `Category`, `exercise` and `training_log`, and `Category` has a `builtin_key` column. A FitNotes backup follows
-[fitnotes-import.md](fitnotes-import.md). Either kind then offers *Replace all data* or *Add workouts*. The table
+[fitnotes-import.md](fitnotes-import.md). A file's name never counts, so a backup from before the rename (Lift Matrix was
+called IronIndex until 2026-12-24), named `IronIndex_Backup….ironindex`, is a Lift Matrix backup like any other. Either
+kind then offers *Replace all data* or *Add workouts*. The table
 below covers preparing the staging copy, which happens after that choice and is the same for both.
 
 | Input file | Result | Live data |
 |---|---|---|
-| Not SQLite, unreadable, or missing `Category`, `exercise` or `training_log` | Refused: "not an IronIndex or FitNotes backup" | Unchanged |
-| `user_version` > app version | Refused: "made by a newer IronIndex; update the app" | Unchanged |
+| Not SQLite, unreadable, or missing `Category`, `exercise` or `training_log` | Refused: "not a Lift Matrix or FitNotes backup" | Unchanged |
+| `user_version` > app version | Refused: "made by a newer Lift Matrix; update the app" | Unchanged |
 | `user_version` < app version | Migrated in a temporary copy, then restored | Replaced only after the migration succeeds |
 | Migration throws | Refused with the error | Unchanged; the temporary copy is deleted |
 | `user_version` = app version | Restored | Replaced |
@@ -88,7 +90,7 @@ confirmation and does not restart the app. Rows are taken in staging `_id` order
   are added, every preference is unchanged, and adding the same file again adds nothing (SC-012). Cover a
   same-name exercise of another type, a lbs-against-kg measurement and a pending set equal to a logged one. A forced
   failure partway through leaves every table row-identical (SC-007).
-- **Older files:** for each released version N, the fixture `vN.ironindex` restores into the current version.
+- **Older files:** for each released version N, the fixture `vN.liftmatrix` restores into the current version.
 - **Newer files:** a file with `user_version` = current + 1 is refused, and the live database's bytes are unchanged.
 - **Platform neutrality:** the file opens with the stock `sqlite3` CLI and has no Android-only metadata. The
   `android_metadata` table is excluded from the copy.

@@ -50,7 +50,7 @@ class SettingsSnapshotTest {
     @Test
     fun unknownKeysAreIgnored() = withInstalls { source, target ->
         BackupData.customise(source.preferences)
-        val name = "future.ironindex"
+        val name = "future.liftmatrix"
         val file = source.folder.openBackup(source.backupCreator().create(includeTimestamp = false).bytes, name)
         file.exec("ALTER TABLE settings ADD COLUMN from_a_later_version TEXT")
         file.exec("UPDATE settings SET from_a_later_version = 'surprise'")
@@ -64,7 +64,7 @@ class SettingsSnapshotTest {
     @Test
     fun theRemovedCalendarSwitchesInAnOlderBackupAreIgnored() = withInstalls { source, target ->
         BackupData.customise(source.preferences)
-        val name = "older.ironindex"
+        val name = "older.liftmatrix"
         val file = source.folder.openBackup(source.backupCreator().create(includeTimestamp = false).bytes, name)
         val removed = listOf(
             "calendar_detail_visible", "calendar_category_dots_visible", "calendar_navigation_bar_visible",
@@ -85,7 +85,7 @@ class SettingsSnapshotTest {
     fun missingKeysAreResetToTheirDefaultsNotKeptFromTheLiveSettings() = withInstalls { source, target ->
         source.preferences.set(PrefKeys.KEEP_SCREEN_ON, true)
         source.preferences.set(PrefKeys.REST_TIMER_SECONDS, 60L)
-        val name = "older.ironindex"
+        val name = "older.liftmatrix"
         val file = source.folder.openBackup(source.backupCreator().create(includeTimestamp = false).bytes, name)
         // As written by a version that didn't know keep_screen_on yet.
         val kept = PrefKeys.all.map { it.name }.filter { it != "keep_screen_on" }.joinToString()
@@ -101,7 +101,7 @@ class SettingsSnapshotTest {
 
     @Test
     fun aBackupWithNoSettingsTableRestoresEveryDefault() = withInstalls { source, target ->
-        val name = "bare.ironindex"
+        val name = "bare.liftmatrix"
         val file = source.folder.openBackup(source.backupCreator().create(includeTimestamp = false).bytes, name)
         file.exec("DROP TABLE settings")
         target.preferences.set(PrefKeys.REST_TIMER_SECONDS, 30L)
@@ -120,7 +120,7 @@ class SettingsSnapshotTest {
 
     @Test
     fun aValueOfTheWrongTypeOrOutsideItsChoicesFallsBackToItsDefault() = withInstalls { source, target ->
-        val name = "odd.ironindex"
+        val name = "odd.liftmatrix"
         val file = source.folder.openBackup(source.backupCreator().create(includeTimestamp = false).bytes, name)
         file.exec(
             "UPDATE settings SET keep_screen_on = 'sometimes', rest_timer_seconds = 'soon', unit_system = 'FURLONGS'",

@@ -90,7 +90,7 @@ import org.koin.dsl.module
 import java.io.File
 
 /**
- * Captures the app in the states the design comps show (docs/design/IronIndex-png/, the "IronIndex screens" canvas
+ * Captures the app in the states the design comps show (docs/design/IronIndex-png/, the "Lift Matrix screens" canvas
  * page), with the comps' own data, for a side-by-side design review (Phase 15c). It asserts nothing: each state is
  * saved as `design-review/<board>-<state>.png` in `connected_android_test_additional_output/`. It runs only with the
  * runner argument `designReview=true`, so CI's full run skips it.
@@ -730,7 +730,7 @@ class DesignReviewCapture {
     private fun dayOptions(day: String) = str(R.string.routine_day_options, day)
 
     /**
-     * The Settings › Data and Restore / Import boards (RestoreScreen.dc.html): Settings, the choice for an IronIndex
+     * The Settings › Data and Restore / Import boards (RestoreScreen.dc.html): Settings, the choice for a Lift Matrix
      * and a FitNotes backup, both replace confirmations, the progress while adding, the typical and "nothing new"
      * summaries, and the refusal of a file that isn't a backup. One theme per test, so each adds the FitNotes file to
      * fresh data. The 200 % frames are in [restoreAtDoubleText].
@@ -756,11 +756,11 @@ class DesignReviewCapture {
 
         pickAndWait(liftMatrix, R.string.restore_choice_title)
         settle()
-        capture("restore-$theme-choice-ironindex")
+        capture("restore-$theme-choice-liftmatrix")
         rule.onNodeWithText(str(R.string.restore_replace)).performScrollTo().performClick()
         waitFor(hasText(str(R.string.restore_confirm_title)))
         settle()
-        capture("restore-$theme-confirm-ironindex")
+        capture("restore-$theme-confirm-liftmatrix")
         rule.onNodeWithText(str(R.string.action_cancel)).performClick()
         settle()
 
@@ -803,7 +803,7 @@ class DesignReviewCapture {
     }
 
     /**
-     * The two 200 % frames: the choice for an IronIndex backup and the typical *Add workouts* summary, in dark. A
+     * The two 200 % frames: the choice for a Lift Matrix backup and the typical *Add workouts* summary, in dark. A
      * dialog is its own window and ignores [DeviceConfigurationOverride], so [SystemFontScale] sets the system font
      * scale.
      */
@@ -852,7 +852,7 @@ class DesignReviewCapture {
     }
 
     /** A backup of the current data, as Save Backup writes it, named as in the comp. */
-    private fun liftMatrixBackup(): File = File(documents, "IronIndex_Backup_2026_12_01.ironindex").apply {
+    private fun liftMatrixBackup(): File = File(documents, "LiftMatrix_Backup_2026_12_01.liftmatrix").apply {
         writeBytes(runBlocking { koin.get<BackupCreator>().create(includeTimestamp = false) }.bytes)
     }
 

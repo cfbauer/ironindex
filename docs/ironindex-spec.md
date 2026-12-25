@@ -1,8 +1,8 @@
-# IronIndex — product specification
+# Lift Matrix — product specification
 
-Written for: the people designing and building IronIndex, an offline-first workout and body-tracking log.
+Written for: the people designing and building Lift Matrix, an offline-first workout and body-tracking log.
 
-This is the baseline behaviour IronIndex starts from. Everything here is a requirement. Seed data is listed in [`seed-data.md`](seed-data.md).
+This is the baseline behaviour Lift Matrix starts from. Everything here is a requirement. Seed data is listed in [`seed-data.md`](seed-data.md).
 
 ---
 
@@ -202,6 +202,7 @@ This is the baseline behaviour IronIndex starts from. Everything here is a requi
 ### Session 2026-12-24
 
 - Q: Does a comment dialog open with the keyboard? → A: Yes, whenever it shows its text box: a new set or workout comment opens with the cursor in the box and the keyboard open, and an existing comment's *Edit* does the same with the cursor after the last character. An existing comment still opens read-only, with no keyboard. At the owner's request (4.4)
+- Q: What is the product called? → A: **Lift Matrix**, application id `app.liftmatrix`, decided by the owner (T189). "IronIndex" was a working title. Backups are `LiftMatrix_Backup….liftmatrix` and exports `LiftMatrix_Export….csv`; a backup from before the rename (`.ironindex`) still restores, since only the contents count (13.2)
 
 ---
 
@@ -218,7 +219,7 @@ available to every user.
 
 - **Target platform:** v1 ships on Android only, supporting Android 10 (API 29) and later. iOS is a later release, so platform-specific parts (foreground service,
   background scheduling, file provider, Google sign-in) sit behind interfaces, and the database, backup file format and
-  business rules stay platform-neutral (a `.ironindex` file made on one platform must restore on the other).
+  business rules stay platform-neutral (a `.liftmatrix` file made on one platform must restore on the other).
 - Local SQLite database. Settings live in a separate key-value preference store, not in the database; a `settings` table
   exists only inside backup files as a snapshot of the preferences (13.1).
 - No explicit indexes, views or triggers are required. Ordering of exercises and sets within a day is **implicit** in
@@ -239,11 +240,11 @@ available to every user.
   tokens.md, Dialog buttons).
 - **Language:** v1 is English only. All user-facing text lives in Android string resources, dates and numbers use locale
   formatting, and `unit_system` is stored as a language-independent value, so translations can be added without code changes.
-- Files to export or share are written to a private `IronIndex/` folder and handed to other apps through a file
+- Files to export or share are written to a private `LiftMatrix/` folder and handed to other apps through a file
   provider. The folder is emptied before each new export or share, so only the latest file stays.
 - **Android backup and device transfer:** the app takes part in Android cloud backup and device-to-device transfer,
   which the user controls in system settings. Only the database (with its WAL files) and the preference store are
-  included, so they always restore together. The private `IronIndex/` export and share folder lives in the cache
+  included, so they always restore together. The private `LiftMatrix/` export and share folder lives in the cache
   directory and is excluded, like every other file. An OS restore happens at install, before first launch; the app
   then opens the restored database through the normal migrations. This is separate from the app's own backup and
   restore (13).
@@ -334,7 +335,7 @@ chain of migrations, one per version step, applied on app upgrade and on restore
   exercises with sets and optional measurements. Each exercise shows only its name and every one of its sets, in
   order: no category, no set count, and no limit or "+N more". The workout comment and workout time are not shown on Home; they
   are opened from the overflow menu (comment / time workout) and shown in the calendar's workout detail and list view.
-- Home has no app bar and no IRONINDEX badge. The date bar is the top row and holds the overflow menu (⋮) at its
+- Home has no app bar and no Lift Matrix wordmark. The date bar is the top row and holds the overflow menu (⋮) at its
   right end.
 - Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
   *Yesterday* or *Tomorrow* over the date (`EEEE, MMMM d`), or the weekday (`EEEE`) over the date without it
@@ -728,7 +729,7 @@ bar and tab strip and makes the window full screen (swiping still works); Back l
   shows the line-chart tile, *No history yet*, "Log a set of <exercise> and its graph appears here." and *Go to Track*,
   and hides the graph type picker, *Share graph image* and the periods, since there is nothing to filter or share
   (design review 2026-12-17).
-- **Share as PNG:** written to the private `IronIndex/` folder as `IronIndex_Graph_<yyyy_MM_dd_HH_mm_ss_SSS>.png` on the
+- **Share as PNG:** written to the private `LiftMatrix/` folder as `LiftMatrix_Graph_<yyyy_MM_dd_HH_mm_ss_SSS>.png` on the
   graph's background colour and shared through the file provider. With `graph_share_include_graph_details` (default
   true) a centred header of detail lines is drawn above the graph.
 - **Workouts tab:** 19 metrics — per workout: volume, sets, reps, duration; per week/month/year: workouts, volume, sets,
@@ -902,14 +903,14 @@ the earliest (lower id) is shown, and dates whose best value is 0 are not plotte
 
 ### 13.1 Backup file and local backup
 
-A backup file (`.ironindex`) is a **plain SQLite database**: a byte copy of the database after a WAL checkpoint, with a
+A backup file (`.liftmatrix`) is a **plain SQLite database**: a byte copy of the database after a WAL checkpoint, with a
 `settings` table rebuilt in the copy holding one row of preferences (metric, first day of week, selected navigation
 item, weight increment, goal fields, estimated-1RM options, track personal records, mark sets complete, and the rest of
 section 14). On restore, preferences present in the row are written back exactly. Preferences missing from the file
 are reset to their defined defaults, not inherited from live app settings. Unknown preference columns are ignored, a value
 of the wrong type or outside a key's choices is treated as missing, and the first-run tutorial flags are turned off.
 The file uses a rollback journal (not WAL), so it is complete on its own. File names: manual
-`IronIndex_Backup[_yyyy_MM_dd_HH_mm_ss].ironindex`; automatic `IronIndex_Automatic_Backup_<ts>.ironindex`. MIME
+`LiftMatrix_Backup[_yyyy_MM_dd_HH_mm_ss].liftmatrix`; automatic `LiftMatrix_Automatic_Backup_<ts>.liftmatrix`. MIME
 `application/octet-stream`.
 
 **Entry points.** Settings → *Backup* opens a dialog with *Save Backup* (system document picker; suggested name with or
@@ -917,7 +918,7 @@ without a timestamp per the *Include timestamp in file name* checkbox, preferenc
 Backup* (share chooser). Backups are not encrypted; the dialog shows a notice that the file holds the user's personal
 training and body data and can be read by anyone who has it. While the file is made the dialog shows progress and
 can't be dismissed; the checkbox is saved as soon as it is ticked. Settings → *Restore / Import* offers *Select Backup*
-(system file chooser, any file type: an IronIndex backup or a FitNotes backup, 13.5) or *Select Automatic Backup* (the
+(system file chooser, any file type: a Lift Matrix backup or a FitNotes backup, 13.5) or *Select Automatic Backup* (the
 Drive backup list, Restore only, 13.3); until Drive backup ships it opens the file chooser straight away. Both continue
 with the restore and import flow below.
 
@@ -926,12 +927,15 @@ with the restore and import flow below.
 **Identify.** A picked file over 64 MB, or one that can't be read, is refused as unreadable. Otherwise it is copied next
 to the database (the *staging copy*) and identified by its contents, never its name or MIME type:
 
-- **IronIndex backup**: a SQLite database with `Category`, `exercise` and `training_log`, where `Category` has a
+- **Lift Matrix backup**: a SQLite database with `Category`, `exercise` and `training_log`, where `Category` has a
   `builtin_key` column. Its integer schema version (3.5) is read; a version higher than the app's is refused with a
-  message saying the backup comes from a newer IronIndex.
+  message saying the backup comes from a newer Lift Matrix.
 - **FitNotes backup**: a SQLite database with the same three tables, no `builtin_key` column in `Category`, and the
   columns 13.5 requires.
-- Anything else is refused as "not an IronIndex or FitNotes backup".
+- Anything else is refused as "not a Lift Matrix or FitNotes backup".
+
+Because only the contents count, a backup made before the app was renamed, named `IronIndex_Backup….ironindex`,
+restores and adds like any other.
 
 **Choose.** A dialog (design "Restore / Import — states 1") titled *Restore backup* or *Import FitNotes backup*, with
 the file name below the title (wrapped, never truncated), offers two option cards, then "Neither choice can be
@@ -939,8 +943,8 @@ undone." and *Cancel*:
 
 - *Add workouts*: "Add the workouts and body measurements from this file to your log. Sets you already have are
   skipped. Your settings, routines and goals stay as they are." It starts at once (Add, below).
-- *Replace all data*: "Replace everything in IronIndex, settings included, with this file." It leads to the
-  confirmation: warning icon, title *Restore backup?* or *Import FitNotes backup?*, "Everything in IronIndex, settings
+- *Replace all data*: "Replace everything in Lift Matrix, settings included, with this file." It leads to the
+  confirmation: warning icon, title *Restore backup?* or *Import FitNotes backup?*, "Everything in Lift Matrix, settings
   included, will be replaced with **file name**. This can't be undone.", *Cancel* and a red *Restore* or *Import*
   button, no checkbox. Then Replace, below.
 - *Cancel*, which deletes the staging copy and changes nothing. The confirmation's *Cancel* does the same: it ends
@@ -948,12 +952,12 @@ undone." and *Cancel*:
 
 No dialog is shown while the picked file is copied and identified; the choice, or the refusal, opens when it is ready.
 
-**Prepare.** After the choice, the staging copy is brought to the current schema: an older IronIndex backup is migrated
+**Prepare.** After the choice, the staging copy is brought to the current schema: an older Lift Matrix backup is migrated
 up (3.5) and a FitNotes backup is converted (13.5). The conversion writes a new database file next to the staging
 copy (`<database>.restore-converting`), on one connection with the FitNotes file attached, then moves it over the
 staging copy in one atomic step. Either way the live database is untouched; a failed migration or conversion is
 refused with the reason and the staging copy and any conversion file are deleted. From here the staging copy is a current-version
-IronIndex database with a `settings` row, whatever the source.
+Lift Matrix database with a `settings` row, whatever the source.
 
 **Replace.** Personal records are recomputed in the staging copy, before the swap, when its `track_personal_records` is
 on. Then: write a recovery marker, close the live database, remove WAL/SHM, rename the copy over the database (one
@@ -997,8 +1001,8 @@ The staging copy is deleted and a summary dialog (design "Restore / Import — s
 leaving out zero counts: sets added, duplicate sets skipped, exercises created, categories created and body
 measurement records added. When an exercise was created as "Name (2)" it adds "Exercises that share a name with one of
 a different type were added as 'Name (2)'." Then, only when there are any, a *Not imported* group ("Already in your
-log, or can't be stored in IronIndex.") counts workout comments and workout times kept because the date already had
-one, and FitNotes data that IronIndex can't hold (13.5) of the kinds *Add* takes: exercises, sets, set comments,
+log, or can't be stored in Lift Matrix.") counts workout comments and workout times kept because the date already had
+one, and FitNotes data that Lift Matrix can't hold (13.5) of the kinds *Add* takes: exercises, sets, set comments,
 comments on deleted sets, workout comments and times, body measurements and their records, and workout groups.
 Dropped routines, goals, plates, bars and favourites aren't listed, since *Add* never takes them. When nothing was
 added (no set, exercise, category or measurement record) the title is *Nothing to add*, with
@@ -1008,7 +1012,7 @@ left without a recovery marker by a crash is deleted at the next launch.
 
 Every refusal (title *Couldn't restore*) says why and that nothing was changed. While the work runs, a dialog that can't
 be dismissed shows a title (*Adding workouts…*, *Restoring…* or *Importing…*), a status line ("Checking for sets you
-already have." for Add, "IronIndex restarts when it's done." for Replace) and a **determinate** progress bar with
+already have." for Add, "Lift Matrix restarts when it's done." for Replace) and a **determinate** progress bar with
 its percentage, announced to screen readers. It moves in whole percents and never goes back: preparing the copy
 takes it to 20%; then *Replace* recalculates records up to 90% and swaps at 95%, while *Add* moves with the rows it
 has processed up to 99%; it shows 100% only when the work succeeded. After a successful *Replace* it stays until the
@@ -1051,15 +1055,15 @@ UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,`, LF 
 `yyyy-MM-dd`. Comment cells are quoted (quotes doubled, newlines → space, empty → `""`); every other text cell (exercise and category names, units) is quoted the same way; numeric and date
   cells are not.
 
-- `IronIndex_Export[_ts].csv`: `Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time[,Comment]`,
+- `LiftMatrix_Export[_ts].csv`: `Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time[,Comment]`,
   one row per set ordered by date then id (only sets that were done: pending and all-zero rows are left out); Weight in the exercise's display unit; Distance in its own stored unit (`m`,
   `km`, `ft`, `mi`); Time `H:MM:SS`; unused fields empty.
-- `IronIndex_BodyTracker_Export[_ts].csv`: `Date,Time,Measurement,Value,Unit[,Comment]` for enabled measurements, ordered
+- `LiftMatrix_BodyTracker_Export[_ts].csv`: `Date,Time,Measurement,Value,Unit[,Comment]` for enabled measurements, ordered
   by date, measurement order, then time.
 
 ### 13.5 FitNotes backup files
 
-A FitNotes backup (`.fitnotes`, made by FitNotes' own backup) is a plain SQLite database. IronIndex's tables and
+A FitNotes backup (`.fitnotes`, made by FitNotes' own backup) is a plain SQLite database. Lift Matrix's tables and
 enumerations (3.1, 3.3) follow it, so the conversion (13.2 *Prepare*) copies each table into a new, unseeded database
 with the current schema, keeping `_id` values so every reference stays valid, and applies the rules below. The
 column-by-column mapping, including the settings, is in
@@ -1067,15 +1071,15 @@ column-by-column mapping, including the settings, is in
 
 - **Required columns:** `Category.name`; `exercise.name`, `category_id` and `exercise_type_id`; `training_log`
   `exercise_id`, `date`, `metric_weight` and `reps`. Any other table or column may be missing (older FitNotes versions)
-  and takes IronIndex's default. FitNotes' own schema version is not checked, and columns IronIndex doesn't know are
+  and takes Lift Matrix's default. FitNotes' own schema version is not checked, and columns Lift Matrix doesn't know are
   ignored.
-- **One row never fails the import.** A row that would break one of IronIndex's data rules (3.1–3.3, 11, and the
+- **One row never fails the import.** A row that would break one of Lift Matrix's data rules (3.1–3.3, 11, and the
   limits below) is fixed by a stated rule or dropped and counted. Only a missing required column or an unreadable file
   refuses the import.
 - **Names** of categories, exercises, routines and measurements are trimmed. A name already taken gets the first free
   "Name (2)". An empty name takes the table's word in its place ("Category", "Exercise", "Routine", "Measurement") and
   then gets the first free "Category (2)" and so on, so it never collides with a real "Category".
-- **Enumerations** outside IronIndex's ranges (3.3) reset to the column default: exercise type 0, `weight_unit_id` 0,
+- **Enumerations** outside Lift Matrix's ranges (3.3) reset to the column default: exercise type 0, `weight_unit_id` 0,
   `default_graph_id` NULL, measurement goal type 0, unit type 4 (custom), distance unit 2 (metres) in sets, routine
   sets and goals. A `default_rest_time` outside 1–3600 s, and a `weight_increment` of 0 or less, become NULL. Flags
   other than 0 become 1.
@@ -1094,7 +1098,7 @@ column-by-column mapping, including the settings, is in
   converted to lbs when the Bodyweight measurement's `unit_id` is 3 (the seeded lbs unit) and kept as kg otherwise.
   These records get new ids after the largest FitNotes `MeasurementRecord._id`, so they never reuse the id of a record
   that was dropped.
-- **Rows IronIndex can't hold are dropped:** any row with a date not in `yyyy-MM-dd` or a weight, reps, distance or
+- **Rows Lift Matrix can't hold are dropped:** any row with a date not in `yyyy-MM-dd` or a weight, reps, distance or
   duration below 0; set and workout comments that are blank after trimming; measurement records with a value ≤ 0;
   goals of an unknown type, of a missing exercise, or with a field their type shows at 0 (9); routine exercises of a
   missing exercise, and a second entry of the same exercise in one routine day; graph favourites of an unknown graph
@@ -1106,9 +1110,9 @@ column-by-column mapping, including the settings, is in
   routine exercise set to predefined sets that has none becomes populate type 0.
 - **Workout groups** (`WorkoutGroup`, `WorkoutGroupExercise`) are dropped: supersets and workout groups are out of
   scope.
-- **Settings:** the FitNotes `settings` row is mapped to IronIndex keys (unit system, week start, weight increment,
+- **Settings:** the FitNotes `settings` row is mapped to Lift Matrix keys (unit system, week start, weight increment,
   logging, rest timer, calendar, category list, graph, estimated 1RM and Home options). FitNotes-only columns are
-  ignored, and every IronIndex key without a usable mapped value resets to its default, as for an IronIndex backup
+  ignored, and every Lift Matrix key without a usable mapped value resets to its default, as for a Lift Matrix backup
   (13.1). The mapped row becomes the staging copy's `settings` row, so *Replace all data* restores it; *Add workouts*
   ignores it.
 - Dropped rows are counted by kind. The *Add workouts* summary lists them (13.2).
@@ -1153,7 +1157,7 @@ cm, Imperial gives lbs and in. "Your selections can be changed from the Settings
   holds only About; the other rows join it when their pages exist.
 - **About:** a sub-screen with the app's name, the installed version as "Version 0.1.0 (1)" (version name, then build
   number), one sentence on what the app is, and its licence (GNU GPL, version 3). Settings › Other's About row shows the
-  version too. Tapping the version copies "IronIndex 0.1.0 (1)" for a bug report; Android 13 and later confirm the copy
+  version too. Tapping the version copies "Lift Matrix 0.1.0 (1)" for a bug report; Android 13 and later confirm the copy
   themselves, below that a toast *Version copied* does. No links yet.
 - **Delete Workout History:** choose all or a date range, and all or specific exercises; confirmation needs a ticked
   "cannot be undone" box. Deletion rules for the day's comment and time are in section 7; it offers a

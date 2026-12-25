@@ -20,9 +20,9 @@ class BackupIdentifierTest {
         val service = target.restoreService()
         val before = target.liveBytes()
 
-        val identified = service.identify(liftMatrixBackup(this), "IronIndex_Backup.ironindex")
+        val identified = service.identify(liftMatrixBackup(this), "LiftMatrix_Backup.liftmatrix")
 
-        assertEquals(Identification.Identified(BackupKind.LIFT_MATRIX, "IronIndex_Backup.ironindex"), identified)
+        assertEquals(Identification.Identified(BackupKind.LIFT_MATRIX, "LiftMatrix_Backup.liftmatrix"), identified)
         assertContentEquals(before, target.liveBytes(), "nothing changes before the choice")
         assertTrue(target.files.isOpen)
         assertEquals(listOf(STAGING), target.strayFiles(), "the staging copy waits next to the database")
@@ -33,9 +33,9 @@ class BackupIdentifierTest {
         val service = target.restoreService()
         val before = target.liveBytes()
 
-        val identified = service.identify(FitNotesFixture.bytes(target.folder), "Backup.ironindex")
+        val identified = service.identify(FitNotesFixture.bytes(target.folder), "Backup.liftmatrix")
 
-        assertEquals(Identification.Identified(BackupKind.FITNOTES, "Backup.ironindex"), identified)
+        assertEquals(Identification.Identified(BackupKind.FITNOTES, "Backup.liftmatrix"), identified)
         assertContentEquals(before, target.liveBytes())
         assertEquals(listOf(STAGING), target.strayFiles())
     }
@@ -69,9 +69,9 @@ class BackupIdentifierTest {
         val service = target.restoreService()
         service.identify(FitNotesFixture.bytes(target.folder), "first.fitnotes")
 
-        val second = service.identify(liftMatrixBackup(this), "second.ironindex")
+        val second = service.identify(liftMatrixBackup(this), "second.liftmatrix")
 
-        assertEquals(Identification.Identified(BackupKind.LIFT_MATRIX, "second.ironindex"), second)
+        assertEquals(Identification.Identified(BackupKind.LIFT_MATRIX, "second.liftmatrix"), second)
         assertEquals(listOf(STAGING), target.strayFiles())
     }
 
@@ -129,24 +129,24 @@ class BackupIdentifierTest {
 
     @Test
     fun aBackupFromANewerLiftMatrixIsRefusedAtIdentification() = withTarget { target ->
-        val newer = target.folder.openBackup(liftMatrixBackup(this), "newer.ironindex")
+        val newer = target.folder.openBackup(liftMatrixBackup(this), "newer.liftmatrix")
         newer.exec("PRAGMA user_version = ${DatabaseFactory.Schema.version + 1}")
         newer.close()
 
         assertRefused(
             target,
-            target.folder.bytesOf("newer.ironindex"),
+            target.folder.bytesOf("newer.liftmatrix"),
             RestoreResult.NewerVersion(DatabaseFactory.Schema.version + 1, DatabaseFactory.Schema.version),
         )
     }
 
     @Test
     fun aLiftMatrixFileWithNoSchemaVersionIsNotABackup() = withTarget { target ->
-        val unversioned = target.folder.openBackup(liftMatrixBackup(this), "unversioned.ironindex")
+        val unversioned = target.folder.openBackup(liftMatrixBackup(this), "unversioned.liftmatrix")
         unversioned.exec("PRAGMA user_version = 0")
         unversioned.close()
 
-        assertRefused(target, target.folder.bytesOf("unversioned.ironindex"), RestoreResult.NotABackup)
+        assertRefused(target, target.folder.bytesOf("unversioned.liftmatrix"), RestoreResult.NotABackup)
     }
 
     @Test

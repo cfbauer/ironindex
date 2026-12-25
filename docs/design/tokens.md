@@ -1,6 +1,6 @@
-# IronIndex design tokens · release 1
+# Lift Matrix design tokens · release 1
 
-Transcribed from the Claude Design canvas, page *IronIndex tokens*, artboard *Tokens — both themes*
+Transcribed from the Claude Design canvas, page *Lift Matrix tokens*, artboard *Tokens — both themes*
 (`https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP#page-67ffe1bcd65c`, read 2026-11-28). The image
 [`Tokens — both themes.png`](Tokens%20%E2%80%94%20both%20themes.png) is the same board. When the canvas changes,
 update this file in the same change; the Compose theme (`androidApp/.../ui/theme/`) is built only from this file.
@@ -58,7 +58,7 @@ says what it was. The [Conventions](#conventions) section collects the rules the
 | scrim | Neutral | `#000000` | `#000000` | Alpha 62 % dark, 45 % light |
 | surfaceTint | Neutral | `#0D0E11` | `#EFF1F4` | Equal to surface: turns tonal tint off |
 
-## Colour · IronIndex tokens
+## Colour · Lift Matrix tokens
 
 App-specific tokens, with the surface each sits on. "Min" is the contrast it must reach; 0 means a fill whose
 contrast is carried by its content.
@@ -66,8 +66,11 @@ contrast is carried by its content.
 | Token | Used for | Dark (on) | Light (on) | Min | Note |
 |---|---|---|---|---|---|
 | ironCard | Card background | surfaceContainer `#1B1E23` | surfaceContainerLowest `#FFFFFF` | — | Shape 24 dp, level 0 |
-| wordmark.fill | IRONINDEX badge | `#C5F23A` (`#0D0E11`) | `#C5F23A` (`#EFF1F4`) | 0 | Same lockup both themes. Foundation boards only: the app shows no badge (spec.md Session 2026-12-16) |
-| wordmark.ink | IRONINDEX text | `#172000` (`#C5F23A`) | `#172000` (`#C5F23A`) | 4.5 | |
+| wordmark.letters | Lift Matrix letters | `#FFFFFF` (`#0D0E11`) | `#0D0E11` (`#FFFFFF`) | 4.5 | Wordmark C6. Boards and brand only: the app shows no logo on its own screens (spec.md Session 2026-12-16) |
+| wordmark.lNear | Layer behind the L, nearest | `#C5F23A` (`#0D0E11`) | `#5B3FD6` (`#FFFFFF`) | 3 | Below 32 dp type the layers drop and the L and M take their nearest-layer colour |
+| wordmark.lBack | Layer behind the L, back | `#9FC51F` (`#0D0E11`) | `#9C80FF` (`#FFFFFF`) | 3 | |
+| wordmark.mNear | Layer behind the M, nearest | `#A48BFF` (`#0D0E11`) | `#5B3FD6` (`#FFFFFF`) | 3 | |
+| wordmark.mBack | Layer behind the M, back | `#6246E4` (`#0D0E11`) | `#9C80FF` (`#FFFFFF`) | 3 | Layers step 0.15 em to the left in all, with 0.03 em gaps cut out between them |
 | onVolt | Anything on a Volt fill | `#172000` (`#C5F23A`) | `#172000` (`#C5F23A`) | 4.5 | Text, icons, check marks, outlines |
 | nav.indicator | Active nav item pill | `#C5F23A` (`#15171B`) | `#C5F23A` (`#F7F8FA`) | 0 | Icon on it is onVolt; label is onSurface weight 700 |
 | tab.indicator | Track / History underline | `#C5F23A` (`#0D0E11`) | `#121418` (`#EFF1F4`) | 3 | Light uses onSurface |
@@ -153,7 +156,7 @@ always beside it.
 ΔE 8 read as the same colour. The category name always sits beside the dot, but the colour picker should warn when
 both colours of such a pair are in use.
 
-## Type · Material 3 scale and IronIndex numerals
+## Type · Material 3 scale and Lift Matrix numerals
 
 All Roboto Flex (variable: weight `wght`, width `wdth`), sizes in sp. Nothing shrinks below its size (no
 auto-shrink). At 200 % font scale numerals scale linearly and the layout reflows: steppers restack, set rows wrap.
@@ -223,7 +226,7 @@ Material 3 Expressive shape steps.
 | Step | Radius | Components |
 |---|---|---|
 | extraSmall | 4 dp | Not used |
-| small | 8 dp | The filter sheet's and Graph's chips, wordmark badge. Selection's 36 dp chips have 10 dp corners (Spacing, Chip). Review 2026-12-17: this row listed every chip and the unit picker |
+| small | 8 dp | The filter sheet's and Graph's chips. Selection's 36 dp chips have 10 dp corners (Spacing, Chip). Review 2026-12-17: this row listed every chip and the unit picker |
 | medium | 12 dp | Set rows, PR rows, text fields |
 | notice (custom) | 14 dp | Notices on a filled card (the copy flow's "Choose a date…") |
 | large | 16 dp | Stepper buttons, menus, FAB, summary tiles, History statistic tiles |
@@ -281,7 +284,7 @@ Tonal first; shadows only where a surface floats over content.
 Rules the design review of 2026-12-17 set, so the same thing looks the same everywhere.
 
 - **Capitalisation.** Sentence case for every button, menu item, row, tab, chip and title: *Save*, *Start new
-  workout*, *Copy previous workout*, *Calculate personal records*. Names keep their capitals: IronIndex, FitNotes,
+  workout*, *Copy previous workout*, *Calculate personal records*. Names keep their capitals: Lift Matrix, FitNotes,
   Google Drive, and the destinations Today, Track, History, Calendar and Settings when they name the tab (*Go to
   Track*). Only the uppercase label styles stay in capitals: section headings, field labels, "PLANNED", the month
   grid's titles and a routine day's heading. The specs' Title Case item names (from FitNotes) name the items; the app

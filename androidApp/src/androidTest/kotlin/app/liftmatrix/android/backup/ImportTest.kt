@@ -62,7 +62,7 @@ import java.io.File
 /**
  * Settings › Restore / Import on a device, through the app: User Story 12 scenarios 1–6 (a FitNotes backup replaced or
  * added, a same-named exercise of another type, adding twice, refusals, a kept workout comment) and User Story 5
- * scenarios 5–6 (*Add workouts* and *Replace all data* for an IronIndex backup). Each run goes through the dialogs of
+ * scenarios 5–6 (*Add workouts* and *Replace all data* for a Lift Matrix backup). Each run goes through the dialogs of
  * design "Restore / Import — states 1 and 2": the choice, *Replace all data*'s confirmation, progress and the *Add
  * workouts* summary.
  *
@@ -154,7 +154,7 @@ class ImportTest {
     /**
      * US12 scenarios 2, 3 and 6: *Add workouts* runs at once with *Adding workouts…*, sets go to the exercise of the
      * same name, a same-named exercise of another type is created as "Name (2)", missing exercises and categories are
-     * created, the IronIndex workout comment is kept, settings and routines stay, and the summary shows what was
+     * created, the Lift Matrix workout comment is kept, settings and routines stay, and the summary shows what was
      * added and what was not imported. No restart.
      */
     @Test
@@ -185,7 +185,7 @@ class ImportTest {
         waitUntilGone(hasText(str(R.string.import_added_title)))
 
         assertEquals(
-            "the file's Deadlift set is on the IronIndex Deadlift",
+            "the file's Deadlift set is on the Lift Matrix Deadlift",
             listOf("'2026-01-05',180.0,3"),
             live(
                 "SELECT quote(date) || ',' || metric_weight || ',' || reps FROM training_log " +
@@ -255,10 +255,10 @@ class ImportTest {
         assertNoStagingCopy()
     }
 
-    // --- IronIndex backups (User Story 5) -----------------------------------------------------------------------
+    // --- Lift Matrix backups (User Story 5) -----------------------------------------------------------------------
 
     /**
-     * US5 scenario 5: *Add workouts* from an IronIndex backup that shares a workout with the current data adds the
+     * US5 scenario 5: *Add workouts* from a Lift Matrix backup that shares a workout with the current data adds the
      * missing set with its comment, skips the duplicate, keeps the current workout comment, settings and routines,
      * and the summary says so.
      */
@@ -341,6 +341,44 @@ class ImportTest {
         assertNoStagingCopy()
     }
 
+    /**
+     * T298: a backup saved before the rename, as `IronIndex_Backup.ironindex`, still adds and restores. The app knows
+     * a backup by its contents, never by its name, and the picker offers every file.
+     */
+    @Test
+    fun aBackupNamedBeforeTheRenameStillAddsAndRestores() {
+        log.insert(BENCH, today, SetValues(100.0, 5))
+        log.insert(BENCH, today, SetValues(90.0, 5))
+        koin.get<Recompute>().all() // Records as a restore recalculates them, so the rows compare equal.
+        val old = liftMatrixFile(name = "IronIndex_Backup.ironindex")
+        val rowsAtBackup = rows()
+
+        FreshInstall.reset()
+        log.insert(SQUAT, today, SetValues(140.0, 3))
+        launch()
+
+        addThroughSettings(old, R.string.restore_choice_title)
+        rule.onNodeWithText(str(R.string.import_added_title)).assertIsDisplayed()
+        assertCount(R.string.import_sets_added, 2)
+        rule.onNodeWithText(str(R.string.action_ok)).performClick()
+        assertEquals(
+            listOf("$BENCH,100.0,5", "$BENCH,90.0,5", "$SQUAT,140.0,3"),
+            live(
+                "SELECT exercise_id || ',' || metric_weight || ',' || reps FROM training_log " +
+                    "ORDER BY exercise_id, metric_weight DESC",
+            ),
+        )
+
+        pickThroughSettings(old)
+        waitFor(hasText(str(R.string.restore_choice_title)))
+        rule.onNodeWithText(str(R.string.restore_replace)).performClick()
+        waitFor(hasText(str(R.string.restore_confirm_message, old.name)))
+        rule.onNode(hasText(str(R.string.restore_confirm)) and hasAnyAncestor(isDialog())).performClick()
+        rule.waitUntil(LONG_TIMEOUT) { RecordingRestarter.restarts == 1 }
+        assertEquals(rowsAtBackup, rows())
+        assertNoStagingCopy()
+    }
+
     // --- Steps --------------------------------------------------------------------------------------------------
 
     private fun launch() {
@@ -389,7 +427,7 @@ class ImportTest {
 
     /**
      * The live data after *Replace all data* with the FitNotes [source]: every set, set comment, workout time and
-     * measurement record is the file's, only the rows IronIndex can't hold are missing, workout comments are joined
+     * measurement record is the file's, only the rows Lift Matrix can't hold are missing, workout comments are joined
      * per date, legacy body weights became records, and records are recalculated.
      */
     private fun assertLiveDataIsTheConvertedFile(source: File) {
@@ -438,8 +476,8 @@ class ImportTest {
     private fun fitNotesFile(name: String = "FitNotes_Backup.fitnotes", without: Set<String> = emptySet()): File =
         FitNotesFiles.write(File(documents, name), without)
 
-    /** A backup of the current data, as Save Backup writes it. */
-    private fun liftMatrixFile(): File = File(documents, "IronIndex_Backup.ironindex").apply {
+    /** A backup of the current data, as Save Backup writes it, saved as [name]. */
+    private fun liftMatrixFile(name: String = "LiftMatrix_Backup.liftmatrix"): File = File(documents, name).apply {
         writeBytes(runBlocking { koin.get<BackupCreator>().create(includeTimestamp = false) }.bytes)
     }
 
@@ -527,7 +565,7 @@ class ImportTest {
         const val DISTANCE_AND_TIME = 1
         val JANUARY_5 = LocalDate(2026, 1, 5)
 
-        /** The columns a FitNotes set and an IronIndex set share, as the same literals on both sides. */
+        /** The columns a FitNotes set and a Lift Matrix set share, as the same literals on both sides. */
         const val SETS = "SELECT _id || ',' || exercise_id || ',' || quote(date) || ',' || " +
             "CAST(metric_weight AS REAL) || ',' || reps || ',' || CAST(distance AS REAL) || ',' || " +
             "duration_seconds || ',' || (is_complete <> 0) || ',' || (is_pending_update <> 0) " +

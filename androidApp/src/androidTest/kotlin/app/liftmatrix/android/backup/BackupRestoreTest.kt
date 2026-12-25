@@ -124,7 +124,7 @@ class BackupRestoreTest {
         }
         val rowsAtBackup = rows()
         val settingsAtBackup = settingsExceptTutorials()
-        val saved = File(documents, "backup.ironindex")
+        val saved = File(documents, "backup.liftmatrix")
         answerSavePicker(saved)
         launch()
         openSettingsRow(R.string.settings_backup)
@@ -136,7 +136,7 @@ class BackupRestoreTest {
             allOf(
                 hasAction(Intent.ACTION_CREATE_DOCUMENT),
                 hasType("application/octet-stream"),
-                hasExtra(Intent.EXTRA_TITLE, "IronIndex_Backup.ironindex"),
+                hasExtra(Intent.EXTRA_TITLE, "LiftMatrix_Backup.liftmatrix"),
             ),
         )
 
@@ -176,15 +176,15 @@ class BackupRestoreTest {
         assertFalse(send.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
         val uri = checkNotNull(IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java))
         assertEquals(AndroidFileGateway.authority(context), uri.authority)
-        assertEquals("IronIndex_Backup.ironindex", uri.lastPathSegment)
+        assertEquals("LiftMatrix_Backup.liftmatrix", uri.lastPathSegment)
         val bytes = checkNotNull(context.contentResolver.openInputStream(uri)).use { it.readBytes() }
         assertEquals("SQLite format 3", bytes.copyOfRange(0, SQLITE_MAGIC_LENGTH).decodeToString())
     }
 
-    /** Scenario 3: a backup from a newer IronIndex is refused with a clear message, and nothing changes. */
+    /** Scenario 3: a backup from a newer Lift Matrix is refused with a clear message, and nothing changes. */
     @Test
     fun aBackupFromANewerVersionIsRefusedAndNothingChanges() {
-        val newer = File(documents, "newer.ironindex")
+        val newer = File(documents, "newer.liftmatrix")
         newer.writeBytes(withSchemaVersion(backupBytes(), DatabaseFactory.Schema.version.toInt() + 1))
         log.insert(BENCH, today, SetValues(100.0, 5))
         runBlocking { preferences.set(PrefKeys.KEEP_SCREEN_ON, true) }
@@ -200,7 +200,7 @@ class BackupRestoreTest {
         assertEquals(0, RecordingRestarter.restarts)
     }
 
-    /** A file that isn't an IronIndex backup at all is refused the same way. */
+    /** A file that isn't a Lift Matrix backup at all is refused the same way. */
     @Test
     fun aFileThatIsNotABackupIsRefused() {
         val notes = File(documents, "notes.txt").apply { writeText("Squat 140 x 3") }
@@ -268,7 +268,7 @@ class BackupRestoreTest {
         rule.onNodeWithText(str(R.string.export_save)).performClick()
         waitUntilGone(hasText(str(R.string.export_include_comments)))
 
-        intended(allOf(hasAction(Intent.ACTION_CREATE_DOCUMENT), hasExtra(Intent.EXTRA_TITLE, "IronIndex_Export.csv")))
+        intended(allOf(hasAction(Intent.ACTION_CREATE_DOCUMENT), hasExtra(Intent.EXTRA_TITLE, "LiftMatrix_Export.csv")))
         val bytes = saved.readBytes()
         assertArrayEquals(UTF8_BOM, bytes.copyOfRange(0, UTF8_BOM.size))
         val lines = bytes.copyOfRange(UTF8_BOM.size, bytes.size).decodeToString().lines()

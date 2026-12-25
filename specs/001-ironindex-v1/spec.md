@@ -1,4 +1,4 @@
-# Feature Specification: IronIndex v1
+# Feature Specification: Lift Matrix v1
 
 **Feature Branch**: `001-ironindex-v1`
 
@@ -386,6 +386,9 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
 - Q: Does a comment dialog open with the keyboard? → A: Yes, at the owner's request, whenever it shows its text box. A
   new set or workout comment opens with the cursor in the box and the keyboard open; *Edit* on an existing comment
   does the same, with the cursor after the last character. An existing comment still opens read-only (Detail §4.4)
+- Q: What is the product called? → A: **Lift Matrix**, with the application id `app.liftmatrix`, decided by the owner
+  (T189). "IronIndex" was a working title; entries above keep it. Backup and export files carry the new name, and a
+  backup from before the rename (`.ironindex`) still restores, since only its contents count (Detail §13.2)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -576,12 +579,12 @@ Turn on workout timer auto-start and auto-stop, log a full session, and confirm 
 ### User Story 12 - Switch from FitNotes (Priority: P2)
 
 A user moving from FitNotes picks their FitNotes backup (`.fitnotes`) in Settings › Restore / Import. They either
-replace everything in IronIndex with it, settings included, or add its workouts and body measurements to what they
-have already logged in IronIndex. (Numbered after the P3 stories because it was added later; it ships with the other
+replace everything in Lift Matrix with it, settings included, or add its workouts and body measurements to what they
+have already logged in Lift Matrix. (Numbered after the P3 stories because it was added later; it ships with the other
 P2 stories.)
 
-**Why this priority**: People who would switch to IronIndex usually have years of history in another app. Without
-bringing it along, IronIndex starts empty and switching costs them their records.
+**Why this priority**: People who would switch to Lift Matrix usually have years of history in another app. Without
+bringing it along, Lift Matrix starts empty and switching costs them their records.
 
 **Independent Test**: On a fresh install, import a FitNotes backup with *Replace all data* and compare every set,
 comment, workout time and measurement record with the source file. Log some sets, then import the same file twice with
@@ -591,19 +594,19 @@ comment, workout time and measurement record with the source file. Log some sets
 
 1. **Given** a FitNotes backup, **When** it is imported with *Replace all data*, **Then** its categories, exercises,
    sets (values, dates, order, pending and complete flags), set and workout comments, workout times, routines, goals,
-   measurements and records, plates, bars and favourites are in IronIndex with the changes in Detail §13.5, its
+   measurements and records, plates, bars and favourites are in Lift Matrix with the changes in Detail §13.5, its
    settings are mapped, personal records are recalculated, and the app restarts.
-2. **Given** IronIndex data and a FitNotes backup, **When** it is imported with *Add workouts*, **Then** sets go to the
+2. **Given** Lift Matrix data and a FitNotes backup, **When** it is imported with *Add workouts*, **Then** sets go to the
    exercise with the same name, missing categories and exercises are created, settings are unchanged, and a summary
    shows what was added, skipped and not imported.
-3. **Given** an IronIndex exercise and a FitNotes exercise with the same name but different types, **When** the file
+3. **Given** a Lift Matrix exercise and a FitNotes exercise with the same name but different types, **When** the file
    is imported with *Add workouts*, **Then** the FitNotes exercise is created as "Name (2)" with its sets.
 4. **Given** a FitNotes backup already added once, **When** it is imported with *Add workouts* again, **Then** nothing
    is added and the summary says every set was skipped as a duplicate.
-5. **Given** a file that is neither an IronIndex nor a FitNotes backup, or a FitNotes file missing a required column,
+5. **Given** a file that is neither a Lift Matrix nor a FitNotes backup, or a FitNotes file missing a required column,
    **When** it is picked, **Then** it is refused with the reason and the current data is unchanged.
-6. **Given** a date with a workout comment in IronIndex and a different one in the file, **When** the file is imported
-   with *Add workouts*, **Then** the IronIndex comment is kept and the summary counts the one not imported.
+6. **Given** a date with a workout comment in Lift Matrix and a different one in the file, **When** the file is imported
+   with *Add workouts*, **Then** the Lift Matrix comment is kept and the summary counts the one not imported.
 
 ---
 
@@ -705,7 +708,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - A backup or FitNotes file added to the data it came from: every set is a duplicate, so nothing is added.
 - Adding a file whose measurement uses a different unit (for example Bodyweight in lbs against kg): its records are
   converted to the current unit.
-- FitNotes data IronIndex can't hold (workout groups, comments on deleted sets, goal titles): not imported, and the
+- FitNotes data Lift Matrix can't hold (workout groups, comments on deleted sets, goal titles): not imported, and the
   *Add workouts* summary counts them.
 - Automatic backup with no network, Google services unavailable or an expired sign-in: retried with backoff, and the failure
   is shown on Home and (if enabled) as a notification.
@@ -829,7 +832,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
   training and body data and can be read by anyone who has it.
 - **FR-081**: Restore MUST validate the file, upgrade older versions, refuse newer versions, and leave current data
   unchanged on any failure. This applies to both restore choices in FR-085.
-- **FR-085**: Settings › Restore / Import MUST accept IronIndex backups and FitNotes backups, identify them by their
+- **FR-085**: Settings › Restore / Import MUST accept Lift Matrix backups and FitNotes backups, identify them by their
   contents, and offer *Replace all data* (with the red confirmation) or *Add workouts* for either (Detail §13.2).
 - **FR-086**: *Add workouts* MUST add the file's workout history (sets, set comments, workout comments and workout times,
   with the categories and exercises they need) and measurement records in one transaction, without changing settings,
@@ -837,7 +840,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
   that duplicate a logged set on the same date, keep a date's existing workout comment and time, convert measurement
   records to the current unit, recalculate records for affected exercises, and show a summary (Detail §13.2).
 - **FR-087**: A FitNotes backup MUST be converted with the rules in Detail §13.5: every set, comment, workout time and
-  measurement record IronIndex can hold is kept with its values, and the settings are mapped for *Replace all data*.
+  measurement record Lift Matrix can hold is kept with its values, and the settings are mapped for *Replace all data*.
 - **FR-082**: Users MUST be able to turn on automatic Google Drive backup, which keeps the 5 newest backups and retries
   on failure (Detail §13.3).
 - **FR-083**: Users MUST be able to back up now, list, download, delete and restore Drive backups.
@@ -887,7 +890,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **Plate / Barbell**: equipment for the plate calculator, per unit (kg or lbs).
 - **Graph favourite / Rep-max grid favourite**: saved analysis views.
 - **Backup file**: a complete copy of the user's data and settings, with a schema version.
-- **FitNotes backup file**: a backup made by the FitNotes app. IronIndex can read it but never writes one.
+- **FitNotes backup file**: a backup made by the FitNotes app. Lift Matrix can read it but never writes one.
 
 ## Success Criteria *(mandatory)*
 
@@ -921,8 +924,8 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 - **SC-011**: Importing the FitNotes test fixture (a synthetic FitNotes database with a row for every conversion
   rule) with *Replace all data* keeps 100% of its sets, set comments, workout comments, workout times and measurement
   records that Detail §13.5 keeps. This is checked by comparing every value with the source, after the documented
-  changes. A row that breaks an IronIndex data rule is fixed or dropped and never fails the import.
-- **SC-012**: Adding the same IronIndex or FitNotes file twice with *Add workouts* adds nothing the second time. Adding
+  changes. A row that breaks a Lift Matrix data rule is fixed or dropped and never fails the import.
+- **SC-012**: Adding the same Lift Matrix or FitNotes file twice with *Add workouts* adds nothing the second time. Adding
   a file to a fresh install gives the same sets, set comments, workout comments and workout times as *Replace all data*,
   compared by date, exercise name and values.
 

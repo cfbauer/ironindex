@@ -226,7 +226,7 @@ class LargeTextTest {
     fun restoreChoiceAndSummaryDialogs() {
         val missing = log.insert(SQUAT, today.minus(DatePeriod(days = 2)), SetValues(130.0, 5))
         comments.saveSetComment(missing, "From the backup")
-        val backup = File(documents, "IronIndex_Backup.ironindex").apply {
+        val backup = File(documents, "LiftMatrix_Backup.liftmatrix").apply {
             writeBytes(runBlocking { koin.get<BackupCreator>().create(includeTimestamp = false) }.bytes)
         }
         log.delete(missing)

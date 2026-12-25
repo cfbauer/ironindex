@@ -7,16 +7,16 @@ import app.liftmatrix.core.prefs.PrefKeys
 import app.liftmatrix.core.prefs.UnitSystem
 
 /**
- * Maps FitNotes' `settings` row to IronIndex preference keys (contracts/fitnotes-import.md "Settings mapping",
+ * Maps FitNotes' `settings` row to Lift Matrix preference keys (contracts/fitnotes-import.md "Settings mapping",
  * encodings confirmed against real exports on 2026-12-09).
  *
- * A value that is missing, NULL or outside the IronIndex key's choices is left out, so that key resets to its default
- * on *Replace all data*, as for an IronIndex backup. FitNotes-only columns are ignored.
+ * A value that is missing, NULL or outside the Lift Matrix key's choices is left out, so that key resets to its default
+ * on *Replace all data*, as for a Lift Matrix backup. FitNotes-only columns are ignored.
  */
 internal object FitNotesSettings {
     /**
      * [row]: FitNotes column name (lower case) → the value SQLite stored (Long, Double, String or null). Returns
-     * IronIndex key name → value in the key's type, as `PreferenceStore.restore` takes it.
+     * Lift Matrix key name → value in the key's type, as `PreferenceStore.restore` takes it.
      */
     fun map(row: Map<String, Any?>): Map<String, Any?> {
         val mapped = mutableMapOf<String, Any?>()
@@ -61,7 +61,7 @@ internal object FitNotesSettings {
     private val CATEGORY_SORT_ORDERS =
         mapOf(0L to CategorySortOrder.MANUAL.name, 1L to CategorySortOrder.ALPHABETICAL.name)
 
-    /** `java.util.Calendar` day numbers (Sunday 1) → ISO day numbers (Monday 1), for the days IronIndex offers. */
+    /** `java.util.Calendar` day numbers (Sunday 1) → ISO day numbers (Monday 1), for the days Lift Matrix offers. */
     private val CALENDAR_TO_ISO_DAY: Map<Long, Int> = mapOf(2L to 1, 7L to 6, 1L to 7)
 
     private val REST_TIMER_SECONDS = 1L..3600L

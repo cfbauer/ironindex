@@ -71,7 +71,7 @@ import kotlin.test.fail
  * part of each operation. [AtomicityHarness.assertAtomic] fails each one at write statement 1, 2, 3… and checks that
  * every table is row-identical after each failure, until the operation completes.
  *
- * *Add workouts* is failed the same way at every statement of its merge, from an IronIndex and from a FitNotes backup.
+ * *Add workouts* is failed the same way at every statement of its merge, from a Lift Matrix and from a FitNotes backup.
  * Restore swaps files rather than rows, so it is stopped at each of its file steps instead, and at the swap itself, as
  * if the process died there; the next launch's recovery must then leave all of the old data or all of the restored
  * data, with matching settings, and no leftover files.
@@ -218,7 +218,7 @@ class AtomicityTest {
     @Test
     fun addingWorkoutsFromALiftMatrixBackup() = withInstalls { source, target ->
         BackupData.populate(source.files.driver)
-        assertAddIsAtomic(target, source.backup(), "IronIndex_Backup.ironindex")
+        assertAddIsAtomic(target, source.backup(), "LiftMatrix_Backup.liftmatrix")
     }
 
     @Test

@@ -25,7 +25,7 @@ class RestoreProgressTest {
     fun replacingWithALiftMatrixBackupReportsProgressUpToOne() = withInstalls { source, target ->
         BackupData.populate(source.files.driver)
         val service = target.restoreService()
-        assertIs<Identification.Identified>(service.identify(source.backup(), "IronIndex_Backup.ironindex"))
+        assertIs<Identification.Identified>(service.identify(source.backup(), "LiftMatrix_Backup.liftmatrix"))
 
         val progress = recording(service) { assertEquals(RestoreResult.Restored, service.replace()) }
 
@@ -50,7 +50,7 @@ class RestoreProgressTest {
             source.files.driver.exec(set("Barbell Flat Bench Press", "2026-01-01", 20.0, reps))
         }
         val service = target.restoreService()
-        assertIs<Identification.Identified>(service.identify(source.backup(), "IronIndex_Backup.ironindex"))
+        assertIs<Identification.Identified>(service.identify(source.backup(), "LiftMatrix_Backup.liftmatrix"))
 
         val progress = recording(service) { assertIs<RestoreResult.Added>(service.add()) }
 
@@ -99,7 +99,7 @@ class RestoreProgressTest {
     fun aFailedMergeNeverReachesOne() = withInstalls { source, target ->
         BackupData.populate(source.files.driver)
         val service = target.restoreService(faults = FaultHook().apply { failAfterStatements = FAIL_AFTER })
-        assertIs<Identification.Identified>(service.identify(source.backup(), "IronIndex_Backup.ironindex"))
+        assertIs<Identification.Identified>(service.identify(source.backup(), "LiftMatrix_Backup.liftmatrix"))
 
         val progress = recording(service) { assertIs<RestoreResult.MergeFailed>(service.add()) }
 
@@ -112,7 +112,7 @@ class RestoreProgressTest {
         val target = TestInstall(this, nextVersion)
         try {
             val service = target.restoreService(nextVersion)
-            assertIs<Identification.Identified>(service.identify(source.backup(), "old.ironindex"))
+            assertIs<Identification.Identified>(service.identify(source.backup(), "old.liftmatrix"))
 
             val progress = recording(service) { assertIs<RestoreResult.MigrationFailed>(service.replace()) }
 
@@ -127,10 +127,10 @@ class RestoreProgressTest {
         source.sql(set("Barbell Squat", "2026-11-20", 100.0, 5))
         val backup = source.backup()
         val service = target.restoreService()
-        assertIs<Identification.Identified>(service.identify(backup, "first.ironindex"))
+        assertIs<Identification.Identified>(service.identify(backup, "first.liftmatrix"))
         assertSucceeded(recording(service) { service.add() })
 
-        assertIs<Identification.Identified>(service.identify(backup, "second.ironindex"))
+        assertIs<Identification.Identified>(service.identify(backup, "second.liftmatrix"))
 
         assertSucceeded(recording(service) { service.add() })
     }

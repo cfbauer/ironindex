@@ -105,6 +105,6 @@ class PreferenceStore(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         /** DataStore file name; the platform places it under `files/datastore/` (research R14). */
-        const val FILE_NAME: String = "ironindex.preferences_pb"
+        const val FILE_NAME: String = "liftmatrix.preferences_pb"
     }
 }

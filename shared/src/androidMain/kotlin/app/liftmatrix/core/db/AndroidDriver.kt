@@ -45,11 +45,11 @@ fun createAndroidDriver(
  * - a damaged file is reported, never deleted (the open helper's default would delete it);
  * - Android adds its `android_metadata` table on open; the backup drops it again from its copy.
  *
- * Throws when the file can't be read or has no schema version, which is never the case for an IronIndex database.
+ * Throws when the file can't be read or has no schema version, which is never the case for a Lift Matrix database.
  */
 fun openDatabaseFile(context: Context, path: String): SqlDriver {
     val version = schemaVersionInHeader(File(path))
-    if (version < 1) throw IOException("Not an IronIndex database: schema version $version")
+    if (version < 1) throw IOException("Not a Lift Matrix database: schema version $version")
     return AndroidSqliteDriver(
         schema = DatabaseFactory.Schema,
         context = context,

@@ -119,8 +119,13 @@ class CsvExportTest {
 
     @Test
     fun filesAreNamedByTheContract() {
-        assertEquals("IronIndex_Export.csv", export().name)
-        assertEquals("IronIndex_Export_2026_11_28_09_00_00.csv", export(CsvOptions(includeTimestamp = true)).name)
+        assertEquals("LiftMatrix_Export.csv", export().name)
+        assertEquals("LiftMatrix_Export_2026_11_28_09_00_00.csv", export(CsvOptions(includeTimestamp = true)).name)
+        assertEquals("LiftMatrix_BodyTracker_Export.csv", FileNames.bodyTrackerExport(null))
+        assertEquals(
+            "LiftMatrix_BodyTracker_Export_2026_11_28_09_00_00.csv",
+            FileNames.bodyTrackerExport("2026_11_28_09_00_00"),
+        )
         assertEquals("text/csv", CsvFile.MIME_TYPE)
     }
 

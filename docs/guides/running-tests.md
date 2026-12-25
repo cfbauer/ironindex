@@ -1,6 +1,6 @@
 # Running the tests locally
 
-How to run IronIndex's tests on a Mac, from the terminal or Android Studio. CI
+How to run Lift Matrix's tests on a Mac, from the terminal or Android Studio. CI
 ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)) runs the same commands. If something passes here, it
 should pass there. For what a release must pass, including benchmarks and manual scenarios, see
 [quickstart.md](../../specs/001-ironindex-v1/quickstart.md).
@@ -168,7 +168,7 @@ tasks found so far.
 
 The comps:
 
-- The **IronIndex** design canvas (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>), page **IronIndex screens**.
+- The **Lift Matrix** design canvas (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>), page **Lift Matrix screens**.
   This is the source to follow. Each board's HTML gives exact sizes, colours and spacing, and wins over the PNGs.
 - PNG exports in [docs/design/IronIndex-png/](../design/IronIndex-png/), for a quick look.
 - [docs/design/tokens.md](../design/tokens.md) maps the comps' colours and sizes to the app's theme tokens.
@@ -248,7 +248,7 @@ row in the inventory table, and re-run `LargeTextTest` if anything changed at 20
 ANDROID_SERIAL=emulator-5584 ./gradlew :androidApp:installDebug
 ```
 
-Then open **IronIndex** on the emulator. To put it on your phone instead, use your phone's name from `adb devices`.
+Then open **Lift Matrix** on the emulator. To put it on your phone instead, use your phone's name from `adb devices`.
 Installing doesn't erase data; only the instrumented tests do.
 
 ## Common problems
