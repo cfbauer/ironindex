@@ -54,6 +54,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -64,7 +66,8 @@ import app.liftmatrix.android.platform.rememberNotificationsAllowed
 import app.liftmatrix.android.ui.components.dialogContainerColor
 import app.liftmatrix.android.ui.format.clockText
 import app.liftmatrix.android.ui.format.currentLocale
-import app.liftmatrix.android.ui.format.wholeNumber
+import app.liftmatrix.android.ui.format.minutesSecondsSpoken
+import app.liftmatrix.android.ui.format.minutesSecondsText
 import app.liftmatrix.android.ui.theme.ActionStyle
 import app.liftmatrix.android.ui.theme.IronTheme
 import app.liftmatrix.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
@@ -162,13 +165,15 @@ private fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
 }
 
 /**
- * The rest timer dialog (Detail §4.5, design "Logging — set rest timer"): the title, − / seconds / +, and one play or
- * pause circle. It has no text buttons: tapping outside it or Back closes it, like any Android dialog.
+ * The rest timer dialog (Detail §4.5, design "Logging — set rest timer"): the title, − / time / +, and one play or
+ * pause circle. The time shows as M:SS. It has no text buttons: tapping outside it or Back closes it, like any Android
+ * dialog.
  *
- * - **No rest running:** the seconds, opening on the exercise's default rest time, else the global one. Only − and +
- *   change them, 10 at a time within 1–3600; they can't be typed. Play starts the rest from them and closes the dialog.
- * - **A rest running** (opened from the pill): the seconds left, counting down, with − and + off. Pause stops the rest
- *   silently and keeps those seconds in the dialog, so play carries on from them (the pause is a stop plus a start).
+ * - **No rest running:** the time, opening on the exercise's default rest time, else the global one. Only − and +
+ *   change it, 10 seconds at a time within 1–3600; it can't be typed. Play starts the rest from it and closes the
+ *   dialog.
+ * - **A rest running** (opened from the pill): the time left, counting down, with − and + off. Pause stops the rest
+ *   silently and keeps that time in the dialog, so play carries on from it (the pause is a stop plus a start).
  *   The dialog closes by itself when the rest ends or is cancelled from the notification.
  *
  * When notifications are off, a banner says the countdown won't show outside the app and opens system settings.
@@ -226,7 +231,7 @@ private fun RestTimerDialog(
                     modifier = Modifier.semantics { heading() },
                 )
                 if (!allowed) NotificationsOffBanner(onOpenSettings = gate::openNotificationSettings)
-                SecondsPicker(
+                RestTimeStepper(
                     seconds = running?.remainingSeconds ?: seconds,
                     running = running != null,
                     onStep = { direction -> seconds = RestTimer.step(seconds, direction) },
@@ -251,9 +256,9 @@ private fun RestTimerDialog(
     }
 }
 
-/** −, the seconds and +; − and + go below the number at large font sizes (FR-097, tokens.md). */
+/** −, the time and +; − and + go below the time at large font sizes (FR-097, tokens.md). */
 @Composable
-private fun SecondsPicker(seconds: Int, running: Boolean, onStep: (direction: Int) -> Unit) {
+private fun RestTimeStepper(seconds: Int, running: Boolean, onStep: (direction: Int) -> Unit) {
     val restack = LocalDensity.current.fontScale >= STEPPER_RESTACK_FONT_SCALE
     val less: @Composable () -> Unit = {
         StepButton(
@@ -273,7 +278,7 @@ private fun SecondsPicker(seconds: Int, running: Boolean, onStep: (direction: In
     }
     if (restack) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            SecondsValue(seconds, running, Modifier.fillMaxWidth())
+            RestTimeValue(seconds, running, Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 12.dp)) {
                 less()
                 more()
@@ -282,25 +287,28 @@ private fun SecondsPicker(seconds: Int, running: Boolean, onStep: (direction: In
     } else {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             less()
-            SecondsValue(seconds, running, Modifier.weight(1f))
+            RestTimeValue(seconds, running, Modifier.weight(1f))
             more()
         }
     }
 }
 
 /**
- * The seconds, read as "180 seconds". While no rest runs it's a polite live region, so each step is announced; during
- * a rest it isn't one, or TalkBack would speak every second.
+ * The time as M:SS (`3:00`), read as "3 minutes" or "1 minute 15 seconds". While no rest runs it's a polite live
+ * region, so each step is announced; during a rest it isn't one, or TalkBack would speak every second.
  */
 @Composable
-private fun SecondsValue(seconds: Int, running: Boolean, modifier: Modifier) {
-    val spoken = pluralStringResource(R.plurals.rest_timer_seconds, seconds, seconds)
+private fun RestTimeValue(seconds: Int, running: Boolean, modifier: Modifier) {
+    val shown = minutesSecondsText(seconds.toLong(), currentLocale())
+    val spoken = minutesSecondsSpoken(seconds)
     Text(
-        wholeNumber(seconds),
+        shown,
         style = IronTheme.numerals.timerDialog,
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = modifier.clearAndSetSemantics {
+            // TalkBack reads the description, not the text; the text keeps the M:SS shown findable.
+            text = AnnotatedString(shown)
             contentDescription = spoken
             if (!running) liveRegion = LiveRegionMode.Polite
         },
@@ -328,8 +336,8 @@ private fun StepButton(@DrawableRes icon: Int, description: String, enabled: Boo
 }
 
 /**
- * The 64 dp Volt circle (design "Set rest timer"): play while no rest runs, read as "Start rest timer, 180 seconds";
- * pause while one does, read as "Pause rest timer, 53 seconds left".
+ * The 64 dp Volt circle (design "Set rest timer"): play while no rest runs, read as "Start rest timer, 3 minutes";
+ * pause while one does, read as "Pause rest timer, 2 minutes 53 seconds left".
  */
 @Composable
 private fun PlayPauseButton(
@@ -341,10 +349,10 @@ private fun PlayPauseButton(
 ) {
     val scheme = MaterialTheme.colorScheme
     val (icon, label) = if (running != null) {
-        val left = running.remainingSeconds
-        R.drawable.ic_pause_filled to pluralStringResource(R.plurals.rest_timer_pause, left, left)
+        val left = minutesSecondsSpoken(running.remainingSeconds)
+        R.drawable.ic_pause_filled to stringResource(R.string.rest_timer_pause, left)
     } else {
-        R.drawable.ic_play_arrow_filled to pluralStringResource(R.plurals.rest_timer_play, seconds, seconds)
+        R.drawable.ic_play_arrow_filled to stringResource(R.string.rest_timer_play, minutesSecondsSpoken(seconds))
     }
     FilledIconButton(
         onClick = { if (running != null) onPause(running.remainingSeconds) else onPlay() },

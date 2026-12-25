@@ -666,6 +666,12 @@
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <!-- A rest timer time read aloud, such as "1 minute 15 seconds": %1$s is the minutes, %2$s the seconds. -->
+    <string name="duration_minutes_seconds_spoken">%1$s %2$s</string>
+    <plurals name="duration_seconds_spoken">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
 
     <!-- Routines (Detail §6, design "Routines — states") -->
     <string name="routines_title">Routines</string>
@@ -757,18 +763,10 @@
     </plurals>
     <string name="rest_timer_less">10 seconds less</string>
     <string name="rest_timer_more">10 seconds more</string>
-    <plurals name="rest_timer_seconds">
-        <item quantity="one">%d second</item>
-        <item quantity="other">%d seconds</item>
-    </plurals>
-    <plurals name="rest_timer_play">
-        <item quantity="one">Start rest timer, %d second</item>
-        <item quantity="other">Start rest timer, %d seconds</item>
-    </plurals>
-    <plurals name="rest_timer_pause">
-        <item quantity="one">Pause rest timer, %d second left</item>
-        <item quantity="other">Pause rest timer, %d seconds left</item>
-    </plurals>
+    <!-- %1$s is the time read aloud, such as "3 minutes" or "1 minute 15 seconds". -->
+    <string name="rest_timer_play">Start rest timer, %1$s</string>
+    <!-- %1$s is the time left read aloud, such as "2 minutes 53 seconds". -->
+    <string name="rest_timer_pause">Pause rest timer, %1$s left</string>
     <string name="rest_timer_notifications_off">Notifications are off, so the countdown won’t show outside the app.</string>
     <string name="rest_timer_notifications_settings">Turn on</string>
     <string name="rest_timer_notification_left">%1$s left</string>

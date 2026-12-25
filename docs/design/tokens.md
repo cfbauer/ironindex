@@ -214,7 +214,7 @@ Numeral styles use tabular figures.
 | num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
 | num.statUnit | 500 | 100 | 13 | 18 | 0 | no | The unit after a History statistic ("910 kg") |
 | num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
-| num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown (the dialog uses 48 / width 62) |
+| num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown (the dialog's M:SS uses 48 / width 62) |
 | num.graphReadout | 800 | 62 | 32 | 36 | 0 | yes | Graph detail panel value |
 
 Tracking is in sp (Compose `letterSpacing`).
@@ -345,8 +345,9 @@ in `androidApp/.../ui/components/Dialogs.kt`. Every dialog's title is titleLarge
 (`IronAlertDialog`); the rest timer, the restore choice and the import summary keep headlineSmall titles, as drawn.
 
 **Rest timer.** No text buttons and no *Cancel*: − and + (64 × 56 dp, surfaceVariant, 10 seconds each, icons 26 dp)
-either side of the seconds (num.timer at 48 / width 62), then one centred 64 dp Volt circle with a 30 dp play icon in
-onPrimary, which becomes pause while a rest runs. Tapping outside the dialog or Back closes it.
+either side of the time, shown as M:SS (`3:00`, `1:30`; num.timer at 48 / width 62), then one centred 64 dp Volt
+circle with a 30 dp play icon in onPrimary, which becomes pause while a rest runs. Tapping outside the dialog or Back
+closes it.
 
 **Dialogs with their own frame.** `IronAlertDialog` is Material's AlertDialog, which pads every side 24 dp and can't
 be re-padded. Four dialogs whose comps are spaced differently are built on `BasicAlertDialog` and a `Surface` instead,
@@ -359,7 +360,7 @@ button row at all:
 | History's day and set dialog | `ui/training/HistoryTab.kt` | Wider, so *Close*, *Edit* and *Copy* fit on one row at 360 dp |
 | Set selection | `ui/components/SetSelectionDialog.kt` | 20 / 8 / 16 dp padding, the list between dividers |
 | Import summary | `ui/backup/ImportSummaryDialog.kt` | 12 dp below *OK*, *OK* 16 dp from the side, full-width dividers when the list scrolls |
-| Rest timer | `ui/training/RestTimerDialog.kt` | No button row: 20 dp between the title, − / seconds / + and the play circle |
+| Rest timer | `ui/training/RestTimerDialog.kt` | No button row: 20 dp between the title, − / time / + and the play circle |
 
 This may be revisited: moving some back to `IronAlertDialog` would trade the comps' spacing for one dialog frame.
 
@@ -453,8 +454,8 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | drag_indicator | Drag handles |
 | check | Tick, selected |
 | timer | Rest timer |
-| play_arrow (fill 1) | Play in the rest timer dialog, read as "Start rest timer, 180 seconds" |
-| pause (fill 1) | Pause in the rest timer dialog while a rest runs, read as "Pause rest timer, 53 seconds left". Not on the canvas: the dialog during a rest has no comp |
+| play_arrow (fill 1) | Play in the rest timer dialog, read as "Start rest timer, 3 minutes" |
+| pause (fill 1) | Pause in the rest timer dialog while a rest runs, read as "Pause rest timer, 2 minutes 53 seconds left". Not on the canvas: the dialog during a rest has no comp |
 | description | Exercise notes, routine notes, the file in the restore choice |
 | chat_bubble (fill 0 / 1) | Set comment empty / filled, workout comment |
 | emoji_events | PR trophy, Calculate Personal Records |

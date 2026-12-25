@@ -142,10 +142,11 @@ class TimersTest {
         launch()
         openFromPicker(BENCH_NAME)
         openDialog()
-        waitFor(hasContentDescription(secondsText(180)))
+        waitForTime(180, shown = "3:00")
+        playButton(180).assertExists()
 
         inDialog(str(R.string.rest_timer_less)).performClick()
-        waitFor(hasContentDescription(secondsText(170)))
+        waitForTime(170, shown = "2:50")
         playButton(170).performClick()
 
         // The start saves the duration before it sets Running: wait for both, or the cancel can come between them, do
@@ -156,12 +157,12 @@ class TimersTest {
         restTimer.cancel()
         rule.waitUntil(TIMEOUT) { rule.onAllNodesWithContentDescription(str(R.string.rest_timer_open)).isPresent() }
         openDialog()
-        waitFor(hasContentDescription(secondsText(170)))
+        waitForTime(170, shown = "2:50")
     }
 
     /**
-     * The dialog during a rest (Detail §4.5): pause stops the rest silently and keeps the seconds left, with − and +
-     * back on; play carries on from them and closes the dialog. While the rest runs the number isn't a live region.
+     * The dialog during a rest (Detail §4.5): pause stops the rest silently and keeps the time left, with − and + back
+     * on; play carries on from it and closes the dialog. While the rest runs the time isn't a live region.
      */
     @Test
     fun pauseKeepsTheSecondsLeftAndPlayCarriesOn() {
@@ -173,17 +174,24 @@ class TimersTest {
         rule.waitUntil(TIMEOUT) { (restTimer.state.value as? RestTimerState.Running)?.remainingSeconds in 1..119 }
 
         rule.onNode(hasContentDescription(runningPillPrefix(), substring = true)).performClick()
-        waitFor(hasContentDescription(labelPrefix(R.plurals.rest_timer_pause), substring = true))
+        waitFor(hasContentDescription(labelPrefix(R.string.rest_timer_pause), substring = true))
         inDialog(str(R.string.rest_timer_less)).assertIsNotEnabled()
         inDialog(str(R.string.rest_timer_more)).assertIsNotEnabled()
-        secondsValue().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        timeValue().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        assertTrue("counts down from 2:00 as M:SS: ${shownSeconds()}", shownSeconds() in 1..119)
+        // The time ticks, so read it and the label until they agree, as "Pause rest timer, 1 minute 58 seconds left".
+        rule.waitUntil(TIMEOUT) {
+            val label = str(R.string.rest_timer_pause, spokenTime(shownSeconds()))
+            rule.onAllNodes(hasContentDescription(label)).isPresent()
+        }
 
-        rule.onNode(hasContentDescription(labelPrefix(R.plurals.rest_timer_pause), substring = true)).performClick()
+        rule.onNode(hasContentDescription(labelPrefix(R.string.rest_timer_pause), substring = true)).performClick()
         rule.waitUntil(TIMEOUT) { restTimer.state.value is RestTimerState.Idle }
         rule.waitUntil(TIMEOUT) { activeNotification(TimerNotifications.REST_NOTIFICATION_ID) == null }
-        val left = shownSeconds(rule.onNode(hasContentDescription(labelPrefix(R.plurals.rest_timer_play), true)))
-        assertTrue("paused with the seconds left of 120: $left", left in 1..119)
-        secondsValue().assert(hasContentDescription(secondsText(left)))
+        val left = shownSeconds()
+        assertTrue("paused with the time left of 120 s: $left", left in 1..119)
+        timeValue().assert(hasContentDescription(spokenTime(left)))
+        playButton(left).assertExists()
         inDialog(str(R.string.rest_timer_less)).assertIsEnabled()
         inDialog(str(R.string.rest_timer_more)).assertIsEnabled()
 
@@ -194,8 +202,8 @@ class TimersTest {
     }
 
     /**
-     * − and + keep the seconds within 1–3600 and are off at either end; the number can't be focused or typed into,
-     * and is a live region while no rest runs. Back closes the dialog.
+     * − and + keep the time within 1–3600 seconds and are off at either end; it shows as M:SS, from `0:01` to `60:00`.
+     * The time can't be focused or typed into, and is a live region while no rest runs. Back closes the dialog.
      */
     @Test
     fun theStepsStayWithinRangeAndTheNumberCantBeTyped() {
@@ -203,19 +211,19 @@ class TimersTest {
         launch()
         openFromPicker(BENCH_NAME)
         openDialog()
-        waitFor(hasContentDescription(secondsText(15)))
-        secondsValue()
+        waitForTime(15, shown = "0:15")
+        timeValue()
             .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.RequestFocus))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
 
         inDialog(str(R.string.rest_timer_less)).performClick()
-        waitFor(hasContentDescription(secondsText(5)))
+        waitForTime(5, shown = "0:05")
         inDialog(str(R.string.rest_timer_less)).performClick()
-        waitFor(hasContentDescription(secondsText(1)))
+        waitForTime(1, shown = "0:01")
         inDialog(str(R.string.rest_timer_less)).assertIsNotEnabled()
         inDialog(str(R.string.rest_timer_more)).assertIsEnabled().performClick()
-        waitFor(hasContentDescription(secondsText(11)))
+        waitForTime(11, shown = "0:11")
         playButton(11).assertExists()
 
         Espresso.pressBack()
@@ -223,9 +231,10 @@ class TimersTest {
         assertEquals(RestTimerState.Idle, restTimer.state.value)
         runBlocking { preferences.set(PrefKeys.REST_TIMER_SECONDS, 3595L) }
         openDialog()
-        waitFor(hasContentDescription(secondsText(3595)))
+        waitForTime(3595, shown = "59:55")
         inDialog(str(R.string.rest_timer_more)).performClick()
-        waitFor(hasContentDescription(secondsText(3600)))
+        waitForTime(3600, shown = "60:00")
+        playButton(3600).assertExists()
         inDialog(str(R.string.rest_timer_more)).assertIsNotEnabled()
         inDialog(str(R.string.rest_timer_less)).assertIsEnabled()
     }
@@ -358,7 +367,7 @@ class TimersTest {
         assertEquals("no rest left running", RestTimerState.Idle, restTimer.state.value)
         runBlocking { preferences.set(PrefKeys.REST_TIMER_SECONDS, seconds.toLong()) }
         openDialog()
-        waitFor(hasContentDescription(secondsText(seconds)))
+        waitForTime(seconds, shown = "%d:%02d".format(seconds / 60, seconds % 60))
         playButton(seconds).performClick()
     }
 
@@ -368,28 +377,47 @@ class TimersTest {
 
     /** By its full label, in the dialog: the app bar's timer button is labelled "Start rest timer" too. */
     private fun playButton(seconds: Int): SemanticsNodeInteraction =
-        rule.onNode(hasContentDescription(plural(R.plurals.rest_timer_play, seconds)) and hasAnyAncestor(isDialog()))
+        rule.onNode(
+            hasContentDescription(str(R.string.rest_timer_play, spokenTime(seconds))) and hasAnyAncestor(isDialog()),
+        )
 
     private fun inDialog(description: String): SemanticsNodeInteraction =
         rule.onNode(hasContentDescription(description) and hasAnyAncestor(isDialog()))
 
-    /** The dialog's number, read as "N seconds" (the play button's label holds those words too, after others). */
-    private fun secondsValue(): SemanticsNodeInteraction = rule.onNode(
-        hasAnyAncestor(isDialog()) and SemanticsMatcher("reads as N seconds") { node ->
-            val said = node.config.getOrNull(SemanticsProperties.ContentDescription)?.singleOrNull()
-            val count = said?.filter(Char::isDigit)?.toIntOrNull()
-            count != null && said == secondsText(count)
+    /** Waits for the dialog's time to show [shown] (M:SS) and read as [seconds] in minutes and seconds. */
+    private fun waitForTime(seconds: Int, shown: String) {
+        waitFor(hasAnyAncestor(isDialog()) and hasText(shown) and hasContentDescription(spokenTime(seconds)))
+    }
+
+    /** The dialog's time: the node in the dialog that shows M:SS. */
+    private fun timeValue(): SemanticsNodeInteraction = rule.onNode(
+        hasAnyAncestor(isDialog()) and SemanticsMatcher("shows M:SS") { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text?.matches(MINUTES_SECONDS) == true
         },
     )
 
-    /** The number in a node's label, such as the 53 of "Start rest timer, 53 seconds". */
-    private fun shownSeconds(node: SemanticsNodeInteraction): Int =
-        node.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single().filter(Char::isDigit).toInt()
+    /** The seconds the dialog's time shows, from its M:SS. */
+    private fun shownSeconds(): Int {
+        val shown = timeValue().fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+        val (minutes, seconds) = shown.split(":").map(String::toInt)
+        return minutes * 60 + seconds
+    }
 
-    private fun secondsText(seconds: Int): String = plural(R.plurals.rest_timer_seconds, seconds)
+    /** A time as TalkBack reads it: "3 minutes", "1 minute 15 seconds", "50 seconds" (design "Set rest timer"). */
+    private fun spokenTime(total: Int): String {
+        val minutes = total / 60
+        val seconds = total % 60
+        val minutesText = plural(R.plurals.duration_minutes_spoken, minutes)
+        val secondsText = plural(R.plurals.duration_seconds_spoken, seconds)
+        return when {
+            minutes == 0 -> secondsText
+            seconds == 0 -> minutesText
+            else -> str(R.string.duration_minutes_seconds_spoken, minutesText, secondsText)
+        }
+    }
 
-    /** A plural label's text before its number, such as "Pause rest timer, ". */
-    private fun labelPrefix(@PluralsRes id: Int): String = plural(id, 2).substringBefore("2")
+    /** A label's text before its time, such as "Pause rest timer, ". */
+    private fun labelPrefix(@StringRes id: Int): String = str(id, "\u0000").substringBefore("\u0000")
 
     private fun plural(@PluralsRes id: Int, count: Int): String =
         context.resources.getQuantityString(id, count, count)
@@ -452,5 +480,6 @@ class TimersTest {
         const val POLL_MILLIS = 100L
         const val VOLT = 0xFFC5F23A.toInt()
         const val ULTRAVIOLET = 0xFF5B3FD6.toInt()
+        val MINUTES_SECONDS = Regex("\\d+:\\d{2}")
     }
 }

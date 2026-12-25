@@ -151,10 +151,11 @@ class OfflineTest {
         saveSet(weight = "100", reps = "5") // The day's first set starts the workout timer.
         rule.waitUntil(TIMEOUT) { runBlocking { workoutTimer.running.first() } != null }
 
-        // The dialog's seconds are stepped, not typed: it opens on the global default, set to 60 here.
+        // The dialog's time is stepped, not typed: it opens on the global default, set to 60 s (1:00) here.
         runBlocking { preferences.set(PrefKeys.REST_TIMER_SECONDS, 60L) }
         rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
-        val play = context.resources.getQuantityString(R.plurals.rest_timer_play, 60, 60)
+        val oneMinute = context.resources.getQuantityString(R.plurals.duration_minutes_spoken, 1, 1)
+        val play = str(R.string.rest_timer_play, oneMinute)
         waitFor(hasContentDescription(play) and hasAnyAncestor(isDialog()))
         rule.onNode(hasContentDescription(play) and hasAnyAncestor(isDialog())).performClick()
         rule.waitUntil(TIMEOUT) { restTimer.state.value is RestTimerState.Running }

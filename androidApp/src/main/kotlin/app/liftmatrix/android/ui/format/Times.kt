@@ -90,6 +90,36 @@ fun clockText(totalSeconds: Long, locale: Locale = Locale.getDefault(Locale.Cate
     }
 }
 
+/**
+ * The rest timer dialog's time, M:SS: minutes with no leading zero and two-digit seconds (`3:00`, `1:15`, `0:05`), with
+ * no hours, so its longest rest is `60:00` (design "Set rest timer", tokens.md Dialog buttons › Rest timer). The pill
+ * uses [clockText]. Digits follow the locale.
+ */
+fun minutesSecondsText(totalSeconds: Long, locale: Locale = Locale.getDefault(Locale.Category.FORMAT)): String {
+    val seconds = totalSeconds.coerceAtLeast(0)
+    return String.format(locale, "%d:%02d", seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
+}
+
+/**
+ * [minutesSecondsText] as TalkBack reads it, leaving out a part that is zero: `3 minutes`, `1 minute 15 seconds`,
+ * `50 seconds` (design "Set rest timer").
+ */
+@Composable
+fun minutesSecondsSpoken(totalSeconds: Int): String {
+    val seconds = totalSeconds.coerceAtLeast(0)
+    val minutes = seconds / SECONDS_PER_MINUTE.toInt()
+    val rest = seconds % SECONDS_PER_MINUTE.toInt()
+    return when {
+        minutes == 0 -> pluralStringResource(R.plurals.duration_seconds_spoken, rest, rest)
+        rest == 0 -> pluralStringResource(R.plurals.duration_minutes_spoken, minutes, minutes)
+        else -> stringResource(
+            R.string.duration_minutes_seconds_spoken,
+            pluralStringResource(R.plurals.duration_minutes_spoken, minutes, minutes),
+            pluralStringResource(R.plurals.duration_seconds_spoken, rest, rest),
+        )
+    }
+}
+
 /** The device's 12 or 24 hour clock time of [at], such as `18:02` or `6:02 PM`. */
 @Composable
 fun clockTime(at: LocalDateTime): String = clockFormatter().format(at.toJavaLocalDateTime())

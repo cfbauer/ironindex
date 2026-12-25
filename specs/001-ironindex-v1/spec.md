@@ -396,6 +396,9 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
 - Q: Which theme picks the notification's accent? → A: The app's (`app_theme`), on every Android version: Volt in
   Dark, Ultraviolet in Light, so the circle behind the icon matches the app. The system's theme can't be read once the
   app sets its own night mode for the splash screen. Decided by the owner (Detail §2)
+- Q: How does the rest timer dialog show its time? → A: As M:SS (`3:00`, `1:15`), at the owner's request after trying
+  the simpler dialog on the phone, as the comps draw it. TalkBack reads it in minutes and seconds ("Start rest timer,
+  3 minutes"). − and + still step 10 seconds within 1–3600 (Detail §4.5)
 
 ## User Scenarios & Testing *(mandatory)*
 

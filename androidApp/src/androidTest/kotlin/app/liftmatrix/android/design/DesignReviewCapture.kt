@@ -170,7 +170,7 @@ class DesignReviewCapture {
             rule.onNodeWithContentDescription(str(R.string.rest_timer_open)).performClick()
             settle()
             capture("log-$theme-rest-timer-dialog")
-            val play = context.resources.getQuantityString(R.plurals.rest_timer_play, 2, 2).substringBefore("2")
+            val play = context.getString(R.string.rest_timer_play, "\u0000").substringBefore("\u0000")
             rule.onNode(hasContentDescription(play, substring = true) and hasAnyAncestor(isDialog())).performClick()
             settle()
             capture("log-$theme-rest-timer-running")

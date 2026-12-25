@@ -158,7 +158,7 @@ This is the baseline behaviour Lift Matrix starts from. Everything here is a req
 - Q: What about a rest duration outside 1–3600 s? → A: It is refused, not adjusted; the dialog's − and + (10 s steps) keep the value inside the range, so only bad input reaches the limit (4.5)
 - Q: How does the rest timer keep time? → A: It counts against the clock, not the number of ticks, so a late tick never makes it run long; the display drops once a second. Pause is a cancel and a new start from the seconds shown (4.5)
 - Q: Where does a workout timer that crosses midnight save its time? → A: On the date it started, with the end on the next day (4.6)
-- Q: What does the rest timer dialog show while a rest runs? → A: The seconds left, counting down, with the pause button in place of play; − and + are disabled. Pause cancels silently and leaves those seconds in the dialog, so play carries on from them. The dialog closes when the rest ends or is cancelled from the notification. Until Session 2026-12-20 the dialog had *Stop* and *Close* instead (4.5)
+- Q: What does the rest timer dialog show while a rest runs? → A: The time left, counting down as M:SS (`2:53`), with the pause button in place of play; − and + are disabled. Pause cancels silently and leaves that time in the dialog, so play carries on from it. The dialog closes when the rest ends or is cancelled from the notification. Until Session 2026-12-20 the dialog had *Stop* and *Close* instead (4.5)
 - Q: How does the training screen show a running rest? → A: As the design draws it: a Volt-tone pill with the time left (`0:53`) in place of the timer button, opening the dialog. A bar inside the pill, in a stronger Volt tone, fills up with the time gone, from empty at the start to full at 0:00; there is no line along the app bar's bottom edge (changed in the design review of 2026-12-17: the line looked like a second tab indicator). It shows on every exercise's screen, since there is one rest timer (4.5)
 - Q: Where is the finish beep heard, and does a locked phone alert on time? → A: The beep plays as media and briefly ducks other audio, so with headphones in it is heard in them over music rather than from the speaker. The vibration uses the alarm usage, so it runs with the screen off, and the app keeps the CPU awake while a rest counts down (at most the rest's length plus a minute), so the alert comes on time (4.5)
 - Q: How are a workout's start and end entered by hand? → A: As clock times on the dialog's date. An end earlier than the start is on the next day and shows its date ("10:33 AM Dec 7"), so a workout that crossed midnight can be entered as well as timed. The end can be picked once there is a start; Save needs a start (4.6)
@@ -205,6 +205,7 @@ This is the baseline behaviour Lift Matrix starts from. Everything here is a req
 - Q: What is the product called? → A: **Lift Matrix**, application id `app.liftmatrix`, decided by the owner (T189). "IronIndex" was a working title. Backups are `LiftMatrix_Backup….liftmatrix` and exports `LiftMatrix_Export….csv`; a backup from before the rename (`.ironindex`) still restores, since only the contents count (13.2)
 - Q: What are the app's icons? → A: The owner chose them on 2026-12-23 on the canvas's *Lift Matrix logo* page. The launcher icon is **8D-4b on dark**: three 25 kg plates and a sleeve end, stepping from deep Ultraviolet to Volt, on #0D0E11. The notification icon is **N1 · Stack**, the same plates as one-colour silhouettes. The app still shows no logo on its own screens (Session 2026-12-16) (2)
 - Q: Which theme picks the notification's accent, Volt or Ultraviolet? → A: The app's (`app_theme`), on every Android version, so the circle behind the icon matches the app, as the board says. The system's theme can't be read once the app sets its own night mode for the splash screen. On Android 17 the shade shows the full launcher icon instead, so the circle doesn't appear there. Decided by the owner (2)
+- Q: How does the rest timer dialog show its time? → A: As M:SS (`3:00`, `1:15`, `60:00` at the top), the pill's minutes-and-seconds reading in place of a count of seconds, at the owner's request after trying the simpler dialog on the phone; the comps draw it. TalkBack reads it in minutes and seconds: "Start rest timer, 3 minutes", "Pause rest timer, 2 minutes 53 seconds left". − and + still step 10 seconds within 1–3600 (4.5)
 
 ---
 
@@ -453,11 +454,13 @@ comment.
   bar and in a foreground notification (silent channel, Cancel action; tapping opens the exercise).
 - On finish: optional vibration (pattern 0/1500/1000/1500 ms) and optional beep at `rest_timer_volume` (0..1,
   default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds.
-- The dialog: the title, − / seconds / +, and one play button (a Volt circle). The seconds are only stepped, never typed,
-  so they stay in 1..3600. Play starts the rest and closes the dialog. While a rest runs (the dialog opened from the
-  pill) the number counts down, − and + are disabled, and play becomes pause: it stops the rest silently and leaves the
-  seconds left in the dialog, so play carries on from them. Closing the dialog while paused drops those seconds. The
-  dialog has no text buttons; tapping outside it or Back closes it.
+- The dialog: the title, − / time / +, and one play button (a Volt circle). The time shows as M:SS, minutes with no
+  leading zero and two-digit seconds (`3:00`, `1:15`, `0:05`, and `60:00` at the top), and TalkBack reads it in
+  minutes and seconds ("1 minute 15 seconds"). It is only stepped, 10 seconds at a time, never typed, so it stays in
+  1..3600 seconds. Play starts the rest and closes the dialog. While a rest runs (the dialog opened from the pill) the
+  time counts down, − and + are disabled, and play becomes pause: it stops the rest silently and leaves the time left
+  in the dialog, so play carries on from it. Closing the dialog while paused drops that time. The dialog has no text
+  buttons; tapping outside it or Back closes it.
   The action bar shows the time left in a pill; a bar inside the pill fills up as the rest runs.
 - `rest_timer_auto_start`: start automatically after a save that logs a set (a new set, or a placeholder or planned set
   filled in), with the exercise's default duration. A set planned by a routine or a copy (`timer_auto_start`) starts it

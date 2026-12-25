@@ -1335,7 +1335,7 @@ on other full screens. No comp change is needed.
     - Checked by hand on ci_37: *Notes* while typing, the search results, the Track tab's time card and *Save*, Edit sets with five planned sets (the Reps card and *Add set*), and routine notes.
     - Full suite on ci_29: 121 tests, 0 failures. Detail §4.1 has the rule, and both specs have Session 2026-12-20.
     - Found during T295: the full suite on ci_37 (soft keyboard) had 10 failures that ci_29 (no keyboard) hides. Tests that typed and then tapped *Save*, *Clear* or *Create "…"* without scrolling missed it, now that the screen ends at the keyboard's top (LogWorkoutTest's all-zero test passed only because its tap missed). They now scroll to the button first, as a person would. ScreenReaderJourneyTest's `reach()` scrolls a lazy list to a row it hasn't composed, as TalkBack does: with the keyboard open the Track tab composes only the set form. One was a real bug: the picker's no-match state didn't scroll, so its title and *Create "…"* were cut off above the keyboard. It scrolls now (ExerciseListScreen's `NoMatches`).
-    - Still to do: the check on the owner's phone.)
+    - Checked on the owner's phone 2026-12-24: works.)
 
 ## Phase 15i: Simpler Rest Timer Dialog (2026-12-20)
 
@@ -1390,7 +1390,8 @@ during a rest has no comp: it follows the owner's decisions of 2026-12-20, recor
     - Tests: TimersTest sets `rest_timer_seconds` before opening the dialog and taps play by its full label in the dialog. The global-default scenario steps 180 to 170. New: `pauseKeepsTheSecondsLeftAndPlayCarriesOn` (waits for a tick, then checks the pause label, − / + off and no live region; pause keeps N with − / + on; play restarts from N and closes) and `theStepsStayWithinRangeAndTheNumberCantBeTyped` (15 → 5 → 1 with − off, + to 11; Back closes; 3595 → 3600 with + off; the number has no SetText or RequestFocus). OfflineTest and DesignReviewCapture tap play. LargeTextTest's `restTimerDialog` checks the dialog at 200 %, with the banner on ci_37, and that the title, −, + and play can be reached.
     - Full suite: ci_37 124 tests, 0 failures; ci_29 124 tests, 0 failures (16 skipped on each). Lint has only the 4 known warnings; detekt and the shared tests are clean. Fixing the ci_37 run turned up T294's test fallout; see T294's note.
     - DesignReviewCapture `log-*-rest-timer-dialog` on ci_29 matches the comp: 235 dp tall (comp 236), 64 × 56 steppers, 20 dp above the circle, 24 dp below. Material Symbols' − / + and play are a little lighter than the comp's drawn strokes. On ci_37 the capture stops after play: the capture doesn't grant notification permission, so the system prompt covers the app (Start did the same). Checked by hand on ci_29: pause shows during a rest with − / + greyed, and after pause 147 stays, play returns and the pill goes.
-    - Docs: Detail §4.5 has the dialog paragraph, and its clarifications say play and pause. Session 2026-12-20 in both specs has the owner's change and four decisions. tokens.md: label.timerStep dropped, add / remove name the rest timer, play_arrow and pause rows, the Rest timer note under Dialog buttons and its row among the dialogs with their own frame.)
+    - Docs: Detail §4.5 has the dialog paragraph, and its clarifications say play and pause. Session 2026-12-20 in both specs has the owner's change and four decisions. tokens.md: label.timerStep dropped, add / remove name the rest timer, play_arrow and pause rows, the Rest timer note under Dialog buttons and its row among the dialogs with their own frame.
+    - Checked on the owner's phone 2026-12-24: good. The owner then asked for the time as M:SS, which T301 does.)
 
 ## Phase 15j: Comment Dialogs Open the Keyboard (2026-12-24)
 
@@ -1429,7 +1430,7 @@ change is needed.
     - LargeTextTest's `newSetCommentWithTheKeyboardOpen` checks set 2's new comment at 200 % with the keyboard up. Everything fits, and the title, box, *Cancel* and *Save* can be reached. The calendar test's KDoc, which T295 had left above the rest timer test, is back above it.
     - Full suite: ci_37 128 tests, 0 failures; ci_29 128 tests, 0 failures (16 skipped on each). KeyboardTest and the 200 % test were rerun on ci_37 after the API 29 change to SoftKeyboard. Lint has only the 4 known warnings; detekt and the shared tests are clean.
     - Docs: Detail §4.4 has the rule, and both specs have Session 2026-12-24.
-    - Still to do: the check on the owner's phone.)
+    - Checked on the owner's phone 2026-12-24: works.)
 
 ---
 
@@ -1560,7 +1561,7 @@ Where the old name stays:
       - R13 is rewritten as decided, with the rename and package notes.
       - Session 2026-12-24 in both specs records the decision.
       - The tasks.md header names the canvas's Lift Matrix pages, T192's fixture is `csv-edge-cases.liftmatrix`, and Implementation Strategy step 4 no longer waits.
-    - **Still to do:** moving the owner's data on the phone (above), and a new tester APK with a bumped `versionCode`.)
+    - **Since:** the owner moved their data on the phone (2026-12-24, works). Tester APK versionCode 2, the first `app.liftmatrix` build, was built and tried on ci_29 (2026-12-24).)
 
 - [ ] T299 Rename the project's own names. Do it last, between commits, with no other work open: spec-kit finds the specs folder from the branch name.
   - **In the repo** (me):
@@ -1575,7 +1576,7 @@ Where the old name stays:
     - Rename the Design canvas and its "IronIndex screens" page, and ask the design agent to change the name everywhere it appears in the comps. Then update the canvas and page names in running-tests.md and DesignReviewCapture's KDoc.
       - Done 2026-12-24: the canvas is titled "Lift Matrix", with the pages *Lift Matrix screens*, *Lift Matrix tokens* and a new *Lift Matrix logo*.
       - Still showing the old name: the first-round page *IronIndex v1* (Today, Log, Select and Palette boards, with an IRONINDEX badge), and the canvas file's own `title`. The app doesn't follow that page. The owner decides whether to rename it or keep it as a record.
-      - Still to do: re-export the PNGs. Put them in `docs/design/LiftMatrix-png/` if this task has run, or in the old folder, which this task then moves.
+      - Done 2026-12-24: the owner re-exported the PNGs with the new name into the old folder (5b45289), which this task moves.
   - **Keys**:
     - Move `~/sites/_keys/ironindex` to `~/sites/_keys/liftmatrix`, and update `storeFile` in the gitignored keystore.properties. Never commit either.
     - The key and its alias stay: an alias is only a label, and the new id already makes testers install a new app.
@@ -1605,7 +1606,7 @@ Follow these boards:
 
 The app still shows no logo on its own screens (Session 2026-12-16).
 
-- [X] T300 Add the launcher icon, the splash screen and the notification icon from the canvas. (done 2026-12-24: `tools/icons/make_icons.py` writes the four vectors from the boards' paths. The monochrome layer and `ic_notification` have their gaps cut by skia-pathops and match the boards' masks except for anti-aliasing. `render_png.py` renders `docs/store/play-icon-512.png` from the background and foreground drawables: 512 × 512, 32-bit RGBA, sRGB, 48 KB. core-splashscreen 1.2.0. `Theme.LiftMatrix.Starting` is on MainActivity, and the light one asks for dark status bar icons: Android 10 shows them, Android 17's system-drawn splash ignores them. MainActivity sets the application night mode from `app_theme` on Android 12 and later, with `configChanges="uiMode"` so a theme change doesn't restart it. It isn't set from the Application, because ImportTest's restore writes `app_theme` and would recreate the test's activity. The notification colour follows `app_theme` (`NotificationAccent`), the owner's choice, because the system's theme reads the same as the app's once the app sets its night mode. Android 17's shade shows the full launcher icon in place of the small icon, so the colour circle only appears on Android 10 to 16. Also fixed the stale placeholder comment above `applicationId`. Lint: 3 known warnings. jvmTest 474, 0 failures; ci_37 and ci_29 129 tests each, 0 failures, 16 skipped. By hand on ci_37: the icon in the launcher and drawer, the themed icon on the home screen, a cold start's splash in Dark and Light and with the system the other way (it follows the app), and the notification with the system dark and light. By hand on ci_29: the icon, the backported splash (it follows the system: a dark splash, then the Light app), and the notification in the shade header and status bar. Still to do: the check on the owner's phone, and exporting the three *Final icon* boards to the comps' PNG folder)
+- [X] T300 Add the launcher icon, the splash screen and the notification icon from the canvas. (done 2026-12-24: `tools/icons/make_icons.py` writes the four vectors from the boards' paths. The monochrome layer and `ic_notification` have their gaps cut by skia-pathops and match the boards' masks except for anti-aliasing. `render_png.py` renders `docs/store/play-icon-512.png` from the background and foreground drawables: 512 × 512, 32-bit RGBA, sRGB, 48 KB. core-splashscreen 1.2.0. `Theme.LiftMatrix.Starting` is on MainActivity, and the light one asks for dark status bar icons: Android 10 shows them, Android 17's system-drawn splash ignores them. MainActivity sets the application night mode from `app_theme` on Android 12 and later, with `configChanges="uiMode"` so a theme change doesn't restart it. It isn't set from the Application, because ImportTest's restore writes `app_theme` and would recreate the test's activity. The notification colour follows `app_theme` (`NotificationAccent`), the owner's choice, because the system's theme reads the same as the app's once the app sets its night mode. Android 17's shade shows the full launcher icon in place of the small icon, so the colour circle only appears on Android 10 to 16. Also fixed the stale placeholder comment above `applicationId`. Lint: 3 known warnings. jvmTest 474, 0 failures; ci_37 and ci_29 129 tests each, 0 failures, 16 skipped. By hand on ci_37: the icon in the launcher and drawer, the themed icon on the home screen, a cold start's splash in Dark and Light and with the system the other way (it follows the app), and the notification with the system dark and light. By hand on ci_29: the icon, the backported splash (it follows the system: a dark splash, then the Light app), and the notification in the shade header and status bar. The owner exported the three *Final icon* boards to the comps' PNG folder on 2026-12-24. On the owner's phone 2026-12-24: the splash screen, the launcher icon and the notification icon work. To see the status bar icon the owner moved the rest timer's channel from Silent to Default in system settings, since Android 17 shows no status bar icon for a silent notification)
   - **Launcher icon (adaptive)**:
     - Add `res/mipmap-anydpi/ic_launcher.xml` and `ic_launcher_round.xml`. minSdk is 29, so no PNG fallbacks or `-v26` folder are needed. Set `android:icon` and `android:roundIcon` on the manifest's `<application>`.
     - **Background layer:** solid #0D0E11, fully opaque (`ic_launcher_background`).
@@ -1659,6 +1660,45 @@ The app still shows no logo on its own screens (Session 2026-12-16).
 
 ---
 
+## Phase 15m: Rest Timer Shows M:SS (2026-12-24)
+
+**Purpose**: On the phone the owner found the simpler rest timer dialog (T295) good, but asked for its time as minutes
+and seconds, M:SS, in place of a count of seconds. The canvas has it: LogScreen's dialog shows `3:00`, the Tokens
+board's Dialog buttons › Rest timer says "the time, shown as M:SS (3:00, 1:30) in num.timer at 48 / width 62", and the
+logging PNG ("Dark · set rest timer") is re-exported with `3:00`. The comp's TalkBack labels change with it.
+
+- [X] T301 Show the rest timer dialog's time as M:SS (ui/training/RestTimerDialog.kt). (done 2026-12-24: the dialog's number is `minutesSecondsText` (ui/format/Times.kt, beside `clockText`): `%d:%02d` of whole minutes and seconds in the locale's digits, so 3600 is `60:00`. TalkBack's reading is `minutesSecondsSpoken`, built from `duration_minutes_spoken`, the new `duration_seconds_spoken` and `duration_minutes_seconds_spoken` ("%1$s %2$s"), leaving out a zero part.
+    - Strings: the plurals `rest_timer_play` and `rest_timer_pause` became strings that take the spoken time ("Start rest timer, %1$s", "Pause rest timer, %1$s left"). `rest_timer_seconds` is gone; its words are now `duration_seconds_spoken`.
+    - `SecondsPicker` and `SecondsValue` became `RestTimeStepper` and `RestTimeValue`. The number's cleared semantics now also carry its shown text (`text = "3:00"`) beside the description, so tests can find the M:SS. TalkBack speaks a node's description in preference to its text, so it still reads only "3 minutes". This wasn't checked by ear with TalkBack on.
+    - Tests: TimersTest's `waitForTime(seconds, shown)` waits for the dialog's node to show the M:SS and read the minutes and seconds. `timeValue()` finds the node by its M:SS, and `shownSeconds()` reads the seconds back from it. Scenario 2 checks `3:00` then `2:50`. The pause test checks that the time counts down as M:SS and that the pause label agrees with it, then that the paused time and the play label agree. The range test goes `0:15`, `0:05`, `0:01`, `0:11`, then `59:55` and `60:00` with + off. OfflineTest taps "Start rest timer, 1 minute"; LargeTextTest and DesignReviewCapture match the play label's start. New androidApp unit test MinutesSecondsTextTest: `3:00`, `1:15`, `0:05`, `59:55`, `60:00`, nothing below `0:00`, and Arabic-Indic digits.
+    - Results: lint has only the 3 known warnings, detekt is clean, :shared:jvmTest has 474 tests, 0 failures, and the androidApp unit tests pass. Full suite: ci_37 and ci_29 each 129 tests, 0 failures, 16 skipped. The first TimersTest run failed 5 of 8: the cleared semantics hid the shown text, fixed as above.
+    - DesignReviewCapture `log-dark-rest-timer-dialog` on ci_29 matches the comp's "Dark · set rest timer": `3:00` between − and +, the play circle below. By hand on ci_29 at font scale 1.3, the largest before − and + restack: `60:00` fits on one line between them, with + off, read as "60 minutes" and "Start rest timer, 60 minutes".
+    - Docs: Detail §4.5 and its clarification say M:SS. Session 2026-12-24 in both specs has the owner's change. tokens.md's num.timer row, the Rest timer note and its frame row, and the play_arrow and pause rows say M:SS and the new readings.
+    - Still to do: the check on the owner's phone.)
+  - **The number**: M:SS in place of the whole number: `3:00`, `1:15`, `0:05`. The minutes have no leading zero; the seconds always have two digits. The style (`IronTheme.numerals.timerDialog`, 48 / width 62), colour and place stay.
+    - With no rest running it shows the time play starts: the exercise's default, else the global one. − and + still step 10 seconds within 1–3600, so 75 steps to `1:05` or `1:25`.
+    - During a rest it counts down as `2:53`, the pill's reading.
+    - 3600, the top of the range, shows as `60:00`, the comp's M:SS. The pill shows `1:00:00` there, through `clockText` (ui/format/Times.kt), so the dialog needs its own minutes-and-seconds format. Its digits follow the locale, as `clockText`'s do.
+    - Nothing else changes: the range, the steps, what is disabled when, play, pause and closing stay as T295 left them.
+  - **TalkBack**, as the comp reads it: minutes and seconds, leaving out a part that is zero. Build it from plurals, not by joining English words.
+    - The number: "3 minutes", "1 minute 15 seconds", "50 seconds", "60 minutes". It stays a polite live region only while no rest runs.
+    - Play: "Start rest timer, 3 minutes" (the comp's `Start rest timer, {{dlgSpoken}}`).
+    - Pause, during a rest: "Pause rest timer, 2 minutes 53 seconds left". The dialog during a rest has no comp, so this follows play's reading.
+    - − and + stay "10 seconds less" and "10 seconds more". The pill's "Rest timer, N seconds left. Open timer" stays, as the comp's pill has it.
+    - `rest_timer_seconds`, `rest_timer_play` and `rest_timer_pause` change to fit; remove whatever nothing uses afterwards.
+  - **Tests**:
+    - TimersTest finds the number and reads play and pause by their digits ("reads as N seconds", `shownSeconds`, `secondsText`, `labelPrefix`). Change those helpers to the minutes-and-seconds reading. The scenarios keep their steps: 180 → 170 becomes `3:00` → `2:50`, and `theStepsStayWithinRangeAndTheNumberCantBeTyped` ends at `60:00` with + off.
+    - Add a check that the shown text is M:SS: `3:00` when the dialog opens on 180, and `0:05` after stepping down from 15.
+    - OfflineTest, LargeTextTest and DesignReviewCapture use the play label; update them where they read seconds. At 200 % `60:00` must still fit between − and +, or the row restacks (FR-097).
+    - Compare DesignReviewCapture's `log-*-rest-timer-dialog` screenshots with the comp's `3:00`.
+    - Run the checks and the full suite on ci_37 and ci_29.
+  - **Docs**:
+    - docs/ironindex-spec.md §4.5: the dialog shows − / time / + with the time as M:SS, and the clarification "What does the rest timer dialog show while a rest runs?" says the time left counts down as M:SS.
+    - Add the owner's change to Session 2026-12-24 in both specs: the dialog shows M:SS and TalkBack reads minutes and seconds.
+    - docs/design/tokens.md: the num.timer row and the Rest timer note under Dialog buttons say "the time, shown as M:SS", and the play_arrow and pause rows read "Start rest timer, 3 minutes" and "Pause rest timer, 2 minutes 53 seconds left".
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -1680,6 +1720,7 @@ The app still shows no logo on its own screens (Session 2026-12-16).
   - T298 must land before any Google Play upload, any Drive OAuth client (US11) and the next tester APK.
   - T299 changes the branch and specs folder that spec-kit reads, and ends with the local folder rename, so it comes last.
 - **App icon (Phase 15l)**: after T297, which moves the files T300 changes (MainActivity, RestTimerService, WorkoutTimerNotifier, TimersTest). Don't run it alongside T298, which also edits the manifest and strings, or T299. The natural order is T297, T298, T300, then T299.
+- **Rest timer shows M:SS (Phase 15m)**: no dependencies on open tasks. T301 touches RestTimerDialog.kt, strings.xml, tokens.md and the timer, offline, large-text and design-capture tests. Do it before T299, which moves the specs folder, and before the benchmarks (T181–T183).
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies
