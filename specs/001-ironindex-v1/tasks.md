@@ -1475,6 +1475,8 @@ Where the old name stays:
     - Debug builds become `app.liftmatrix.debug`, labelled "Lift Matrix Debug" in androidApp/src/debug/res/values/strings.xml.
     - `app_name` becomes "Lift Matrix". Remove the working-title comment above it.
   - **Strings**: every "IronIndex" in strings.xml becomes "Lift Matrix": `settings_restore_summary`, `restore_replace_text`, `restore_confirm_message`, `restore_working_message`, `restore_not_a_backup`, `restore_newer_version`, `restore_migration_failed` and `import_not_imported_note`.
+    - Mind the article: "an IronIndex" becomes "a Lift Matrix". The comps say "Replace or add to your data from a Lift Matrix or FitNotes backup" and "This file isn't a Lift Matrix or FitNotes backup. Nothing was changed."
+    - The canvas's screens page has the new wording (checked 2026-12-24). Its restore boards show `LiftMatrix_Backup_2026_12_01.liftmatrix`.
   - **Stored names**: change these only in this task, together with the application id.
     - The new id makes a new app with no data, so the new names cost nothing.
     - On the old id, a new database name would open an empty database and hide the log.
@@ -1509,7 +1511,9 @@ Where the old name stays:
       - spec.md (outside past sessions)
       - plan.md, data-model.md and quickstart.md
       - contracts/: backup-file.md's title, extension and names; drive-backup.md; csv-export.md; fitnotes-import.md; platform-interfaces.md
-      - docs/guides/running-tests.md, docs/design/tokens.md and docs/seed-data.md
+      - docs/guides/running-tests.md and docs/seed-data.md
+      - docs/design/tokens.md: the title, the canvas page (now *Lift Matrix tokens*) and the "Names keep their capitals" line.
+    - In tokens.md, replace the IRONINDEX badge rows (`wordmark.fill`, `wordmark.ink`) with the canvas's Wordmark C6 tokens: `wordmark.letters`, `wordmark.lNear`, `wordmark.lBack`, `wordmark.mNear` and `wordmark.mBack`. Copy their colours and ratios from the Tokens board. They are still for boards and brand only: the app shows no logo on its own screens (Session 2026-12-16), and no code uses them.
       - checklists/requirements.md
     - backup-file.md also says that files named `.ironindex`, from before the rename, restore like any other.
     - Constitution: change the title, Principle I and Principle III's `.liftmatrix`. This is a PATCH amendment (1.1.3, Last Amended 2026-12-24).
@@ -1529,6 +1533,9 @@ Where the old name stays:
   - **The owner**:
     - Rename the GitHub repo `cfbauer/ironindex` to `cfbauer/liftmatrix` (Settings › General). GitHub redirects the old URL. Then I run `git remote set-url origin https://github.com/cfbauer/liftmatrix.git`.
     - Rename the Design canvas and its "IronIndex screens" page, and ask the design agent to change the name everywhere it appears in the comps. Then update the canvas and page names in running-tests.md and DesignReviewCapture's KDoc.
+      - Done 2026-12-24: the canvas is titled "Lift Matrix", with the pages *Lift Matrix screens*, *Lift Matrix tokens* and a new *Lift Matrix logo*.
+      - Still showing the old name: the first-round page *IronIndex v1* (Today, Log, Select and Palette boards, with an IRONINDEX badge), and the canvas file's own `title`. The app doesn't follow that page. The owner decides whether to rename it or keep it as a record.
+      - Still to do: re-export the PNGs. Put them in `docs/design/LiftMatrix-png/` if this task has run, or in the old folder, which this task then moves.
   - **Keys**:
     - Move `~/sites/_keys/ironindex` to `~/sites/_keys/liftmatrix`, and update `storeFile` in the gitignored keystore.properties. Never commit either.
     - The key and its alias stay: an alias is only a label, and the new id already makes testers install a new app.
@@ -1538,6 +1545,77 @@ Where the old name stays:
   - **Check**:
     - The checks pass.
     - `git grep -i "ironindex\|iron index"` finds only the records named in this phase's purpose, and T298's old-backup test.
+
+---
+
+## Phase 15l: App Icon (2026-12-24)
+
+**Purpose**: The app has no icon. It shows Android's default launcher icon, and lint has carried a
+MissingApplicationIcon warning since Phase 1. The canvas's *Lift Matrix logo* page now has the owner's final icon,
+chosen on 2026-12-23:
+
+- **The launcher mark:** 8D-4b, three 25 kg plates and a sleeve end, stepping from deep Ultraviolet to Volt, on #0D0E11.
+- **The notification icon:** N1 · Stack.
+
+Follow these boards:
+
+- *Final icon — step 1: 8D-4b, the locked mark*: construction, and the colour table with ratios.
+- *Final icon — step 2: launcher, store and splash*.
+- *Final icon — step 2: notification icon*.
+
+The app still shows no logo on its own screens (Session 2026-12-16).
+
+- [ ] T300 Add the launcher icon, the splash screen and the notification icon from the canvas.
+  - **Launcher icon (adaptive)**:
+    - Add `res/mipmap-anydpi/ic_launcher.xml` and `ic_launcher_round.xml`. minSdk is 29, so no PNG fallbacks or `-v26` folder are needed. Set `android:icon` and `android:roundIcon` on the manifest's `<application>`.
+    - **Background layer:** solid #0D0E11, fully opaque (`ic_launcher_background`).
+    - **Foreground layer:** a 108 × 108 dp vector with the mark inside the 66 dp safe zone (`ic_launcher_foreground`).
+      - The board draws the mark with paths made of arcs only, so its `d` attributes go straight into `pathData`.
+      - Its gaps are 1.8 dp strokes in #0D0E11, which a vector drawable can draw.
+      - Leave out the board's 72 dp preview clip circle: the launcher applies its own mask.
+    - **Monochrome layer** (`ic_launcher_monochrome`), for themed icons on Android 13 and later: one colour, with the gaps as real holes.
+      - The board cuts them with an SVG `<mask>`, which vector drawables don't support. Subtract the stroked gap shapes from the plates instead, with Inkscape (*Stroke to Path*, then *Difference*) or `skia-pathops` in a scratchpad venv. Painting them in a colour doesn't work: Android tints the whole layer.
+  - **Notification icon** (N1 · Stack):
+    - A 24 × 24 dp vector, white on transparent, in `res/drawable/ic_notification.xml`. The artwork stays inside the 20 dp live area, and the gaps are at least 1 dp, cut as real holes like the monochrome layer.
+    - Use it as the small icon in RestTimerService (now `ic_timer`) and WorkoutTimerNotifier (now `ic_schedule`).
+    - Set the notification colour to Volt #C5F23A in dark and Ultraviolet #5B3FD6 in light, so the circle behind the icon matches.
+    - "Dark" here means the notification shade's theme, which is the system's, because the circle sits on the shade. Read it from `Resources.getSystem().configuration`, which the app's own night mode below doesn't change. If the owner meant the app's theme instead, it's a one-line change.
+  - **Splash screen**:
+    - Android 12 and later draw it from the icon, centred on the window background. Add `androidx.core:core-splashscreen` so Android 10 and 11 show the same thing. Call `installSplashScreen()` in MainActivity before `super.onCreate`.
+    - Add a starting theme in `res/values/themes.xml` with parent `Theme.SplashScreen` and `postSplashScreenTheme` set to today's `@android:style/Theme.Material.NoActionBar`. Point the manifest's `<application>` or `<activity>` theme at it.
+    - **Dark** (`values-night`): the foreground alone on #0D0E11, with no icon background. The icon is 288 dp and the mark sits in its 192 dp circle.
+    - **Light**: window #EFF1F4, with `windowSplashScreenIconBackgroundColor` #0D0E11. The icon is 240 dp and the mark sits in its 160 dp circle.
+    - A static vector is enough; it doesn't need to animate.
+    - **Match the app's theme, not the system's:** the app follows `app_theme` (Light by default, Detail §14).
+      - On Android 12 and later, call `UiModeManager.setApplicationNightMode` with the preference at startup and whenever it changes. Android then draws the next splash in the app's theme.
+      - On Android 10 and 11 the backport resolves the theme from the system's dark mode. Accept that unless it looks wrong, and raise it with the owner rather than adding a blocking preference read.
+    - MainActivity draws nothing until `app_theme` is read. Use `setKeepOnScreenCondition { theme not yet read }`, so the splash covers that moment instead of an empty window.
+  - **Google Play icon**:
+    - Write `docs/store/play-icon-512.png`: 512 × 512, a full square with no rounded corners and no shadow, 32-bit PNG, sRGB, at most 1 MB.
+    - Render it from the same background and foreground vectors, not redrawn, with the 72 dp visible area scaled to fill 512 px.
+    - Nothing uploads it until the first Play release (T189, T298).
+  - The debug build uses the same icon. Its label ("Lift Matrix Debug") tells the two apart.
+  - **Test**:
+    - Lint no longer reports MissingApplicationIcon, leaving 3 known warnings. It reports no new icon warnings, such as MonochromeLauncherIcon or IconLauncherShape.
+    - Run the checks and :shared:jvmTest.
+    - TimersTest: the rest timer and workout timer notifications have `ic_notification` as their small icon, and the colour for the system's theme. TimersTest already reads `activeNotifications`. Run the full suite on ci_37 and ci_29.
+    - By hand on ci_37, compared with the boards:
+      - The icon in the launcher and the app drawer.
+      - Themed icons on (*Wallpaper & style › Themed icons*).
+      - A cold start's splash with `app_theme` Dark and Light, and with the system's theme set the other way.
+      - The rest timer notification in the status bar and the shade, with the system in dark and in light.
+    - By hand on ci_29: the icon, the backported splash and the notification.
+    - Check the Play PNG's size, colour space and file size with `sips -g all`.
+    - Check on the owner's phone.
+  - **Docs**:
+    - docs/design/tokens.md gets an *App icon* section:
+      - the layer colours from the step 1 colour table, with their ratios;
+      - the background #0D0E11;
+      - the splash sizes and colours;
+      - the notification accent.
+    - Detail spec §2 gets a short paragraph on the launcher icon, the splash screen and the notification icon.
+    - Add the owner's choice of 8D-4b on dark and N1 (2026-12-23) to Session 2026-12-24 in both specs.
+    - Ask the owner to export the three *Final icon* boards to the comps' PNG folder.
 
 ---
 
@@ -1561,6 +1639,7 @@ Where the old name stays:
   - T297 touches nearly every source file, so start it with no other work open. Work begun before it has to be redone against the moved files.
   - T298 must land before any Google Play upload, any Drive OAuth client (US11) and the next tester APK.
   - T299 changes the branch and specs folder that spec-kit reads, and ends with the local folder rename, so it comes last.
+- **App icon (Phase 15l)**: after T297, which moves the files T300 changes (MainActivity, RestTimerService, WorkoutTimerNotifier, TimersTest). Don't run it alongside T298, which also edits the manifest and strings, or T299. The natural order is T297, T298, T300, then T299.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies
