@@ -507,7 +507,7 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 - [X] T186 [P] Add the airplane-mode check for logging, history, routines and timers (SC-006) in androidApp/src/androidTest/kotlin/app/ironindex/android/OfflineTest.kt
 - [X] T187 [P] Audit for hard-coded strings and locale formatting (FR-005) and fix them in androidApp/src/main/res/values/strings.xml (joins and numbers now come from string resources and the locale; `Units.parseDecimal` reads native digits such as Arabic-Indic; androidApp/src/test/kotlin/app/ironindex/android/ui/HardcodedTextTest.kt guards against regressions)
 - [ ] T188 [P] Write the privacy policy page linked from Settings › Other in docs/privacy-policy.md. Include that app data (the database and preferences) is part of Android cloud backup and device transfer, end-to-end encrypted when the device has a screen lock, and can be turned off in system settings (research R14)
-- [ ] T189 Confirm the final product name and application id with the owner, then update the application id, launcher label and store listing name (research R13) in androidApp/build.gradle.kts. "IronIndex" is a working title: no build may be uploaded to Google Play, on any track including internal testing, and no Google Cloud OAuth client may be registered for Drive (US11), until this task is done
+- [ ] T189 Confirm the final product name and application id with the owner, then update the application id, launcher label and store listing name (research R13) in androidApp/build.gradle.kts. "IronIndex" is a working title: no build may be uploaded to Google Play, on any track including internal testing, and no Google Cloud OAuth client may be registered for Drive (US11), until this task is done (confirmed 2026-12-24: **Lift Matrix**, `app.liftmatrix`. Phase 15k does the rename; T298 ticks this task. Until T298 is done, builds still carry `app.ironindex`, so the upload and OAuth ban stands until then)
 - [X] T190 [P] Write the atomicity tests with the harness for every multi-step operation (copy, move, exercise reorder, set reorder, replace exercise, delete set, delete exercise, delete category, delete history, exercise type and unit change, apply routine, copy routine, restore, add workouts): a forced failure partway through leaves every table row-identical (SC-007) in shared/src/commonTest/kotlin/app/ironindex/core/db/AtomicityTest.kt
 - [X] T191 Write the instrumented process-kill tests: kill the app at each step of restore (after validation, after the swap, after preferences) and during backup creation and *Add workouts* (mid-merge: the relaunch shows the data unchanged and no staging copy), relaunch, and assert the app holds either the complete old data or the complete restored data with matching preferences, never a mix, and that no partial backup file is left (SC-007) in androidApp/src/androidTest/kotlin/app/ironindex/android/backup/ProcessKillTest.kt (found: a killed backup or FitNotes conversion left its working copy in `databases/`, which Android backup would upload; IronIndexApplication now deletes both at launch)
 - [ ] T192 Validate CSV exports in real spreadsheet apps (SC-009). Create the fixture backup tools/refdata/fixtures/csv-edge-cases.ironindex with exercise, category and comment text containing `,`, `"`, a line break, non-ASCII letters (`é`, `ß`, `ü`) and an emoji, plus decimal weights and distances. Restore it, export workout data with comments on, and open the file in Excel (Windows and macOS), Google Sheets and Apple Numbers, with at least Excel and Sheets set to the `de-DE` locale. Check that every row has the header's column count, that text appears unaltered in the right column (line breaks shown as a space, per contracts/csv-export.md), that non-ASCII text is not garbled, and that `62.5` reads as sixty-two and a half. If an app fails (for example Numbers or Sheets showing the BOM as stray characters in the `Date` header), update contracts/csv-export.md, T115 and the exporter before release. Record results in specs/001-ironindex-v1/checklists/release-1.md
@@ -1433,6 +1433,114 @@ change is needed.
 
 ---
 
+## Phase 15k: Lift Matrix (2026-12-24)
+
+**Purpose**: The owner settled T189 on 2026-12-24. The product is **Lift Matrix** and the application id is
+`app.liftmatrix`. The owner chose to rename everything: the code, the name people see, the names of files the app
+writes, and the project's own names. Do it in three tasks, one commit each, so the mechanical rename stays apart from
+the changes people see.
+
+Where the old name stays:
+
+- **Records:** the design briefs (docs/design-brief*.md), done notes in this file and earlier Session entries in the specs keep "IronIndex". They describe what was true at the time.
+- **Paths:** a path in them (`app/ironindex/…`, `001-ironindex-v1`, `ironindex-spec.md`, `IronIndex-png`) is updated wherever it appears, so links keep working.
+
+- [ ] T297 Rename the code from `app.ironindex` to `app.liftmatrix`, with no change in behaviour. Leave the application id, the strings, the names of stored files and the project paths: T298 and T299 change those.
+  - **Where**:
+    - Move each `kotlin/app/ironindex` folder to `kotlin/app/liftmatrix` with `git mv`, so history follows the files. That means androidApp (main, debug, test, androidTest), shared (commonMain, androidMain, commonTest, commonFixtures, jvmTest, androidHostTest), benchmark and tools/refdata. Move shared's `sqldelight/app/ironindex/db` to `sqldelight/app/liftmatrix/db`.
+    - Change every `package` and `import` line.
+    - Change the Gradle namespaces to `app.liftmatrix.android`, `app.liftmatrix.core` and `app.liftmatrix.benchmark`.
+    - In shared/build.gradle.kts, SQLDelight's `packageName` becomes `app.liftmatrix.db`.
+    - In tools/refdata, `mainClass` becomes `app.liftmatrix.refdata.MainKt`.
+    - In settings.gradle.kts, `rootProject.name` becomes `liftmatrix`.
+  - **Names** (also update their KDoc links and `@see`s):
+    - SQLDelight database `IronIndexDb` → `LiftMatrixDb`
+    - `IronIndexApplication` → `LiftMatrixApplication`, plus `android:name` in the manifest
+    - `IronIndexTheme` → `LiftMatrixTheme`
+    - tools/refdata `IronIndexBackupWriter` → `LiftMatrixBackupWriter`
+    - `BackupKind.IRONINDEX` → `BackupKind.LIFT_MATRIX`, and BackupIdentifier's `ironIndex()` → `liftMatrix()`
+    - Test helpers `ironIndexBackup()` and `ironIndexFile`
+    - The Gradle property `ironindex.fixtureOut` → `liftmatrix.fixtureOut`
+    - Test names that say "IronIndex", such as `anIronIndexBackupIsIdentifiedByItsBuiltinKeyColumn`
+  - **Paths in docs**: replace the package in every spec, contract, guide and tasks.md entry, done ones included: `app/ironindex/…` paths and `app.ironindex.<subpackage>` names. Leave the application id where docs give it (`app.ironindex`, `app.ironindex.debug`, as in running-tests.md's adb commands and research R13): T298 changes it.
+  - **Test**:
+    - Run the checks and :shared:jvmTest.
+    - Run the full instrumented suite on ci_37 and ci_29. Both should match the last run: 128 tests, 0 failures, 16 skipped.
+    - Afterwards, `git grep -i "app\.ironindex\|app/ironindex\|IronIndexDb"` finds only the application id (`applicationId` and the docs that give it), which T298 changes.
+  - **Docs**: research R13 says the Kotlin package didn't need to change. Note that it changed anyway, by the owner's choice.
+
+- [ ] T298 Put the name Lift Matrix and the application id `app.liftmatrix` in the app (T189).
+  - **Application id**:
+    - In androidApp/build.gradle.kts, `applicationId = "app.liftmatrix"`.
+    - Debug builds become `app.liftmatrix.debug`, labelled "Lift Matrix Debug" in androidApp/src/debug/res/values/strings.xml.
+    - `app_name` becomes "Lift Matrix". Remove the working-title comment above it.
+  - **Strings**: every "IronIndex" in strings.xml becomes "Lift Matrix": `settings_restore_summary`, `restore_replace_text`, `restore_confirm_message`, `restore_working_message`, `restore_not_a_backup`, `restore_newer_version`, `restore_migration_failed` and `import_not_imported_note`.
+  - **Stored names**: change these only in this task, together with the application id.
+    - The new id makes a new app with no data, so the new names cost nothing.
+    - On the old id, a new database name would open an empty database and hide the log.
+    - The names:
+      - `DatabaseFactory.DATABASE_NAME` → `liftmatrix.db`
+      - The DataStore files → `liftmatrix.preferences_pb` and `liftmatrix_workout_timer.preferences_pb` (DataStoreLocation.kt)
+      - The private share folder → `LiftMatrix/` (FilesPlatform's `FOLDER` and res/xml/file_paths.xml)
+      - The comments in the manifest, backup_rules.xml and data_extraction_rules.xml
+    - The backup rules include whole domains, so they need no other change.
+  - **Backup and export files**: these files leave the phone.
+    - The extension becomes `.liftmatrix` (`FileNames.BACKUP_EXTENSION`).
+    - The names become `LiftMatrix_Backup[_ts].liftmatrix`, `LiftMatrix_Automatic_Backup_<ts>.liftmatrix`, `LiftMatrix_Export[_ts].csv` and `LiftMatrix_BodyTracker_Export[_ts].csv`, without a space, like FitNotes' names.
+    - tools/refdata writes `.liftmatrix`, and T192's fixture becomes `csv-edge-cases.liftmatrix`.
+    - The file's contents and schema don't change.
+  - **Old backups still restore**: an existing `.ironindex` file must restore. That should need no code, because identification reads the contents, never the name (BackupIdentifier), and the picker asks for `*/*`.
+  - **Words in code**: KDoc and comments that name the product ("Opens the IronIndex database", "every IronIndex screen test") say Lift Matrix. Capture names such as `restore-…-choice-ironindex` become `…-liftmatrix`.
+  - **Test** (write first where it can fail):
+    - FileNames and CSV export tests expect the new names.
+    - BackupRestoreTest gets a new test: a backup saved as `IronIndex_Backup.ironindex` restores with *Replace all data* and with *Add workouts*.
+    - Run the checks and :shared:jvmTest. Run the full suite on ci_37 and ci_29, where the app now installs beside the old `app.ironindex.debug`. Uninstall the old one from both emulators.
+    - By hand on ci_37:
+      - The launcher and About show "Lift Matrix Debug".
+      - *Save Backup* offers `LiftMatrix_Backup_….liftmatrix`.
+      - A backup made by the old build restores.
+  - **The owner's phone and testers**: the new build installs as a separate app, with no data, beside "IronIndex Debug".
+    - Move the data: in IronIndex Debug, *Save Backup*. In Lift Matrix Debug, *Restore / Import*, then *Replace all data*. Check the log, then uninstall IronIndex Debug.
+    - Anyone with the tester APK does the same. Bump `versionCode` before building it (tester-apk signing note).
+    - Never run instrumented tests on the phone.
+  - **Docs**:
+    - Replace "IronIndex" with "Lift Matrix" in the living docs:
+      - docs/ironindex-spec.md
+      - spec.md (outside past sessions)
+      - plan.md, data-model.md and quickstart.md
+      - contracts/: backup-file.md's title, extension and names; drive-backup.md; csv-export.md; fitnotes-import.md; platform-interfaces.md
+      - docs/guides/running-tests.md, docs/design/tokens.md and docs/seed-data.md
+      - checklists/requirements.md
+    - backup-file.md also says that files named `.ironindex`, from before the rename, restore like any other.
+    - Constitution: change the title, Principle I and Principle III's `.liftmatrix`. This is a PATCH amendment (1.1.3, Last Amended 2026-12-24).
+    - Rewrite research R13's decision: the name is final and the id is `app.liftmatrix`. Google Play uploads and the Drive OAuth client (US11) are allowed once this task is done. Register the client against `app.liftmatrix` and the release key's SHA-1.
+    - Add the owner's decision to Session 2026-12-24 in both specs (T296 created it).
+    - Implementation Strategy step 4 no longer waits on the name.
+    - Tick T189, with a done note pointing here. There is no store listing yet: the first upload names it "Lift Matrix".
+
+- [ ] T299 Rename the project's own names. Do it last, between commits, with no other work open: spec-kit finds the specs folder from the branch name.
+  - **In the repo** (me):
+    - `git mv` the specs folder to `specs/001-liftmatrix-v1`, `docs/ironindex-spec.md` to `docs/liftmatrix-spec.md`, and `docs/design/IronIndex-png` to `docs/design/LiftMatrix-png`.
+    - Update every reference: `git grep -l "001-ironindex-v1\|ironindex-spec\.md\|IronIndex-png"`. That covers the constitution, plan, spec, tasks, checklists, guides, seed-data and DesignReviewCapture. Also set `feature_directory` in `.specify/feature.json`.
+  - **The branch** (me, after the owner's go-ahead at the time, since it changes GitHub):
+    - Rename `001-ironindex-v1` to `001-liftmatrix-v1` with GitHub's branch rename (`gh api -X POST repos/cfbauer/<repo>/branches/001-ironindex-v1/rename -f new_name=001-liftmatrix-v1`), which keeps the merged PRs' links.
+    - Then run `git branch -m`, `git fetch` and `git branch -u origin/001-liftmatrix-v1`.
+    - `.specify/scripts/bash/check-prerequisites.sh --json` must report the new folder.
+  - **The owner**:
+    - Rename the GitHub repo `cfbauer/ironindex` to `cfbauer/liftmatrix` (Settings › General). GitHub redirects the old URL. Then I run `git remote set-url origin https://github.com/cfbauer/liftmatrix.git`.
+    - Rename the Design canvas and its "IronIndex screens" page, and ask the design agent to change the name everywhere it appears in the comps. Then update the canvas and page names in running-tests.md and DesignReviewCapture's KDoc.
+  - **Keys**:
+    - Move `~/sites/_keys/ironindex` to `~/sites/_keys/liftmatrix`, and update `storeFile` in the gitignored keystore.properties. Never commit either.
+    - The key and its alias stay: an alias is only a label, and the new id already makes testers install a new app.
+  - **The local folder, last**:
+    - I copy my memory folder, `~/.claude/projects/-Users-chrisbauer-sites-ironindex/memory`, to `…-sites-liftmatrix/memory`, and update its notes (comps location, keystore path).
+    - Then the owner closes VS Code, runs `mv ~/sites/ironindex ~/sites/liftmatrix` and reopens the folder. Gradle rebuilds its caches once.
+  - **Check**:
+    - The checks pass.
+    - `git grep -i "ironindex\|iron index"` finds only the records named in this phase's purpose, and T298's old-backup test.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -1449,6 +1557,10 @@ change is needed.
 - **Keyboard covers text fields (Phase 15h)**: no dependencies. T294 touches ExerciseEditScreen.kt, ExerciseListScreen.kt, TrackTab.kt / TrainingScreen.kt, EditSetsScreen.kt and RoutineEditMode.kt, so don't run it alongside other work on those screens. Do it before the benchmarks (T181–T183).
 - **Simpler rest timer dialog (Phase 15i)**: no dependencies. T295 touches RestTimerDialog.kt, strings.xml, tokens.md and the timer, offline, large-text and design-capture tests, none of which T294 touches, so the two can run in parallel. Both add to Session 2026-12-20 in the two specs: whichever runs second adds to the session the first one created.
 - **Comment dialogs open the keyboard (Phase 15j)**: no dependencies on open tasks. T296 touches SetCommentDialog.kt, WorkoutCommentDialog.kt, KeyboardTest and LargeTextTest. It adds to T294's KeyboardTest.
+- **Lift Matrix (Phase 15k)**: T297, then T298, then T299, one commit each.
+  - T297 touches nearly every source file, so start it with no other work open. Work begun before it has to be redone against the moved files.
+  - T298 must land before any Google Play upload, any Drive OAuth client (US11) and the next tester APK.
+  - T299 changes the branch and specs folder that spec-kit reads, and ends with the local folder rename, so it comes last.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies
