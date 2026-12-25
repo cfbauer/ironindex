@@ -15,7 +15,7 @@ plugins {
 }
 
 android {
-    namespace = "app.ironindex.android"
+    namespace = "app.liftmatrix.android"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

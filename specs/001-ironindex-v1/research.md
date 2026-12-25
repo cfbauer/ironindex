@@ -174,8 +174,10 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
   before the first store upload. The id can't change after publishing, so this is a release task, not a build blocker.
   The product name "IronIndex" is itself a working title the owner has not committed to. No build is uploaded to
   Google Play on any track, including internal testing, and no Drive OAuth client is registered, until the name and id
-  are final. The Kotlin package (`app.ironindex.*`, set by the Gradle `namespace`) is internal and does not need to
-  change if the name does. Debug builds use `applicationIdSuffix = ".debug"` so they install beside release builds.
+  are final. The Kotlin package (set by the Gradle `namespace`) is internal and did not need to change with the name.
+  When the owner settled the name, Lift Matrix, on 2026-12-24, they chose to rename it anyway, so the source and crash
+  reports match the product: it is `app.liftmatrix.*` since T297. Debug builds use `applicationIdSuffix = ".debug"`
+  so they install beside release builds.
 
 ## R14. Android cloud backup and device transfer
 

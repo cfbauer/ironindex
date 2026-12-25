@@ -6,7 +6,7 @@ plugins {
 // restore), run against the androidApp `benchmark` build type. Benchmarks are added by T181, the baseline profile by
 // T182. Run with `./gradlew :benchmark:connectedBenchmarkAndroidTest` on the reference phone.
 android {
-    namespace = "app.ironindex.benchmark"
+    namespace = "app.liftmatrix.benchmark"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

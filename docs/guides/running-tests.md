@@ -58,7 +58,7 @@ To run all of them in one go:
 ```bash
 ./gradlew :shared:jvmTest --tests '*PersonalRecordsTest'                              # one class
 ./gradlew :shared:jvmTest --tests '*PersonalRecordsTest.aTieGoesToTheEarlierSet'      # one test
-./gradlew :shared:jvmTest --tests 'app.ironindex.core.domain.records.*'               # one package
+./gradlew :shared:jvmTest --tests 'app.liftmatrix.core.domain.records.*'              # one package
 ```
 
 **Where the results go:**
@@ -119,7 +119,7 @@ Run one class:
 
 ```bash
 ANDROID_SERIAL=emulator-5584 ./gradlew :androidApp:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=app.ironindex.android.exercises.ManageExercisesTest
+  -Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.android.exercises.ManageExercisesTest
 ```
 
 The report is at `androidApp/build/reports/androidTests/connected/debug/index.html`.
@@ -180,7 +180,7 @@ test, the capture erases the debug app's data. Then run:
 
 ```bash
 ANDROID_SERIAL=emulator-5580 ./gradlew :androidApp:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=app.ironindex.android.design.DesignReviewCapture \
+  -Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.android.design.DesignReviewCapture \
   -Pandroid.testInstrumentationRunnerArguments.designReview=true
 ```
 
@@ -227,7 +227,7 @@ app does now, the token to use, and the files to change. The logging tasks (T211
 Then fill in the screen's row in the inventory table.
 
 A screen that isn't in the capture test yet (T220–T226) needs its states added first. Add a test method to
-[DesignReviewCapture.kt](../../androidApp/src/androidTest/kotlin/app/ironindex/android/design/DesignReviewCapture.kt)
+[DesignReviewCapture.kt](../../androidApp/src/androidTest/kotlin/app/liftmatrix/android/design/DesignReviewCapture.kt)
 that seeds the comp's data, opens each state and calls `capture("<screen>-<theme>-<state>")`.
 
 ### 4. Check the fixes

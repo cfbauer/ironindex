@@ -25,7 +25,7 @@ kotlin {
 }
 
 application {
-    mainClass.set("app.ironindex.refdata.MainKt")
+    mainClass.set("app.liftmatrix.refdata.MainKt")
 }
 
 dependencies {
