@@ -13,7 +13,7 @@ The exact formats are in Detail §13.4. This contract states the rules the forma
 | Numbers | Rounded to 2 decimals, `.` as the decimal separator whatever the locale, unquoted. Unused numeric fields are empty |
 | Dates / times | `yyyy-MM-dd` / `H:MM:SS` (durations) or `HH:mm:ss` (measurement times) |
 | Names | The displayed name: the stored English name of a built-in row in v1, or the user's own |
-| File names | `IronIndex_Export[_ts].csv`, `IronIndex_BodyTracker_Export[_ts].csv`, with `_ts` when `export_include_timestamp` is on |
+| File names | `LiftMatrix_Export[_ts].csv`, `LiftMatrix_BodyTracker_Export[_ts].csv`, with `_ts` when `export_include_timestamp` is on |
 
 ## Workout data
 

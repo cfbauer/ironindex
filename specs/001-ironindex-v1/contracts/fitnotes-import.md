@@ -1,9 +1,9 @@
 # Contract: FitNotes backup import
 
-IronIndex reads a FitNotes backup and converts it into a current-version IronIndex database: the *staging copy* of
+Lift Matrix reads a FitNotes backup and converts it into a current-version Lift Matrix database: the *staging copy* of
 Detail §13.2. *Replace all data* then swaps that copy in, and *Add workouts* merges it, by the same rules as an
-IronIndex backup ([backup-file.md](backup-file.md)). The rules are in Detail §13.5. This contract adds the column
-mapping and the guarantees that tests check. IronIndex never writes FitNotes files.
+Lift Matrix backup ([backup-file.md](backup-file.md)). The rules are in Detail §13.5. This contract adds the column
+mapping and the guarantees that tests check. Lift Matrix never writes FitNotes files.
 
 ## Format
 
@@ -12,15 +12,15 @@ mapping and the guarantees that tests check. IronIndex never writes FitNotes fil
 | Container | A plain SQLite 3 database, as written by FitNotes' own backup |
 | Extension / MIME | `.fitnotes` / any. The picker accepts every file type, and the extension is never checked |
 | Version seen | `PRAGMA user_version` 22 (FitNotes backup from 2026). The version is not checked: the file is accepted when it has the required columns |
-| Size limit | 64 MB, as for an IronIndex backup |
+| Size limit | 64 MB, as for a Lift Matrix backup |
 
 ## Identification
 
 Identification happens in this order. Table and column names compare without regard to letter case.
 
 1. The file is not SQLite or can't be read → refused as unreadable.
-2. `Category`, `exercise` and `training_log` are not all present → refused: "not an IronIndex or FitNotes backup".
-3. `Category` has a `builtin_key` column → IronIndex backup ([backup-file.md](backup-file.md)).
+2. `Category`, `exercise` and `training_log` are not all present → refused: "not a Lift Matrix or FitNotes backup".
+3. `Category` has a `builtin_key` column → Lift Matrix backup ([backup-file.md](backup-file.md)).
 4. One of the required columns is missing (`Category.name`; `exercise.name`, `category_id`, `exercise_type_id`;
    `training_log.exercise_id`, `date`, `metric_weight`, `reps`) → refused: "this FitNotes backup can't be read",
    naming the missing column.
@@ -32,11 +32,11 @@ A new database file, `<database>.restore-converting`, is created with the curren
 (`DatabaseFiles.create`, [platform-interfaces.md](platform-interfaces.md)), on one connection, so the FitNotes staging
 copy can be attached to it as `fitnotes`. Each FitNotes table is then copied with `INSERT … SELECT` from the attached
 file, keeping `_id`, in one transaction with foreign keys on; `PRAGMA foreign_key_check` must then be empty. The file
-is detached and the new file moved over the staging copy in one atomic step. A column that is missing in the file takes the IronIndex
+is detached and the new file moved over the staging copy in one atomic step. A column that is missing in the file takes the Lift Matrix
 default. Rows are processed in `_id` order. Every dropped row is counted under its kind; the *Add workouts* summary
 lists the kinds *Add* takes (Detail §13.2), not routines, goals, plates, bars or favourites.
 
-**One row never fails an import.** The IronIndex schema enforces its rules with `CHECK`, `UNIQUE` and foreign-key
+**One row never fails an import.** The Lift Matrix schema enforces its rules with `CHECK`, `UNIQUE` and foreign-key
 constraints, so a single row that breaks one would make its `INSERT … SELECT`, and the whole conversion, fail. Every
 such row is therefore either fixed by a rule in the table below or dropped and counted. Only a missing required column
 (Identification) or a file that can't be read refuses the import. Common rules for every table:
@@ -50,7 +50,7 @@ such row is therefore either fixed by a rule in the table below or dropped and c
 - **Text** that must not be blank (`Comment.comment`, `WorkoutComment.comment`) is dropped when blank after trimming.
 - **Flags** (0/1 columns such as `is_favourite`, `is_complete`, `enabled`, `is_default`): any non-zero value → 1.
 
-| IronIndex table | From FitNotes | Rules |
+| Lift Matrix table | From FitNotes | Rules |
 |---|---|---|
 | `Category` | `Category` | `name` trimmed; an empty or taken name gets the first free "Name (2)". `builtin_key` NULL. `colour` and `sort_order` as they are |
 | `exercise` | `exercise` | `name` as for categories. `builtin_key` NULL. `exercise_type_id` outside 0–9 → 0. `weight_unit_id` outside 0–2 → 0. `default_graph_id` outside 0–13 → NULL. `default_rest_time` outside 1–3600 → NULL. `weight_increment` as REAL; 0 or below → NULL (the global default). Rows of a missing category are dropped |
@@ -61,7 +61,7 @@ such row is therefore either fixed by a rule in the table below or dropped and c
 | `Routine`, `RoutineSection` | same | Routine `name` as for categories (routines are unique by name in the app). Sections of a missing routine are dropped |
 | `RoutineSectionExercise` | same | Rows of a missing section or exercise are dropped. A second row for the same (section, exercise) is dropped. `populate_sets_type` outside 0–2 → 0; 1 with no predefined sets → 0 |
 | `RoutineSectionExerciseSet` | same | Rows of a missing routine exercise, or with a value below 0, are dropped; `unit` outside 2–5 → 2 |
-| `Goal` | `Goal` | `title` dropped. `unit` outside 2–5 → 2 (FitNotes stores 0, which IronIndex refuses). A `target_date` before `start_date` → NULL, keeping the goal. Rows are dropped when `type_id` is outside 0–14, the exercise is missing, a value is below 0, or a field the goal type shows is 0 ([data-model.md](../data-model.md) `Goal` validation) |
+| `Goal` | `Goal` | `title` dropped. `unit` outside 2–5 → 2 (FitNotes stores 0, which Lift Matrix refuses). A `target_date` before `start_date` → NULL, keeping the goal. Rows are dropped when `type_id` is outside 0–14, the exercise is missing, a value is below 0, or a field the goal type shows is 0 ([data-model.md](../data-model.md) `Goal` validation) |
 | `MeasurementUnit` | `MeasurementUnit` | As they are (ids 1–6 are the seeded units); `type` outside 0–4 → 4 (custom) |
 | `Measurement` | `Measurement` | `custom` 0 and the name of a seeded measurement → that measurement's `builtin_key`. Any other `custom` 0 → `custom` 1. `name` as for categories. `goal_type` outside 0–3 → 0. Rows of a missing unit are dropped |
 | `MeasurementRecord` | `MeasurementRecord`, `BodyWeight` | Records with `value` ≤ 0 or a missing measurement are dropped. `BodyWeight` rows add Bodyweight records (`body_weight_metric` kg, converted to lbs when the Bodyweight measurement's `unit_id` is 3, the seeded lbs unit, else kept as kg) and Body Fat records (`body_fat` > 0) at `00:00:00`, only on dates with no record for that measurement. Their `_id`s follow the largest FitNotes `MeasurementRecord._id`, so a dropped record's id is never reused |
@@ -79,10 +79,10 @@ Personal records are then recomputed in the staging copy when the mapped `track_
 ## Settings mapping
 
 The first row of FitNotes' `settings` table is mapped into the staging copy's `settings` row. A value that is missing,
-NULL or outside the IronIndex key's choices is left out, so that key resets to its default on *Replace all data*.
-The tutorial flags are turned off, as for an IronIndex backup.
+NULL or outside the Lift Matrix key's choices is left out, so that key resets to its default on *Replace all data*.
+The tutorial flags are turned off, as for a Lift Matrix backup.
 
-| FitNotes column | IronIndex key | Value |
+| FitNotes column | Lift Matrix key | Value |
 |---|---|---|
 | `metric` | `unit_system` | 1 → `METRIC`, 0 → `IMPERIAL` |
 | `first_day_of_week` | `first_day_of_week` | `java.util.Calendar` numbering: 2 → 1 (Monday), 1 → 7 (Sunday), 7 → 6 (Saturday); any other value → unset |
@@ -92,18 +92,18 @@ The tutorial flags are turned off, as for an IronIndex backup.
 | `rest_timer_seconds` | `rest_timer_seconds` | 1–3600 |
 | `rest_timer_volume` | `rest_timer_volume` | 0–1 |
 | `estimated_1rm_max_reps_to_include` | same | Integer ≥ 0 |
-| `exercise_list_detail_type_id` | `exercise_list_show_details_type` | Within IronIndex's range |
+| `exercise_list_detail_type_id` | `exercise_list_show_details_type` | Within Lift Matrix's range |
 | `measurement_show_in_workout_log` | `measurement_tracker_show_in_workout_log` | 0/1 |
 | `workout_timer_auto_start_enabled`, `workout_timer_auto_stop_enabled` | `workout_time_auto_start_enabled`, `workout_time_auto_stop_enabled` | 0/1 |
 | `track_personal_records`, `mark_sets_complete`, `auto_select_next_set`, `keep_screen_on`, `rest_timer_vibrate`, `rest_timer_sound`, `rest_timer_auto_start`, `graph_show_points`, `graph_show_trend_line`, `graph_start_at_zero`, `estimated_1rm_max_apply_to_graph`, `category_show_colours`, `home_screen_skip_empty_dates` | same name | 0/1 |
 
-Not mapped (left at the IronIndex default): `selected_navigation_item_id`, `body_weight_increment`,
+Not mapped (left at the Lift Matrix default): `selected_navigation_item_id`, `body_weight_increment`,
 `body_weight_goal`, `body_weight_goal_weight`, `body_weight_show_in_workout_log`, `measurement_tracker_initial_load`,
 `workout_graph_default_graph_type`, `workout_graph_default_time_period`, `analysis_breakdown_breakdown_type`,
 `analysis_breakdown_time_period`, `home_screen_limit_type_id`, `home_screen_limit_value`,
 `home_screen_category_visibility_id`, `calendar_detail_visible`, `calendar_category_dots_visible`,
 `calendar_navigation_bar_visible`, `calendar_history_category_dots_visible`, `calendar_history_category_names_visible`
-and `calendar_history_sets_visible`. Their encodings differ from IronIndex's, or IronIndex has no such setting (the
+and `calendar_history_sets_visible`. Their encodings differ from Lift Matrix's, or Lift Matrix has no such setting (the
 calendar's display switches were removed on 2026-12-19).
 
 Confirmed on 2026-12-09 against three FitNotes exports of the same data with different settings:

@@ -9,7 +9,7 @@ plugins {
 kotlin {
     // Android target (AGP 9 Kotlin Multiplatform library plugin; the source sets are androidMain and androidHostTest).
     android {
-        namespace = "app.ironindex.core"
+        namespace = "app.liftmatrix.core"
         compileSdk {
             version = release(37) { minorApiLevel = 2 }
         }
@@ -64,16 +64,16 @@ kotlin {
     }
 }
 
-// `./gradlew :shared:jvmTest --tests '*MigrationTest.writeFixture' -Pironindex.fixtureOut=<dir>` writes the fixture
+// `./gradlew :shared:jvmTest --tests '*MigrationTest.writeFixture' -Pliftmatrix.fixtureOut=<dir>` writes the fixture
 // database for the current schema version (MigrationTest).
 tasks.named<Test>("jvmTest") {
-    providers.gradleProperty("ironindex.fixtureOut").orNull?.let { systemProperty("ironindex.fixtureOut", it) }
+    providers.gradleProperty("liftmatrix.fixtureOut").orNull?.let { systemProperty("liftmatrix.fixtureOut", it) }
 }
 
 sqldelight {
     databases {
-        create("IronIndexDb") {
-            packageName.set("app.ironindex.db")
+        create("LiftMatrixDb") {
+            packageName.set("app.liftmatrix.db")
             // Android 10 (API 29) ships SQLite 3.22, so the 3.18 dialect rejects newer syntax (for example
             // `ON CONFLICT ... DO UPDATE`, 3.24) at compile time, even though the JDBC test driver would accept it.
             dialect(libs.sqldelight.dialect.sqlite318)

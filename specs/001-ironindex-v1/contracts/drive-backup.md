@@ -14,8 +14,8 @@ and preferences in release 1 already fit it.
 
 | Property | Value |
 |---|---|
-| Space | Drive `appDataFolder`. It is not visible in the user's Drive file list and is readable only by IronIndex |
-| File | An [`.ironindex` backup file](backup-file.md) named `IronIndex_Automatic_Backup_<ts>.ironindex` |
+| Space | Drive `appDataFolder`. It is not visible in the user's Drive file list and is readable only by Lift Matrix |
+| File | A [`.liftmatrix` backup file](backup-file.md) named `LiftMatrix_Automatic_Backup_<ts>.liftmatrix` |
 | Retention | Before each upload, delete all but the newest 4, then upload, so 5 remain. If trimming fails, nothing is uploaded |
 | Operations | `files.list` (spaces=appDataFolder, orderBy=createdTime desc), multipart `files.create`, `files.get?alt=media`, `files.delete` |
 

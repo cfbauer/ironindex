@@ -15,18 +15,17 @@ plugins {
 }
 
 android {
-    namespace = "app.ironindex.android"
+    namespace = "app.liftmatrix.android"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        // Placeholder until the owner confirms the final product name and id (research R13, T189).
-        // Do not upload any build to Google Play while this is the id.
-        applicationId = "app.ironindex"
+        // The final id (research R13, T189, T298). Changing it makes a new app for Android and Google Play.
+        applicationId = "app.liftmatrix"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -100,6 +99,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The splash screen (T300), dark: the foreground alone on #0D0E11, with no icon background. The icon is 288 dp
+      and the mark sits in its 192 dp circle.
+    -->
+    <style name="Theme.LiftMatrix.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0D0E11</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@android:style/Theme.Material.NoActionBar</item>
+    </style>
+</resources>

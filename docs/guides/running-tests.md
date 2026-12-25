@@ -1,6 +1,6 @@
 # Running the tests locally
 
-How to run IronIndex's tests on a Mac, from the terminal or Android Studio. CI
+How to run Lift Matrix's tests on a Mac, from the terminal or Android Studio. CI
 ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)) runs the same commands. If something passes here, it
 should pass there. For what a release must pass, including benchmarks and manual scenarios, see
 [quickstart.md](../../specs/001-ironindex-v1/quickstart.md).
@@ -58,7 +58,7 @@ To run all of them in one go:
 ```bash
 ./gradlew :shared:jvmTest --tests '*PersonalRecordsTest'                              # one class
 ./gradlew :shared:jvmTest --tests '*PersonalRecordsTest.aTieGoesToTheEarlierSet'      # one test
-./gradlew :shared:jvmTest --tests 'app.ironindex.core.domain.records.*'               # one package
+./gradlew :shared:jvmTest --tests 'app.liftmatrix.core.domain.records.*'              # one package
 ```
 
 **Where the results go:**
@@ -119,7 +119,7 @@ Run one class:
 
 ```bash
 ANDROID_SERIAL=emulator-5584 ./gradlew :androidApp:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=app.ironindex.android.exercises.ManageExercisesTest
+  -Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.android.exercises.ManageExercisesTest
 ```
 
 The report is at `androidApp/build/reports/androidTests/connected/debug/index.html`.
@@ -168,7 +168,7 @@ tasks found so far.
 
 The comps:
 
-- The **IronIndex** design canvas (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>), page **IronIndex screens**.
+- The **Lift Matrix** design canvas (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>), page **Lift Matrix screens**.
   This is the source to follow. Each board's HTML gives exact sizes, colours and spacing, and wins over the PNGs.
 - PNG exports in [docs/design/IronIndex-png/](../design/IronIndex-png/), for a quick look.
 - [docs/design/tokens.md](../design/tokens.md) maps the comps' colours and sizes to the app's theme tokens.
@@ -180,7 +180,7 @@ test, the capture erases the debug app's data. Then run:
 
 ```bash
 ANDROID_SERIAL=emulator-5580 ./gradlew :androidApp:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=app.ironindex.android.design.DesignReviewCapture \
+  -Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.android.design.DesignReviewCapture \
   -Pandroid.testInstrumentationRunnerArguments.designReview=true
 ```
 
@@ -227,7 +227,7 @@ app does now, the token to use, and the files to change. The logging tasks (T211
 Then fill in the screen's row in the inventory table.
 
 A screen that isn't in the capture test yet (T220–T226) needs its states added first. Add a test method to
-[DesignReviewCapture.kt](../../androidApp/src/androidTest/kotlin/app/ironindex/android/design/DesignReviewCapture.kt)
+[DesignReviewCapture.kt](../../androidApp/src/androidTest/kotlin/app/liftmatrix/android/design/DesignReviewCapture.kt)
 that seeds the comp's data, opens each state and calls `capture("<screen>-<theme>-<state>")`.
 
 ### 4. Check the fixes
@@ -248,7 +248,7 @@ row in the inventory table, and re-run `LargeTextTest` if anything changed at 20
 ANDROID_SERIAL=emulator-5584 ./gradlew :androidApp:installDebug
 ```
 
-Then open **IronIndex** on the emulator. To put it on your phone instead, use your phone's name from `adb devices`.
+Then open **Lift Matrix** on the emulator. To put it on your phone instead, use your phone's name from `adb devices`.
 Installing doesn't erase data; only the instrumented tests do.
 
 ## Common problems

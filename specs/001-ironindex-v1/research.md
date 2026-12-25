@@ -1,4 +1,4 @@
-# Research: IronIndex v1
+# Research: Lift Matrix v1
 
 Phase 0 decisions for [plan.md](plan.md). Every unknown in the Technical Context is resolved here. Library versions are
 pinned in `gradle/libs.versions.toml` at project setup to the latest stable releases; this document fixes the
@@ -124,7 +124,7 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
 
 - **Decision**:
   - **Save Backup / Save Export:** the Storage Access Framework (`ACTION_CREATE_DOCUMENT`).
-  - **Share:** a `FileProvider` URI from the private `IronIndex/` cache folder, which is emptied before each new file.
+  - **Share:** a `FileProvider` URI from the private `LiftMatrix/` cache folder, which is emptied before each new file.
   - **Restore:** `ACTION_OPEN_DOCUMENT`.
 - **Rationale**: Android 10+ scoped storage needs no storage permissions with this approach. It matches Detail §2 and
   §13.
@@ -170,12 +170,20 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
 
 ## R13. Application identity
 
-- **Decision**: the package and application id is a placeholder, `app.ironindex`, until the owner confirms the final id
-  before the first store upload. The id can't change after publishing, so this is a release task, not a build blocker.
-  The product name "IronIndex" is itself a working title the owner has not committed to. No build is uploaded to
-  Google Play on any track, including internal testing, and no Drive OAuth client is registered, until the name and id
-  are final. The Kotlin package (`app.ironindex.*`, set by the Gradle `namespace`) is internal and does not need to
-  change if the name does. Debug builds use `applicationIdSuffix = ".debug"` so they install beside release builds.
+- **Decision**: the product is **Lift Matrix** and the application id is `app.liftmatrix`, confirmed by the owner on
+  2026-12-24 (T189). Until then "IronIndex" and `app.ironindex` were placeholders, so nothing was uploaded to Google
+  Play and no Drive OAuth client was registered. Since T298 the build carries the final id, and both are allowed: the
+  first upload, on any track, fixes the id for good, and the Drive OAuth client (US11) is registered against
+  `app.liftmatrix` and the release signing key's SHA-1. Debug builds use `applicationIdSuffix = ".debug"`
+  (`app.liftmatrix.debug`) so they install beside release builds.
+- **Rename**: a new application id is a new app to Android, so builds with the old id keep their own data. Data moves
+  over through *Save Backup* and *Restore / Import*; backups are identified by contents (Detail §13.2), so an
+  `.ironindex` file restores. The names of files the app stores (`liftmatrix.db`, the DataStore files, the `LiftMatrix/`
+  share folder) changed with the id, never on their own, since on the same id a new database name would open an empty
+  database.
+- **Package**: the Kotlin package (set by the Gradle `namespace`) is internal and did not need to change with the name.
+  The owner chose to rename it anyway, so the source and crash reports match the product: it is `app.liftmatrix.*`
+  since T297.
 
 ## R14. Android cloud backup and device transfer
 
@@ -183,7 +191,7 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
   10–11) and `dataExtractionRules` (Android 12+) rule files with the same content:
   - **Included:** the database domain (the SQLite file with its `-wal` and `-shm` files) and `files/datastore/` (the
     DataStore preferences). Backing up both keeps data and settings consistent after a restore.
-  - **Excluded:** everything else, including the private `IronIndex/` export and share folder, which lives in the cache
+  - **Excluded:** everything else, including the private `LiftMatrix/` export and share folder, which lives in the cache
     directory (research R9), and the workout timer's running state, which lives in its own DataStore file in
     `noBackupFilesDir` (Android never backs that folder up), so a running timer never appears on another install.
 - **Rationale**: the user controls both features in system settings, which Constitution 1.1.2 (Principle I) counts as

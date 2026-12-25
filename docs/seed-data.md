@@ -1,6 +1,6 @@
-# IronIndex seed data
+# Lift Matrix seed data
 
-What a fresh IronIndex database contains before the user adds anything: the default exercises (most of this
+What a fresh Lift Matrix database contains before the user adds anything: the default exercises (most of this
 document), then the categories, measurements, measurement units, bars and plates ([other seed tables](#other-seed-tables)).
 The schema is in [`ironindex-spec.md`](ironindex-spec.md) (section 3).
 
