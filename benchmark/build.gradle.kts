@@ -2,11 +2,13 @@ plugins {
     alias(libs.plugins.android.test)
 }
 
-// Macrobenchmarks for SC-002 (cold start), SC-003a (day switch, exercise open, set save) and SC-003b (backup and
-// restore), run against the androidApp `benchmark` build type. Benchmarks are added by T181, the baseline profile by
-// T182. Run with `./gradlew :benchmark:connectedBenchmarkAndroidTest` on the reference phone.
+// Macrobenchmarks for SC-002 (cold start), SC-003a (day switch, exercise open, set save) and SC-003b (backup,
+// restore, FitNotes import and Add workouts), run against androidApp's `benchmark` build type (T181), which has its
+// own id, app.liftmatrix.benchmark, so it installs beside the tester build. The baseline profile follows in T182.
+// Run with `ANDROID_SERIAL=<device> ./gradlew :benchmark:connectedBenchmarkAndroidTest` on the reference phone.
 android {
-    namespace = "app.liftmatrix.benchmark"
+    // Also this test APK's id. It can't be app.liftmatrix.benchmark, the app it measures.
+    namespace = "app.liftmatrix.benchmark.test"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

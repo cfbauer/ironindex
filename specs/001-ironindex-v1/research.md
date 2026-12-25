@@ -62,9 +62,19 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
   - **Off the main thread.** All database work runs on `Dispatchers.IO`, and the UI observes Flows.
 - **Rationale**: the detail spec says indexes are not *required*, but SC-002 and SC-003a need indexed date and exercise
   lookups at this scale. Indexes don't change the file's meaning or its portability.
-- **Validation**: Macrobenchmark runs cold start, day switch, exercise open, set save, and backup/restore against the
-  `tools/refdata` history on the reference phone. A reference emulator profile is used in CI, and the physical phone
-  before release.
+- **Validation**: Macrobenchmark runs cold start, day switch, exercise open, set save, backup, restore, FitNotes import
+  and *Add workouts* against the `tools/refdata` history on the reference phone. A reference emulator profile is used
+  in CI, and the physical phone before release. How it is measured (T181):
+  - **Own build.** The benchmark build type has its own id, `app.liftmatrix.benchmark` (owner, 2026-12-24), so it
+    installs beside the tester build and a run never touches the owner's data.
+  - **Bundled data.** It carries the reference histories as assets, generated with the build. A benchmark-only
+    activity runs backup, *Replace all data* and *Add workouts* on them, so no run goes through the system file picker
+    or share sheet.
+  - **Trace sections.** The app wraps each timed interaction in an async trace section (`LiftMatrix.daySwitch`, …),
+    from the tap until the result is drawn. It writes them only while a trace is being recorded. `TraceSectionMetric`
+    reads them, and `StartupTimingMetric` times cold start to Home's first workout (`ReportDrawnWhen`).
+  - **Report, not assert.** The benchmarks report timings and don't fail on them. The gate is the median on the
+    reference phone (T193).
 
 ## R5. Preferences
 
@@ -164,7 +174,8 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
     - Android lint
     - detekt
     - instrumented UI and accessibility tests on emulators at API 29 and the latest API
-  - **Benchmarks:** Macrobenchmark runs nightly and before each release.
+  - **Benchmarks:** Macrobenchmark runs nightly and before each release, on an emulator in CI
+    ([benchmark.yml](../../.github/workflows/benchmark.yml)) and on the reference phone before release (R4).
 - **Rationale**: this covers every quality gate: test-first logic, migration tests, lint, accessibility and
   performance. It also covers the FR-004 requirement to test on the oldest and newest supported versions.
 
@@ -175,7 +186,9 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
   Play and no Drive OAuth client was registered. Since T298 the build carries the final id, and both are allowed: the
   first upload, on any track, fixes the id for good, and the Drive OAuth client (US11) is registered against
   `app.liftmatrix` and the release signing key's SHA-1. Debug builds use `applicationIdSuffix = ".debug"`
-  (`app.liftmatrix.debug`) so they install beside release builds.
+  (`app.liftmatrix.debug`) so they install beside release builds. The benchmark build uses `.benchmark`
+  (`app.liftmatrix.benchmark`, *Lift Matrix Benchmark*) for the same reason, so the speed tests run beside the tester
+  build (owner, 2026-12-24, T181).
 - **Rename**: a new application id is a new app to Android, so builds with the old id keep their own data. Data moves
   over through *Save Backup* and *Restore / Import*; backups are identified by contents (Detail §13.2), so an
   `.ironindex` file restores. The names of files the app stores (`liftmatrix.db`, the DataStore files, the `LiftMatrix/`

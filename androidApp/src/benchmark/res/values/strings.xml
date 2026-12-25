@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The benchmark build installs beside the tester build (its own id), so its label says which it is (T181). -->
+    <string name="app_name">Lift Matrix Benchmark</string>
+</resources>

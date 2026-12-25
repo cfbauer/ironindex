@@ -1,4 +1,5 @@
 import java.util.Properties
+import javax.inject.Inject
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Signs release builds for sideloaded testing when keystore.properties (gitignored) is at the repo root, with
@@ -53,9 +54,13 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("tester")?.let { signingConfig = it }
         }
-        // Release-like build that Macrobenchmark can install and profile (benchmark module, SC-002 to SC-003b).
+        // Release-like build that Macrobenchmark can install and profile (benchmark module, SC-002 to SC-003b). Its own
+        // id and label (src/benchmark) let it sit beside the tester build on the reference phone, and its data never
+        // touches the tester build's. src/benchmark adds the reference history and the activity that loads it (T181).
         create("benchmark") {
             initWith(getByName("release"))
+            applicationIdSuffix = ".benchmark"
+            versionNameSuffix = "-benchmark"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             isDebuggable = false
@@ -196,5 +201,39 @@ androidComponents {
                 logger.lifecycle("checkNoInternetPermission: ${permissions.size} permissions, no INTERNET.")
             }
         }
+    }
+}
+
+// The reference histories (tools/refdata, `benchmarkFiles`) become assets of the benchmark build only, under
+// `refdata/`, where src/benchmark's BenchmarkActivity reads them for the Macrobenchmarks (T181). No other build
+// carries them.
+abstract class ReferenceFiles : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val histories: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystem: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        fileSystem.sync {
+            from(histories)
+            into(assets)
+        }
+    }
+}
+
+val referenceFiles = tasks.register<ReferenceFiles>("referenceFiles") {
+    histories.set(rootProject.layout.projectDirectory.dir("tools/refdata/build/benchmark-files"))
+    dependsOn(":tools:refdata:benchmarkFiles")
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("benchmark")) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(referenceFiles, ReferenceFiles::assets)
     }
 }

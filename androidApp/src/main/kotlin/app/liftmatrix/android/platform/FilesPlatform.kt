@@ -13,6 +13,8 @@ import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
 import app.cash.sqldelight.db.SqlSchema
+import app.liftmatrix.android.perf.Interaction
+import app.liftmatrix.android.perf.Interactions
 import app.liftmatrix.core.db.DatabaseFactory
 import app.liftmatrix.core.db.createDatabaseFile
 import app.liftmatrix.core.db.openDatabaseFile
@@ -223,10 +225,12 @@ private fun InputStream.readCapped(limit: Int): ByteArray {
 
 /**
  * Restarts the app after a restore (Detail §13.2): the launcher activity starts in a fresh task, then this process
- * ends, so the next process opens the restored database and settings from scratch.
+ * ends, so the next process opens the restored database and settings from scratch. A benchmarked *Replace all data*
+ * ends here, before the process does (T181).
  */
 class TaskRestarter(private val context: Context) : AppRestarter {
     override fun restart() {
+        Interactions.end(Interaction.REPLACE_ALL_DATA)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         if (launch?.component != null) context.startActivity(Intent.makeRestartActivityTask(launch.component))
         exitProcess(0)

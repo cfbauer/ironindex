@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.liftmatrix.android.R
+import app.liftmatrix.android.perf.Interaction
+import app.liftmatrix.android.perf.endsInteractionWhenDrawn
 import app.liftmatrix.android.ui.components.WrappingTopAppBar
 import app.liftmatrix.android.ui.components.keyboardPadding
 import app.liftmatrix.android.ui.format.currentLocale
@@ -58,6 +60,7 @@ fun TrainingScreen(
 ) {
     val exercise by viewModel.exercise.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val opened by viewModel.opened.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     var savedSetId by remember { mutableStateOf<Long?>(null) }
     var saveCount by remember { mutableIntStateOf(0) }
@@ -127,7 +130,12 @@ fun TrainingScreen(
         },
     ) { padding ->
         // The workout bar stays behind the keyboard; the tabs above it end at the keyboard's top (T294).
-        Column(Modifier.keyboardPadding(padding).fillMaxSize()) {
+        Column(
+            Modifier
+                .keyboardPadding(padding)
+                .fillMaxSize()
+                .endsInteractionWhenDrawn(Interaction.EXERCISE_OPEN, opened),
+        ) {
             TrainingTabs(selected = tab, onSelect = { tab = it })
             Box(Modifier.weight(1f)) {
                 val current = exercise ?: return@Box

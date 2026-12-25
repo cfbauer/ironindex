@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.liftmatrix.android.R
+import app.liftmatrix.android.perf.BenchmarkTags
 import app.liftmatrix.android.ui.calendar.PreviousWorkout
 import app.liftmatrix.android.ui.calendar.TransferKind
 import app.liftmatrix.android.ui.calendar.TransferRequest
@@ -100,6 +102,7 @@ internal fun DayPage(
                         card = card,
                         onClick = { onOpenExercise(card.exerciseId) },
                         onLongClick = { selection?.start(card.exerciseId) },
+                        modifier = Modifier.testTag(BenchmarkTags.EXERCISE_CARD),
                     )
                 }
             }

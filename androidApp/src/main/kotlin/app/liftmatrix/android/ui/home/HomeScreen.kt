@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,7 +46,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.Toast
+import androidx.activity.compose.ReportDrawnWhen
 import app.liftmatrix.android.R
+import app.liftmatrix.android.perf.BenchmarkTags
+import app.liftmatrix.android.perf.Interaction
+import app.liftmatrix.android.perf.Interactions
+import app.liftmatrix.android.perf.endsInteractionWhenDrawn
 import app.liftmatrix.android.ui.calendar.CalendarMode
 import app.liftmatrix.android.ui.calendar.TransferDialogs
 import app.liftmatrix.android.ui.calendar.TransferRequest
@@ -112,6 +118,19 @@ fun HomeScreen(
     val pagerState = rememberPagerState(initialPage = pages.pageFor(date)) { pages.count }
     val selection = rememberHomeSelection()
     val currentDay by remember(date) { viewModel.day(date) }.collectAsStateWithLifecycle(initialValue = null)
+    // A cold start is done once the day's log shows (SC-002): Macrobenchmark reads it as time to full display.
+    ReportDrawnWhen { currentDay != null }
+    // The day a Previous or Next tap is heading for, until its page is drawn (T181).
+    var switchTarget by remember { mutableStateOf<LocalDate?>(null) }
+    val switchDay: (Int) -> Unit = { step ->
+        switchTarget = pages.dateFor(pagerState.currentPage + step)
+        Interactions.begin(Interaction.DAY_SWITCH)
+        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + step) }
+    }
+    val openExercise: (Long) -> Unit = { exerciseId ->
+        Interactions.begin(Interaction.EXERCISE_OPEN)
+        onOpenExercise(exerciseId)
+    }
 
     LaunchedEffect(todayReselections) { if (todayReselections > 0) viewModel.goToToday() }
     LaunchedEffect(pages, date) {
@@ -138,8 +157,8 @@ fun HomeScreen(
                 DateBar(
                     date = date,
                     today = today,
-                    onPrevious = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
-                    onNext = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
+                    onPrevious = { switchDay(-1) },
+                    onNext = { switchDay(1) },
                     onJumpBack = { jump(pagerState, pages, scope, date, -1, skipEmpty, viewModel) },
                     onJumpForward = { jump(pagerState, pages, scope, date, 1, skipEmpty, viewModel) },
                     onToday = viewModel::goToToday,
@@ -163,15 +182,17 @@ fun HomeScreen(
                 val day by remember(pageDate) { viewModel.day(pageDate) }
                     .collectAsStateWithLifecycle(initialValue = null)
                 day?.let {
-                    DayPage(
-                        day = it,
-                        viewModel = viewModel,
-                        selection = selection.takeIf { pageDate == date },
-                        onOpenExercise = onOpenExercise,
-                        onAddExercise = onAddExercise,
-                        onReorder = { order -> viewModel.reorderExercises(pageDate, order) },
-                        onCopyPrevious = { transfer = it },
-                    )
+                    Box(Modifier.endsInteractionWhenDrawn(Interaction.DAY_SWITCH, ready = pageDate == switchTarget)) {
+                        DayPage(
+                            day = it,
+                            viewModel = viewModel,
+                            selection = selection.takeIf { pageDate == date },
+                            onOpenExercise = openExercise,
+                            onAddExercise = onAddExercise,
+                            onReorder = { order -> viewModel.reorderExercises(pageDate, order) },
+                            onCopyPrevious = { transfer = it },
+                        )
+                    }
                 }
             }
         }
@@ -261,6 +282,7 @@ private fun DateBar(
             longPressLabel = stringResource(R.string.home_jump_back),
             onClick = onPrevious,
             onLongClick = onJumpBack,
+            modifier = Modifier.testTag(BenchmarkTags.PREVIOUS_DAY),
         )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -290,6 +312,7 @@ private fun DateBar(
             longPressLabel = stringResource(R.string.home_jump_forward),
             onClick = onNext,
             onLongClick = onJumpForward,
+            modifier = Modifier.testTag(BenchmarkTags.NEXT_DAY),
         )
         menu()
     }
@@ -303,10 +326,11 @@ private fun RoundArrow(
     longPressLabel: String,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier
+        modifier = modifier
             .size(IronTheme.spacing.touchTarget)
             .clip(IronTheme.shapes.full)
             .background(IronTheme.colors.ironCard)

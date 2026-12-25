@@ -1,5 +1,6 @@
 # Nightly and pre-release Macrobenchmarks (research R4, R12) for SC-002 (cold start under 2 s), SC-003a (day switch,
-# exercise open, set save under 300 ms) and SC-003b (backup and restore under 15 s).
+# exercise open, set save under 300 ms) and SC-003b (backup, restore, FitNotes import and Add workouts under 15 s).
+# The benchmark build generates the reference histories it carries (tools/refdata `benchmarkFiles`, T181).
 #
 # CI runs them on a fixed reference emulator profile to catch regressions. Emulator timings are not the release
 # gate: before each release the same benchmarks run on the physical reference phone (quickstart.md, T192/T193).
@@ -37,11 +38,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-
-      - name: Generate the reference history
-        # Skipped until T180 adds the generator.
-        if: hashFiles('tools/refdata/src/main/kotlin/**/*.kt') != ''
-        run: ./gradlew :tools:refdata:run
 
       - name: Run benchmarks
         timeout-minutes: 60

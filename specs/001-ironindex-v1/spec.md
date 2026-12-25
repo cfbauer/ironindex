@@ -405,6 +405,10 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
   data stays on the phone, with no account, internet access, ads or analytics, and covers Android backup (research
   R14). A build check keeps the internet permission out of the release build until Drive backup updates the policy
   (Detail §2, §14.1)
+- Q: Where do the speed tests (SC-002 to SC-003b) run? → A: On a benchmark build with its own application id,
+  `app.liftmatrix.benchmark` (*Lift Matrix Benchmark*), at the owner's request, so they run on the reference phone
+  beside the tester build and never touch its data. The build carries the reference histories. The benchmarks report
+  each timing, and a criterion is met when the median on the reference phone is under its limit (research R4, R13)
 
 ## User Scenarios & Testing *(mandatory)*
 

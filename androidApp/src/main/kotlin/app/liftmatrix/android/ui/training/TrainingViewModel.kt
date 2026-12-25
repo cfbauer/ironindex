@@ -46,6 +46,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -53,6 +54,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -164,9 +166,18 @@ class TrainingViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    private val daySetsLoaded = MutableStateFlow(false)
+    private val formFilled = MutableStateFlow(false)
+
     /** This exercise's sets on the current date, in order. */
     val daySets: StateFlow<List<LoggedSet>> = date.flatMapLatest { trainingLog.observeExerciseDay(exerciseId, it) }
+        .onEach { daySetsLoaded.value = true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The screen has what it opens with: the exercise, its sets on the date and the filled fields (T181). */
+    val opened: StateFlow<Boolean> = combine(exercise, daySetsLoaded, formFilled) { exercise, sets, filled ->
+        exercise != null && sets && filled
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Every set on the current date: the workout bar and sheet, and the Next Exercise prompt. */
     val allDaySets: StateFlow<List<LoggedSet>> = date.flatMapLatest { trainingLog.observeDay(it) }
@@ -203,7 +214,10 @@ class TrainingViewModel(
     init {
         viewModelScope.launch {
             exercise.filterNotNull().first()
-            date.collect { refill(allowAutoSelect = true) }
+            date.collect {
+                refill(allowAutoSelect = true)
+                formFilled.value = true
+            }
         }
     }
 

@@ -29,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -85,6 +87,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         // Each screen handles its own system-bar insets (its top app bar takes the status bar), so the outer
         // scaffold only reserves room for the navigation bar.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        // The Macrobenchmarks find BenchmarkTags as resource names with UI Automator (T181).
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         bottomBar = {
             if (topLevel != null) {
                 IronNavigationBar(

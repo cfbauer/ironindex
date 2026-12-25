@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!--
+            Benchmark build only: runs SC-003b's backup, restore, import and Add workouts on the reference histories
+            this build carries, for the Macrobenchmarks (T181). Exported so the benchmark module can start it with
+            `am start`; no other build has it.
+        -->
+        <activity
+            android:name="app.liftmatrix.android.benchmark.BenchmarkActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+    </application>
+</manifest>

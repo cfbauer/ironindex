@@ -20,17 +20,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.liftmatrix.android.R
+import app.liftmatrix.android.perf.BenchmarkTags
+import app.liftmatrix.android.perf.Interaction
+import app.liftmatrix.android.perf.Interactions
+import app.liftmatrix.android.perf.endsInteractionWhenDrawn
 import app.liftmatrix.android.ui.components.ConfirmDialog
 import app.liftmatrix.android.ui.components.ReorderableList
 import app.liftmatrix.android.ui.components.SetCompletion
@@ -66,11 +72,16 @@ fun TrackTab(
         if (scrollRequest > 0 && index >= 0) listState.animateScrollToItem(index + 1)
     }
 
+    // A timed Save ends when the list is first drawn with the set it saved (T181): [scrollRequest] counts saves.
+    var savesBeforeTap by remember { mutableIntStateOf(-1) }
+    val saveShown = savesBeforeTap >= 0 && scrollRequest > savesBeforeTap && sets.any { it.id == scrollToSetId }
+
     var order by remember(sets) { mutableStateOf(sets) }
     ReorderableList(
         items = order,
         key = { it.id },
         state = listState,
+        modifier = Modifier.endsInteractionWhenDrawn(Interaction.SET_SAVE, saveShown),
         onMove = { from, to ->
             order = order.toMutableList().apply { add(to, removeAt(from)) }
             viewModel.reorderSets(order.map { it.id })
@@ -91,7 +102,11 @@ fun TrackTab(
                     )
                     Actions(
                         editing = selected != null,
-                        onSave = viewModel::save,
+                        onSave = {
+                            savesBeforeTap = scrollRequest
+                            Interactions.begin(Interaction.SET_SAVE)
+                            viewModel.save()
+                        },
                         onClear = { if (selected != null) confirmDelete = true else viewModel.clear() },
                     )
                     CompletionCounts(sets = sets, markSetsComplete = settings.markSetsComplete)
@@ -186,7 +201,7 @@ private fun SaveButton(editing: Boolean, onSave: () -> Unit, modifier: Modifier)
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
         contentPadding = ACTION_PADDING,
-        modifier = modifier.heightIn(min = IronTheme.spacing.primaryButton),
+        modifier = modifier.testTag(BenchmarkTags.TRACK_SAVE).heightIn(min = IronTheme.spacing.primaryButton),
     ) {
         Text(
             stringResource(if (editing) R.string.track_update else R.string.track_save),
