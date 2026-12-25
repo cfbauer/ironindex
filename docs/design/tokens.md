@@ -334,8 +334,8 @@ label.
 - **Card:** ironCard fill and shape, 4 dp padding at top and bottom, inside the 16 dp screen margin. Rows are
   separated by 1 dp outlineVariant dividers.
 - **Rows:** at least 72 dp (Settings row), the title in titleMedium and its value or summary in bodySmall
-  onSurfaceVariant, 2 dp apart. A switch sits at the right. Data rows lead with a 24 dp icon, 16 dp before the text;
-  Delete Workout History draws its icon and title in error.
+  onSurfaceVariant, 2 dp apart. A switch sits at the right. Data rows, and Other's (Privacy policy, About), lead with
+  a 24 dp icon, 16 dp before the text; Delete Workout History draws its icon and title in error.
 
 ## Dialog buttons
 
@@ -473,7 +473,8 @@ size 24 · 24 dp (18–20 dp inside rows and menus). Every action-menu item has 
 | filter_list | Calendar filter |
 | view_list | Calendar's List view toggle, shown in the month view |
 | today | Calendar Today action |
-| info | Calendar picking-mode notice, "Name (2)" note in the *Add workouts* summary |
+| info | Calendar picking-mode notice, "Name (2)" note in the *Add workouts* summary, About (Settings › Other) |
+| privacy_tip | Privacy policy (Settings › Other), which opens in the browser |
 | download / upload | Backup / Restore / Import (Settings › Data) |
 | table | Spreadsheet Export |
 | arrow_upward / arrow_downward | Move up / Move down, in every menu (selection mode's ⋮ included, review 2026-12-17) |

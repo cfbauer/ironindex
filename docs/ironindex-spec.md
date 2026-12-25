@@ -206,6 +206,7 @@ This is the baseline behaviour Lift Matrix starts from. Everything here is a req
 - Q: What are the app's icons? → A: The owner chose them on 2026-12-23 on the canvas's *Lift Matrix logo* page. The launcher icon is **8D-4b on dark**: three 25 kg plates and a sleeve end, stepping from deep Ultraviolet to Volt, on #0D0E11. The notification icon is **N1 · Stack**, the same plates as one-colour silhouettes. The app still shows no logo on its own screens (Session 2026-12-16) (2)
 - Q: Which theme picks the notification's accent, Volt or Ultraviolet? → A: The app's (`app_theme`), on every Android version, so the circle behind the icon matches the app, as the board says. The system's theme can't be read once the app sets its own night mode for the splash screen. On Android 17 the shade shows the full launcher icon instead, so the circle doesn't appear there. Decided by the owner (2)
 - Q: How does the rest timer dialog show its time? → A: As M:SS (`3:00`, `1:15`, `60:00` at the top), the pill's minutes-and-seconds reading in place of a count of seconds, at the owner's request after trying the simpler dialog on the phone; the comps draw it. TalkBack reads it in minutes and seconds: "Start rest timer, 3 minutes", "Pause rest timer, 2 minutes 53 seconds left". − and + still step 10 seconds within 1–3600 (4.5)
+- Q: Where is the privacy policy, and what does it say? → A: In the repo as `docs/privacy-policy.md`, which Settings › Other › *Privacy policy* opens in the browser from its page on GitHub's main branch, the address Google Play's listing gives too; decided by the owner. It says the app keeps everything on the phone, has no account, no internet access and no ads, analytics or crash reporting, and that Android backup and device transfer include the database and preferences, end-to-end encrypted when the phone has a screen lock, and can be turned off in system settings. It names the owner as the developer, and questions go to the repo's issues page. The release build's manifest is checked for the internet permission, so the policy stays true until Drive backup changes it (2, 14.1)
 
 ---
 
@@ -252,7 +253,9 @@ available to every user.
   then opens the restored database through the normal migrations. This is separate from the app's own backup and
   restore (13).
 - Outbound links (opened in the browser or store): privacy policy, help, release notes, the app's store page, feedback
-  by email.
+  by email. The privacy policy is `docs/privacy-policy.md`, opened from its page on GitHub's main branch. The release
+  build asks for no internet permission, which the policy relies on: `:androidApp:checkNoInternetPermission` fails
+  the build if it does, until Drive backup (Update D) updates the policy and removes the check.
 - **Icons and splash screen** (tokens.md, App icon):
   - The launcher icon is the 8D-4b mark on #0D0E11, as an adaptive icon. Its monochrome layer gives Android 13 and
     later a themed icon.
@@ -1168,7 +1171,10 @@ cm, Imperial gives lbs and in. "Your selections can be changed from the Settings
 - **Home Screen Settings:** Skip Empty Dates (asks to restart), Confirm Exit.
 - **Data:** Backup, Restore / Import (13.2), Automatic Backup, Spreadsheet Export, Calculate Personal Records, Delete Workout History.
   **Other:** Rate, Help, Feedback (email), Change Log, Show Tutorials Again, Privacy Policy, About. For now Other
-  holds only About; the other rows join it when their pages exist.
+  holds Privacy Policy and About; the other rows join it when their pages exist.
+- **Privacy Policy:** a row with the privacy_tip icon and "What the app keeps and where it goes", which opens the
+  policy's page in the browser (2). TalkBack says a double-tap will "Open in browser". With no app to open the page, a
+  toast says so.
 - **About:** a sub-screen with the app's name, the installed version as "Version 0.1.0 (1)" (version name, then build
   number), one sentence on what the app is, and its licence (GNU GPL, version 3). Settings › Other's About row shows the
   version too. Tapping the version copies "Lift Matrix 0.1.0 (1)" for a bug report; Android 13 and later confirm the copy

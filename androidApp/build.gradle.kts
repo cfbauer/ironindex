@@ -173,3 +173,28 @@ tasks.register("checkForbiddenDependencies") {
         logger.lifecycle("checkForbiddenDependencies: ${seen.size} modules checked, none forbidden.")
     }
 }
+
+// The privacy policy (docs/privacy-policy.md, T188) says the app has no internet access. Fails if the merged release
+// manifest asks for it, directly or through a library. Drive backup (Update D) needs it: the change that adds it
+// removes this check and updates the policy first (T178). Run in CI as `:androidApp:checkNoInternetPermission`.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
+        tasks.register("checkNoInternetPermission") {
+            group = "verification"
+            description = "Fails if the release build asks for internet access, which the privacy policy rules out."
+            inputs.file(manifest)
+            doLast {
+                val permissions = Regex("<uses-permission[^>]*android:name=\"([^\"]+)\"")
+                    .findAll(manifest.get().asFile.readText())
+                    .map { it.groupValues[1] }
+                    .toList()
+                check("android.permission.INTERNET" !in permissions) {
+                    "The release build asks for INTERNET, but the privacy policy says it has no internet access " +
+                        "(docs/privacy-policy.md). Update the policy first, then this check."
+                }
+                logger.lifecycle("checkNoInternetPermission: ${permissions.size} permissions, no INTERNET.")
+            }
+        }
+    }
+}

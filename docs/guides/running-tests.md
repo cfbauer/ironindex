@@ -43,6 +43,7 @@ These are the checks CI's first job runs:
 ./gradlew :shared:verifySqlDelightMigration       # migrations still produce the current schema
 ./gradlew :androidApp:lint detekt                 # Android lint and the Kotlin style rules
 ./gradlew :androidApp:checkForbiddenDependencies  # no network or analytics libraries crept in
+./gradlew :androidApp:checkNoInternetPermission   # the release build asks for no internet (privacy policy)
 ./gradlew :androidApp:assembleDebug               # the app builds
 ```
 
@@ -50,7 +51,8 @@ To run all of them in one go:
 
 ```bash
 ./gradlew :shared:jvmTest :shared:testAndroidHostTest :shared:verifySqlDelightMigration \
-  :androidApp:lint detekt :androidApp:checkForbiddenDependencies :androidApp:assembleDebug
+  :androidApp:lint detekt :androidApp:checkForbiddenDependencies :androidApp:checkNoInternetPermission \
+  :androidApp:assembleDebug
 ```
 
 **Run part of the suite:**

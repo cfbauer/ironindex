@@ -69,7 +69,8 @@ private const val VOLUME_STEPS = 9
 /**
  * Settings (Detail §14.1): General; Rest Timer (Detail §4.5); and Data with Backup, Restore / Import, Spreadsheet
  * Export, Calculate Personal Records and Delete Workout History. Turning Track Personal Records on offers to calculate
- * records now. Other holds only About for now (T293); Automatic Backup arrives with its story.
+ * records now. Other holds Privacy policy (T188), which opens in the browser, and About (T293); Automatic Backup
+ * arrives with its story.
  */
 @Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -226,6 +227,14 @@ fun SettingsScreen(
                 )
             }
             SettingsSection(stringResource(R.string.settings_other)) {
+                DataRow(
+                    icon = R.drawable.ic_privacy_tip,
+                    title = stringResource(R.string.privacy_policy_title),
+                    summary = stringResource(R.string.privacy_policy_summary),
+                    onClick = { openLink(context, PRIVACY_POLICY_URL) },
+                    onClickLabel = stringResource(R.string.link_open_in_browser),
+                )
+                RowDivider()
                 DataRow(
                     icon = R.drawable.ic_info,
                     title = stringResource(R.string.about_title),

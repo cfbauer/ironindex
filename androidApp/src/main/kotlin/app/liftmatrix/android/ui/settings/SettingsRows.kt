@@ -92,7 +92,8 @@ internal fun ValueRow(title: String, value: String, onClick: () -> Unit) {
 
 /**
  * A Settings › Data row (design "Settings › Data — dark"): an icon, a title and what it does. Delete Workout History is
- * [destructive]: its icon and title are in the error colour.
+ * [destructive]: its icon and title are in the error colour. [onClickLabel] is what TalkBack says a double-tap does,
+ * for a row that leaves the app, such as Privacy policy's "Open in browser".
  */
 @Composable
 internal fun DataRow(
@@ -101,6 +102,7 @@ internal fun DataRow(
     summary: String,
     onClick: () -> Unit,
     destructive: Boolean = false,
+    onClickLabel: String? = null,
 ) {
     val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Row(
@@ -109,7 +111,7 @@ internal fun DataRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = SETTINGS_ROW_MIN_HEIGHT)
-            .clickable(onClick = onClick)
+            .clickable(onClickLabel = onClickLabel, onClick = onClick)
             .padding(horizontal = ROW_PADDING_HORIZONTAL, vertical = ROW_PADDING_VERTICAL),
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = tint)

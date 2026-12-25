@@ -28,6 +28,7 @@ The same checks CI runs ([.github/workflows/ci.yml](../../.github/workflows/ci.y
 ./gradlew :shared:verifySqlDelightMigration       # migrations reproduce the schema
 ./gradlew :androidApp:lint detekt                 # lint gate
 ./gradlew :androidApp:checkForbiddenDependencies  # no network or analytics libraries (offline-first)
+./gradlew :androidApp:checkNoInternetPermission   # no internet permission in the release build (privacy policy)
 ./gradlew :androidApp:assembleDebug
 ```
 

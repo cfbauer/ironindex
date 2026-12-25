@@ -399,6 +399,12 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
 - Q: How does the rest timer dialog show its time? → A: As M:SS (`3:00`, `1:15`), at the owner's request after trying
   the simpler dialog on the phone, as the comps draw it. TalkBack reads it in minutes and seconds ("Start rest timer,
   3 minutes"). − and + still step 10 seconds within 1–3600 (Detail §4.5)
+- Q: Where is the privacy policy? → A: `docs/privacy-policy.md` in the repo, decided by the owner. Settings › Other ›
+  *Privacy policy*, above About, opens its page on GitHub's main branch in the browser, and Google Play's listing gives
+  the same address. It names the owner as the developer and sends questions to the repo's issues page. It says the
+  data stays on the phone, with no account, internet access, ads or analytics, and covers Android backup (research
+  R14). A build check keeps the internet permission out of the release build until Drive backup updates the policy
+  (Detail §2, §14.1)
 
 ## User Scenarios & Testing *(mandatory)*
 
