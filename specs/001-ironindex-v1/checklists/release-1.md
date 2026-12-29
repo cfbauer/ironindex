@@ -43,7 +43,111 @@ request, so it gave up on them after 20 s. The timing starts after the trace sta
 
 ## Quickstart scenarios on both emulators (T193)
 
-Not run yet. Scenarios 1–19 of [quickstart.md](../quickstart.md), on a fresh install on `ci_29` and `ci_37`.
+**Result: 18 of 19 pass on both emulators; scenario 15 fails.** Two findings:
+
+1. The app runs out of memory on Home when animations are off. It was found during scenario 8, which itself passed.
+2. Scenario 15: Home's day title breaks mid-word at 200% text.
+
+**Decided by the owner (2026-12-29):**
+
+- Both findings are fixed before release: T302 fixes the first and T303 the second. Then scenarios 8, 15 and 16 are
+  run again on both emulators, and T193 is ticked.
+- Scenario 6 passes as checked: through the menu, plus ScreenReaderJourneyTest for the TalkBack action.
+
+- **Run**: 2026-12-28 to 2026-12-29.
+  - **Build**: the release build from b9fb5ce: `app.liftmatrix`, versionCode 2, tester-signed. It was installed on the emulators only, fresh for each scenario that asks for it.
+  - **Debug build** (`app.liftmatrix.debug`): used only for scenario 17 and the memory dump.
+  - **How it was driven**: through adb and UI Automator, with animations off at the start. The data was checked by saving a backup and reading it with `sqlite3`, or by comparing two backups table by table (all 19 tables).
+- **Emulators**: `ci_29` (Android 10) and `ci_37` (Android 17), both 360 × 640 at 160 dpi, Google Play images.
+  - They are user builds, so there is no root.
+  - Only `ci_37` has TalkBack installed, and `ci_29` has no vibrator.
+- **FitNotes file** (scenarios 18 and 19): the reference file from `./gradlew :tools:refdata:benchmarkFiles` (seed 1, `FitNotes_Reference.fitnotes`). It is synthetic, not anyone's real log, and holds:
+  - 100,000 sets, 1,684 set comments, 357 workout comments and 1,932 workout times;
+  - 102 exercises, 11 categories and 642 body measurements;
+  - metric units.
+
+| # | Scenario | `ci_37` (Android 17) | `ci_29` (Android 10) | How it was checked |
+|---|---|---|---|---|
+| 1 | Welcome dialog, Imperial | Pass | Pass | OK does nothing until a unit system is picked. The backup has Bodyweight in `lbs` and every girth in `in` |
+| 2 | Exercise list | Pass | Pass | 11 categories and 102 exercises, every name as in seed-data.md, and the same counts in the backup |
+| 3 | Bench 100 × 5, then 105 × 5 | Pass | Pass | The PR mark moved to the second set |
+| 4 | Reopen tomorrow | Pass | Pass | The fields were filled with 100.0 × 5 |
+| 5 | Comment, then delete the set | Pass | Pass | The delete dialog says "Its comment is deleted too." The backup has no comment left without its set |
+| 6 | *Move up*, then restart | Pass, through the menu | Pass, through the menu | *More selection actions › Move up*, then a force-stop and relaunch: the order was kept. **TalkBack itself was not used**: adb's taps go around TalkBack's touch exploration. The same *Move up* action through the accessibility tree is covered by ScreenReaderJourneyTest (T185), which passes on both emulators |
+| 7 | Routine with planned sets, apply, Save | Pass | Pass | The Push day has planned sets 110 × 3 (heavier than any logged set) and 90 × 8. *Log all* added them as planned with no PR, and Home's totals stayed at 3 sets and 1,325 kg. Save logged the first planned set in place, and the fields moved to 90 × 8 |
+| 8 | Copy, partial move, full move | Pass | Pass | **Copy** of Dec 27 to Dec 28 with *Set comments* ticked: planned sets with the comment, and no workout comment copied. **Partial move**: one set of Dec 26 to Dec 20 kept its id, and the comment and time stayed on Dec 26. **Full move**: Dec 25 to Dec 21 kept the set id, and the comment and time moved |
+| 9 | Rest timer in the background | Pass | Pass (no vibration to check) | The notification counted down, "0:17 left". At zero, with *Vibrate* and *Sound* turned on (both are off by default), it vibrated (`ci_37` only) and beeped. While the rest runs, the dialog offers Pause, not a second Start. With *Auto start* on, saving a set mid-rest left that rest running (13 s, then 6 s and 9 s left) |
+| 10 | Backup and `sqlite3` | Pass | Pass | `user_version` 1, one settings row. The save dialog showed the unencrypted-backup notice |
+| 11 | Reinstall and restore | Pass | Pass | Restored a copy of the backup with every PR flag cleared. The app restarted (new process). All 19 tables match the backup, apart from the first-run tutorial flags, which a restore turns off (contracts/backup-file.md). 4 PRs were recalculated |
+| 12 | `user_version` one higher | Pass | Pass | "This backup was made by a newer version… Nothing was changed." The data was identical afterwards |
+| 13 | CSV with `Press, "heavy"` | Pass | Pass | The file has `"Press, ""heavy"""`, which Python's CSV reader reads as one cell. It has 9 columns (no comments), a BOM, and leaves out planned sets |
+| 14 | German, `62,5` | Pass | Pass | `ci_37`: the app's own language set to German. `ci_29`: the phone's language set to German, since Android 10 has no per-app language. `62,5` was saved as 62.5 kg, and the CSV has `;` between cells and `62,5` and `72,5` |
+| 15 | Text at 200% | **Fail (minor)** | Pass at 130%, **fail at 200%** | Home, the training screen and Settings show no clipping or overlap, apart from the day title. *Yesterday* and *Tomorrow* break mid-word ("Yesterd / ay", "Tomorro / w"). The full date under them breaks before the comma ("Wednesday / , December / 30"). *Today* fits. Android 10's own slider stops at 130% (*Largest*), where nothing breaks. The 200% run on `ci_29` was set with `adb shell settings put system font_scale 2.0` |
+| 16 | Airplane mode, 3–9 again | Pass | Pass | Repeated 3–9 on new days (Dec 29 to Jan 3), with a different exercise for the PR, the deletion and the move up. All passed as above |
+| 17 | Android backup and reinstall | Pass | Pass | Debug build, so `run-as` could list the app's files. A set was logged, *Week starts on* set to Monday, and a CSV shared, which writes `cache/LiftMatrix/LiftMatrix_Export.csv`. Then the local transport and `bmgr backupnow`: Success. After the uninstall and reinstall, the database and preferences came back (the set and Monday, no welcome dialog), and `cache/` had no `LiftMatrix/`. `ci_29` uses the older backup rules (`fullBackupContent`) and `ci_37` the newer ones (`dataExtractionRules`) |
+| 18 | FitNotes, *Replace all data* | Pass | Pass | The dialog is titled *Import FitNotes backup* and names the file. The red *Import FitNotes backup?* confirmation, then *Importing…* with a progress bar, then the app restarted. The counts query gives `100000\|1684\|357\|1932\|102\|11` on both files. Units follow the file (metric, although Imperial was picked at the welcome). 67 PRs were recalculated |
+| 19 | *Add workouts*, twice | Pass | Pass | Before the import: Barbell Squat 160 × 3 on 2026-12-28 (also in the file) and a set not in the file were logged, and a routine was saved. **First import**: *Adding workouts…* with a progress bar, no restart, then *Workouts added*: 99,999 sets added, 1 duplicate set skipped and 642 body measurement records. **Second import**: *Nothing to add*, 100,000 duplicate sets skipped, and all 19 tables were the same as after the first. Both times, settings and routines were unchanged |
+
+Scenario 19's summary lists no exercises or categories created: every exercise and category in the file matches a built-in one. The summary hides rows with a count of 0 (ImportSummaryDialog), so that is expected.
+
+### Finding 1: out of memory on Home with animations off
+
+**Severity**: blocker on low-memory phones.
+
+**Found**: on `ci_29` in scenario 8. The release app was killed with `OutOfMemoryError` at its 48 MB heap limit, after a few taps on Home's previous and next day arrows.
+
+**Repro**:
+
+1. Set animations off: `animator_duration_scale` 0. This is Android's *Accessibility › Remove animations* setting, or *Developer options › Animator duration scale › Off*.
+2. Tap Home's next or previous day arrow 4 or 5 times on `ci_29`.
+
+**What the memory dump shows**:
+
+- **The dump**: debug build, after 3 day switches with no data. The app held 498 day-page states (`HomeDay`), 500 composed pager pages, about 7,500 layout nodes and about 6,000 database query listeners.
+- **What that means**: about 166 day pages composed per tap, which is about 10–12 MB. T302 found that one tap goes
+  on composing pages, about one a frame, to the end of the pager. 166 was how far it got before the next tap.
+- **On `ci_37`** (192 MB heap limit): the heap rose to about 56 MB and then stopped growing, so it did not crash.
+- **Not affected**: swiping between days, and the arrows with animations on. Neither grew the heap.
+
+**Cause** (found by T302): the arrows called `animateScrollToPage`.
+
+- At scale 0 that slide moves the whole page in one step.
+- Compose's pager (foundation 1.13.0) keeps its last scroll step and reuses it on every later layout pass to
+  prefetch one more page.
+- Home's pager has 1,000 pages, and each composed page keeps listening to the database.
+- Workout detail's arrows did the same: on the 100,000-set history, one tap composed 360 dates in 6 seconds.
+
+**Fixed** (T302, 2026-12-29): the arrows jump with `scrollToPage` when animations are off, and slide as before
+otherwise (ui/components/PagerSteps.kt).
+
+**Checked on `ci_29`**:
+
+- The release build with animations off: 40 Home taps, with the heap at 5–6 MB throughout and the app never
+  restarted.
+- The debug build on the 100,000-set history: workout detail composed and disposed one date per tap, and the heap
+  stayed at 15–20 MB.
+- DayArrowsTest: about 60 days composed before the fix, 3 at most after. It also checks that the arrows still slide
+  with animations on.
+
+**Not checked**: a real low-memory phone.
+
+### Finding 2: day title breaks mid-word at 200% text
+
+**Severity**: minor.
+
+**Where**: Home's day title, at 200% text on a 360 dp wide screen (scenario 15).
+
+**What it looks like**: *Yesterday* and *Tomorrow* break inside the word. The full date under them, the subtitle,
+breaks before the comma when the weekday and comma don't fit on one line.
+
+**Why**: the title column is the middle of five slots, about 136 dp wide on a 360 dp screen. At 200% the title is
+40 sp bold and the subtitle 24 sp. A word wider than the column can only break inside itself.
+
+**Why the tests missed it**: LargeTextTest (T184) checks Home at 200%, but only on today, which fits.
+
+**Not affected**: the training screen and Settings.
+
+**Fix**: T303.
 
 ## CSV export in spreadsheet apps (T192, SC-009)
 

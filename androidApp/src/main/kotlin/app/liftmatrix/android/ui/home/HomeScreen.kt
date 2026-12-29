@@ -56,6 +56,7 @@ import app.liftmatrix.android.ui.calendar.CalendarMode
 import app.liftmatrix.android.ui.calendar.TransferDialogs
 import app.liftmatrix.android.ui.calendar.TransferRequest
 import app.liftmatrix.android.ui.calendar.transferredMessage
+import app.liftmatrix.android.ui.components.stepToPage
 import app.liftmatrix.android.ui.format.dayTitle
 import app.liftmatrix.android.ui.theme.DayTitleStyle
 import app.liftmatrix.android.ui.theme.IronTheme
@@ -125,7 +126,7 @@ fun HomeScreen(
     val switchDay: (Int) -> Unit = { step ->
         switchTarget = pages.dateFor(pagerState.currentPage + step)
         Interactions.begin(Interaction.DAY_SWITCH)
-        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + step) }
+        scope.launch { pagerState.stepToPage(pagerState.currentPage + step) }
     }
     val openExercise: (Long) -> Unit = { exerciseId ->
         Interactions.begin(Interaction.EXERCISE_OPEN)
@@ -244,7 +245,7 @@ private fun jump(
 ) {
     // Press and hold jumps 7 days, or 1 date in skip mode (Detail §4.1).
     if (skipEmpty) {
-        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + direction) }
+        scope.launch { pagerState.stepToPage(pagerState.currentPage + direction) }
     } else {
         viewModel.setDate(date.plus(DatePeriod(days = JUMP_DAYS * direction)))
         scope.launch { pagerState.scrollToPage(pages.pageFor(date.plus(DatePeriod(days = JUMP_DAYS * direction)))) }

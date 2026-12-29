@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.liftmatrix.android.R
 import app.liftmatrix.android.ui.components.SetRow
 import app.liftmatrix.android.ui.components.WrappingTopAppBar
+import app.liftmatrix.android.ui.components.stepToPage
 import app.liftmatrix.android.ui.format.setValues
 import app.liftmatrix.android.ui.format.workoutTimeSpoken
 import app.liftmatrix.android.ui.format.workoutTimeText
@@ -95,13 +96,13 @@ fun WorkoutDetailScreen(viewModel: WorkoutDetailViewModel, actions: WorkoutDetai
             },
             actions = {
                 IconButton(
-                    onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                    onClick = { scope.launch { pager.stepToPage(pager.currentPage - 1) } },
                     enabled = pager.currentPage > 0,
                 ) {
                     Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.workout_detail_previous))
                 }
                 IconButton(
-                    onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                    onClick = { scope.launch { pager.stepToPage(pager.currentPage + 1) } },
                     enabled = pager.currentPage < pages.lastIndex,
                 ) {
                     Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.workout_detail_next))

@@ -511,7 +511,7 @@ backups and confirm five remain; restore one onto a fresh install (spec US11).
 - [X] T190 [P] Write the atomicity tests with the harness for every multi-step operation (copy, move, exercise reorder, set reorder, replace exercise, delete set, delete exercise, delete category, delete history, exercise type and unit change, apply routine, copy routine, restore, add workouts): a forced failure partway through leaves every table row-identical (SC-007) in shared/src/commonTest/kotlin/app/liftmatrix/core/db/AtomicityTest.kt
 - [X] T191 Write the instrumented process-kill tests: kill the app at each step of restore (after validation, after the swap, after preferences) and during backup creation and *Add workouts* (mid-merge: the relaunch shows the data unchanged and no staging copy), relaunch, and assert the app holds either the complete old data or the complete restored data with matching preferences, never a mix, and that no partial backup file is left (SC-007) in androidApp/src/androidTest/kotlin/app/liftmatrix/android/backup/ProcessKillTest.kt (found: a killed backup or FitNotes conversion left its working copy in `databases/`, which Android backup would upload; LiftMatrixApplication now deletes both at launch)
 - [X] T192 Validate CSV exports in real spreadsheet apps (SC-009). Create the fixture backup tools/refdata/fixtures/csv-edge-cases.liftmatrix with exercise, category and comment text containing `,`, `"`, a line break, non-ASCII letters (`é`, `ß`, `ü`) and an emoji, plus decimal weights and distances. Restore it, export workout data with comments on, and open the file in Excel (Windows and macOS), Google Sheets and Apple Numbers, with at least Excel and Sheets set to the `de-DE` locale. Check that every row has the header's column count, that text appears unaltered in the right column (line breaks shown as a space, per contracts/csv-export.md), that non-ASCII text is not garbled, and that `62.5` reads as sixty-two and a half. If an app fails (for example Numbers or Sheets showing the BOM as stray characters in the `Date` header), update contracts/csv-export.md, T115 and the exporter before release. Record results in specs/001-ironindex-v1/checklists/release-1.md (done 2026-12-28. **Decided by the owner:** only Google Sheets and Apple Numbers are checked for now; the owner has no Excel. **Found:** Numbers passed. Google Sheets set to German put every row and text right, but turned `27.5` and `3.1` into dates and left `62.5` as text. **Decided by the owner:** the export follows the phone's number format: `;` between cells and `62,5` on a comma-decimal phone, otherwise `,` and `62.5`. Done: the fixture and its generator (`./gradlew :tools:refdata:csvEdgeCases`), CsvExporter takes the `NumberFormatter`, CsvExportTest has the comma-decimal tests, and contracts/csv-export.md, Detail §13.4, Session 2026-12-28 in both specs and quickstart scenario 14 are updated. **Checked by the owner:** a German phone's export in Google Sheets set to German passes: the decimals are numbers with a comma, and none became a date. Not checked: Excel on Windows and macOS)
-- [ ] T193 Run every quickstart.md scenario on both emulators and the benchmarks on the reference phone, and record results in specs/001-ironindex-v1/checklists/release-1.md (benchmarks: the command, the metric for each criterion and where the results are, in docs/guides/running-tests.md › Benchmarks. Record each median against its limit. They install as *Lift Matrix Benchmark* and leave the tester build's data alone) (benchmarks done 2026-12-28: all 8 pass on the owner's Pixel 9 Pro XL, accepted by the owner as the reference phone for release 1; recorded in checklists/release-1.md. Still to do: quickstart scenarios 1–19 on both emulators)
+- [ ] T193 Run every quickstart.md scenario on both emulators and the benchmarks on the reference phone, and record results in specs/001-ironindex-v1/checklists/release-1.md (benchmarks: the command, the metric for each criterion and where the results are, in docs/guides/running-tests.md › Benchmarks. Record each median against its limit. They install as *Lift Matrix Benchmark* and leave the tester build's data alone) (benchmarks done 2026-12-28: all 8 pass on the owner's Pixel 9 Pro XL, accepted by the owner as the reference phone for release 1; recorded in checklists/release-1.md. Quickstart scenarios 1–19 run 2026-12-28 to 2026-12-29 on `ci_29` and `ci_37`, release build from b9fb5ce, recorded in checklists/release-1.md: 18 pass on both; scenario 6 through the menu, not TalkBack (adb can't drive it; ScreenReaderJourneyTest covers the action). **Open:** scenario 15 fails at 200% text: Home's day title breaks mid-word ("Yesterd / ay"). **Found:** on `ci_29` with animations off, Home's previous and next day arrows leave about 166 day pages composed per tap, and 4 or 5 taps run the app out of memory at its 48 MB heap limit. **Decided by the owner (2026-12-29):** both are fixed before release, by T302 (memory) and T303 (title). Scenario 6 as checked is accepted. Still to do: after T302 and T303, rerun scenarios 8, 15 and 16 on both emulators, record them, and tick this task)
 
 ---
 
@@ -1700,6 +1700,61 @@ logging PNG ("Dark · set rest timer") is re-exported with `3:00`. The comp's Ta
 
 ---
 
+## Phase 15n: Fixes From the Quickstart Run (2026-12-29)
+
+**Purpose**: Fix the two findings of T193's quickstart run before release 1 (checklists/release-1.md › Quickstart
+scenarios). **Decided by the owner (2026-12-29):** both are fixed before release, and T193 is ticked only after
+scenarios 8, 15 and 16 pass again on both emulators.
+
+- [X] T302 Stop Home's day arrows from running the app out of memory when animations are off (ui/home/HomeScreen.kt) (done 2026-12-29. **Cause, confirmed with temporary page logging on `ci_29`:** at duration scale 0 `animateScrollToPage` moves the whole page in one step, and Compose's pager (foundation 1.13.0) keeps that step (`PagerState.previousPassDelta`, never reset) and reuses it on every later layout pass to prefetch one more page. One Next tap went on composing pages 501 to 999, about one a frame, and kept them; "166 per tap" was how far it got before the next tap. At any other scale the slide ends in sub-pixel steps, which the prefetch ignores, and so do swipes. Turning off the pager's new prefetch window (`ComposeFoundationFlags.isCacheWindowForPagerEnabled`) only made it rarer (3 to 90 pages per tap). **Workout detail was affected too:** on the 100,000-set history (s18 backup put into the debug app with `run-as`), one Previous tap composed 360 dates in 6 seconds. **Fix:** ui/components/PagerSteps.kt `stepToPage` slides with `animateScrollToPage`, unless the coroutine's `MotionDurationScale` is 0 (where the slide itself reads it), and then jumps with `scrollToPage`, which records no step. Used by Home's arrows, Home's long-press jump in skip mode, and workout detail's arrows. The Today jump and the 7-day long-press jump already used `scrollToPage`. The day switch timing is unchanged. **Test:** home/DayArrowsTest gives the rule an `effectContext` duration scale, since Compose tests don't follow the system's, and counts empty days in the semantics tree, where composed but unplaced pages still show. `arrowsComposeOnlyNearbyDaysWithAnimationsOff` (3 Next, 3 Previous, then a second of real-time frames) composed 55–61 days before the fix and passes after (at most 3). `arrowsStillSlideWithAnimationsOn` checks a day is partway across the screen 50 ms into the slide; it passed before and after. A workout detail version passed even before the fix (the harness doesn't reproduce it there), so it was dropped and workout detail checked by hand. **Recheck on `ci_29`:** release build with animations off, 40 Home taps: heap 5–6 MB throughout, same process. Debug build on the 100,000-set history: 20 taps each on Home and workout detail composed and disposed one page per tap, heap 15–20 MB. **Checks:** lint (the 3 known warnings), detekt, :shared:jvmTest (476), :shared:testAndroidHostTest, the migration check, :androidApp:testDebugUnitTest, and the dependency and internet-permission checks pass. Full suite: ci_37 and ci_29, 132 tests each, 0 failures, 16 skipped. The tester APK is unchanged (the release build was copied out and the tester APK put back). **Docs:** research R4 and checklists/release-1.md › Finding 1. **Not checked:** a real low-memory phone, and the scenario reruns T193 asks for)
+  - **Found** (T193, `ci_29`, release build from b9fb5ce):
+    - **When**: with the system's animations off, `animator_duration_scale` 0. That is what *Accessibility › Remove animations* sets.
+    - **What happens**: each tap on Home's previous or next day arrow leaves about 166 day pages composed. 4 or 5 taps run the app out of memory at Android 10's 48 MB heap limit, and Android kills it.
+    - **The memory dump**: debug build, 3 taps, no data. 498 `HomeDay` states, 500 composed pager pages, about 7,500 layout nodes and about 6,000 live SQLDelight query listeners.
+    - **On `ci_37`** (192 MB limit): the heap stopped growing at about 56 MB.
+    - **Not affected**: swipes, and the arrows with animations on.
+  - **Cause**: find it before changing anything.
+    - The arrows call `pagerState.animateScrollToPage(currentPage ± 1)`, at lines 128 and 247.
+    - With the duration scale at 0, Compose's scroll animation seems to compose every page between the pager's position and the target. The pager has 1,000 pages, and `beyondViewportPageCount` is 0.
+    - Each composed page collects `viewModel.day(date)`, and the empty day also collects `transfer.previousWorkout(date)`, so the listeners stay live while the pages are kept.
+    - Confirm this with a memory dump or a count of composed pages, rather than assuming it.
+  - **Fix**: when animations are off, the arrows jump with `scrollToPage`. Otherwise keep the animated step.
+    - Read the scale through Compose's `MotionDurationScale` or the system setting, whichever the cause points to.
+    - This also matches tokens.md › Motion and states, where reduced motion turns day paging into a cross-fade; at scale 0 that is an instant change. The app's other reduced-motion cross-fades are not part of this task.
+    - The *Today* jump and the long-press jumps (`onJumpBack`, `onJumpForward`) must keep working; check whether they use the same call.
+    - ui/calendar/WorkoutDetailScreen.kt lines 98 and 104 page the same way. Check whether workout detail grows too, and fix it the same way if it does.
+    - The day switch timing (perf/Interactions.kt, `Interaction.DAY_SWITCH`) must still end when the target day draws. The benchmark runs with animations on, so its numbers should not change.
+  - **Tests** (write the test first and see it fail):
+    - Add an instrumented test that turns animations off the way the system does, through `UiAutomation.executeShellCommand("settings put global animator_duration_scale 0")`, and restores the old value afterwards.
+    - It taps the next day arrow and then the previous day arrow several times, and checks that only a few day pages stay composed, whether through a count the test can read or the live `day()` collectors.
+    - Run it on both emulators; only `ci_29` crashed.
+    - With animations on, the arrows still animate, and the existing Home and day-switch tests pass.
+    - Run the checks and the full suite on ci_37 and ci_29.
+  - **Recheck**: on `ci_29`, release build, animations off: 20 arrow taps each way, with `dumpsys meminfo app.liftmatrix` before and after. The Java heap should stay flat, within a few MB.
+  - **Docs**: record the cause and fix in research.md and the finding's outcome in checklists/release-1.md.
+- [ ] T303 Keep Home's day title whole at 200% text (ui/home/HomeScreen.kt `DateBar`, FR-097)
+  - **Found** (T193, scenario 15, both emulators, 360 dp wide):
+    - *Yesterday* and *Tomorrow* break mid-word ("Yesterd / ay", "Tomorro / w").
+    - The full date under them breaks before the comma ("Wednesday / , December / 30").
+    - *Today* and the training screen and Settings are fine.
+  - **Why**: the title sits in the middle of five 48 dp slots (an empty slot, the two arrows and ⋮), so on a 360 dp screen its column is about 136 dp, less the 12 dp padding on each side. At 200% `DayTitleStyle` is 40 sp bold and the subtitle 24 sp, and a word wider than the column can only break inside itself.
+  - **Fix**: no word breaks inside itself at any text size up to 200% in English.
+    - Check the Home comp first: it decides the layout. The comps are drawn at 100%, so the 100% look must not change.
+    - Options, to be chosen against the comp:
+      - shrink the title and subtitle just enough to fit, with Compose's text auto-size, never below the 100% size;
+      - give the title column the empty slot on the left when the text is large;
+      - stack the date above the arrows at large sizes.
+    - Long localized words (German *Donnerstag*) need the same treatment: check them too.
+    - Check the other headers that use `dayTitle`: workout detail (ui/calendar/WorkoutDetailScreen.kt) and the workout sheet (ui/training/WorkoutSheet.kt).
+  - **Tests**:
+    - Extend LargeTextTest (T184) so Home is checked on yesterday, tomorrow and a dated day, not only today. Today fits, which is why it missed this.
+    - Add a check that no word of the title or subtitle is split across lines, for example with each line's start and end offsets in `TextLayoutResult`.
+    - Run the checks and the full suite on ci_37 and ci_29.
+  - **Recheck**: scenario 15 on both emulators: Android 10's 130% from its slider, and 200% through `adb shell settings put system font_scale 2.0`.
+  - **Docs**: the finding's outcome in checklists/release-1.md, and tokens.md if the date bar's layout at large sizes changes.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -1722,6 +1777,7 @@ logging PNG ("Dark · set rest timer") is re-exported with `3:00`. The comp's Ta
   - T299 changes the branch and specs folder that spec-kit reads, and ends with the local folder rename, so it comes last.
 - **App icon (Phase 15l)**: after T297, which moves the files T300 changes (MainActivity, RestTimerService, WorkoutTimerNotifier, TimersTest). Don't run it alongside T298, which also edits the manifest and strings, or T299. The natural order is T297, T298, T300, then T299.
 - **Rest timer shows M:SS (Phase 15m)**: no dependencies on open tasks. T301 touches RestTimerDialog.kt, strings.xml, tokens.md and the timer, offline, large-text and design-capture tests. Do it before T299, which moves the specs folder, and before the benchmarks (T181–T183).
+- **Fixes from the quickstart run (Phase 15n)**: no dependencies on open tasks. T302 and T303 both edit HomeScreen.kt, so run them one after the other, T302 first. Do both before T299, which moves the specs folder. Then rerun scenarios 8, 15 and 16 on both emulators and tick T193.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies
