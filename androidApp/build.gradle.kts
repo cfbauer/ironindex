@@ -13,6 +13,9 @@ plugins {
     // AGP 9 compiles Kotlin itself (built-in Kotlin), so org.jetbrains.kotlin.android is not applied.
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    // Makes the benchmarkRelease and nonMinifiedRelease builds below, and puts the generated baseline profile in the
+    // release and benchmark builds (T182, research R4).
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -54,18 +57,29 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("tester")?.let { signingConfig = it }
         }
-        // Release-like build that Macrobenchmark can install and profile (benchmark module, SC-002 to SC-003b). Its own
-        // id and label (src/benchmark) let it sit beside the tester build on the reference phone, and its data never
-        // touches the tester build's. src/benchmark adds the reference history and the activity that loads it (T181).
-        create("benchmark") {
+        // The benchmark module's builds, which the baseline profile plugin would otherwise make from release with its
+        // id and the tester key: they would then install over the tester build, and the test run would uninstall it,
+        // data and all. Declared here, they have their own id and label, so they sit beside the tester build on the
+        // reference phone, and the debug key. Both carry the reference history and the activity that loads it
+        // (src/benchmarkShared, added below).
+        // The Macrobenchmarks (SC-002 to SC-003b, T181): minified like release, and profileable.
+        create("benchmarkRelease") {
             initWith(getByName("release"))
             applicationIdSuffix = ".benchmark"
             versionNameSuffix = "-benchmark"
             signingConfig = signingConfigs.getByName("debug")
-            matchingFallbacks += listOf("release")
-            isDebuggable = false
+        }
+        // Baseline profile generation (T182): not minified, so the profile names the classes R8 then optimizes.
+        create("nonMinifiedRelease") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            applicationIdSuffix = ".benchmark"
+            versionNameSuffix = "-profile"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
+
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -130,6 +144,9 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
     // Answers the system file picker and share sheet, which are other apps a test can't drive (BackupRestoreTest).
     androidTestImplementation(libs.androidx.test.espresso.intents)
+
+    // The baseline profile comes from the benchmark module's BaselineProfileGenerator (T182).
+    baselineProfile(project(":benchmark"))
 }
 
 // FR-003, Constitution I: no advertising or billing SDK may ship. Fails the build if one is on the release
@@ -204,9 +221,10 @@ androidComponents {
     }
 }
 
-// The reference histories (tools/refdata, `benchmarkFiles`) become assets of the benchmark build only, under
-// `refdata/`, where src/benchmark's BenchmarkActivity reads them for the Macrobenchmarks (T181). No other build
-// carries them.
+// The benchmark and profile builds, and no other, get src/benchmarkShared (BenchmarkActivity, its manifest entry and
+// the app label) and the reference histories (tools/refdata, `benchmarkFiles`) as assets under `refdata/`, which
+// BenchmarkActivity reads for the Macrobenchmarks (T181) and the baseline profile generator (T182). They are added
+// per variant because the baseline profile plugin gives both build types release's manifest, dropping their own.
 abstract class ReferenceFiles : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -232,8 +250,15 @@ val referenceFiles = tasks.register<ReferenceFiles>("referenceFiles") {
     dependsOn(":tools:refdata:benchmarkFiles")
 }
 
+val benchmarkShared: Directory = layout.projectDirectory.dir("src/benchmarkShared")
+
 androidComponents {
-    onVariants(selector().withBuildType("benchmark")) { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(referenceFiles, ReferenceFiles::assets)
+    listOf("benchmarkRelease", "nonMinifiedRelease").forEach { buildType ->
+        onVariants(selector().withBuildType(buildType)) { variant ->
+            variant.sources.kotlin?.addStaticSourceDirectory(benchmarkShared.dir("kotlin").asFile.path)
+            variant.sources.res?.addStaticSourceDirectory(benchmarkShared.dir("res").asFile.path)
+            variant.sources.manifests.addStaticManifestFile(benchmarkShared.file("AndroidManifest.xml").asFile.path)
+            variant.sources.assets?.addGeneratedSourceDirectory(referenceFiles, ReferenceFiles::assets)
+        }
     }
 }

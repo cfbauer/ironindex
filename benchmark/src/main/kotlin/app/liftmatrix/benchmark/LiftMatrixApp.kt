@@ -7,16 +7,18 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
 /**
- * The app under test: androidApp's benchmark build. It has an id of its own, so it installs beside the tester build
- * and never touches its data (T181).
+ * The app under test: androidApp's benchmark and profile builds. They have an id of their own, so they install beside
+ * the tester build and never touch its data (T181).
  */
 internal const val TARGET_PACKAGE = "app.liftmatrix.benchmark"
 
 /** androidApp's BenchmarkTags, repeated here because this module can't depend on the app: change both together. */
 internal object Tags {
     const val PREVIOUS_DAY = "home_previous_day"
+    const val NEXT_DAY = "home_next_day"
     const val EXERCISE_CARD = "home_exercise_card"
     const val TRACK_SAVE = "track_save"
+    const val HISTORY_TAB = "training_history_tab"
 }
 
 /** androidApp's Interaction sections: the async trace sections the app writes around what is timed. */

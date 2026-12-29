@@ -172,7 +172,7 @@ build.
 On an emulator, to check that the benchmarks work (emulator timings are not the release gate):
 
 ```bash
-ANDROID_SERIAL=emulator-5584 ./gradlew :benchmark:connectedBenchmarkAndroidTest \
+ANDROID_SERIAL=emulator-5584 ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
 ```
 
@@ -180,14 +180,14 @@ On the reference phone, for the release gate: charge it, close other apps, and k
 Use the phone's name from `adb devices`, and leave out `suppressErrors`:
 
 ```bash
-ANDROID_SERIAL=<phone name> ./gradlew :benchmark:connectedBenchmarkAndroidTest
+ANDROID_SERIAL=<phone name> ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest
 ```
 
 To run one benchmark, add
 `-Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.benchmark.Release1Benchmarks#coldStart`.
 
 The results are in
-`benchmark/build/outputs/connected_android_test_additional_output/benchmark/connected/<device>/app.liftmatrix.benchmark.test-benchmarkData.json`:
+`benchmark/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/<device>/app.liftmatrix.benchmark.test-benchmarkData.json`:
 each metric has a `median`, a `minimum`, a `maximum` and every run's value, in milliseconds. A Perfetto trace of each
 run is next to it. The benchmarks don't fail when a timing is over its target: compare each median with the table. A
 failure means a benchmark couldn't run.
@@ -206,6 +206,23 @@ failure means a benchmark couldn't run.
 `daySwitch` also reports `LiftMatrix.daySwitchMaxMs`, the slowest of the three switches in each run. The backup,
 restore and import benchmarks skip the system file picker and share sheet: a screen that exists only in the benchmark
 build runs them on the bundled files.
+
+### Baseline profile
+
+The baseline profile lists the code that starting the app, Home and the training screen run, so Android compiles it
+when the app is installed instead of interpreting it the first few times. The release and benchmark builds include it
+from `androidApp/src/release/generated/baselineProfiles/baseline-prof.txt`.
+
+Regenerate it after big changes to Home or the training screen, and before a release. It needs an emulator or phone
+with Android 13 or later, so use `ci_37`, not `ci_29`:
+
+```bash
+ANDROID_SERIAL=emulator-5584 ./gradlew :androidApp:generateBaselineProfile
+```
+
+It takes about 5 minutes. It runs `BaselineProfileGenerator` on a non-minified build with the same id as the benchmark
+build (the benchmarks are skipped in that build), then copies the profile into `androidApp/src`. Commit the changed
+file.
 
 ## Design review (screens against the comps)
 
@@ -310,4 +327,4 @@ Installing doesn't erase data; only the instrumented tests do.
 | *No connected devices* | The emulator hasn't finished booting, or `ANDROID_SERIAL` names one that isn't running. Check `adb devices` |
 | CI shows `Failed to find ColorBuffer` | Harmless noise from CI's software graphics. Look for `FAILED` lines instead |
 | A test passes locally but fails in CI | Rerun it on `ci_29` or `ci_37` (the API level that failed) with animations off ([step 3](#3-match-ci-exactly-when-ci-fails)). The small screen pushes things off screen |
-| A benchmark fails with *Home didn't show a workout* or *Home didn't come back* | The run crossed midnight. The reference histories end on the day they were built, so today has no workout. Run it again: the build makes new ones |
+| A benchmark or the profile generator fails with *Home didn't show a workout* or *Home didn't come back* | The run crossed midnight. The reference histories end on the day they were built, so today has no workout. Run it again: the build makes new ones |

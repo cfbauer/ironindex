@@ -28,11 +28,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.liftmatrix.android.R
+import app.liftmatrix.android.perf.BenchmarkTags
 import app.liftmatrix.android.perf.Interaction
 import app.liftmatrix.android.perf.endsInteractionWhenDrawn
 import app.liftmatrix.android.ui.components.WrappingTopAppBar
@@ -205,6 +207,7 @@ private fun TrainingTabs(selected: TrainingTab, onSelect: (TrainingTab) -> Unit)
                     )
                 },
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = if (entry == TrainingTab.HISTORY) Modifier.testTag(BenchmarkTags.HISTORY_TAB) else Modifier,
             )
         }
     }

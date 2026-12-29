@@ -31,7 +31,7 @@ import org.junit.runner.RunWith
  * reference phone (quickstart.md); emulator timings (CI) only show regressions.
  *
  * ```
- * ANDROID_SERIAL=<device> ./gradlew :benchmark:connectedBenchmarkAndroidTest
+ * ANDROID_SERIAL=<device> ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest
  * ```
  */
 @OptIn(ExperimentalMetricApi::class)

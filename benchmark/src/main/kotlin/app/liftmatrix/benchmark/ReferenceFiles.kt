@@ -5,8 +5,8 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 
 /**
- * The reference histories the benchmark build carries as assets (tools/refdata `benchmarkFiles`): 10 years and
- * 100,000 sets each, ending today.
+ * The reference histories the benchmark and profile builds carry as assets (tools/refdata `benchmarkFiles`): 10 years
+ * and 100,000 sets each, ending today.
  */
 internal object ReferenceFiles {
     /** The reference history (seed 1) as a Lift Matrix backup. */
@@ -24,8 +24,8 @@ private const val REPLACE_TIMEOUT_MS = 120_000L
 private const val WORK_TIMEOUT_MS = 120_000L
 
 /**
- * *Replace all data* with [file] through the benchmark build's BenchmarkActivity, then waits for the restarted app's
- * Home to show a workout (the reference histories end with one today).
+ * *Replace all data* with [file] through BenchmarkActivity, then waits for the restarted app's Home to show a workout
+ * (the reference histories end with one today).
  */
 internal fun UiDevice.replaceAllData(file: String) {
     startBenchmarkActivity("replace", file)

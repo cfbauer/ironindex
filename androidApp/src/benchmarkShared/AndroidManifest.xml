@@ -3,9 +3,10 @@
 
     <application>
         <!--
-            Benchmark build only: runs SC-003b's backup, restore, import and Add workouts on the reference histories
-            this build carries, for the Macrobenchmarks (T181). Exported so the benchmark module can start it with
-            `am start`; no other build has it.
+            Benchmark and profile builds only: runs SC-003b's backup, restore, import and Add workouts on the
+            reference histories these builds carry, for the Macrobenchmarks (T181), and loads the reference history
+            for the baseline profile generator (T182). Exported so the benchmark module can start it with `am start`;
+            no other build has it.
         -->
         <activity
             android:name="app.liftmatrix.android.benchmark.BenchmarkActivity"

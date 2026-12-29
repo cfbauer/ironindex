@@ -19,8 +19,9 @@ import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 
 /**
- * Benchmark build only (T181): runs SC-003b's work on the reference histories this build carries as assets
- * (`refdata/…`, from tools/refdata), so the Macrobenchmarks need neither the system file picker nor the share sheet.
+ * Benchmark and profile builds only (T181, T182): runs SC-003b's work on the reference histories these builds carry
+ * as assets (`refdata/…`, from tools/refdata), so the Macrobenchmarks need neither the system file picker nor the
+ * share sheet.
  * The benchmark module starts it with `am start -n <package>/app.liftmatrix.android.benchmark.BenchmarkActivity
  * --es action <action> --es file <asset>`:
  * - `replace`: *Replace all data* with the file, a Lift Matrix or FitNotes backup, as Restore / Import does once it
