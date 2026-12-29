@@ -183,6 +183,11 @@ Use the phone's name from `adb devices`, and leave out `suppressErrors`:
 ANDROID_SERIAL=<phone name> ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest
 ```
 
+An emulator run takes about 4 minutes. A phone run can take much longer: on a Pixel 9 Pro XL it took 44 minutes. Each
+run waits for Perfetto, the trace recorder, to start, and apps with a built-in browser (there, Reddit, Wyze and the
+Google app) can hold it up for about 30 s. Closing those apps first may help. The timings aren't affected, because they
+start after the trace does.
+
 To run one benchmark, add
 `-Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.benchmark.Release1Benchmarks#coldStart`.
 
