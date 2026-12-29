@@ -17,9 +17,10 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Writes a [ReferenceHistory] as a Lift Matrix backup (contracts/backup-file.md): a database created and seeded as on a
- * fresh install, the history added, personal records recalculated with the app's own rules, the `settings` row built
- * from the default settings, and the file compacted with a rollback journal, as Save Backup leaves it.
+ * Writes Lift Matrix backups (contracts/backup-file.md): a database created and seeded as on a fresh install, the rows
+ * added, personal records recalculated with the app's own rules, the `settings` row, and the file compacted with a
+ * rollback journal, as Save Backup leaves it. [write] adds a [ReferenceHistory] with the default settings; [create]
+ * takes any rows and settings (CsvEdgeCases).
  */
 internal object LiftMatrixBackupWriter {
     data class Written(
@@ -32,23 +33,11 @@ internal object LiftMatrixBackupWriter {
         val personalRecords: Int,
     )
 
-    fun write(file: File, history: ReferenceHistory): Written {
-        deleteDatabase(file)
-        DriverManager.getConnection("jdbc:sqlite:${file.path}").use { connection ->
-            val driver = ConnectionDriver(connection)
-            driver.execute(null, "PRAGMA foreign_keys = ON", 0)
-            driver.transaction { DatabaseFactory.Schema.create(driver) }
-            driver.execute(null, "PRAGMA user_version = ${DatabaseFactory.Schema.version}", 0)
-
-            driver.transaction { History(connection, history).insert() }
-            println("Recalculating personal records…")
-            val database = DatabaseFactory.open(driver)
-            Recompute(database, Transactions(database)).all()
-            SettingsSnapshot.write(driver, PrefKeys.all.associate { it.name to it.default })
-            check(driver.long("PRAGMA foreign_key_check") == null) { "The written history breaks a foreign key" }
-            driver.execute(null, "VACUUM", 0)
-
-            return Written(
+    fun write(file: File, history: ReferenceHistory): Written = create(
+        file = file,
+        fill = { connection -> History(connection, history).insert() },
+        report = { driver ->
+            Written(
                 workouts = history.workouts.size,
                 sets = driver.count("training_log"),
                 setComments = driver.count("Comment"),
@@ -58,6 +47,38 @@ internal object LiftMatrixBackupWriter {
                 personalRecords = driver.long("SELECT count(*) FROM training_log WHERE is_personal_record = 1")!!
                     .toInt(),
             )
+        },
+    )
+
+    /** Every setting at its default, as on a fresh install. */
+    val defaultSettings: Map<String, Any?> get() = PrefKeys.all.associate { it.name to it.default }
+
+    /**
+     * Writes a backup as Save Backup leaves it: a fresh install's seeded database, the rows [fill] adds on [file]'s
+     * connection, personal records recalculated, the `settings` row from [settings], and the file compacted. [report]
+     * reads the finished file before it is closed.
+     */
+    fun <T> create(
+        file: File,
+        settings: Map<String, Any?> = defaultSettings,
+        fill: (Connection) -> Unit,
+        report: (SqlDriver) -> T,
+    ): T {
+        deleteDatabase(file)
+        DriverManager.getConnection("jdbc:sqlite:${file.path}").use { connection ->
+            val driver = ConnectionDriver(connection)
+            driver.execute(null, "PRAGMA foreign_keys = ON", 0)
+            driver.transaction { DatabaseFactory.Schema.create(driver) }
+            driver.execute(null, "PRAGMA user_version = ${DatabaseFactory.Schema.version}", 0)
+
+            driver.transaction { fill(connection) }
+            println("Recalculating personal records…")
+            val database = DatabaseFactory.open(driver)
+            Recompute(database, Transactions(database)).all()
+            SettingsSnapshot.write(driver, settings)
+            check(driver.long("PRAGMA foreign_key_check") == null) { "The written history breaks a foreign key" }
+            driver.execute(null, "VACUUM", 0)
+            return report(driver)
         }
     }
 

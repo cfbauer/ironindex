@@ -208,6 +208,10 @@ This is the baseline behaviour Lift Matrix starts from. Everything here is a req
 - Q: How does the rest timer dialog show its time? → A: As M:SS (`3:00`, `1:15`, `60:00` at the top), the pill's minutes-and-seconds reading in place of a count of seconds, at the owner's request after trying the simpler dialog on the phone; the comps draw it. TalkBack reads it in minutes and seconds: "Start rest timer, 3 minutes", "Pause rest timer, 2 minutes 53 seconds left". − and + still step 10 seconds within 1–3600 (4.5)
 - Q: Where is the privacy policy, and what does it say? → A: In the repo as `docs/privacy-policy.md`, which Settings › Other › *Privacy policy* opens in the browser from its page on GitHub's main branch, the address Google Play's listing gives too; decided by the owner. It says the app keeps everything on the phone, has no account, no internet access and no ads, analytics or crash reporting, and that Android backup and device transfer include the database and preferences, end-to-end encrypted when the phone has a screen lock, and can be turned off in system settings. It names the owner as the developer, and questions go to the repo's issues page. The release build's manifest is checked for the internet permission, so the policy stays true until Drive backup changes it (2, 14.1)
 
+### Session 2026-12-28
+
+- Q: Which separator and decimal mark does the CSV export use? → A: The ones a spreadsheet in the device's language expects: `;` between cells and `62,5` where the locale writes decimals with a comma (German, French, Spanish and others), otherwise `,` and `62.5`, decided by the owner. The fixed format failed in Google Sheets set to German, which turned `27.5` and `3.1` into dates and left `62.5` as text (T192). A spreadsheet set to the other kind of language may read the decimals as text (13.4)
+
 ---
 
 ## 1. Product summary
@@ -303,7 +307,7 @@ available to every user.
   rows to metres (2).
 - **Duration** `duration_seconds`: whole seconds.
 - **Number entry** accepts the device locale's decimal separator (`1,5` reads as 1.5 in a comma-decimal locale); storage
-  and exports always use `.`.
+  always uses `.`. CSV exports follow the locale (13.4).
 - **Dates** are text: `yyyy-MM-dd`; measurement time `HH:mm:ss`; comment timestamps `yyyy-MM-dd HH:mm:ss`. Date ranges
   compare as text, inclusive on both ends.
 - **Booleans** are 0/1 integers. Colours are signed ARGB ints.
@@ -1068,7 +1072,7 @@ Settings → Spreadsheet Export: *Save Export* or *Share Export*, Workout Data o
 until the body tracker ships), *Include timestamp in file name* (`export_include_timestamp`, false), *Include comments
 in export* (`export_include_comments`, false). The checkboxes are saved as soon as they are ticked.
 
-UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,`, LF rows, no trailing newline, header row unquoted, numbers rounded to 2 decimals, dates
+UTF-8 with a BOM (`EF BB BF`, so Excel detects the encoding), delimiter `,` with `.` decimals (`62.5`), or `;` with `,` decimals (`62,5`) when the device locale writes decimals with a comma, as spreadsheets in that language expect (owner, T192), LF rows, no trailing newline, header row unquoted, numbers rounded to 2 decimals, dates
 `yyyy-MM-dd`. Comment cells are quoted (quotes doubled, newlines → space, empty → `""`); every other text cell (exercise and category names, units) is quoted the same way; numeric and date
   cells are not.
 

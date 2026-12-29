@@ -5,6 +5,7 @@ import app.liftmatrix.core.db.createTestDriver
 import app.liftmatrix.core.db.exec
 import app.liftmatrix.core.platform.FakeClock
 import app.liftmatrix.core.platform.FakeNameResolver
+import app.liftmatrix.core.platform.FakeNumberFormatter
 import app.liftmatrix.core.platform.NameResolver
 import app.liftmatrix.core.prefs.UnitSystem
 import app.liftmatrix.core.testing.withDefaultLocale
@@ -24,7 +25,9 @@ class CsvExportTest {
         options: CsvOptions = CsvOptions(),
         unitSystem: UnitSystem = UnitSystem.METRIC,
         names: NameResolver = FakeNameResolver(),
-    ): CsvFile = CsvExporter(database, names, FakeClock()).workoutData(options, unitSystem)
+        decimalSeparator: Char = '.',
+    ): CsvFile = CsvExporter(database, names, FakeClock(), FakeNumberFormatter(decimalSeparator))
+        .workoutData(options, unitSystem)
 
     private fun text(file: CsvFile): String = file.bytes.copyOfRange(BOM.size, file.bytes.size).decodeToString()
 
@@ -67,19 +70,48 @@ class CsvExportTest {
     }
 
     @Test
-    fun aCommaDecimalLocaleStillWritesADot() {
-        val csv = withDefaultLocale("de-DE") { text(export()) }
+    fun aCommaDecimalPhoneWritesCommaDecimalsBetweenSemicolons() {
+        assertEquals(
+            listOf(
+                "Date;Exercise;Category;Weight;Weight Unit;Reps;Distance;Distance Unit;Time",
+                "2026-11-19;\"Treadmill Running\";\"Cardio\";;\"\";;5,25;\"km\";1:02:05",
+                "2026-11-20;\"Barbell Flat Bench Press\";\"Chest\";62,5;\"kg\";8;;\"\";",
+                "2026-11-20;\"Rows, \"\"Pendlay\"\" style\";\"Back, \"\"upper\"\"\";100;\"kg\";5;;\"\";",
+                "2026-11-20;\"Plate Pinch\";\"Back, \"\"upper\"\"\";35,27;\"lbs\";;;\"\";",
+                "2026-11-22;\"Treadmill Running\";\"Cardio\";;\"\";;800;\"m\";0:04:00",
+            ).joinToString("\n"),
+            text(export(decimalSeparator = ',')),
+        )
+    }
+
+    @Test
+    fun theFormatFollowsThePhonesNumberFormatNotTheDefaultLocale() {
+        val csv = withDefaultLocale("de-DE") { text(export(decimalSeparator = '.')) }
         assertTrue("62.5" in csv)
-        assertTrue("5.25" in csv)
         assertFalse("62,5" in csv)
+        assertFalse(';' in csv)
+    }
+
+    @Test
+    fun textWithCommasStaysInOneCellBetweenSemicolons() {
+        val rows = parse(text(export(CsvOptions(includeComments = true), decimalSeparator = ',')), separator = ';')
+        val row = rows[3]
+        assertEquals("Rows, \"Pendlay\" style", row[1])
+        assertEquals("Back, \"upper\"", row[2])
+        assertEquals("100", row[WEIGHT])
+        assertEquals("Grip gave out, next time \"straps\"", row.last())
+        assertEquals("62,5", rows[2][WEIGHT])
     }
 
     @Test
     fun everyRowHasTheHeadersColumnCount() {
-        listOf(false, true).forEach { comments ->
-            val rows = parse(text(export(CsvOptions(includeComments = comments))))
-            val width = rows.first().size
-            rows.forEach { assertEquals(width, it.size, "row $it") }
+        listOf('.' to ',', ',' to ';').forEach { (decimalSeparator, separator) ->
+            listOf(false, true).forEach { comments ->
+                val csv = text(export(CsvOptions(includeComments = comments), decimalSeparator = decimalSeparator))
+                val rows = parse(csv, separator)
+                val width = rows.first().size
+                rows.forEach { assertEquals(width, it.size, "row $it") }
+            }
         }
     }
 
@@ -129,8 +161,11 @@ class CsvExportTest {
         assertEquals("text/csv", CsvFile.MIME_TYPE)
     }
 
-    /** A standard (RFC 4180) CSV reader: quoted cells, doubled quotes, commas and line breaks inside quotes. */
-    private fun parse(csv: String): List<List<String>> {
+    /**
+     * A standard (RFC 4180) CSV reader with [separator] between cells: quoted cells, doubled quotes, separators and
+     * line breaks inside quotes.
+     */
+    private fun parse(csv: String, separator: Char = ','): List<List<String>> {
         val rows = mutableListOf(mutableListOf<String>())
         val cell = StringBuilder()
         fun endCell() {
@@ -145,7 +180,7 @@ class CsvExportTest {
                 quoted && c == '"' && csv.getOrNull(i + 1) == '"' -> cell.append('"').also { i++ }
                 c == '"' -> quoted = !quoted
                 quoted -> cell.append(c)
-                c == ',' -> endCell()
+                c == separator -> endCell()
                 c == '\n' -> endCell().also { rows += mutableListOf<String>() }
                 else -> cell.append(c)
             }

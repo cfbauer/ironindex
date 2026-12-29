@@ -29,7 +29,10 @@ interface NameResolver {
     fun measurementName(name: String, builtinKey: String?): String
 }
 
-/** Locale-aware number entry and display (FR-092). Storage and exports never use this: they always use `.`. */
+/**
+ * Locale-aware number entry and display (FR-092). Storage never uses it: it always uses `.`. The CSV export reads only
+ * [decimalSeparator], to pick its cell separator and decimal mark (contracts/csv-export.md).
+ */
 interface NumberFormatter {
     /** The locale's decimal separator, accepted on entry alongside `.`. */
     val decimalSeparator: Char

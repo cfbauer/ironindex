@@ -80,5 +80,5 @@ val coreModule = module {
     single { BackupCreator(get(), get(), get()) }
     single { MergeImporter(get(), get()) }
     single { RestoreService(get(), get(), get(), get(), get(), get()) }
-    single { CsvExporter(get(), get(), get()) }
+    single { CsvExporter(get(), get(), get(), get()) }
 }

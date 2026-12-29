@@ -66,3 +66,13 @@ tasks.register("benchmarkFiles") {
     description = "Writes the reference histories the benchmark build carries (T181)."
     dependsOn(benchmarkFileTasks)
 }
+
+// The backup for checking Spreadsheet Export in spreadsheet apps (T192): tools/refdata/fixtures/csv-edge-cases.liftmatrix,
+// which is committed. Run it again only when CsvEdgeCases changes.
+tasks.register<JavaExec>("csvEdgeCases") {
+    group = "build"
+    description = "Writes the CSV edge-case backup to tools/refdata/fixtures (T192)."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("app.liftmatrix.refdata.CsvEdgeCases")
+    args(layout.projectDirectory.file("fixtures/csv-edge-cases.liftmatrix").asFile.absolutePath)
+}

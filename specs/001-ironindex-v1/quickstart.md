@@ -80,7 +80,7 @@ Run each on a fresh install, on both emulators. The full acceptance scenarios ar
 | 11 | Uninstall, reinstall, restore the backup | All data and settings are back, PRs are recalculated, and the app restarts |
 | 12 | Restore a file with `user_version` set one higher | Refused with the newer-version message, and the data is unchanged |
 | 13 | Export workouts to CSV with an exercise renamed to `Press, "heavy"` | Opens in a spreadsheet with the name in one cell |
-| 14 | Switch the device to German and type `62,5` kg | Saved as 62.5 kg. CSV still writes `62.5` |
+| 14 | Switch the device to German and type `62,5` kg, then export workouts to CSV | Saved as 62.5 kg. The CSV writes `62,5`, with `;` between cells |
 | 15 | Set system font size to the maximum (200%) | No clipped or overlapping text on Home, the training screen or Settings |
 | 16 | Turn on airplane mode and repeat scenarios 3–9 | Everything works (SC-006) |
 | 17 | Log sets, change a setting and export a CSV. Select the local transport (`adb shell bmgr transport com.android.localtransport/.LocalTransport`; wait a minute after boot if it is not listed yet), run `adb shell bmgr backupnow <package>`, then uninstall and reinstall | Restore happens during the reinstall. Sets and the changed setting are back, and the `LiftMatrix/` export folder is empty (research R14). The app must have been opened once since install, or Android skips it as stopped and the backup is silently empty |

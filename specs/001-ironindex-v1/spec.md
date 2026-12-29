@@ -410,6 +410,14 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
   beside the tester build and never touch its data. The build carries the reference histories. The benchmarks report
   each timing, and a criterion is met when the median on the reference phone is under its limit (research R4, R13)
 
+### Session 2026-12-28
+
+- Q: Which separator and decimal mark does the CSV export use? → A: The ones a spreadsheet in the phone's language
+  expects, decided by the owner: `;` between cells and `62,5` where the language writes decimals with a comma (German,
+  French, Spanish and others), otherwise `,` and `62.5`. The single fixed format failed in Google Sheets set to German,
+  which turned `27.5` and `3.1` into dates and left `62.5` as text (T192). A spreadsheet set to the other kind of
+  language may read the decimals as text (Detail §13.4, contracts/csv-export.md)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)
