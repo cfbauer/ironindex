@@ -148,9 +148,17 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
     notification. It needs no service.
   - **Timer logic:** the state machines live in `shared/domain/timers`. Android drives them through the `TimerHost`
     platform interface.
-- **Open check for implementation**: Google Play's foreground-service type policy. The detail spec names
-  "media playback" for the sound. If Play review rejects `mediaPlayback` for a countdown, fall back to `specialUse`
-  with a declared justification. Neither choice changes behaviour.
+- **Foreground-service type**: `specialUse`, decided by the owner on 2026-12-29 (T310). It was `mediaPlayback`.
+  - **Why:** Google Play describes `mediaPlayback` as continuing audio or video in the background, and its declaration
+    video must show the user starting playback. The countdown is silent until its finish alert. `specialUse` covers
+    valid uses no other type does. `shortService` stops after about 3 minutes, and a rest can last 60.
+  - **Play's criteria** (Device and Network Abuse policy): the user starts the rest, sees it and can cancel it, a late
+    alert would defeat its purpose, and it ends by itself. Google's pages don't mention countdowns, so approval isn't
+    certain. Google reviews the reason in the manifest property and the App content declaration (T312).
+  - **Android 17's background audio limits** (target SDK 37): sound from the background needs a foreground service, not
+    `shortService`, with while-in-use access. The service gets that access by starting while the app is on screen.
+  - **Sources**, read 2026-12-29: support.google.com/googleplay/android-developer/answer/13392821 and 13315670;
+    developer.android.com/develop/background-work/services/fgs/service-types and /about/versions/17/changes/bg-audio.
 - **Notifications**: request `POST_NOTIFICATIONS` on Android 13+ when the rest timer or backup notifications are first
   used. When it is denied, show the in-dialog banner that opens system settings (Detail §4.5).
 

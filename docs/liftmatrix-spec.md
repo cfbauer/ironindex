@@ -218,6 +218,7 @@ This is the baseline behaviour Lift Matrix starts from. Everything here is a req
 - Q: How do the running pill and the notification show a full hour? → A: As `60:00`, like the dialog, never `1:00:00`; decided by the owner. The exercise notes dialog shows a one-hour default rest the same way. The workout timer and set times keep hours, since they can run past an hour (4.5, 4.7)
 - Q: Which way does the notification's bar move? → A: Like the running pill's: it shows the time gone, empty when the rest starts and filling from the start edge (the left, or the right in a right-to-left language) until it is full at 0:00; decided by the owner. Until now it showed the time left and emptied the other way (4.5)
 - Q: What does Home's date bar show under *Today*, *Yesterday* or *Tomorrow* when the long date won't fit on one line? → A: The short date (`EEE, MMM d`: "Wed, Dec 30"), with the year when not the current year; decided by the owner. The choice is made per day, so *Today* can keep its long date while *Tomorrow* shows the short one. Where the long date fits, nothing changes, and TalkBack reads the full date either way. On a 360 dp screen at 100 % text the long date wrapped onto two lines ("Wednesday, December / 30") (4.1)
+- Q: Which foreground service type does the rest timer declare? → A: Special use, not media playback; decided by the owner. The countdown is silent until its finish alert, and Google Play expects media playback to be audio or video the user starts. Nothing the user sees or hears changes (2)
 
 ---
 
@@ -243,8 +244,8 @@ available to every user.
 - The rest timer runs as a foreground service with a notification for the whole countdown; the workout timer uses a
   plain ongoing notification (4.5, 4.6).
 - Needed device capabilities: network (Drive backup), notifications (timers, backup notices), vibration (rest timer),
-  background scheduling that survives reboots (automatic backup), foreground service for media playback (rest timer
-  sound).
+  background scheduling that survives reboots (automatic backup), foreground service of type special use (rest
+  timer).
 - **Accessibility:** every control works with TalkBack; every drag-to-reorder list also offers Move up / Move down;
   text scales to 200% without clipping; touch targets are at least 48 dp; text contrast is at least 4.5:1 in both
   themes; colour is never the only signal (good/bad changes, PRs, completed sets and category dots also carry text, an

@@ -43,7 +43,8 @@ import org.koin.android.ext.android.inject
  * [AndroidTimerHost] is active and stops itself when the host goes idle. The countdown itself is the shared
  * [RestTimer]; the notification's *Cancel* action cancels it, silently.
  *
- * Type `mediaPlayback`, because the finish beep plays from here (AndroidManifest.xml, research R8's open check).
+ * Type `specialUse`, because no other type covers a countdown (AndroidManifest.xml, research R8, T310). Android 13 and
+ * earlier don't know the type, and ServiceCompat leaves it out there.
  */
 class RestTimerService : Service() {
     private val host: AndroidTimerHost by inject()
@@ -64,7 +65,7 @@ class RestTimerService : Service() {
                 this,
                 TimerNotifications.REST_NOTIFICATION_ID,
                 host.notification(),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
             )
         }
         // stopSelfResult(id) keeps the service when a newer start is already on its way (cancel, then start again).

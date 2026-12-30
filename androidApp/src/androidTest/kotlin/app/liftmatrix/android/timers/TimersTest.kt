@@ -3,6 +3,9 @@ package app.liftmatrix.android.timers
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
@@ -38,6 +41,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.liftmatrix.android.R
 import app.liftmatrix.android.a11y.setAccessibleContent
 import app.liftmatrix.android.service.AndroidTimerHost
+import app.liftmatrix.android.service.RestTimerService
 import app.liftmatrix.android.service.TimerNotifications
 import app.liftmatrix.android.testing.FreshInstall
 import app.liftmatrix.android.ui.AppNavHost
@@ -354,6 +358,29 @@ class TimersTest {
         assertEquals(RestTimerState.Idle, restTimer.state.value)
         assertTrue(!host.active.value)
         waitUntil { activeNotification(TimerNotifications.REST_NOTIFICATION_ID) == null }
+    }
+
+    /**
+     * T310: the rest timer's service is `specialUse`, with the reason Google Play reviews, and the app no longer asks
+     * for the media playback permission.
+     */
+    @Test
+    fun theRestTimerServiceIsDeclaredAsSpecialUse() {
+        val service = ComponentName(context, RestTimerService::class.java)
+        val type = context.packageManager.getServiceInfo(service, 0).foregroundServiceType
+        assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, type)
+
+        val permissions = context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+            .requestedPermissions.orEmpty().toList()
+        assertTrue(Manifest.permission.FOREGROUND_SERVICE_SPECIAL_USE in permissions)
+        assertFalse(Manifest.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK in permissions)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val reason = context.packageManager
+                .getProperty(PackageManager.PROPERTY_SPECIAL_USE_FGS_SUBTYPE, service).string
+            assertFalse("a reason for Google Play's review", reason.isNullOrBlank())
+        }
     }
 
     /**

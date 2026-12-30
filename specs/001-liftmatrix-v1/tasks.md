@@ -1840,6 +1840,40 @@ scenarios 8, 15 and 16 pass again on both emulators.
 
 ---
 
+## Phase 15p: Publish to Google Play (2026-12-29)
+
+**Purpose**: Ship release 1 on Google Play. The name, application id, icon and privacy policy are ready (T188, T189,
+T298, T300), and the release checks pass (T192, T193).
+
+**Decided by the owner (2026-12-29):**
+
+- Google generates the app signing key (Play App Signing), rather than Play using the tester key, whose certificate says
+  "IronIndex Testing". The two testers move their data once, with Backup and Restore / import.
+- There is no developer account yet. The owner is considering a new Google account, separate from their personal one.
+
+- [ ] T308 (owner) Open the Google Play developer account.
+  - Choose the Google account that will own it, turn on 2-Step Verification, and set a recovery email and phone.
+  - Choose Personal or Organization. An organization needs a D-U-N-S number. A personal account created after 13 November 2023 needs T315's closed test before production.
+  - Pay the registration fee and finish Google's identity and contact checks. Before confirming, check which contact details Google Play will show publicly.
+- [ ] T309 Sign and version the Play build in androidApp/build.gradle.kts.
+  - Make a new upload key named for Lift Matrix in `~/sites/_keys/liftmatrix`, and point the gitignored keystore.properties at it. It only proves uploads come from the owner; Google's key signs what users install. Keep the tester key, and never commit either. The owner keeps a backup of the upload key and its password.
+  - Rename the `tester` signing config and correct its comments, which describe sideloaded builds.
+  - Raise `versionCode` to 3 and set `versionName` (suggested 1.0.0; the owner confirms).
+  - Build with `./gradlew :androidApp:bundleRelease`. Check the bundle's signature, id, version and permissions (no internet), and try the APKs made from it on ci_29 and ci_37.
+- [X] T310 Settle the rest timer's foreground service type before the first upload (service/RestTimerService.kt, AndroidManifest.xml, research R8) (done 2026-12-29. **Decided by the owner:** `specialUse`; research R8 has the reasons and sources. The manifest has the type, its permission and the reason Google reviews, which T312's declaration should match. **Test:** TimersTest `theRestTimerServiceIsDeclaredAsSpecialUse` failed before and passes. TimersTest passes 13 of 13 on `ci_37` and `ci_29`; the first `ci_29` run failed `tickingTheLastSetCompleteStopsTheWorkoutTimerAndSavesTheTime`, which then passed 6 of 6 alone and in the full rerun. That test reads the workout timer straight after the time is saved, without waiting for it to clear, and doesn't use this service. **Recheck, release build on `ci_37`:** a 30-second rest with the screen locked and deep Doze forced ran as type 0x40000000, played the beep at zero with Android's background audio limits enabled, and stopped the service.)
+  - It is `mediaPlayback`, which Google Play expects to be playback the user starts. A countdown that plays a sound at the end may be rejected. The alternative is `specialUse` with a written justification.
+  - Read Google's current policy, recommend one, and get the owner's decision. If it changes, update the manifest, service, tests, Detail §2 and research R8, then rerun TimersTest on ci_37 and ci_29.
+- [ ] T311 [P] Write the store listing in docs/store/: app name (30 characters at most), short description (80), full description (4,000), release notes, category and contact details. Describe only release 1's features. Add phone screenshots with sample data and a 1024 × 500 feature graphic, beside the existing play-icon-512.png. The owner approves the text and pictures.
+- [ ] T312 [P] Draft the App content answers in docs/store/app-content.md: privacy policy address, data safety, ads, app access, target audience, content rating, health apps and the foreground service declaration (after T310). Check each against the manifest and docs/privacy-policy.md. Record the demo video of the rest timer that the declaration asks for.
+- [ ] T313 Merge this branch to main through a PR (merge commit), once the owner approves, so the public privacy policy and source match the build. Check that the policy's address opens while signed out.
+- [ ] T314 (owner, with my drafts) Create the app in Play Console as "Lift Matrix", choose the Google-generated signing key, fill in the listing and App content, and upload the bundle to **internal testing**.
+  - Move the two testers. Google's key differs from the tester key, so the Play build can't install over the sideloaded one. Each tester makes a Backup, saves it **outside the app** and checks the file is there, uninstalls, installs from Play, then uses Restore / import. Check the history and settings before deleting the backup.
+  - From then on testers update through Play. Send no more sideloaded builds.
+- [ ] T315 (owner) Run the closed test, if the account needs one: at least 12 testers opted in for 14 days in a row. The two current testers count if they join it, so at least 10 more are needed. Internal testing doesn't count. Fix what testers report, then apply for production access.
+- [ ] T316 Release to production: the owner sends the release for review and publishes it. Then install it from Play on a phone, tag the commit `v<versionName>`, and record the version, date and review outcome in checklists/release-1.md.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -1864,6 +1898,7 @@ scenarios 8, 15 and 16 pass again on both emulators.
 - **Rest timer shows M:SS (Phase 15m)**: no dependencies on open tasks. T301 touches RestTimerDialog.kt, strings.xml, tokens.md and the timer, offline, large-text and design-capture tests. Do it before T299, which moves the specs folder, and before the benchmarks (T181–T183).
 - **Fixes from the quickstart run (Phase 15n)**: no dependencies on open tasks. T302 and T303 both edit HomeScreen.kt, so run them one after the other, T302 first. Do both before T299, which moves the specs folder. Then rerun scenarios 8 and 16 on both emulators (T303's recheck reran 15) and tick T193 (done 2026-12-29).
 - **Rest timer and Home's date line (Phase 15o)**: no dependencies on open tasks. T304, T306 and T307 all edit RestTimerService.kt, TimersTest and Detail §4.5, so run them one after another. T305 (DateBar.kt, tokens.md › Dates and a new date bar test) shares no files with them and can run alongside. Do all four before T299, which moves the specs folder. All four done 2026-12-29.
+- **Publish to Google Play (Phase 15p)**: T308 can start now and blocks T314. T310 comes before T309's final build and T312's foreground service answer. T309–T313 come before T314, then T315 and T316 in order. T311 can run alongside the rest.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies
@@ -1926,7 +1961,7 @@ Task: "Implement the share-text formatter in shared/src/commonMain/kotlin/app/li
 1. Add US2 and US3 (the rest of P1), validating each on its own.
 2. Add US4, US5, US6, US7 and US12 (P2).
 3. Run Phase 15: benchmarks on the reference phone, accessibility checks, quickstart scenarios 1–19.
-4. Ship. The name and application id are final (Lift Matrix, `app.liftmatrix`; T189, T298).
+4. Ship through Phase 15p (T308–T316). The name and application id are final (Lift Matrix, `app.liftmatrix`; T189, T298).
 
 ### Later Updates
 
