@@ -304,6 +304,9 @@ Rules the design review of 2026-12-17 set, so the same thing looks the same ever
     sentences. This covers the line under Home's *Today*, *Yesterday* or *Tomorrow*, workout detail's title, the workout sheet's header, the workout panel's
     date, History's and the list view's day headers, the workout time dialog's date, and a dialog's sentence such as
     "…copy the selected sets to Thursday, November 26?".
+  - The line under Home's *Today*, *Yesterday* or *Tomorrow* is the short date instead on a day whose long date won't
+    fit on one line, as on a 360 dp screen at 100 % text: *Tomorrow* over "Wed, Dec 30", while *Today* keeps "Tuesday,
+    December 29" (2026-12-29).
   - **Short** (`EEE, MMM d`: "Tue, Nov 24") where the date shares a compact line with other words. Examples: an action
     title such as "Copy to Thu, Nov 26", the subtitle "From Tue, Nov 24", the copy and move notices, *Copy previous
     workout*'s line, and Delete workout history's dates.

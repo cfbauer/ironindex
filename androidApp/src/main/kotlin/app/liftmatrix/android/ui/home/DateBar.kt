@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +58,11 @@ import kotlin.math.ceil
  * screen's rule ("Logging at 200 % text": the title drops under the app bar actions and wraps). The arrows and ⋮ stay
  * where they are. The check covers every title the bar can show, so the date doesn't move as the user pages between
  * days. In English on a 360 dp screen it stays up to 130 % and drops from 150 %.
+ *
+ * Under *Today*, *Yesterday* or *Tomorrow* the date is the long one where it fits on one line in the width the title
+ * gets, between the arrows or under them, and the short one where it doesn't (T305): on a 360 dp screen at 100 % text,
+ * *Today* can keep "Tuesday, December 29" while *Tomorrow* shows "Wed, Dec 30". The drop under the arrows is still
+ * decided from the long date's words, which are never narrower than the short date's.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -71,7 +78,8 @@ internal fun DateBar(
 ) {
     val title = dayTitle(date, today)
     val subtitleStyle = MaterialTheme.typography.bodySmall
-    val widestWord = widestDateWord(title, subtitleStyle)
+    val measurer = rememberTextMeasurer()
+    val widestWord = widestDateWord(measurer, title, subtitleStyle)
     val emptySlot = IronTheme.spacing.touchTarget
     Layout(
         content = {
@@ -83,7 +91,7 @@ internal fun DateBar(
                 onLongClick = onJumpBack,
                 modifier = Modifier.testTag(BenchmarkTags.PREVIOUS_DAY),
             )
-            DateTitle(title, subtitleStyle, onToday)
+            DateTitle(title, subtitleStyle, measurer, onToday)
             RoundArrow(
                 icon = R.drawable.ic_chevron_right,
                 description = stringResource(R.string.home_next_day),
@@ -123,31 +131,48 @@ internal fun DateBar(
     }
 }
 
-/** The day's title over its date; the screen's heading for TalkBack, now that Home has no app bar title. */
+/**
+ * The day's title over its date; the screen's heading for TalkBack, now that Home has no app bar title. The date is
+ * the short one when the long one won't fit on one line in the width the date bar gives the title (T305). TalkBack
+ * reads the long one either way.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DateTitle(title: DayTitleText, subtitleStyle: TextStyle, onToday: () -> Unit) {
+private fun DateTitle(title: DayTitleText, subtitleStyle: TextStyle, measurer: TextMeasurer, onToday: () -> Unit) {
     val description = stringResource(R.string.home_date_description, title.spoken)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .heightIn(min = IronTheme.spacing.touchTarget)
-            .clip(MaterialTheme.shapes.medium)
-            .combinedClickable(role = Role.Button, onClick = onToday)
-            .semantics(mergeDescendants = true) {
-                contentDescription = description
-                heading()
-            }
-            .padding(horizontal = TITLE_PADDING, vertical = 4.dp),
-    ) {
-        Text(title.title, style = DayTitleStyle, textAlign = TextAlign.Center)
-        Text(
-            title.subtitle,
-            style = subtitleStyle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+    BoxWithConstraints(propagateMinConstraints = true) {
+        val textWidth = constraints.maxWidth - with(LocalDensity.current) { 2 * TITLE_PADDING.roundToPx() }
+        val subtitle = remember(measurer, title, subtitleStyle, textWidth) {
+            measurer.subtitleFor(title, subtitleStyle, textWidth)
+        }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .heightIn(min = IronTheme.spacing.touchTarget)
+                .clip(MaterialTheme.shapes.medium)
+                .combinedClickable(role = Role.Button, onClick = onToday)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = description
+                    heading()
+                }
+                .padding(horizontal = TITLE_PADDING, vertical = 4.dp),
+        ) {
+            Text(title.title, style = DayTitleStyle, textAlign = TextAlign.Center)
+            Text(
+                subtitle,
+                style = subtitleStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
+}
+
+/** The long date if it fits on one line [width] pixels wide, as [DateTitle] draws it, or else the short one. */
+private fun TextMeasurer.subtitleFor(title: DayTitleText, style: TextStyle, width: Int): String {
+    if (title.shortSubtitle == title.subtitle) return title.subtitle
+    val layout = measure(title.subtitle, style, constraints = Constraints(maxWidth = width.coerceAtLeast(0)))
+    return if (layout.lineCount == 1) title.subtitle else title.shortSubtitle
 }
 
 /**
@@ -155,8 +180,7 @@ private fun DateTitle(title: DayTitleText, subtitleStyle: TextStyle, onToday: ()
  * weekdays in the user's language) and of this day's subtitle, as [DateTitle] draws them.
  */
 @Composable
-private fun widestDateWord(title: DayTitleText, subtitleStyle: TextStyle): Int {
-    val measurer = rememberTextMeasurer()
+private fun widestDateWord(measurer: TextMeasurer, title: DayTitleText, subtitleStyle: TextStyle): Int {
     val base = LocalTextStyle.current
     val locale = currentLocale()
     val relative = listOf(R.string.today, R.string.yesterday, R.string.tomorrow).map { stringResource(it) }

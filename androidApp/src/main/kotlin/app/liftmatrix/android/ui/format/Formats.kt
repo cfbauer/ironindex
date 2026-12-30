@@ -79,8 +79,17 @@ fun totalWeight(value: Double): String =
  * The day's title, its second line, and the full date (Detail §4.1, Home design). The title is *Today*, *Yesterday*,
  * *Tomorrow* or the weekday ("Wednesday"); the second line is the full date under a relative word, or the date without
  * its weekday ("September 30") under a weekday, so a date never wraps the title onto two lines.
+ *
+ * [shortSubtitle] is the second line where [subtitle] won't fit on one line: the short date under a relative word
+ * ("Wed, Dec 30"), which Home's date bar shows on a narrow screen (T305). Under a weekday it is [subtitle], which fits.
  */
-data class DayTitleText(val title: String, val subtitle: String, val fullDate: String, val isRelative: Boolean) {
+data class DayTitleText(
+    val title: String,
+    val subtitle: String,
+    val fullDate: String,
+    val isRelative: Boolean,
+    val shortSubtitle: String = subtitle,
+) {
     /** What TalkBack reads: "Today, Sunday, November 29", or just the date. */
     val spoken: String
         @Composable @ReadOnlyComposable
@@ -94,10 +103,12 @@ data class DayTitleText(val title: String, val subtitle: String, val fullDate: S
 fun dayTitle(date: LocalDate, today: LocalDate): DayTitleText {
     val includeYear = date.year != today.year
     val full = longDate(date, includeYear)
+    val short = shortDate(date, includeYear)
+    fun relative(word: String) = DayTitleText(word, full, full, isRelative = true, shortSubtitle = short)
     return when (DateTitle.of(date, today)) {
-        DateTitle.Today -> DayTitleText(stringResource(R.string.today), full, full, isRelative = true)
-        DateTitle.Yesterday -> DayTitleText(stringResource(R.string.yesterday), full, full, isRelative = true)
-        DateTitle.Tomorrow -> DayTitleText(stringResource(R.string.tomorrow), full, full, isRelative = true)
+        DateTitle.Today -> relative(stringResource(R.string.today))
+        DateTitle.Yesterday -> relative(stringResource(R.string.yesterday))
+        DateTitle.Tomorrow -> relative(stringResource(R.string.tomorrow))
         is DateTitle.Date -> {
             val locale = currentLocale()
             DayTitleText(

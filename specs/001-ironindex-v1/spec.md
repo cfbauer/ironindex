@@ -428,6 +428,9 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
   owner; so does a one-hour default rest in the exercise notes (Detail §4.5, §4.7)
 - Q: Which way does the notification's bar move? → A: Like the running pill's, decided by the owner: it shows the time
   gone, empty at the start and filling from the start edge until it is full at 0:00 (Detail §4.5)
+- Q: What does Home's date bar show under *Today*, *Yesterday* or *Tomorrow* when the long date won't fit on one line?
+  → A: The short date ("Wed, Dec 30"), decided by the owner. The choice is made per day; where the long date fits,
+  nothing changes, and TalkBack reads the full date either way (Detail §4.1)
 
 ## User Scenarios & Testing *(mandatory)*
 

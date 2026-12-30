@@ -217,6 +217,7 @@ This is the baseline behaviour Lift Matrix starts from. Everything here is a req
 - Q: Does the rest timer's notification show an icon in the status bar? → A: Yes, as installed, with no setting changed; decided by the owner. Its channel is at the default level, because Android 17 shows no status bar icon for a silent notification, but has no sound or vibration of its own, and the notification alerts only once, so the countdown still makes no sound, vibration or pop-up. The finish beep and vibration stay the app's, as the rest timer settings ask. The channel has a new id, since an app can't raise an existing channel's level, and the old silent one is deleted. The workout timer's channel stays silent (4.5)
 - Q: How do the running pill and the notification show a full hour? → A: As `60:00`, like the dialog, never `1:00:00`; decided by the owner. The exercise notes dialog shows a one-hour default rest the same way. The workout timer and set times keep hours, since they can run past an hour (4.5, 4.7)
 - Q: Which way does the notification's bar move? → A: Like the running pill's: it shows the time gone, empty when the rest starts and filling from the start edge (the left, or the right in a right-to-left language) until it is full at 0:00; decided by the owner. Until now it showed the time left and emptied the other way (4.5)
+- Q: What does Home's date bar show under *Today*, *Yesterday* or *Tomorrow* when the long date won't fit on one line? → A: The short date (`EEE, MMM d`: "Wed, Dec 30"), with the year when not the current year; decided by the owner. The choice is made per day, so *Today* can keep its long date while *Tomorrow* shows the short one. Where the long date fits, nothing changes, and TalkBack reads the full date either way. On a 360 dp screen at 100 % text the long date wrapped onto two lines ("Wednesday, December / 30") (4.1)
 
 ---
 
@@ -363,9 +364,9 @@ chain of migrations, one per version step, applied on app upgrade and on restore
 - Home has no app bar and no Lift Matrix wordmark. The date bar is the top row and holds the overflow menu (⋮) at its
   right end.
 - Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
-  *Yesterday* or *Tomorrow* over the date (`EEEE, MMMM d`), or the weekday (`EEEE`) over the date without it
-  (`MMMM d`), each with the year when not the current year. Tapping the title returns to today; TalkBack reads the full
-  date.
+  *Yesterday* or *Tomorrow* over the date (`EEEE, MMMM d`, or `EEE, MMM d` on a day whose long date won't fit on one
+  line), or the weekday (`EEEE`) over the date without it (`MMMM d`), each with the year when not the current year.
+  Tapping the title returns to today; TalkBack reads the full date.
 - **Navigation bar** (Material 3 Expressive's 64 dp short navigation bar, at the bottom of the screen): it is shown on the top-level screens
   (Home, Calendar, Settings, and later Analysis and Body tracker) and hidden on the training screen and other detail
   screens. The app has no navigation drawer.

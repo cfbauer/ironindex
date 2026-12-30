@@ -120,6 +120,14 @@ run, showed as "Wednesday, December / 30". Around New Year the year makes it lon
 - On a 412 dp screen the column is 188 dp.
 - **Decided by the owner (2026-12-29):** show the short date ("Wed, Dec 30") only when the long one won't fit on one
   line. T305 does it.
+- **Done (T305, 2026-12-29)**: rechecked with a release build on both emulators, at 100 %, 130 % and 200 % text, on
+  today (Tuesday, December 29), yesterday and tomorrow.
+  - At 100 % *Today* and *Yesterday* keep "Tuesday, December 29" and "Monday, December 28", and *Tomorrow* shows
+    "Wed, Dec 30".
+  - At 130 % all three show the short date between the arrows.
+  - At 200 % the title is under the arrows, and all three long dates fit on one line.
+  - Nothing is split, clipped or overlapping. "Friday, January 1, 2027" turned out to fit in 136 dp, just, so it stays
+    long. "Thursday, December 31, 2026" doesn't, and shows as "Thu, Dec 31, 2026".
 
 ### Finding 1: out of memory on Home with animations off
 
