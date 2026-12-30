@@ -89,6 +89,8 @@ fun WorkoutDetailScreen(viewModel: WorkoutDetailViewModel, actions: WorkoutDetai
     Column(Modifier.fillMaxSize()) {
         WrappingTopAppBar(
             title = longDate(date, includeYear = date.year != viewModel.today.year),
+            // Between the back arrow and the two date arrows, "Wednesday," breaks inside itself at 200 % (T303).
+            titleBelowAtLargeText = true,
             navigationIcon = {
                 IconButton(onClick = actions.onClose) {
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))

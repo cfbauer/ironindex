@@ -90,7 +90,7 @@ import org.koin.dsl.module
 import java.io.File
 
 /**
- * Captures the app in the states the design comps show (docs/design/IronIndex-png/, the "Lift Matrix screens" canvas
+ * Captures the app in the states the design comps show (docs/design/LiftMatrix-png/, the "Lift Matrix screens" canvas
  * page), with the comps' own data, for a side-by-side design review (Phase 15c). It asserts nothing: each state is
  * saved as `design-review/<board>-<state>.png` in `connected_android_test_additional_output/`. It runs only with the
  * runner argument `designReview=true`, so CI's full run skips it.

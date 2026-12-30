@@ -140,7 +140,8 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
 ## R8. Rest timer and workout timer
 
 - **Decisions**:
-  - **Rest timer:** a foreground service with a silent channel and a once-a-second update. The finish sound uses
+  - **Rest timer:** a foreground service with a once-a-second update, on a channel with no sound or vibration. The
+    channel is at the default level, so Android 17 shows its icon in the status bar (T304; it was silent before). The finish sound uses
     `MediaPlayer` and the vibration uses `VibratorManager` / `Vibrator`. On Android 14+ the service declares a
     foreground-service type.
   - **Workout timer:** state is stored in preferences (`workout_date`, `start_millis`), shown as an ongoing chronometer

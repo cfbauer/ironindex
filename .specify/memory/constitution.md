@@ -27,7 +27,7 @@ one portable format.
 
 ### IV. Spec-Driven Development
 
-`docs/ironindex-spec.md` is the source of truth for behaviour. A change that alters behaviour MUST update the spec in the same change. Open questions MUST be recorded in the spec's Clarifications section, not left only in code or chat.
+`docs/liftmatrix-spec.md` is the source of truth for behaviour. A change that alters behaviour MUST update the spec in the same change. Open questions MUST be recorded in the spec's Clarifications section, not left only in code or chat.
 
 Rationale: the spec is detailed enough to rebuild the app from, and drift between spec and code removes that value.
 

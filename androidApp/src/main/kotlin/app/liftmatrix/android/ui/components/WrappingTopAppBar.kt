@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import app.liftmatrix.android.ui.theme.STEPPER_RESTACK_FONT_SCALE
 import androidx.compose.ui.text.TextStyle
@@ -22,9 +23,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.getTextLayoutResult
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 
 /**
@@ -51,14 +54,19 @@ fun WrappingTopAppBar(
 ) {
     val colors = TopAppBarDefaults.topAppBarColors()
     val below = titleBelowAtLargeText && LocalDensity.current.fontScale >= STEPPER_RESTACK_FONT_SCALE
+    val layout = remember { TitleLayout() }
     val titleText: @Composable (Modifier) -> Unit = { textModifier ->
         Text(
             text = title.replace(" $MIDDLE_DOT ", "$NO_BREAK_SPACE$MIDDLE_DOT "),
             style = titleStyle,
             color = colors.titleContentColor,
+            onTextLayout = { layout.result = it },
             modifier = textModifier.clearAndSetSemantics {
                 text = AnnotatedString(title)
                 heading()
+                // Text's own layout action, which clearAndSetSemantics drops: for accessibility services, and so
+                // the large-text test can check the title (T303).
+                getTextLayoutResult { results -> layout.result?.let(results::add) != null }
             },
         )
     }
@@ -98,6 +106,11 @@ private val TITLE_VERTICAL_PADDING = 8.dp
 // A title on its own line: 16 dp from the screen's edges and 10 dp above the bar's bottom (logging design at 200 %).
 private val BELOW_INSET = 16.dp
 private val BELOW_BOTTOM = 10.dp
+
+/** The title's last layout. Not state: only the semantics action reads it, when it is asked. */
+private class TitleLayout {
+    var result: TextLayoutResult? = null
+}
 
 private const val MIDDLE_DOT = '\u00B7'
 private const val NO_BREAK_SPACE = '\u00A0'

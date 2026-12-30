@@ -3,12 +3,15 @@ package app.liftmatrix.android.a11y
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -41,6 +44,8 @@ import app.liftmatrix.android.testing.SoftKeyboard
 import app.liftmatrix.android.testing.SystemFontScale
 import app.liftmatrix.android.ui.AppNavHost
 import app.liftmatrix.android.ui.CurrentDay
+import app.liftmatrix.android.ui.format.formatLongDate
+import app.liftmatrix.android.ui.format.formatWeekday
 import app.liftmatrix.core.backup.BackupCreator
 import app.liftmatrix.core.data.CommentRepository
 import app.liftmatrix.core.data.NameSaveResult
@@ -50,8 +55,11 @@ import app.liftmatrix.core.domain.records.Recompute
 import app.liftmatrix.core.model.SetValues
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -59,6 +67,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import java.io.File
+import java.util.Locale
 import kotlin.math.abs
 
 /**
@@ -116,6 +125,58 @@ class LargeTextTest {
     fun home() {
         launch()
         assertTextFitsOnEveryPage("home")
+    }
+
+    /**
+     * Home's date bar on the other kinds of day (T303): *Today* fits between the arrows at 200 %, but *Yesterday*,
+     * *Tomorrow* and a weekday don't. Wednesday is the longest English weekday.
+     */
+    @Test
+    fun homeOnOtherDays() {
+        launch()
+        rule.onNodeWithContentDescription(str(R.string.home_previous_day)).performClick()
+        waitFor(hasText(str(R.string.yesterday)))
+        assertTextFitsOnEveryPage("home-yesterday")
+
+        repeat(2) { rule.onNodeWithContentDescription(str(R.string.home_next_day)).performClick() }
+        waitFor(hasText(str(R.string.tomorrow)))
+        assertTextFitsOnEveryPage("home-tomorrow")
+
+        stepHomeBackTo(lastBefore(DayOfWeek.WEDNESDAY), from = today.plus(DatePeriod(days = 1)), Locale.getDefault())
+        assertTextFitsOnEveryPage("home-weekday")
+    }
+
+    /** Home's date in German, whose weekdays are longer: *Donnerstag*, over "24. Dezember". */
+    @Test
+    fun homeInGerman() {
+        rule.setAccessibleContent {
+            val german = Configuration(LocalConfiguration.current).apply { setLocale(Locale.GERMANY) }
+            CompositionLocalProvider(LocalConfiguration provides german) { AppNavHost() }
+        }
+        rule.waitForIdle()
+        stepHomeBackTo(lastBefore(DayOfWeek.THURSDAY), from = today, Locale.GERMANY)
+        assertTextFitsOnEveryPage("home-german")
+    }
+
+    /**
+     * Workout detail's date wraps in the app bar (T303). On a Wednesday, the longest English weekday: the setup's
+     * workouts are today and a week ago, so one on the latest Wednesday is the page before today's.
+     */
+    @Test
+    fun workoutDetail() {
+        val wednesday = generateSequence(today) { it.minus(DatePeriod(days = 1)) }
+            .first { it.dayOfWeek == DayOfWeek.WEDNESDAY }
+        if (wednesday != today) log.insert(SQUAT, wednesday, SetValues(120.0, 5))
+        launch()
+        rule.onNode(hasText(str(R.string.nav_calendar)) and navigationItem()).performClick()
+        waitFor(hasText(str(R.string.calendar_workout_details)))
+        rule.onNodeWithText(str(R.string.calendar_workout_details)).performClick()
+        if (wednesday != today) {
+            waitFor(hasContentDescription(str(R.string.workout_detail_previous)))
+            rule.onNodeWithContentDescription(str(R.string.workout_detail_previous)).performClick()
+        }
+        waitFor(hasText(formatLongDate(wednesday, wednesday.year != today.year, Locale.getDefault())))
+        assertTextFitsOnEveryPage("workout-detail")
     }
 
     @Test
@@ -259,6 +320,20 @@ class LargeTextTest {
         rule.waitForIdle()
     }
 
+    /** The latest [day] at least two days before today, so Home titles it with its weekday. */
+    private fun lastBefore(day: DayOfWeek): LocalDate =
+        generateSequence(today.minus(DatePeriod(days = 2))) { it.minus(DatePeriod(days = 1)) }
+            .first { it.dayOfWeek == day }
+
+    /** Taps Home's previous day arrow from the day shown, [from], back to [date], and waits for its weekday title. */
+    private fun stepHomeBackTo(date: LocalDate, from: LocalDate, locale: Locale) {
+        repeat(date.daysUntil(from)) {
+            rule.onNodeWithContentDescription(str(R.string.home_previous_day)).performClick()
+            rule.waitForIdle()
+        }
+        waitFor(hasText(formatWeekday(date, locale)))
+    }
+
     /**
      * Checks the top window (a dialog when one is open), then scrolls its longest list a page at a time, through the
      * same scroll action TalkBack uses, and checks again, until the end.
@@ -302,7 +377,20 @@ class LargeTextTest {
             layout.multiParagraph.didExceedMaxLines -> "more lines than it may show: ${describe(node)}"
             layout.didOverflowHeight -> "taller than its space: ${describe(node)}"
             widest > layout.size.width + 1 -> "wider than its space: ${describe(node)}"
+            splitsAWord(layout) -> "breaks inside a word: ${describe(node)}"
             else -> null
+        }
+    }
+
+    /**
+     * A line that starts inside a word: "Yesterd / ay", or a comma pushed onto a line of its own ("Wednesday / ,"). A
+     * break after a space, a slash or a hyphen is fine.
+     */
+    private fun splitsAWord(layout: TextLayoutResult): Boolean {
+        val text = layout.layoutInput.text.text
+        return (1 until layout.lineCount).any { line ->
+            val start = layout.getLineStart(line)
+            start in 1 until text.length && text[start - 1].isLetterOrDigit() && !text[start].isWhitespace()
         }
     }
 

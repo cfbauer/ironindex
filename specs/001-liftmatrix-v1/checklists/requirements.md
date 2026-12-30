@@ -33,7 +33,7 @@
 
 - Android, Google sign-in and Google Drive are named because they are product constraints the user chose
   (Constitution; Detail §2), not implementation choices.
-- Several requirements reference `docs/ironindex-spec.md` sections for exact rules rather than repeating them; those
+- Several requirements reference `docs/liftmatrix-spec.md` sections for exact rules rather than repeating them; those
   sections are what make the requirements testable.
 - Performance targets (SC-002 to SC-003b) and accessibility requirements (FR-095 to FR-099, SC-010) were confirmed
   in the `/speckit-clarify` session of 2026-11-24 and are release gates.

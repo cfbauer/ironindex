@@ -51,11 +51,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.getTextLayoutResult
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -64,7 +66,6 @@ import app.liftmatrix.android.R
 import app.liftmatrix.android.platform.rememberNotificationPermissionRequest
 import app.liftmatrix.android.platform.rememberNotificationsAllowed
 import app.liftmatrix.android.ui.components.dialogContainerColor
-import app.liftmatrix.android.ui.format.clockText
 import app.liftmatrix.android.ui.format.currentLocale
 import app.liftmatrix.android.ui.format.minutesSecondsSpoken
 import app.liftmatrix.android.ui.format.minutesSecondsText
@@ -109,10 +110,11 @@ fun RestTimerAction(viewModel: TrainingViewModel) {
 /**
  * The pill while a rest runs (Detail §4.5, design "Logging — rest timer"): the time left, over a `timer.elapsed` bar
  * that grows from the start edge as the rest runs, empty at the start and full at 0:00. The rest of the pill is
- * primaryContainer. The bar moves once a second with the time; TalkBack reads only the time left.
+ * primaryContainer. The time is M:SS, `60:00` at the top, as in the dialog (T306). The bar moves once a second with the
+ * time; TalkBack reads only the time left.
  */
 @Composable
-private fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
+internal fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
     val description = pluralStringResource(
         R.plurals.rest_timer_running_description,
         running.remainingSeconds,
@@ -120,6 +122,7 @@ private fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
     )
     val scheme = MaterialTheme.colorScheme
     val elapsed = IronTheme.colors.timerElapsed
+    val layout = remember { PillLayout() }
     val gone = if (running.totalSeconds > 0) {
         (running.totalSeconds - running.remainingSeconds).toFloat().div(running.totalSeconds).coerceIn(0f, 1f)
     } else {
@@ -132,7 +135,12 @@ private fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
             .widthIn(min = IronTheme.spacing.touchTarget)
             .clip(IronTheme.shapes.full)
             .clickable(role = Role.Button, onClick = onClick)
-            .clearAndSetSemantics { contentDescription = description }
+            .clearAndSetSemantics {
+                contentDescription = description
+                // The time's own layout action, which clearAndSetSemantics drops: for accessibility services, and so
+                // the timers test can read the time shown (T306).
+                getTextLayoutResult { results -> layout.result?.let(results::add) != null }
+            }
             .padding(horizontal = 2.dp),
     ) {
         Row(
@@ -156,12 +164,18 @@ private fun RunningPill(running: RestTimerState.Running, onClick: () -> Unit) {
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                clockText(running.remainingSeconds.toLong(), currentLocale()),
+                minutesSecondsText(running.remainingSeconds.toLong(), currentLocale()),
                 style = IronTheme.numerals.timer,
                 color = scheme.onPrimaryContainer,
+                onTextLayout = { layout.result = it },
             )
         }
     }
+}
+
+/** The pill's last text layout, for its semantics' layout action. */
+private class PillLayout {
+    var result: TextLayoutResult? = null
 }
 
 /**

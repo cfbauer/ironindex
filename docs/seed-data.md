@@ -2,7 +2,7 @@
 
 What a fresh Lift Matrix database contains before the user adds anything: the default exercises (most of this
 document), then the categories, measurements, measurement units, bars and plates ([other seed tables](#other-seed-tables)).
-The schema is in [`ironindex-spec.md`](ironindex-spec.md) (section 3).
+The schema is in [`liftmatrix-spec.md`](liftmatrix-spec.md) (section 3).
 
 ## How it is created
 
@@ -10,7 +10,7 @@ The schema is in [`ironindex-spec.md`](ironindex-spec.md) (section 3).
   never gets these rows added.
 - One transaction, one `INSERT` per exercise, in the order below. `exercise._id` is `AUTOINCREMENT`, so the first row is id 1 and
   ids follow the list order (1 to 102). The Category rows must exist first: the exercise `category_id` values are the seeded
-  category ids 1 to 11 (`ironindex-spec.md` section 5).
+  category ids 1 to 11 (`liftmatrix-spec.md` section 5).
 - Only `name`, `builtin_key`, `category_id` and `exercise_type_id` are written. Every other column takes its default: `notes` NULL,
   `weight_increment` NULL, `default_graph_id` NULL, `default_rest_time` NULL, `weight_unit_id` 0 (use the app-wide unit),
   `is_favourite` 0.
@@ -234,7 +234,7 @@ All of these are created with the tables when a **new database** is made, like t
 
 All with `sort_order` 0 (so alphabetical or id order until the user reorders). Colours are stored as signed ARGB ints with
 alpha FF. All seeded colours come from the same 20-colour palette that user-created categories pick from, in
-`ironindex-spec.md` section 5.
+`liftmatrix-spec.md` section 5.
 
 ### Measurements
 
@@ -258,7 +258,7 @@ alpha FF. All seeded colours come from the same 20-colour palette that user-crea
 
 All built-in (`custom` 0), goal None, `sort_order` 0. Each gets a `builtin_key` (the Key column), its English name in lower snake case, kept for future translation. Built-in measurements can't be renamed, so the key is never cleared. Units are seeded metric (kg, cm). The unit system picked in the
 first-launch welcome dialog sets them: Imperial switches Bodyweight to lbs and the girths to in. After that they change only
-per measurement (`ironindex-spec.md` section 10).
+per measurement (`liftmatrix-spec.md` section 10).
 
 ### Measurement units
 

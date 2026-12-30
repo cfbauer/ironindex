@@ -1,17 +1,17 @@
 # Feature Specification: Lift Matrix v1
 
-**Feature Branch**: `001-ironindex-v1`
+**Feature Branch**: `001-liftmatrix-v1`
 
 **Created**: 2026-11-24
 
 **Status**: Draft
 
 **Input**: User description: "IronIndex v1: an offline-first, single-user Android workout and body-tracking log, as
-fully described in docs/ironindex-spec.md (source of truth, including its Clarifications section) and
+fully described in docs/liftmatrix-spec.md (source of truth, including its Clarifications section) and
 docs/seed-data.md. Create the feature directory and spec from that existing document rather than inventing new scope."
 
 **Detailed behaviour**: This spec is the stakeholder-level view. Exact rules, field lists, labels, defaults and
-formulas live in [`docs/ironindex-spec.md`](../../docs/ironindex-spec.md) (cited below as "Detail §n") and
+formulas live in [`docs/liftmatrix-spec.md`](../../docs/liftmatrix-spec.md) (cited below as "Detail §n") and
 [`docs/seed-data.md`](../../docs/seed-data.md). Where the two disagree, the detail document wins and this spec is
 corrected (Constitution, Principle IV).
 
@@ -417,6 +417,20 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
   French, Spanish and others), otherwise `,` and `62.5`. The single fixed format failed in Google Sheets set to German,
   which turned `27.5` and `3.1` into dates and left `62.5` as text (T192). A spreadsheet set to the other kind of
   language may read the decimals as text (Detail §13.4, contracts/csv-export.md)
+
+### Session 2026-12-29
+
+- Q: Does the rest timer's notification show an icon in the status bar? → A: Yes, as installed, decided by the owner.
+  Its channel is at the default level, since Android 17 shows no status bar icon for a silent notification, but it has
+  no sound or vibration, and the notification alerts only once: the countdown still makes no sound, vibration or
+  pop-up. The finish alert stays the app's. The workout timer's channel stays silent (Detail §4.5)
+- Q: How do the running pill and the notification show a full hour? → A: As `60:00`, like the dialog, decided by the
+  owner; so does a one-hour default rest in the exercise notes (Detail §4.5, §4.7)
+- Q: Which way does the notification's bar move? → A: Like the running pill's, decided by the owner: it shows the time
+  gone, empty at the start and filling from the start edge until it is full at 0:00 (Detail §4.5)
+- Q: What does Home's date bar show under *Today*, *Yesterday* or *Tomorrow* when the long date won't fit on one line?
+  → A: The short date ("Wed, Dec 30"), decided by the owner. The choice is made per day; where the long date fits,
+  nothing changes, and TalkBack reads the full date either way (Detail §4.1)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -959,7 +973,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 
 ## Assumptions
 
-- **Source of truth**: `docs/ironindex-spec.md` defines exact behaviour, and this spec does not repeat it. Its
+- **Source of truth**: `docs/liftmatrix-spec.md` defines exact behaviour, and this spec does not repeat it. Its
   Clarifications section records decisions taken from 2026-11-23 to 2026-11-26.
 - **Out of scope for v1**: supersets and workout groups (including FitNotes workout groups on import); exporting to
   FitNotes; iOS; localized UI and built-in-name translations;

@@ -214,7 +214,7 @@ Numeral styles use tabular figures.
 | num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
 | num.statUnit | 500 | 100 | 13 | 18 | 0 | no | The unit after a History statistic ("910 kg") |
 | num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
-| num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown (the dialog's M:SS uses 48 / width 62) |
+| num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown, M:SS like the dialog's (`60:00` at the top; the dialog's uses 48 / width 62) |
 | num.graphReadout | 800 | 62 | 32 | 36 | 0 | yes | Graph detail panel value |
 
 Tracking is in sp (Compose `letterSpacing`).
@@ -250,6 +250,7 @@ Material 3 Expressive shape steps.
 | List row, two lines | 68 dp | Exercise list, routine rows |
 | Settings row | 72 dp | Inset 16 dp inside its card, 10 dp top and bottom |
 | App bar | 64 dp | A top-level title with no navigation icon (Calendar, Settings) starts 20 dp from the edge |
+| Home date bar | 64 dp | 4 dp all round, five 48 dp columns: an empty slot, ‹, the date, ›, ⋮. When a word of any title the bar can show would no longer fit between the arrows, the date drops onto its own full-width line under them, as logging's title does at 200 %; the arrows and ⋮ stay put. In English on a 360 dp screen that is from 150 % font scale (T303) |
 | Month grid | 12 dp insets | Weekday letters 6 dp above the divider; month titles 12 dp above, 6 dp at the sides and below; cells at least 52 dp, 2 dp between weeks, a 34 dp circle, 3 dp, then the dots. At 360 dp the columns are 48 dp |
 | Tab row | 48 dp | |
 | Navigation bar | 64 dp | Material 3 Expressive's short navigation bar (Compose `ShortNavigationBar`), keeping the Volt indicator. Review 2026-12-17: was the 80 dp bar |
@@ -303,6 +304,9 @@ Rules the design review of 2026-12-17 set, so the same thing looks the same ever
     sentences. This covers the line under Home's *Today*, *Yesterday* or *Tomorrow*, workout detail's title, the workout sheet's header, the workout panel's
     date, History's and the list view's day headers, the workout time dialog's date, and a dialog's sentence such as
     "…copy the selected sets to Thursday, November 26?".
+  - The line under Home's *Today*, *Yesterday* or *Tomorrow* is the short date instead on a day whose long date won't
+    fit on one line, as on a 360 dp screen at 100 % text: *Tomorrow* over "Wed, Dec 30", while *Today* keeps "Tuesday,
+    December 29" (2026-12-29).
   - **Short** (`EEE, MMM d`: "Tue, Nov 24") where the date shares a compact line with other words. Examples: an action
     title such as "Copy to Thu, Nov 26", the subtitle "From Tue, Nov 24", the copy and move notices, *Copy previous
     workout*'s line, and Delete workout history's dates.

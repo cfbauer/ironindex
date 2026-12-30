@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.Lifecycle
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -41,7 +42,9 @@ import app.liftmatrix.android.service.TimerNotifications
 import app.liftmatrix.android.testing.FreshInstall
 import app.liftmatrix.android.ui.AppNavHost
 import app.liftmatrix.android.ui.CurrentDay
-import app.liftmatrix.android.ui.format.clockText
+import app.liftmatrix.android.ui.format.minutesSecondsText
+import app.liftmatrix.android.ui.training.RunningPill
+import app.liftmatrix.core.data.ExerciseRepository
 import app.liftmatrix.core.data.TrainingLogRepository
 import app.liftmatrix.core.data.WorkoutTimeRepository
 import app.liftmatrix.core.domain.timers.RestTimer
@@ -58,6 +61,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -82,6 +86,7 @@ class TimersTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val log: TrainingLogRepository = koin.get()
+    private val exercises: ExerciseRepository = koin.get()
     private val times: WorkoutTimeRepository = koin.get()
     private val preferences: PreferenceStore = koin.get()
     private val restTimer: RestTimer = koin.get()
@@ -105,6 +110,7 @@ class TimersTest {
     @After
     fun stopTimers() {
         restTimer.cancel()
+        host.stop() // For the tests that drive the host directly.
         runBlocking { workoutTimer.cancel() }
         instrumentation.waitForIdleSync()
     }
@@ -350,6 +356,81 @@ class TimersTest {
         waitUntil { activeNotification(TimerNotifications.REST_NOTIFICATION_ID) == null }
     }
 
+    /**
+     * T304: the rest timer's channel alerts at the default level, so Android shows its icon in the status bar, but has
+     * no sound or vibration of its own; the old silent channel is gone. The workout timer's channel stays silent. A
+     * rest's notification is on the new channel and alerts only once, so the updates every second stay quiet.
+     */
+    @Test
+    fun theRestChannelShowsInTheStatusBarWithoutSoundOrVibration() {
+        val channel = notifications.getNotificationChannel(TimerNotifications.REST_CHANNEL)
+        assertNotNull("the rest channel exists", channel)
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
+        assertNull(channel.sound)
+        assertFalse(channel.shouldVibrate())
+        assertFalse(channel.canShowBadge())
+        assertNull("the old silent channel is deleted", notifications.getNotificationChannel(OLD_REST_CHANNEL))
+        assertEquals(
+            NotificationManager.IMPORTANCE_LOW,
+            notifications.getNotificationChannel(TimerNotifications.WORKOUT_CHANNEL).importance,
+        )
+
+        host.start(BENCH, 120)
+        waitUntil { activeNotification(TimerNotifications.REST_NOTIFICATION_ID) != null }
+        val posted = activeNotification(TimerNotifications.REST_NOTIFICATION_ID)!!
+        assertEquals(TimerNotifications.REST_CHANNEL, posted.channelId)
+        assertTrue("alerts only once", posted.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
+    }
+
+    /**
+     * T306: a full hour shows as 60:00 in the running pill and the notification, as in the dialog, never 1:00:00. The
+     * pill is shown on its own and the host driven directly, so the first second can't pass before the check.
+     */
+    @Test
+    fun aFullHourShowsAsSixtyMinutesInThePillAndTheNotification() {
+        rule.setAccessibleContent { RunningPill(RestTimerState.Running(BENCH, 3600, 3600), onClick = {}) }
+        assertEquals("60:00", pillTime())
+
+        host.start(BENCH, 3600)
+        waitUntil { notificationText() != null }
+        assertEquals(str(R.string.rest_timer_notification_left, "60:00"), notificationText())
+        host.update(3599)
+        waitUntil { notificationText() == str(R.string.rest_timer_notification_left, "59:59") }
+    }
+
+    /** T306: the exercise notes dialog shows a one-hour default rest as 60:00 too. */
+    @Test
+    fun theExerciseNotesShowAOneHourDefaultRestAsSixtyMinutes() {
+        exercises.updateDefaultRestTime(BENCH, 3600)
+        launch()
+        openFromPicker(BENCH_NAME)
+        rule.onNodeWithContentDescription(str(R.string.notes_open)).performClick()
+        waitFor(hasAnyAncestor(isDialog()) and hasText(str(R.string.notes_rest_time)))
+        rule.onNode(hasAnyAncestor(isDialog()) and hasText("60:00")).assertExists()
+    }
+
+    /**
+     * T307: the notification's bar shows the time gone, like the pill's: empty when the rest starts, growing as it
+     * runs, and full once it is over.
+     */
+    @Test
+    fun theNotificationBarFillsAsTheRestRuns() {
+        host.start(BENCH, 120)
+        waitUntil { activeNotification(TimerNotifications.REST_NOTIFICATION_ID) != null }
+        assertEquals(120, notificationExtra(Notification.EXTRA_PROGRESS_MAX))
+        assertEquals("empty at the start", 0, notificationExtra(Notification.EXTRA_PROGRESS))
+
+        host.update(90)
+        waitUntil { notificationText() == leftText(90) }
+        assertEquals("30 s of 120 gone", 30, notificationExtra(Notification.EXTRA_PROGRESS))
+
+        host.alert(sound = false, volume = 0f, vibrate = false)
+        waitUntil { notificationText() == str(R.string.rest_timer_notification_over) }
+        assertEquals("full once over", 120, notificationExtra(Notification.EXTRA_PROGRESS))
+        host.stop()
+        waitUntil { activeNotification(TimerNotifications.REST_NOTIFICATION_ID) == null }
+    }
+
     private fun launch() {
         rule.setAccessibleContent { AppNavHost() }
         rule.waitForIdle()
@@ -438,6 +519,20 @@ class TimersTest {
     private fun activeNotification(id: Int): Notification? =
         notifications.activeNotifications.firstOrNull { it.id == id }?.notification
 
+    private fun notificationText(): String? = activeNotification(TimerNotifications.REST_NOTIFICATION_ID)
+        ?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+
+    private fun notificationExtra(key: String): Int? =
+        activeNotification(TimerNotifications.REST_NOTIFICATION_ID)?.extras?.getInt(key)
+
+    /** The time the running pill shows, read through its layout action: TalkBack reads the pill's label instead. */
+    private fun pillTime(): String {
+        val pill = rule.onNode(hasContentDescription(runningPillPrefix(), substring = true)).fetchSemanticsNode()
+        val results = mutableListOf<TextLayoutResult>()
+        pill.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        return results.single().layoutInput.text.text
+    }
+
     private fun waitFor(matcher: SemanticsMatcher) {
         rule.waitUntil(TIMEOUT) { rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -465,7 +560,8 @@ class TimersTest {
     private fun runningPillPrefix(): String =
         context.resources.getQuantityString(R.plurals.rest_timer_running_description, 2, 2).substringBefore("2")
 
-    private fun leftText(seconds: Long): String = str(R.string.rest_timer_notification_left, clockText(seconds))
+    private fun leftText(seconds: Long): String =
+        str(R.string.rest_timer_notification_left, minutesSecondsText(seconds))
 
     private fun saveLabel() = str(R.string.track_save)
 
@@ -474,6 +570,7 @@ class TimersTest {
     private companion object {
         const val BENCH = 37L
         const val SQUAT = 65L
+        const val OLD_REST_CHANNEL = "rest_timer" // Before T304, when the rest channel was silent.
         const val BENCH_NAME = "Barbell Flat Bench Press"
         const val TIMEOUT = 5_000L
         const val BACKGROUND_TIMEOUT = 15_000L

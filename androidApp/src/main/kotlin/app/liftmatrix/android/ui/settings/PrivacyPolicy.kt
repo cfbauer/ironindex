@@ -9,10 +9,10 @@ import app.liftmatrix.android.R
 
 /**
  * The privacy policy (T188): docs/privacy-policy.md on the repo's main branch, which GitHub shows as a page. Google
- * Play's listing gives the same address. When the repo is renamed to liftmatrix (T299), GitHub redirects this address
- * and T299 changes it here. PrivacyPolicyUrlTest checks that the file it names exists.
+ * Play's listing gives the same address. The repo was renamed on 2026-12-29 (T299): GitHub redirects the old address,
+ * which earlier tester builds open. PrivacyPolicyUrlTest checks that the file it names exists.
  */
-const val PRIVACY_POLICY_URL = "https://github.com/cfbauer/ironindex/blob/main/docs/privacy-policy.md"
+const val PRIVACY_POLICY_URL = "https://github.com/cfbauer/liftmatrix/blob/main/docs/privacy-policy.md"
 
 /** Opens [url] in the browser (Detail §2, outbound links). With no app to open it, a toast says so. */
 internal fun openLink(context: Context, url: String) {

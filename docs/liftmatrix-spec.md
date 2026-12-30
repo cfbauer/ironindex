@@ -212,6 +212,13 @@ This is the baseline behaviour Lift Matrix starts from. Everything here is a req
 
 - Q: Which separator and decimal mark does the CSV export use? → A: The ones a spreadsheet in the device's language expects: `;` between cells and `62,5` where the locale writes decimals with a comma (German, French, Spanish and others), otherwise `,` and `62.5`, decided by the owner. The fixed format failed in Google Sheets set to German, which turned `27.5` and `3.1` into dates and left `62.5` as text (T192). A spreadsheet set to the other kind of language may read the decimals as text (13.4)
 
+### Session 2026-12-29
+
+- Q: Does the rest timer's notification show an icon in the status bar? → A: Yes, as installed, with no setting changed; decided by the owner. Its channel is at the default level, because Android 17 shows no status bar icon for a silent notification, but has no sound or vibration of its own, and the notification alerts only once, so the countdown still makes no sound, vibration or pop-up. The finish beep and vibration stay the app's, as the rest timer settings ask. The channel has a new id, since an app can't raise an existing channel's level, and the old silent one is deleted. The workout timer's channel stays silent (4.5)
+- Q: How do the running pill and the notification show a full hour? → A: As `60:00`, like the dialog, never `1:00:00`; decided by the owner. The exercise notes dialog shows a one-hour default rest the same way. The workout timer and set times keep hours, since they can run past an hour (4.5, 4.7)
+- Q: Which way does the notification's bar move? → A: Like the running pill's: it shows the time gone, empty when the rest starts and filling from the start edge (the left, or the right in a right-to-left language) until it is full at 0:00; decided by the owner. Until now it showed the time left and emptied the other way (4.5)
+- Q: What does Home's date bar show under *Today*, *Yesterday* or *Tomorrow* when the long date won't fit on one line? → A: The short date (`EEE, MMM d`: "Wed, Dec 30"), with the year when not the current year; decided by the owner. The choice is made per day, so *Today* can keep its long date while *Tomorrow* shows the short one. Where the long date fits, nothing changes, and TalkBack reads the full date either way. On a 360 dp screen at 100 % text the long date wrapped onto two lines ("Wednesday, December / 30") (4.1)
+
 ---
 
 ## 1. Product summary
@@ -357,9 +364,9 @@ chain of migrations, one per version step, applied on app upgrade and on restore
 - Home has no app bar and no Lift Matrix wordmark. The date bar is the top row and holds the overflow menu (⋮) at its
   right end.
 - Date bar: previous and next arrows (press and hold jumps 7 days, or 1 date in skip mode); the title shows *Today*,
-  *Yesterday* or *Tomorrow* over the date (`EEEE, MMMM d`), or the weekday (`EEEE`) over the date without it
-  (`MMMM d`), each with the year when not the current year. Tapping the title returns to today; TalkBack reads the full
-  date.
+  *Yesterday* or *Tomorrow* over the date (`EEEE, MMMM d`, or `EEE, MMM d` on a day whose long date won't fit on one
+  line), or the weekday (`EEEE`) over the date without it (`MMMM d`), each with the year when not the current year.
+  Tapping the title returns to today; TalkBack reads the full date.
 - **Navigation bar** (Material 3 Expressive's 64 dp short navigation bar, at the bottom of the screen): it is shown on the top-level screens
   (Home, Calendar, Settings, and later Analysis and Body tracker) and hidden on the training screen and other detail
   screens. The app has no navigation drawer.
@@ -457,8 +464,10 @@ comment.
   `default_rest_time` if > 0, else preference `rest_timer_seconds` (180). If an exercise has no default, the last manually
   entered duration (any duration started from the dialog) becomes the global default; automatic starts never change it.
   A duration outside 1..3600 is refused. The countdown follows the clock, not the tick count.
-- One timer at a time; starting while one runs is ignored. Ticks every second; remaining seconds shown in the action
-  bar and in a foreground notification (silent channel, Cancel action; tapping opens the exercise).
+- One timer at a time; starting while one runs is ignored. Ticks every second; the time left is shown as M:SS
+  (`60:00` at the top) in the action bar's pill and in a foreground notification. The notification's channel shows in
+  the status bar but has no sound or vibration, and the notification alerts only once. It has a bar of the time gone
+  that fills like the pill's, a Cancel action, and opens the exercise when tapped.
 - On finish: optional vibration (pattern 0/1500/1000/1500 ms) and optional beep at `rest_timer_volume` (0..1,
   default 0.5). Both off by default. Cancel makes no sound. Pause is stop plus restart from the displayed seconds.
 - The dialog: the title, − / time / +, and one play button (a Volt circle). The time shows as M:SS, minutes with no
@@ -493,7 +502,7 @@ Plate calculator: section 11.
   percentage, rounding on/off and interval are remembered. *Select Max* fills the weight from a personal record (weight and reps types only); *Select Percentage* lists 100% down to 5% in steps of 5 with rounded weights; *Add To Workout* opens a small set editor and writes the set on the current date: it fills an existing all-zero placeholder row for the
   exercise if there is one, otherwise inserts a row that is not marked complete.
 - **1RM calculator:** weight and reps in, a 1..15 rep table out (weights rounded down to 0.5 in the exercise unit, plus % of 1RM). Opened from the training screen or the Records tab; the reps cap setting does not apply here.
-- **Exercise notes dialog:** opens read-only (Edit, Close); edit mode covers notes, weight increment (list or custom), default graph and default rest time (max 3600 s), saved in one update. Saving pins the shown increment to the exercise even if it was only the global default.
+- **Exercise notes dialog:** opens read-only (Edit, Close), with the default rest time as M:SS (`60:00` for 3600 s); edit mode covers notes, weight increment (list or custom), default graph and default rest time (max 3600 s), saved in one update. Saving pins the shown increment to the exercise even if it was only the global default.
 - **Share Workout:** select sets (all ticked at start), then share plain text: a title with the date, optional workout lines (time, body weight, totals, workout comment), then per exercise `** Name **`, optional totals and one line per set (`- 100.0 kg x 5 reps`, `[PR]`, `[comment]`; unit strings `kg`/`lbs`). The workout time range reads `<start> - <end>` in the device's 12 or 24 hour pattern (with ` MMM d` on an end date that differs); durations print as `1h 05m 09s`. Options (all off by default), reached through the dialog's *Options* button: Personal Records, Workout Comments, Workout Time, Body Weight; Total Workout Volume, Sets, Reps; Total Exercise Volume, Sets,
   Reps.
 
@@ -1088,7 +1097,7 @@ A FitNotes backup (`.fitnotes`, made by FitNotes' own backup) is a plain SQLite 
 enumerations (3.1, 3.3) follow it, so the conversion (13.2 *Prepare*) copies each table into a new, unseeded database
 with the current schema, keeping `_id` values so every reference stays valid, and applies the rules below. The
 column-by-column mapping, including the settings, is in
-[`contracts/fitnotes-import.md`](../specs/001-ironindex-v1/contracts/fitnotes-import.md).
+[`contracts/fitnotes-import.md`](../specs/001-liftmatrix-v1/contracts/fitnotes-import.md).
 
 - **Required columns:** `Category.name`; `exercise.name`, `category_id` and `exercise_type_id`; `training_log`
   `exercise_id`, `date`, `metric_weight` and `reps`. Any other table or column may be missing (older FitNotes versions)
