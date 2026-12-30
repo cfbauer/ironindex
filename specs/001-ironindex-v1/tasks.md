@@ -1676,7 +1676,7 @@ logging PNG ("Dark · set rest timer") is re-exported with `3:00`. The comp's Ta
     - DesignReviewCapture `log-dark-rest-timer-dialog` on ci_29 matches the comp's "Dark · set rest timer": `3:00` between − and +, the play circle below. By hand on ci_29 at font scale 1.3, the largest before − and + restack: `60:00` fits on one line between them, with + off, read as "60 minutes" and "Start rest timer, 60 minutes".
     - Docs: Detail §4.5 and its clarification say M:SS. Session 2026-12-24 in both specs has the owner's change. tokens.md's num.timer row, the Rest timer note and its frame row, and the play_arrow and pause rows say M:SS and the new readings.
     - Still to do: the check on the owner's phone.
-    - **Decided by the owner (2026-12-29):** a full hour shows as `60:00`, so the dialog keeps M:SS at the top of the range.)
+    - **Decided by the owner (2026-12-29):** a full hour shows as `60:00`, so the dialog keeps M:SS at the top of the range. The running pill and the notification follow it: T306.)
   - **The number**: M:SS in place of the whole number: `3:00`, `1:15`, `0:05`. The minutes have no leading zero; the seconds always have two digits. The style (`IronTheme.numerals.timerDialog`, 48 / width 62), colour and place stay.
     - With no rest running it shows the time play starts: the exercise's default, else the global one. − and + still step 10 seconds within 1–3600, so 75 steps to `1:05` or `1:25`.
     - During a rest it counts down as `2:53`, the pill's reading.
@@ -1756,13 +1756,17 @@ scenarios 8, 15 and 16 pass again on both emulators.
 
 ---
 
-## Phase 15o: Rest Timer Icon and Home's Date Line (2026-12-29)
+## Phase 15o: Rest Timer and Home's Date Line (2026-12-29)
 
-**Purpose**: Two decisions the owner made on 2026-12-29: the rest timer's notification shows its status bar icon
-without any setting changed (the question left open by T300's check on the owner's phone), and the date under *Today*,
-*Yesterday* or *Tomorrow* stops wrapping on narrow phones (found in T193's rerun).
+**Purpose**: Four decisions the owner made on 2026-12-29:
 
-- [ ] T304 Show the rest timer's icon in the status bar by default (service/TimerNotifications.kt, service/RestTimerService.kt, Detail §4.5)
+- the rest timer's notification shows its status bar icon without any setting changed (the question left open by
+  T300's check on the owner's phone);
+- the date under *Today*, *Yesterday* or *Tomorrow* stops wrapping on narrow phones (found in T193's rerun);
+- the rest timer's running pill and notification show a full hour as `60:00`, like the dialog (T301);
+- the notification's progress bar fills from left to right as the rest runs, like the pill.
+
+- [X] T304 Show the rest timer's icon in the status bar by default (service/TimerNotifications.kt, service/RestTimerService.kt, Detail §4.5) (done 2026-12-29. **Channel:** `rest_timer_countdown` at `IMPORTANCE_DEFAULT`, with no sound, vibration or badge (`TimerNotifications.quietChannel`, shared with the workout timer's channel, which stays `IMPORTANCE_LOW`). Launch deletes the old `rest_timer`; its id must never be reused, because creating a deleted channel again brings back its old settings. **`setSilent(true)` kept:** the icon shows with it on Android 17, where the notification has importance 3 and sits in the shade's alerting section, above *Silent*. The comps agree: the notification icon board draws N1 in the status bar after the clock. **Test:** TimersTest `theRestChannelShowsInTheStatusBarWithoutSoundOrVibration` failed before (importance 2) and passes. **Recheck, release build:** on `ci_37`, the tester APK (versionCode 2) installed fresh put a rest on `rest_timer` at importance 2, with no status bar icon. The new build installed over it deleted `rest_timer`, created `rest_timer_countdown` at importance 3 with no sound or vibration, and a rest showed "Lift Matrix notification" in the status bar. A fresh install was the same, with only the new channel. Starting a rest and counting down made no sound, vibration or pop-up (no notification sound or vibration recorded, flags `ONLY_ALERT_ONCE` and `SILENT`). With Vibrate and Sound on, the finish gave one 4011 ms alarm vibration and one beep from the app's player, nothing from the notification, and the notification went. On `ci_29`, a fresh install: importance 3, in the shade's alerting section above *Silent notifications*, its icon in the status bar; with Sound on, one beep at zero and nothing from the notification. **Checks** (run once for T304, T306 and T307): lint (the 3 known warnings), detekt, :shared:jvmTest (476), :shared:testAndroidHostTest, the migration check, :androidApp:testDebugUnitTest, and the dependency and internet-permission checks pass. Full suite: ci_37 and ci_29, 139 tests each, 0 failures, 16 skipped. LargeTextTest `trainingScreen` failed once on ci_37, with no rest running; it passed when the class was rerun and in a second full run. The tester APK is unchanged (the release build was copied out and the tester APK put back). **Still to do:** the check on the owner's phone with the next tester APK. **Docs:** Detail §4.5 and Session 2026-12-29 in both specs, research R8, the comment on `TimerNotifications`)
   - **Decided by the owner (2026-12-29):** the rest timer's notification shows its icon in the status bar as installed, with no setting changed. The countdown still makes no sound, vibration or pop-up.
   - **Why it doesn't now**: the rest channel is `IMPORTANCE_LOW`, which Android calls *Silent*. Android 17 shows no status bar icon for a silent notification. The owner sees one only because they moved the channel to *Default* in system settings (T300).
   - **Fix**:
@@ -1805,6 +1809,34 @@ without any setting changed (the question left open by T300's check on the owner
     - Run the checks and the full suite on ci_37 and ci_29.
   - **Recheck**: release build on ci_37 and ci_29 at 100%, 130% and 200%. Home on today, yesterday and tomorrow, including a day that gets the short date: nothing split, clipped or overlapping.
   - **Docs**: tokens.md › Dates (the line under *Today*, *Yesterday* or *Tomorrow* is the long date, or the short date when the long one won't fit on one line, 2026-12-29); the outcome in checklists/release-1.md › Rerun after the fixes.
+- [X] T306 Show a full hour as `60:00` in the rest timer's running pill and notification, as the dialog does (ui/training/RestTimerDialog.kt, service/RestTimerService.kt) (done 2026-12-29. The pill, the notification's "… left" and the exercise notes dialog's default rest use `minutesSecondsText`; the workout timer and set times keep `clockText`. **For the test:** `RunningPill` is `internal`, and its cleared semantics give back the time's layout action, as `WrappingTopAppBar` does, so a test can read the time shown; TalkBack's label is unchanged. **Tests:** TimersTest `aFullHourShowsAsSixtyMinutesInThePillAndTheNotification` and `theExerciseNotesShowAOneHourDefaultRestAsSixtyMinutes`. Both failed before (the pill showed `1:00:00`, and the notes had no `60:00`) and pass. In place of a real rest, where the first second can pass before the check, the test shows the pill alone at 3600 seconds and drives the timer host directly: `60:00 left`, then `59:59 left`. `leftText` uses `minutesSecondsText`. **Recheck on `ci_37`, release build:** the notes dialog shows `60:00` for a 3600-second default. Starting that rest, a screenshot 0.3 s after Start shows `60:00` in the pill, and the notification read `60:00 left` with its bar at 0 of 3600, then `59:59 left`. **Checks:** with T304's. **Docs:** Detail §4.5 and §4.7, Session 2026-12-29 in both specs, tokens.md's num.timer row)
+  - **Decided by the owner (2026-12-29):** the pill and the notification also show `60:00`, not `1:00:00`, so they match the dialog (T301).
+  - **Why they differ now**: the pill (RestTimerDialog.kt line 159) and the notification's "… left" (RestTimerService.kt line 221) use `clockText`, which adds an hours part from 3600 seconds. A rest is 1 to 3600 seconds, so only the first second of a one-hour rest shows `1:00:00`. From 59:59 on, all three agree.
+  - **Fix**:
+    - Both use `minutesSecondsText`. Each keeps the locale it formats with now: the pill `currentLocale()`, the notification the default locale.
+    - The exercise notes dialog shows the exercise's default rest with `clockText` as well (ExerciseNotesDialog.kt line 89), so a 3600-second default reads `1:00:00` there. Switch it too, so every rest time reads the same.
+    - The workout timer and set times keep `clockText`: they can run past an hour.
+  - **Tests**:
+    - TimersTest's `leftText` builds the expected notification text with `clockText`; switch it to `minutesSecondsText`.
+    - Start a 3600-second rest and check that the pill and the notification show `60:00` or `59:59`, never an hours part (the first second can pass before the check runs).
+    - The exercise notes dialog shows `60:00` for a 3600-second default rest.
+    - Run the checks and the full suite on ci_37 and ci_29.
+  - **Recheck**: ci_37, release build. Set the rest to 60:00 and start it; take a screenshot and `dumpsys notification` straight after Start. The pill and the notification show `60:00`, then `59:59`.
+  - **Docs**: Detail §4.5 (the pill and the notification count down as M:SS, `60:00` at the top), recorded as a Q and A under Session 2026-12-29 in both specs; tokens.md's num.timer row if its wording needs it.
+- [X] T307 Fill the rest timer notification's progress bar from left to right as the rest runs, like the pill (service/RestTimerService.kt) (done 2026-12-29. `AndroidTimerHost.build` sets the bar to the time gone, `total - remaining`, and to `total` once the rest is over, as the pill is full at 0:00. **Comps:** none draws the notification's bar: the notification icon board's notification has none, and TimerStates shows only the pill. So the system draws it, and only its direction changed. **Test:** TimersTest `theNotificationBarFillsAsTheRestRuns` (the host driven directly: 0 of 120 at the start, 30 at 90 left, 120 once over) failed before (120 at the start) and passes. **Recheck, release build:** on `ci_37`, a 30-second rest's shade showed the bar nearly empty at 0:28 left and about three-quarters full at 0:07 left, filling from the left, as the pill does. On `ci_29` it was the same: a short purple segment at the left at 2:44 of 3:00. Not checked: a right-to-left language, where Android's bar fills from the right on its own. **Checks:** with T304's. **Docs:** Detail §4.5 and Session 2026-12-29 in both specs)
+  - **Decided by the owner (2026-12-29):** the notification's bar moves the same way as the running pill's.
+  - **Now**: the pill's `timer.elapsed` bar grows from the start edge, empty when the rest starts and full at 0:00 (RestTimerDialog.kt `RunningPill`). The notification's bar is set to the time left (`setProgress(total, remaining, false)`, RestTimerService.kt line 225), so it starts full and empties toward the left, the opposite way.
+  - **Fix**:
+    - Set the bar to the time gone: `setProgress(total, total - remaining, false)`, so it is empty at the start and grows to the right.
+    - When the rest is over (the "Rest over" notification shown while the finish alert plays), show it full, as the pill is at 0:00. It is 0 now.
+    - Pausing removes the notification as now. A paused rest started again posts a new rest from the seconds left, so its bar starts empty, as the pill's does.
+    - In a right-to-left language the bar fills from the right, like the pill. Android's progress bar follows the layout direction on its own; don't reverse it by hand.
+    - Check the canvas first for a board that draws the notification; the comps decide its look.
+  - **Tests**:
+    - Extend TimersTest: read the running rest's notification (`EXTRA_PROGRESS` and `EXTRA_PROGRESS_MAX` from the active notification). Its progress plus the seconds left equals the total, and it grows while the rest runs. Once the rest is over, the progress equals the max.
+    - Run the checks and the full suite on ci_37 and ci_29.
+  - **Recheck**: ci_37 and ci_29, release build. Start a 30-second rest and open the shade near the start and near the end: the bar is nearly empty at the start and nearly full at the end, growing from the left, as the pill does. Take a screenshot of each.
+  - **Docs**: Detail §4.5 (the notification's bar fills as the rest runs, like the pill), recorded under Session 2026-12-29 in both specs.
 
 ---
 
@@ -1831,7 +1863,7 @@ without any setting changed (the question left open by T300's check on the owner
 - **App icon (Phase 15l)**: after T297, which moves the files T300 changes (MainActivity, RestTimerService, WorkoutTimerNotifier, TimersTest). Don't run it alongside T298, which also edits the manifest and strings, or T299. The natural order is T297, T298, T300, then T299.
 - **Rest timer shows M:SS (Phase 15m)**: no dependencies on open tasks. T301 touches RestTimerDialog.kt, strings.xml, tokens.md and the timer, offline, large-text and design-capture tests. Do it before T299, which moves the specs folder, and before the benchmarks (T181–T183).
 - **Fixes from the quickstart run (Phase 15n)**: no dependencies on open tasks. T302 and T303 both edit HomeScreen.kt, so run them one after the other, T302 first. Do both before T299, which moves the specs folder. Then rerun scenarios 8 and 16 on both emulators (T303's recheck reran 15) and tick T193 (done 2026-12-29).
-- **Rest timer icon and Home's date line (Phase 15o)**: no dependencies on open tasks. T304 (the timer's notification and TimersTest) and T305 (DateBar.kt, tokens.md and a new date bar test) share no files and can run in parallel. Do both before T299, which moves the specs folder.
+- **Rest timer and Home's date line (Phase 15o)**: no dependencies on open tasks. T304, T306 and T307 all edit RestTimerService.kt, TimersTest and Detail §4.5, so run them one after another. T305 (DateBar.kt, tokens.md › Dates and a new date bar test) shares no files with them and can run alongside. Do all four before T299, which moves the specs folder. T304, T306 and T307 done 2026-12-29.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies

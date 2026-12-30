@@ -214,7 +214,7 @@ Numeral styles use tabular figures.
 | num.unit | 400 | 100 | 12 | 16 | 0 | no | "kg", "reps" suffix |
 | num.statUnit | 500 | 100 | 13 | 18 | 0 | no | The unit after a History statistic ("910 kg") |
 | num.summary | 800 | 62 | 26 | 30 | 0 | yes | Home summary row |
-| num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown (the dialog's M:SS uses 48 / width 62) |
+| num.timer | 800 | 100 | 15 | 20 | 0 | yes | App-bar countdown, M:SS like the dialog's (`60:00` at the top; the dialog's uses 48 / width 62) |
 | num.graphReadout | 800 | 62 | 32 | 36 | 0 | yes | Graph detail panel value |
 
 Tracking is in sp (Compose `letterSpacing`).

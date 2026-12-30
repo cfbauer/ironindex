@@ -418,6 +418,17 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
   which turned `27.5` and `3.1` into dates and left `62.5` as text (T192). A spreadsheet set to the other kind of
   language may read the decimals as text (Detail §13.4, contracts/csv-export.md)
 
+### Session 2026-12-29
+
+- Q: Does the rest timer's notification show an icon in the status bar? → A: Yes, as installed, decided by the owner.
+  Its channel is at the default level, since Android 17 shows no status bar icon for a silent notification, but it has
+  no sound or vibration, and the notification alerts only once: the countdown still makes no sound, vibration or
+  pop-up. The finish alert stays the app's. The workout timer's channel stays silent (Detail §4.5)
+- Q: How do the running pill and the notification show a full hour? → A: As `60:00`, like the dialog, decided by the
+  owner; so does a one-hour default rest in the exercise notes (Detail §4.5, §4.7)
+- Q: Which way does the notification's bar move? → A: Like the running pill's, decided by the owner: it shows the time
+  gone, empty at the start and filling from the start edge until it is full at 0:00 (Detail §4.5)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Log today's workout (Priority: P1)

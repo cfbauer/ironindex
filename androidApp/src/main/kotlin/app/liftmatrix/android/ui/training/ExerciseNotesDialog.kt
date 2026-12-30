@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import app.liftmatrix.android.R
 import app.liftmatrix.android.ui.components.DialogConfirmButton
 import app.liftmatrix.android.ui.components.DialogDismissButton
-import app.liftmatrix.android.ui.format.clockText
+import app.liftmatrix.android.ui.format.minutesSecondsText
 import app.liftmatrix.android.ui.format.currentLocale
 import app.liftmatrix.android.ui.format.valueWithUnit
 import app.liftmatrix.android.ui.theme.IronComponentColors
@@ -86,7 +86,8 @@ private fun ReadNotes(
                 )
                 Label(stringResource(R.string.notes_rest_time))
                 Text(
-                    exercise.defaultRestTime?.let { clockText(it.toLong(), currentLocale()) }
+                    // M:SS, as the rest timer shows it: a one-hour default is `60:00` (T306).
+                    exercise.defaultRestTime?.let { minutesSecondsText(it.toLong(), currentLocale()) }
                         ?: stringResource(R.string.notes_rest_none),
                     style = MaterialTheme.typography.bodyLarge,
                 )

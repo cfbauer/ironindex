@@ -26,7 +26,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.liftmatrix.android.R
 import app.liftmatrix.android.ui.LaunchRequests
-import app.liftmatrix.android.ui.format.clockText
+import app.liftmatrix.android.ui.format.minutesSecondsText
 import app.liftmatrix.core.domain.timers.RestTimer
 import app.liftmatrix.core.platform.TimerHost
 import kotlinx.coroutines.Job
@@ -101,8 +101,10 @@ class RestTimerService : Service() {
  * [TimerHost] on Android (contracts/platform-interfaces.md): the foreground service and its notification, a wake lock
  * while the countdown runs, and the finish alert.
  *
- * - The notification is on the silent rest-timer channel, shows the seconds left (updated once a second by
- *   [RestTimer]), has a *Cancel* action, and opens the exercise when tapped.
+ * - The notification is on the rest timer's channel, which shows in the status bar but has no sound or vibration
+ *   (T304). It shows the time left as M:SS, `60:00` at the top like the dialog (T306), updated once a second by
+ *   [RestTimer], over a bar of the time gone that fills like the running pill's (T307). It has a *Cancel* action and
+ *   opens the exercise when tapped.
  * - A partial wake lock keeps the CPU awake from start to stop: with the screen off the CPU would otherwise sleep, and
  *   the monotonic clock the countdown follows stops while it sleeps, so the alert would come late. It is capped at the
  *   timer's length plus a minute.
@@ -218,11 +220,13 @@ class AndroidTimerHost(
         val text = if (current.over) {
             context.getString(R.string.rest_timer_notification_over)
         } else {
-            context.getString(R.string.rest_timer_notification_left, clockText(current.remaining.toLong()))
+            context.getString(R.string.rest_timer_notification_left, minutesSecondsText(current.remaining.toLong()))
         }
+        // The time gone, as the running pill shows it: empty at the start, full at 0:00 (T307).
+        val gone = if (current.over) current.total else current.total - current.remaining
         return builder()
             .setContentText(text)
-            .setProgress(current.total, if (current.over) 0 else current.remaining, false)
+            .setProgress(current.total, gone, false)
             .setContentIntent(current.open)
             .addAction(R.drawable.ic_close, context.getString(R.string.action_cancel), cancel)
             .build()
