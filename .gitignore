@@ -16,7 +16,7 @@ captures/
 *.aab
 *.hprof
 
-# Release signing for sideloaded tester builds (androidApp/build.gradle.kts)
+# Release signing with the Google Play upload key (androidApp/build.gradle.kts)
 keystore.properties
 *.jks
 *.keystore

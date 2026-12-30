@@ -217,8 +217,9 @@ pinned in `gradle/libs.versions.toml` at project setup to the latest stable rele
   2026-12-24 (T189). Until then "IronIndex" and `app.ironindex` were placeholders, so nothing was uploaded to Google
   Play and no Drive OAuth client was registered. Since T298 the build carries the final id, and both are allowed: the
   first upload, on any track, fixes the id for good, and the Drive OAuth client (US11) is registered against
-  `app.liftmatrix` and the release signing key's SHA-1. Debug builds use `applicationIdSuffix = ".debug"`
-  (`app.liftmatrix.debug`) so they install beside release builds. The benchmark and baseline profile builds use
+  `app.liftmatrix` and the SHA-1 of Google Play's app signing key (Play Console › App signing), not the upload key's
+  (T309). Debug builds use `applicationIdSuffix = ".debug"` (`app.liftmatrix.debug`) so they install beside release
+  builds. The benchmark and baseline profile builds use
   `.benchmark` (`app.liftmatrix.benchmark`, *Lift Matrix Benchmark*) for the same reason, so the speed tests run
   beside the tester build (owner, 2026-12-24, T181, T182).
 - **Rename**: a new application id is a new app to Android, so builds with the old id keep their own data. Data moves
