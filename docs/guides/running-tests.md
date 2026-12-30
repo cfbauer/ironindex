@@ -306,6 +306,37 @@ that seeds the comp's data, opens each state and calls `capture("<screen>-<theme
 After a screen's tasks are done, capture it again and compare it with the comp a second time. Then tick the screen's
 row in the inventory table, and re-run `LargeTextTest` if anything changed at 200 %.
 
+## Google Play screenshots
+
+The phone screenshots in [docs/store/](../store/listing.md) are the app's own screens, with nothing added, so take them
+again when a screen they show changes. [StoreScreenshots.kt](../../androidApp/src/androidTest/kotlin/app/liftmatrix/android/design/StoreScreenshots.kt)
+fills the debug app with six weeks of made-up training and saves each screen without its status bar, ready to upload:
+1080 × 1920, with no transparency.
+
+Start a temporary copy of `ci_37` whose screen is 1080 × 1920 plus the status bar. `wm size` can't do this: it stops at
+three times the emulator's own 360 × 640. `-read-only` keeps the copy from changing `ci_37` itself.
+
+```bash
+emulator -avd ci_37 -port 5586 -read-only -no-snapshot -skin 1080x1983 &
+```
+
+Once it reaches the home screen, capture, and copy the pictures over the old ones:
+
+```bash
+export ANDROID_SERIAL=emulator-5586
+adb shell wm density 420
+./gradlew :androidApp:installDebug :androidApp:installDebugAndroidTest
+adb shell am instrument -w -e storeScreenshots true \
+  -e class app.liftmatrix.android.design.StoreScreenshots \
+  app.liftmatrix.debug.test/androidx.test.runner.AndroidJUnitRunner
+adb pull /sdcard/Android/data/app.liftmatrix.debug/files/store/. docs/store/
+adb emu kill
+```
+
+If the status bar has another height, the capture stops and gives the size to use. Without `storeScreenshots=true` it is
+skipped. Look at every picture before uploading it: the pictures show the day they were made, so a day early in the
+month leaves the calendar almost empty.
+
 ## From Android Studio
 
 1. Open the **repository root** folder as the project.

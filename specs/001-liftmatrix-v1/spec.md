@@ -433,6 +433,9 @@ circle in place of *Cancel* and *Start*. Tapping outside it or Back closes it.
   nothing changes, and TalkBack reads the full date either way (Detail §4.1)
 - Q: Which foreground service type does the rest timer declare? → A: Special use, not media playback, decided by the
   owner: the countdown is silent until its finish alert. Nothing the user sees or hears changes (Detail §2)
+- Q: How does the History tab show a volume of 1,000 or more? → A: Grouped, like Home's total weight, and still with up
+  to 1 decimal ("3,705.5"), for a day and for a single set. Share Workout and the CSV export stay ungrouped
+  (Detail §5)
 
 ## User Scenarios & Testing *(mandatory)*
 

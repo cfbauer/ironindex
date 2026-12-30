@@ -55,6 +55,7 @@ import app.liftmatrix.android.ui.format.currentLocale
 import app.liftmatrix.android.ui.format.dotText
 import app.liftmatrix.android.ui.format.longDate
 import app.liftmatrix.android.ui.format.setValues
+import app.liftmatrix.android.ui.format.volumeText
 import app.liftmatrix.android.ui.format.weightIn
 import app.liftmatrix.android.ui.format.wholeNumber
 import app.liftmatrix.android.ui.format.setLabel
@@ -274,7 +275,7 @@ private fun DayStatisticsDialog(
         add(Stat(wholeNumber(statistics.sets), null, stringResource(R.string.stat_sets)))
         if (type.hasReps) add(Stat(wholeNumber(statistics.reps), null, stringResource(R.string.stat_reps)))
         if (type.hasWeight && type.hasReps) {
-            val volume = numbers.format(weightIn(statistics.volumeKg, unit), 1)
+            val volume = volumeText(weightIn(statistics.volumeKg, unit))
             add(Stat(volume, unit.symbol, stringResource(R.string.stat_volume)))
         }
         if (type.hasWeight) statistics.maxWeightKg?.let {
@@ -338,7 +339,7 @@ private fun SetDetailDialog(
         }
         if (type.hasWeight && type.hasReps) {
             val volume = weightIn(values.metricWeight * values.reps, unit)
-            add(Stat(viewModel.numbers.format(volume, 1), unit.symbol, stringResource(R.string.stat_volume)))
+            add(Stat(volumeText(volume), unit.symbol, stringResource(R.string.stat_volume)))
         }
         if (type.hasDistance && type.hasTime) {
             Speed.metresPerSecond(Units.toMetres(values.distance, values.distanceUnit), values.durationSeconds)?.let {
