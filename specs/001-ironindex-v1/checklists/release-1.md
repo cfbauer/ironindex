@@ -147,7 +147,37 @@ breaks before the comma when the weekday and comma don't fit on one line.
 
 **Not affected**: the training screen and Settings.
 
-**Fix**: T303.
+**Fixed** (T303, 2026-12-29): when a word of the date would no longer fit between the arrows, the date drops onto
+its own full-width line under them (ui/home/DateBar.kt). The arrows and ⋮ stay where they are.
+
+- **Why this layout**: the Home comp has no large-text state, so it follows the only large-text rule on the canvas,
+  "Logging at 200% text": the title drops under the app bar actions and wraps. Shrinking the text to fit was not
+  used: tokens.md says nothing shrinks below its size, and it would undo the user's text size.
+- **When it drops**: the check covers every title the bar can show (*Today*, *Yesterday*, *Tomorrow* and the seven
+  weekdays) and the day's subtitle, so the date doesn't move while paging. In English on a 360 dp screen it stays
+  between the arrows at 115% and 130% (*Wednesday* is 127 dp of 136) and drops from 150%. The 100% look is
+  unchanged.
+
+**Also found by the new tests, and fixed in T303**:
+
+- **Workout detail**: its date broke the same way at 200% ("Wedn / esday,"), between the back arrow and the two date
+  arrows. It now drops under them from 150%, as the training screen's title does. The workout sheet's header needed
+  nothing: it has the sheet's whole width, 312 dp, and *Wednesday,* is about 193 dp at 200%.
+- **Empty day**: at 200%, *Copy previous workout* was pushed off the bottom of the page and couldn't be reached.
+  The empty day now scrolls when it doesn't fit, and stays centred when it does.
+- **Why the tests missed workout detail**: LargeTextTest couldn't see any title in the app bars that wrap
+  (workout detail, the training screen, the routine screens). The title now reports its text layout as other text
+  does.
+
+**Checked**:
+
+- LargeTextTest now checks every text for a word split across lines, and checks Home on yesterday, tomorrow and a
+  Wednesday, Home in German on a Thursday (*Donnerstag*), and workout detail on a Wednesday. It passes on both
+  emulators.
+- Scenario 15 again with the release build: `ci_29` at 130% from Android 10's *Font size* slider (*Largest*), and
+  both emulators at 200% through adb. Home on today, yesterday (scrolled to *Copy previous workout*), tomorrow and a
+  Wednesday, the training screen, Settings, and workout detail on a Wednesday: nothing clipped, overlapping or split
+  inside a word.
 
 ## CSV export in spreadsheet apps (T192, SC-009)
 

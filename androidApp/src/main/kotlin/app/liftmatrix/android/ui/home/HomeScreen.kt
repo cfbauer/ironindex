@@ -3,16 +3,10 @@ package app.liftmatrix.android.ui.home
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -20,7 +14,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,22 +26,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.Toast
 import androidx.activity.compose.ReportDrawnWhen
 import app.liftmatrix.android.R
-import app.liftmatrix.android.perf.BenchmarkTags
 import app.liftmatrix.android.perf.Interaction
 import app.liftmatrix.android.perf.Interactions
 import app.liftmatrix.android.perf.endsInteractionWhenDrawn
@@ -57,8 +43,6 @@ import app.liftmatrix.android.ui.calendar.TransferDialogs
 import app.liftmatrix.android.ui.calendar.TransferRequest
 import app.liftmatrix.android.ui.calendar.transferredMessage
 import app.liftmatrix.android.ui.components.stepToPage
-import app.liftmatrix.android.ui.format.dayTitle
-import app.liftmatrix.android.ui.theme.DayTitleStyle
 import app.liftmatrix.android.ui.theme.IronTheme
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
@@ -249,100 +233,5 @@ private fun jump(
     } else {
         viewModel.setDate(date.plus(DatePeriod(days = JUMP_DAYS * direction)))
         scope.launch { pagerState.scrollToPage(pages.pageFor(date.plus(DatePeriod(days = JUMP_DAYS * direction)))) }
-    }
-}
-
-@Suppress("LongParameterList")
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun DateBar(
-    date: LocalDate,
-    today: LocalDate,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onJumpBack: () -> Unit,
-    onJumpForward: () -> Unit,
-    onToday: () -> Unit,
-    menu: @Composable () -> Unit,
-) {
-    val title = dayTitle(date, today)
-    val description = stringResource(R.string.home_date_description, title.spoken)
-    // Home design: at least 64 dp, 4 dp all round, five 48 dp columns with the date in the middle one. The empty slot
-    // balances ⋮ so the date stays centred between the arrows.
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = IronTheme.spacing.appBar)
-            .padding(4.dp),
-    ) {
-        Spacer(Modifier.size(IronTheme.spacing.touchTarget))
-        RoundArrow(
-            icon = R.drawable.ic_chevron_left,
-            description = stringResource(R.string.home_previous_day),
-            longPressLabel = stringResource(R.string.home_jump_back),
-            onClick = onPrevious,
-            onLongClick = onJumpBack,
-            modifier = Modifier.testTag(BenchmarkTags.PREVIOUS_DAY),
-        )
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = IronTheme.spacing.touchTarget)
-                .clip(MaterialTheme.shapes.medium)
-                .combinedClickable(role = Role.Button, onClick = onToday)
-                // The screen's heading for TalkBack, now that Home has no app bar title.
-                .semantics(mergeDescendants = true) {
-                    contentDescription = description
-                    heading()
-                }
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-        ) {
-            Text(title.title, style = DayTitleStyle, textAlign = TextAlign.Center)
-            Text(
-                title.subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-        RoundArrow(
-            icon = R.drawable.ic_chevron_right,
-            description = stringResource(R.string.home_next_day),
-            longPressLabel = stringResource(R.string.home_jump_forward),
-            onClick = onNext,
-            onLongClick = onJumpForward,
-            modifier = Modifier.testTag(BenchmarkTags.NEXT_DAY),
-        )
-        menu()
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun RoundArrow(
-    icon: Int,
-    description: String,
-    longPressLabel: String,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(IronTheme.spacing.touchTarget)
-            .clip(IronTheme.shapes.full)
-            .background(IronTheme.colors.ironCard)
-            .combinedClickable(
-                role = Role.Button,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = longPressLabel,
-            )
-            .semantics { contentDescription = description },
-    ) {
-        Icon(painterResource(icon), contentDescription = null)
     }
 }

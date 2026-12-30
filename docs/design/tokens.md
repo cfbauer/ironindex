@@ -250,6 +250,7 @@ Material 3 Expressive shape steps.
 | List row, two lines | 68 dp | Exercise list, routine rows |
 | Settings row | 72 dp | Inset 16 dp inside its card, 10 dp top and bottom |
 | App bar | 64 dp | A top-level title with no navigation icon (Calendar, Settings) starts 20 dp from the edge |
+| Home date bar | 64 dp | 4 dp all round, five 48 dp columns: an empty slot, ‹, the date, ›, ⋮. When a word of any title the bar can show would no longer fit between the arrows, the date drops onto its own full-width line under them, as logging's title does at 200 %; the arrows and ⋮ stay put. In English on a 360 dp screen that is from 150 % font scale (T303) |
 | Month grid | 12 dp insets | Weekday letters 6 dp above the divider; month titles 12 dp above, 6 dp at the sides and below; cells at least 52 dp, 2 dp between weeks, a 34 dp circle, 3 dp, then the dots. At 360 dp the columns are 48 dp |
 | Tab row | 48 dp | |
 | Navigation bar | 64 dp | Material 3 Expressive's short navigation bar (Compose `ShortNavigationBar`), keeping the Volt indicator. Review 2026-12-17: was the 80 dp bar |

@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
@@ -256,10 +258,15 @@ private fun EmptyDay(
     val title = dayTitle(date, today)
     val transfer = koinInject<WorkoutTransfer>()
     val previous by remember(date) { transfer.previousWorkout(date) }.collectAsStateWithLifecycle(initialValue = null)
+    // Centred in the page; at large text it scrolls instead, so *Copy Previous Workout* isn't pushed off the bottom
+    // (T303). The scroll keeps the page's height as the column's least, so the centring is unchanged when it fits.
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 24.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,

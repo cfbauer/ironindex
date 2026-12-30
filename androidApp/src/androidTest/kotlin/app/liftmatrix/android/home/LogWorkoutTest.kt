@@ -41,6 +41,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.liftmatrix.android.R
 import app.liftmatrix.android.a11y.setAccessibleContent
 import app.liftmatrix.android.testing.FreshInstall
+import app.liftmatrix.android.testing.SoftKeyboard
 import app.liftmatrix.android.ui.AppNavHost
 import app.liftmatrix.android.ui.CurrentDay
 import app.liftmatrix.android.ui.format.formatLongDate
@@ -233,6 +234,7 @@ class LogWorkoutTest {
         // The dialog's Save, not the training screen's, which has the same label.
         rule.onNode(hasText(str(R.string.action_save)) and hasAnyAncestor(isDialog())).performClick()
         rule.waitUntil(TIMEOUT) { comments.setComment(setId) == "Felt heavy" }
+        SoftKeyboard.awaitHidden(rule, rule.activity.window.decorView)
 
         rule.onNode(setRow(1)).performClick()
         rule.onNodeWithText(str(R.string.track_delete)).performClick()

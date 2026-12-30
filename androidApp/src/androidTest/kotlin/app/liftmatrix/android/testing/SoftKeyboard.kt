@@ -60,6 +60,21 @@ object SoftKeyboard {
         }
     }
 
+    /**
+     * Waits until the keyboard has closed for [window]'s window and stayed closed long enough to finish sliding away,
+     * then for the screen to settle. A tap sent while it is still going can miss what it was aimed at, because the
+     * screen moves back under it (LogWorkoutTest, after a set comment's dialog, missed the set row on Android 17).
+     */
+    fun awaitHidden(rule: ComposeTestRule, window: View) {
+        var since = SystemClock.uptimeMillis()
+        rule.waitUntil(TIMEOUT_MILLIS) {
+            val now = SystemClock.uptimeMillis()
+            if (isShowing(window) || onMain { height(window) } > 0) since = now
+            now - since >= SETTLE_MILLIS
+        }
+        rule.waitForIdle()
+    }
+
     /** Checks that no keyboard opens over [window]'s window in the time one would take to. */
     fun assertStaysClosed(rule: ComposeTestRule, window: View) {
         rule.waitForIdle()
