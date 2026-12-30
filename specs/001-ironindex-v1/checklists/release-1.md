@@ -43,7 +43,8 @@ request, so it gave up on them after 20 s. The timing starts after the trace sta
 
 ## Quickstart scenarios on both emulators (T193)
 
-**Result: 18 of 19 pass on both emulators; scenario 15 fails.** Two findings:
+**Result: all 19 pass on both emulators** once T302 and T303 were in (rerun below). The first run passed 18 of 19,
+with scenario 15 failing, and had two findings:
 
 1. The app runs out of memory on Home when animations are off. It was found during scenario 8, which itself passed.
 2. Scenario 15: Home's day title breaks mid-word at 200% text.
@@ -54,7 +55,7 @@ request, so it gave up on them after 20 s. The timing starts after the trace sta
   run again on both emulators, and T193 is ticked.
 - Scenario 6 passes as checked: through the menu, plus ScreenReaderJourneyTest for the TalkBack action.
 
-- **Run**: 2026-12-28 to 2026-12-29.
+- **First run**: 2026-12-28 to 2026-12-29. The table below is this run. The rerun after the fixes follows it.
   - **Build**: the release build from b9fb5ce: `app.liftmatrix`, versionCode 2, tester-signed. It was installed on the emulators only, fresh for each scenario that asks for it.
   - **Debug build** (`app.liftmatrix.debug`): used only for scenario 17 and the memory dump.
   - **How it was driven**: through adb and UI Automator, with animations off at the start. The data was checked by saving a backup and reading it with `sqlite3`, or by comparing two backups table by table (all 19 tables).
@@ -89,6 +90,36 @@ request, so it gave up on them after 20 s. The timing starts after the trace sta
 | 19 | *Add workouts*, twice | Pass | Pass | Before the import: Barbell Squat 160 × 3 on 2026-12-28 (also in the file) and a set not in the file were logged, and a routine was saved. **First import**: *Adding workouts…* with a progress bar, no restart, then *Workouts added*: 99,999 sets added, 1 duplicate set skipped and 642 body measurement records. **Second import**: *Nothing to add*, 100,000 duplicate sets skipped, and all 19 tables were the same as after the first. Both times, settings and routines were unchanged |
 
 Scenario 19's summary lists no exercises or categories created: every exercise and category in the file matches a built-in one. The summary hides rows with a count of 0 (ImportSummaryDialog), so that is expected.
+
+### Rerun after the fixes (2026-12-29)
+
+**Result: scenarios 8, 15 and 16 pass on both emulators.** T303's recheck reran scenario 15 (Finding 2 ›
+Checked). This run covers 8 and 16.
+
+- **Build**: the release build from b797539 (T303), which has both fixes: `app.liftmatrix`, versionCode 2,
+  tester-signed. It was installed fresh on each emulator once, for both scenarios, with Metric picked at the welcome.
+- **How it was driven**: as in the first run, with all three animation scales off throughout, the setting that ran the
+  app out of memory. Scenario 16 ran on the same install as scenario 8, on new days.
+
+| # | Scenario | `ci_37` (Android 17) | `ci_29` (Android 10) | How it was checked |
+|---|---|---|---|---|
+| 8 | Copy, partial move, full move | Pass | Pass | **Data**: Dec 28, squat 80 × 5 with the set comment "copy me" and a workout comment. Dec 27, squat 70 × 5 and 75 × 5 with a workout comment and time. Dec 26, squat 50 × 5 with a workout comment and time. **Copy** of Dec 28 to Dec 29 with *Set comments* ticked and *Workout comment* not: one planned set with "copy me", and no workout comment on Dec 29. **Partial move**: Dec 27's first set (id 2) to Dec 20 kept its id, and the comment and time stayed on Dec 27. **Full move**: Dec 26's set (id 4) to Dec 21 kept its id. *Workout comment* and *Workout time* were ticked by default, and both moved. The before and after backups were read with `sqlite3`, and no comment was left without its set. On `ci_29` the Java heap stayed at 8–10 MB, and the app was never killed |
+| 16 | Airplane mode, 3–9 again | Pass | Pass | Airplane mode on through `cmd connectivity airplane-mode enable`: no default network, and `ping` failed. **3**: bench 100 × 5, then 105 × 5 on Dec 30: the PR mark moved to the second set. **4**: on Dec 31 the fields were filled with 100.0 × 5. **5**: that set saved, commented and deleted: "Its comment is deleted too", and the backup has no comment left without its set. **6**: Barbell Curl moved above the bench with *Move up*, then a force-stop and relaunch: the order was kept. **7**: routine *Push* with planned bench sets 110 × 3 (heavier than any logged set) and 90 × 8, *Log all* on Jan 1: both planned with no PR, and Home's totals 0 sets and 0 kg. Save logged 110 × 3 in place (still two rows), and the fields moved to 90 × 8. **8**: Dec 30 copied to Jan 2 (ids 15–17, planned). The bench sets moved to Jan 4 with the curl left behind, then the curl moved to Jan 3: ids 15–17 kept. **9**: a 0:20 rest, then the home screen: the notification read "0:15 left", then "0:10 left" (`ci_29`: 0:16, then 0:11). At zero, with *Vibrate* and *Sound* turned on, `ci_37` vibrated for 4 s, both took audio focus for the beep, and the notification went. During a rest the dialog offered only *Pause rest timer, 14 seconds left*. On `ci_37` notifications had to be allowed first: the dialog's *Turn on* opened the system page |
+
+- **Afterwards**: logcat had no crash, `OutOfMemoryError` or ANR on either emulator. The app's process stayed the same
+  from scenario 6's restart to the end.
+- **Left as found**: airplane mode off, all three animation scales back to 1, font scale 1.0, and the app uninstalled.
+
+**Noticed, not part of any scenario**: at 100% text on a 360 dp screen, the long date under *Today*, *Yesterday* or
+*Tomorrow* wraps when it is wider than the 136 dp column. "Wednesday, December 30", under *Tomorrow* on the day of the
+run, showed as "Wednesday, December / 30". Around New Year the year makes it longer ("Friday, January 1, 2027").
+
+- It breaks at a space, so T303's check allows it, and it looked the same before T303.
+- The comp is drawn 390 dp wide, where "Tuesday, November 24" fits on one line.
+- Other days don't wrap: their title is the weekday, and the line under it is only `MMMM d` (tokens.md › Dates).
+- On a 412 dp screen the column is 188 dp.
+- **Decided by the owner (2026-12-29):** show the short date ("Wed, Dec 30") only when the long one won't fit on one
+  line. T305 does it.
 
 ### Finding 1: out of memory on Home with animations off
 
@@ -152,7 +183,8 @@ its own full-width line under them (ui/home/DateBar.kt). The arrows and ⋮ stay
 
 - **Why this layout**: the Home comp has no large-text state, so it follows the only large-text rule on the canvas,
   "Logging at 200% text": the title drops under the app bar actions and wraps. Shrinking the text to fit was not
-  used: tokens.md says nothing shrinks below its size, and it would undo the user's text size.
+  used: tokens.md says nothing shrinks below its size, and it would undo the user's text size. **Confirmed by the
+  owner (2026-12-29).**
 - **When it drops**: the check covers every title the bar can show (*Today*, *Yesterday*, *Tomorrow* and the seven
   weekdays) and the day's subtitle, so the date doesn't move while paging. In English on a 360 dp screen it stays
   between the arrows at 115% and 130% (*Wednesday* is 127 dp of 136) and drops from 150%. The 100% look is
