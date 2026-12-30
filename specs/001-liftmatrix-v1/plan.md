@@ -1,9 +1,9 @@
 # Implementation Plan: Lift Matrix v1
 
-**Branch**: `001-ironindex-v1` | **Date**: 2026-11-24 | **Spec**: [spec.md](spec.md)
+**Branch**: `001-liftmatrix-v1` | **Date**: 2026-11-24 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `specs/001-ironindex-v1/spec.md`, with exact behaviour in
-[`docs/ironindex-spec.md`](../../docs/ironindex-spec.md) ("Detail §n") and [`docs/seed-data.md`](../../docs/seed-data.md).
+**Input**: Feature specification from `specs/001-liftmatrix-v1/spec.md`, with exact behaviour in
+[`docs/liftmatrix-spec.md`](../../docs/liftmatrix-spec.md) ("Detail §n") and [`docs/seed-data.md`](../../docs/seed-data.md).
 
 ## Summary
 
@@ -71,7 +71,7 @@ reference history (10 years, about 100,000 sets):
 | I. Offline-first, local data | Only Drive backup and Google authorisation use the network. No analytics, ads or billing SDKs in the dependency list. Data stays in the app's private storage. | Pass | Pass |
 | II. Data integrity | One SQLDelight `transaction {}` per multi-row operation. Foreign keys are on, with `ON DELETE CASCADE` where an owner exists. Polymorphic and sentinel references (set comments, default bar, comma-joined grid favourites) are cleaned up in the same transaction, and an orphan-audit test covers them ([data-model.md](data-model.md)). `user_version` comes from SQLDelight's schema version. | Pass | Pass |
 | III. Backup compatibility | The backup is a plain SQLite file (WAL checkpoint, then copy, then add `settings`). Restore validates the file, refuses newer versions, and migrates older ones in a temporary copy before the swap ([contracts/backup-file.md](contracts/backup-file.md)). A FitNotes file is converted in the same temporary copy, and *Add workouts* merges in one transaction, so the live database is untouched on any failure ([contracts/fitnotes-import.md](contracts/fitnotes-import.md)). Format code lives in `shared/commonMain`. | Pass | Pass |
-| IV. Spec-driven | Behaviour is taken from `docs/ironindex-spec.md`. Indexes, foreign keys and the column types in data-model.md are storage details, not behaviour changes. Any behaviour question found during build goes into the detail spec's Clarifications section. | Pass | Pass |
+| IV. Spec-driven | Behaviour is taken from `docs/liftmatrix-spec.md`. Indexes, foreign keys and the column types in data-model.md are storage details, not behaviour changes. Any behaviour question found during build goes into the detail spec's Clarifications section. | Pass | Pass |
 | Platform code behind interfaces | `shared/commonMain/.../platform` defines the timer, scheduler, notifier, file, authorisation, Drive and clock interfaces, with Android implementations in `androidApp` ([contracts/platform-interfaces.md](contracts/platform-interfaces.md)). | Pass | Pass |
 | Strings and locale | Interface strings in Android resources. Seeded names are data shown from the stored English `name` in v1, with `builtin_key` kept for later translation. Dates and numbers use locale formatting, and parsing accepts the locale's decimal separator. | Pass | Pass |
 | Test-first business logic | PR detection, estimated 1RM, plate search, unit conversion, migrations and restore get failing tests first in `shared/commonTest` (tasks are ordered so). | Pass | Pass |
@@ -85,7 +85,7 @@ reference history (10 years, about 100,000 sets):
 ### Documentation (this feature)
 
 ```text
-specs/001-ironindex-v1/
+specs/001-liftmatrix-v1/
 ├── plan.md              # This file
 ├── research.md          # Phase 0: technology decisions
 ├── data-model.md        # Phase 1: tables, keys, cascades, validation, state

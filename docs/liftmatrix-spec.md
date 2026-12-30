@@ -1097,7 +1097,7 @@ A FitNotes backup (`.fitnotes`, made by FitNotes' own backup) is a plain SQLite 
 enumerations (3.1, 3.3) follow it, so the conversion (13.2 *Prepare*) copies each table into a new, unseeded database
 with the current schema, keeping `_id` values so every reference stays valid, and applies the rules below. The
 column-by-column mapping, including the settings, is in
-[`contracts/fitnotes-import.md`](../specs/001-ironindex-v1/contracts/fitnotes-import.md).
+[`contracts/fitnotes-import.md`](../specs/001-liftmatrix-v1/contracts/fitnotes-import.md).
 
 - **Required columns:** `Category.name`; `exercise.name`, `category_id` and `exercise_type_id`; `training_log`
   `exercise_id`, `date`, `metric_weight` and `reps`. Any other table or column may be missing (older FitNotes versions)

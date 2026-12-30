@@ -69,7 +69,7 @@ Google's privacy policy covers the backup itself.
 ## Checking for yourself
 
 Lift Matrix is free software under the GNU General Public License, version 3. Its source code is public at
-<https://github.com/cfbauer/ironindex>, so anyone can check what it does.
+<https://github.com/cfbauer/liftmatrix>, so anyone can check what it does.
 
 ## Changes
 
@@ -78,4 +78,4 @@ before that version is released, with a new date at the top.
 
 ## Questions
 
-Ask about privacy on the project's issues page: <https://github.com/cfbauer/ironindex/issues>.
+Ask about privacy on the project's issues page: <https://github.com/cfbauer/liftmatrix/issues>.

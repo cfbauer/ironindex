@@ -1,17 +1,17 @@
 # Feature Specification: Lift Matrix v1
 
-**Feature Branch**: `001-ironindex-v1`
+**Feature Branch**: `001-liftmatrix-v1`
 
 **Created**: 2026-11-24
 
 **Status**: Draft
 
 **Input**: User description: "IronIndex v1: an offline-first, single-user Android workout and body-tracking log, as
-fully described in docs/ironindex-spec.md (source of truth, including its Clarifications section) and
+fully described in docs/liftmatrix-spec.md (source of truth, including its Clarifications section) and
 docs/seed-data.md. Create the feature directory and spec from that existing document rather than inventing new scope."
 
 **Detailed behaviour**: This spec is the stakeholder-level view. Exact rules, field lists, labels, defaults and
-formulas live in [`docs/ironindex-spec.md`](../../docs/ironindex-spec.md) (cited below as "Detail §n") and
+formulas live in [`docs/liftmatrix-spec.md`](../../docs/liftmatrix-spec.md) (cited below as "Detail §n") and
 [`docs/seed-data.md`](../../docs/seed-data.md). Where the two disagree, the detail document wins and this spec is
 corrected (Constitution, Principle IV).
 
@@ -973,7 +973,7 @@ Make six backups and confirm only five remain. Restore one onto a fresh install.
 
 ## Assumptions
 
-- **Source of truth**: `docs/ironindex-spec.md` defines exact behaviour, and this spec does not repeat it. Its
+- **Source of truth**: `docs/liftmatrix-spec.md` defines exact behaviour, and this spec does not repeat it. Its
   Clarifications section records decisions taken from 2026-11-23 to 2026-11-26.
 - **Out of scope for v1**: supersets and workout groups (including FitNotes workout groups on import); exporting to
   FitNotes; iOS; localized UI and built-in-name translations;

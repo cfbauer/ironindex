@@ -3,7 +3,7 @@
 How to run Lift Matrix's tests on a Mac, from the terminal or Android Studio. CI
 ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)) runs the same commands. If something passes here, it
 should pass there. For what a release must pass, including benchmarks and manual scenarios, see
-[quickstart.md](../../specs/001-ironindex-v1/quickstart.md).
+[quickstart.md](../../specs/001-liftmatrix-v1/quickstart.md).
 
 There are two kinds of test, plus the benchmarks:
 
@@ -234,14 +234,14 @@ file.
 A design review checks that each screen looks like its design comp. A capture test puts the app into the states the
 comps show, using the comps' own data, and saves a screenshot of each. You then compare those screenshots with the
 comps and record each difference as a task. Phase 15c in
-[tasks.md](../../specs/001-ironindex-v1/tasks.md) holds the method, the list of screens and their states, and the
+[tasks.md](../../specs/001-liftmatrix-v1/tasks.md) holds the method, the list of screens and their states, and the
 tasks found so far.
 
 The comps:
 
 - The **Lift Matrix** design canvas (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>), page **Lift Matrix screens**.
   This is the source to follow. Each board's HTML gives exact sizes, colours and spacing, and wins over the PNGs.
-- PNG exports in [docs/design/IronIndex-png/](../design/IronIndex-png/), for a quick look.
+- PNG exports in [docs/design/LiftMatrix-png/](../design/LiftMatrix-png/), for a quick look.
 - [docs/design/tokens.md](../design/tokens.md) maps the comps' colours and sizes to the app's theme tokens.
 
 ### 1. Capture the screens
@@ -287,9 +287,9 @@ Check, in this order:
 6. **200 % text:** where a comp has a 200 % frame, compare it too (what restacks, wraps or moves to its own line).
 
 The comps decide how a screen looks; the detail spec,
-[docs/ironindex-spec.md](../ironindex-spec.md), decides how it behaves. If they disagree (for example the comp leaves
+[docs/liftmatrix-spec.md](../liftmatrix-spec.md), decides how it behaves. If they disagree (for example the comp leaves
 out something the spec requires), don't pick one. Note the conflict in the task for the owner to decide, and record
-the decision in [spec.md](../../specs/001-ironindex-v1/spec.md) under Clarifications.
+the decision in [spec.md](../../specs/001-liftmatrix-v1/spec.md) under Clarifications.
 
 ### 3. Record what you find
 
