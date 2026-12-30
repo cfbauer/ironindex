@@ -1,10 +1,10 @@
-# IronIndex Constitution
+# Lift Matrix Constitution
 
 ## Core Principles
 
 ### I. Offline-First, Local Data
 
-IronIndex is a single-user app with no account and no server of its own. All user data MUST live on the device. The only way data leaves the device is a backup or export that the user enabled or started, such as Google Drive backup, local backup, or CSV export. OS-provided backup and device transfer that the user controls through system settings count as user-enabled backups.
+Lift Matrix is a single-user app with no account and no server of its own. All user data MUST live on the device. The only way data leaves the device is a backup or export that the user enabled or started, such as Google Drive backup, local backup, or CSV export. OS-provided backup and device transfer that the user controls through system settings count as user-enabled backups.
 
 The app MUST NOT include advertising or billing SDKs, and every feature MUST be available to every user (no paid tier). Analytics and crash reporting are not prohibited. If either is added, it MUST be disclosed in the privacy policy and this constitution MUST be amended in the same change.
 
@@ -19,7 +19,7 @@ Rationale: a training log is long-lived data, and silent corruption is unrecover
 
 ### III. Backup Compatibility
 
-The `.ironindex` backup file MUST stay a platform-neutral SQLite file, so a file made on Android restores on iOS and the reverse. Restore MUST refuse files with a newer schema version than the app, MUST migrate older files in a temporary copy before replacing the live database, and MUST leave the live database untouched if
+The `.liftmatrix` backup file MUST stay a platform-neutral SQLite file, so a file made on Android restores on iOS and the reverse. Restore MUST refuse files with a newer schema version than the app, MUST migrate older files in a temporary copy before replacing the live database, and MUST leave the live database untouched if
 validation or migration fails.
 
 Rationale: backups are the only recovery path, and the platform plan (Android first, iOS later) depends on
@@ -69,4 +69,4 @@ This constitution supersedes other practices for this project. Chris Bauer is th
 materially expanding guidance, PATCH for wording and clarifications. A change that affects behaviour MUST include its spec update (Principle IV). Plans and reviews MUST check compliance with this constitution, and
 any deviation MUST be recorded with a justification.
 
-**Version**: 1.1.2 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-28
+**Version**: 1.1.3 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-12-24

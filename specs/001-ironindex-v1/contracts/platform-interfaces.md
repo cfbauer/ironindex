@@ -1,7 +1,7 @@
 # Contract: shared-core platform interfaces
 
 Platform-specific code sits behind these interfaces, which are declared in
-`shared/src/commonMain/kotlin/app/ironindex/core/platform/` (Constitution, Technology & Platform Constraints).
+`shared/src/commonMain/kotlin/app/liftmatrix/core/platform/` (Constitution, Technology & Platform Constraints).
 Android implements them in `androidApp/.../platform/`, and iOS will implement the same set later. The signatures are
 indicative; the names and responsibilities are the contract.
 

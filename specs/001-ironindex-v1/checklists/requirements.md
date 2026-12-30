@@ -1,4 +1,4 @@
-# Specification Quality Checklist: IronIndex v1
+# Specification Quality Checklist: Lift Matrix v1
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-11-24

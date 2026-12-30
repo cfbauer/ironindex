@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Notification small icon (T300): N1 · Stack from the canvas's "Final icon, step 2: notification icon"
+  board. Three plate silhouettes with 1 dp gaps and the sleeve end, cut out as holes, inside the 20 dp
+  live area. Android uses only the alpha channel.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="nonZero"
+        android:pathData="M8,12Q8,8.444 9.945,5.943Q11.845,3.5 14.5,3.5Q17.155,3.5 19.055,5.943Q21,8.444 21,12Q21,15.556 19.055,18.057Q17.155,20.5 14.5,20.5Q11.845,20.5 9.945,18.057Q8,15.556 8,12ZM2.5,12Q2.5,8.444 4.445,5.943Q6.08,3.841 8.273,3.548Q7.267,4.222 6.406,5.329Q4.25,8.101 4.25,12Q4.25,15.899 6.406,18.671Q7.267,19.778 8.273,20.452Q6.08,20.159 4.445,18.057Q2.5,15.556 2.5,12ZM5.25,12Q5.25,8.444 7.195,5.943Q8.83,3.841 11.023,3.548Q10.017,4.222 9.156,5.329Q7,8.101 7,12Q7,15.899 9.156,18.671Q10.017,19.778 11.023,20.452Q8.83,20.159 7.195,18.057Q5.25,15.556 5.25,12ZM12.8,12C12.8,13.27 13.74,14.3 14.9,14.3C16.06,14.3 17,13.27 17,12C17,10.73 16.06,9.7 14.9,9.7C13.74,9.7 12.8,10.73 12.8,12Z" />
+</vector>

@@ -41,6 +41,9 @@ jobs:
       - name: No advertising or billing SDKs
         run: ./gradlew :androidApp:checkForbiddenDependencies
 
+      - name: No internet access (privacy policy)
+        run: ./gradlew :androidApp:checkNoInternetPermission
+
       - name: Build debug app
         run: ./gradlew :androidApp:assembleDebug
 

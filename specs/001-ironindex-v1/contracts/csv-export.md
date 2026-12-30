@@ -7,13 +7,26 @@ The exact formats are in Detail §13.4. This contract states the rules the forma
 | Rule | Value |
 |---|---|
 | Encoding | UTF-8 with a BOM (`EF BB BF`) as the first three bytes, so Excel detects UTF-8 when the file is opened directly. The BOM is not part of the first header name |
-| Delimiter / rows | `,` / LF, no trailing newline |
+| Separator / rows | `,`, or `;` on a comma-decimal phone (below) / LF, no trailing newline |
 | Header | First row, unquoted |
 | Text cells | Always quoted with `"`, internal quotes doubled, newlines replaced with a space, and an empty value written as `""`. This covers names and comments |
-| Numbers | Rounded to 2 decimals, `.` as the decimal separator whatever the locale, unquoted. Unused numeric fields are empty |
+| Numbers | Rounded to 2 decimals, with the decimal mark below and no grouping separator, unquoted. Unused numeric fields are empty |
 | Dates / times | `yyyy-MM-dd` / `H:MM:SS` (durations) or `HH:mm:ss` (measurement times) |
 | Names | The displayed name: the stored English name of a built-in row in v1, or the user's own |
-| File names | `IronIndex_Export[_ts].csv`, `IronIndex_BodyTracker_Export[_ts].csv`, with `_ts` when `export_include_timestamp` is on |
+| File names | `LiftMatrix_Export[_ts].csv`, `LiftMatrix_BodyTracker_Export[_ts].csv`, with `_ts` when `export_include_timestamp` is on |
+
+## Separator and decimal mark
+
+They follow the phone's number format (its language and region), so a spreadsheet in the same language reads the file
+as it opens (owner, 2026-12-28, T192):
+
+| Phone writes decimals with | Separator | Numbers | For example |
+|---|---|---|---|
+| `,` (German, French, Spanish, …) | `;` | `62,5` | `2026-12-01;"Press, ""heavy""";"Chest";62,5;"kg";5;;"";` |
+| Anything else (English, …) | `,` | `62.5` | `2026-12-01,"Press, ""heavy""","Chest",62.5,"kg",5,,"",` |
+
+A spreadsheet set to the other kind of language may read the decimals as text. Dates, times and quoting are the same
+either way.
 
 ## Workout data
 
@@ -31,7 +44,9 @@ The exact formats are in Detail §13.4. This contract states the rules the forma
 
 ## Test cases
 
-- A name containing `,`, `"` and a line break round-trips through a standard CSV parser into the right column.
-- A comma-decimal locale (for example `de-DE`) still exports `62.5`, not `62,5`.
+- A name containing `,`, `"` and a line break round-trips through a standard CSV parser into the right column, with
+  either separator.
+- A comma-decimal phone (for example `de-DE`) exports `62,5` with `;` between cells; any other exports `62.5` with `,`.
+  The format follows the phone's number format, not the default locale of the process.
 - Empty optional fields keep the column count constant on every row.
 - The file starts with exactly one UTF-8 BOM, and a BOM-aware CSV parser reads the first header as `Date`.

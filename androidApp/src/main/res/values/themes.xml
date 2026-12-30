@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The splash screen (T300), light: the 8D-4b mark on a #0D0E11 icon background, on a #EFF1F4 window. The icon is
+      240 dp and the mark sits in its 160 dp circle. core-splashscreen draws the same on Android 10 and 11. Dark is in
+      values-night. On Android 12 and later the app's own theme picks between them (LiftMatrixApplication sets the
+      application night mode from app_theme); on 10 and 11 the system's dark mode does.
+    -->
+    <style name="Theme.LiftMatrix.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">#EFF1F4</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">#0D0E11</item>
+        <item name="postSplashScreenTheme">@android:style/Theme.Material.NoActionBar</item>
+        <!-- Dark status and navigation bar icons on the light window. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

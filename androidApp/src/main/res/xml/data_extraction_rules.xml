@@ -4,7 +4,7 @@
   Include only:
     - the SQLite database, with its -wal and -shm files (database domain)
     - the DataStore preferences (files/datastore/)
-  Listing includes means everything else is excluded, including the private IronIndex/ share and export folder in
+  Listing includes means everything else is excluded, including the private LiftMatrix/ share and export folder in
   the cache dir (which Android never backs up anyway).
   Keep in sync with backup_rules.xml (Android 10 and 11).
 -->

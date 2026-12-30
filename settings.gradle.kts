@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ironindex"
+rootProject.name = "liftmatrix"
 
 include(":shared")
 include(":androidApp")

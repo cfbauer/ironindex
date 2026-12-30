@@ -1,16 +1,17 @@
 # Running the tests locally
 
-How to run IronIndex's tests on a Mac, from the terminal or Android Studio. CI
+How to run Lift Matrix's tests on a Mac, from the terminal or Android Studio. CI
 ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)) runs the same commands. If something passes here, it
 should pass there. For what a release must pass, including benchmarks and manual scenarios, see
 [quickstart.md](../../specs/001-ironindex-v1/quickstart.md).
 
-There are two kinds of test:
+There are two kinds of test, plus the benchmarks:
 
 | Kind | Where it runs | Needs a device? | Time |
 |---|---|---|---|
 | **Shared tests** (`shared/src/commonTest`) | On your Mac's JVM | No | About 1 minute |
 | **Instrumented tests** (`androidApp/src/androidTest`) | On an emulator | Yes | 2–5 minutes |
+| **[Benchmarks](#benchmarks)** (`benchmark/`) | On an emulator, or the reference phone before a release | Yes | About 5 minutes on an emulator |
 
 > [!CAUTION]
 > **Instrumented tests erase the debug app's data on the device they run on.** Every test resets the app to a fresh
@@ -43,6 +44,7 @@ These are the checks CI's first job runs:
 ./gradlew :shared:verifySqlDelightMigration       # migrations still produce the current schema
 ./gradlew :androidApp:lint detekt                 # Android lint and the Kotlin style rules
 ./gradlew :androidApp:checkForbiddenDependencies  # no network or analytics libraries crept in
+./gradlew :androidApp:checkNoInternetPermission   # the release build asks for no internet (privacy policy)
 ./gradlew :androidApp:assembleDebug               # the app builds
 ```
 
@@ -50,7 +52,8 @@ To run all of them in one go:
 
 ```bash
 ./gradlew :shared:jvmTest :shared:testAndroidHostTest :shared:verifySqlDelightMigration \
-  :androidApp:lint detekt :androidApp:checkForbiddenDependencies :androidApp:assembleDebug
+  :androidApp:lint detekt :androidApp:checkForbiddenDependencies :androidApp:checkNoInternetPermission \
+  :androidApp:assembleDebug
 ```
 
 **Run part of the suite:**
@@ -58,7 +61,7 @@ To run all of them in one go:
 ```bash
 ./gradlew :shared:jvmTest --tests '*PersonalRecordsTest'                              # one class
 ./gradlew :shared:jvmTest --tests '*PersonalRecordsTest.aTieGoesToTheEarlierSet'      # one test
-./gradlew :shared:jvmTest --tests 'app.ironindex.core.domain.records.*'               # one package
+./gradlew :shared:jvmTest --tests 'app.liftmatrix.core.domain.records.*'              # one package
 ```
 
 **Where the results go:**
@@ -119,7 +122,7 @@ Run one class:
 
 ```bash
 ANDROID_SERIAL=emulator-5584 ./gradlew :androidApp:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=app.ironindex.android.exercises.ManageExercisesTest
+  -Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.android.exercises.ManageExercisesTest
 ```
 
 The report is at `androidApp/build/reports/androidTests/connected/debug/index.html`.
@@ -158,6 +161,74 @@ same HTML report and the device logs. Put it in `artifacts/` at the repository r
 adb -s emulator-5584 emu kill
 ```
 
+## Benchmarks
+
+The Macrobenchmarks in `benchmark/` time what the spec sets targets for. They run on the **benchmark build**,
+`app.liftmatrix.benchmark`, shown as *Lift Matrix Benchmark*. It has an id of its own, so it installs beside the tester
+build (`app.liftmatrix`) and the debug build. A run replaces only the benchmark build's data, so it is safe on your
+phone. The build carries the 10-year, 100,000-set reference histories, which `tools/refdata` generates as part of the
+build.
+
+On an emulator, to check that the benchmarks work (emulator timings are not the release gate):
+
+```bash
+ANDROID_SERIAL=emulator-5584 ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+```
+
+On the reference phone, for the release gate: charge it, close other apps, and keep it unlocked with the screen on.
+Use the phone's name from `adb devices`, and leave out `suppressErrors`:
+
+```bash
+ANDROID_SERIAL=<phone name> ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest
+```
+
+An emulator run takes about 4 minutes. A phone run can take much longer: on a Pixel 9 Pro XL it took 44 minutes. Each
+run waits for Perfetto, the trace recorder, to start, and apps with a built-in browser (there, Reddit, Wyze and the
+Google app) can hold it up for about 30 s. Closing those apps first may help. The timings aren't affected, because they
+start after the trace does.
+
+To run one benchmark, add
+`-Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.benchmark.Release1Benchmarks#coldStart`.
+
+The results are in
+`benchmark/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/<device>/app.liftmatrix.benchmark.test-benchmarkData.json`:
+each metric has a `median`, a `minimum`, a `maximum` and every run's value, in milliseconds. A Perfetto trace of each
+run is next to it. The benchmarks don't fail when a timing is over its target: compare each median with the table. A
+failure means a benchmark couldn't run.
+
+| Benchmark | What is timed | Metric | Target |
+|---|---|---|---|
+| `coldStart` | Launch until Home shows today's workout | `timeToFullDisplayMs` | Under 2 s (SC-002) |
+| `daySwitch` | Tap the previous-day arrow until that day is drawn | `LiftMatrix.daySwitchAverageMs` | Under 300 ms (SC-003a) |
+| `exerciseOpen` | Tap an exercise until its sets and the filled-in form are drawn | `LiftMatrix.exerciseOpenFirstMs` | Under 300 ms (SC-003a) |
+| `setSave` | Tap *Save* until the new set is drawn | `LiftMatrix.setSaveFirstMs` | Under 300 ms (SC-003a) |
+| `backup` | Write a backup of the reference history | `LiftMatrix.backupFirstMs` | Under 15 s (SC-003b) |
+| `restore` | *Replace all data* with the reference backup, up to the restart | `LiftMatrix.replaceAllDataFirstMs` | Under 15 s (SC-003b) |
+| `importFitNotes` | *Replace all data* with the reference history as a FitNotes backup | `LiftMatrix.replaceAllDataFirstMs` | Under 15 s (SC-003b) |
+| `addWorkouts` | *Add workouts* from a second reference history onto the reference history | `LiftMatrix.addWorkoutsFirstMs` | Under 15 s (SC-003b) |
+
+`daySwitch` also reports `LiftMatrix.daySwitchMaxMs`, the slowest of the three switches in each run. The backup,
+restore and import benchmarks skip the system file picker and share sheet: a screen that exists only in the benchmark
+build runs them on the bundled files.
+
+### Baseline profile
+
+The baseline profile lists the code that starting the app, Home and the training screen run, so Android compiles it
+when the app is installed instead of interpreting it the first few times. The release and benchmark builds include it
+from `androidApp/src/release/generated/baselineProfiles/baseline-prof.txt`.
+
+Regenerate it after big changes to Home or the training screen, and before a release. It needs an emulator or phone
+with Android 13 or later, so use `ci_37`, not `ci_29`:
+
+```bash
+ANDROID_SERIAL=emulator-5584 ./gradlew :androidApp:generateBaselineProfile
+```
+
+It takes about 5 minutes. It runs `BaselineProfileGenerator` on a non-minified build with the same id as the benchmark
+build (the benchmarks are skipped in that build), then copies the profile into `androidApp/src`. Commit the changed
+file.
+
 ## Design review (screens against the comps)
 
 A design review checks that each screen looks like its design comp. A capture test puts the app into the states the
@@ -168,7 +239,7 @@ tasks found so far.
 
 The comps:
 
-- The **IronIndex** design canvas (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>), page **IronIndex screens**.
+- The **Lift Matrix** design canvas (<https://claude.ai/artifact/GAM6zgdahUvRgHm6tD7GuP>), page **Lift Matrix screens**.
   This is the source to follow. Each board's HTML gives exact sizes, colours and spacing, and wins over the PNGs.
 - PNG exports in [docs/design/IronIndex-png/](../design/IronIndex-png/), for a quick look.
 - [docs/design/tokens.md](../design/tokens.md) maps the comps' colours and sizes to the app's theme tokens.
@@ -180,7 +251,7 @@ test, the capture erases the debug app's data. Then run:
 
 ```bash
 ANDROID_SERIAL=emulator-5580 ./gradlew :androidApp:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=app.ironindex.android.design.DesignReviewCapture \
+  -Pandroid.testInstrumentationRunnerArguments.class=app.liftmatrix.android.design.DesignReviewCapture \
   -Pandroid.testInstrumentationRunnerArguments.designReview=true
 ```
 
@@ -227,7 +298,7 @@ app does now, the token to use, and the files to change. The logging tasks (T211
 Then fill in the screen's row in the inventory table.
 
 A screen that isn't in the capture test yet (T220–T226) needs its states added first. Add a test method to
-[DesignReviewCapture.kt](../../androidApp/src/androidTest/kotlin/app/ironindex/android/design/DesignReviewCapture.kt)
+[DesignReviewCapture.kt](../../androidApp/src/androidTest/kotlin/app/liftmatrix/android/design/DesignReviewCapture.kt)
 that seeds the comp's data, opens each state and calls `capture("<screen>-<theme>-<state>")`.
 
 ### 4. Check the fixes
@@ -248,7 +319,7 @@ row in the inventory table, and re-run `LargeTextTest` if anything changed at 20
 ANDROID_SERIAL=emulator-5584 ./gradlew :androidApp:installDebug
 ```
 
-Then open **IronIndex** on the emulator. To put it on your phone instead, use your phone's name from `adb devices`.
+Then open **Lift Matrix** on the emulator. To put it on your phone instead, use your phone's name from `adb devices`.
 Installing doesn't erase data; only the instrumented tests do.
 
 ## Common problems
@@ -261,3 +332,4 @@ Installing doesn't erase data; only the instrumented tests do.
 | *No connected devices* | The emulator hasn't finished booting, or `ANDROID_SERIAL` names one that isn't running. Check `adb devices` |
 | CI shows `Failed to find ColorBuffer` | Harmless noise from CI's software graphics. Look for `FAILED` lines instead |
 | A test passes locally but fails in CI | Rerun it on `ci_29` or `ci_37` (the API level that failed) with animations off ([step 3](#3-match-ci-exactly-when-ci-fails)). The small screen pushes things off screen |
+| A benchmark or the profile generator fails with *Home didn't show a workout* or *Home didn't come back* | The run crossed midnight. The reference histories end on the day they were built, so today has no workout. Run it again: the build makes new ones |

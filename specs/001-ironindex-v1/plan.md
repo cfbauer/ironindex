@@ -1,4 +1,4 @@
-# Implementation Plan: IronIndex v1
+# Implementation Plan: Lift Matrix v1
 
 **Branch**: `001-ironindex-v1` | **Date**: 2026-11-24 | **Spec**: [spec.md](spec.md)
 
@@ -7,7 +7,7 @@
 
 ## Summary
 
-IronIndex is an offline-first, single-user workout and body-tracking log for Android 10 and later. The first release
+Lift Matrix is an offline-first, single-user workout and body-tracking log for Android 10 and later. The first release
 covers User Stories 1–7 and 12: logging, exercises, personal records, history with copy and move, local backup, restore
 (replace or add) and export, routines, timers, and FitNotes import. Stories 8–11 ship in later updates on the same data
 model.
@@ -107,7 +107,7 @@ specs/001-ironindex-v1/
 settings.gradle.kts
 gradle/libs.versions.toml                 # pinned versions
 shared/                                   # Kotlin Multiplatform library (android + jvm targets; ios later)
-├── src/commonMain/kotlin/app/ironindex/core/
+├── src/commonMain/kotlin/app/liftmatrix/core/
 │   ├── db/                               # database factory, driver setup, seeding, transactions
 │   ├── data/                             # repositories (sets, exercises, routines, comments, history…)
 │   ├── domain/
@@ -122,13 +122,13 @@ shared/                                   # Kotlin Multiplatform library (androi
 │   ├── export/                           # CSV and share-text formatters
 │   ├── prefs/                            # typed preference keys and defaults (Detail §14)
 │   └── platform/                         # interfaces implemented per platform
-├── src/commonMain/sqldelight/app/ironindex/db/   # *.sq schema and queries
+├── src/commonMain/sqldelight/app/liftmatrix/db/  # *.sq schema and queries
 ├── src/commonMain/sqldelight/migrations/          # *.sqm versioned migrations
 ├── src/commonTest/kotlin/                # test-first domain, repository and backup tests
 ├── src/jvmTest/resources/fixtures/       # databases of each released schema version
 └── src/androidMain/kotlin/               # Android SQLite driver, DataStore file location
 androidApp/
-├── src/main/kotlin/app/ironindex/android/
+├── src/main/kotlin/app/liftmatrix/android/
 │   ├── ui/ home/ training/ exercises/ categories/ routines/ calendar/ settings/ backup/
 │   │      (later: analysis/ goals/ body/ plates/)
 │   ├── ui/components/                    # accessible reorder list, pickers, dialogs, set row
