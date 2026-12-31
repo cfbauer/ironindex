@@ -1851,7 +1851,7 @@ T298, T300), and the release checks pass (T192, T193).
   "IronIndex Testing". The two testers move their data once, with Backup and Restore / import.
 - There was no developer account yet, and the owner was considering a new Google account, separate from their personal one. The owner has since created the account (T308).
 
-- [ ] T308 (owner) Open the Google Play developer account. (As of 2026-12-30: created as a Personal account, waiting for Google to approve the owner's documents. Tick it once they are approved.)
+- [X] T308 (owner) Open the Google Play developer account. (done 2026-12-31: a Personal account; Google approved the owner's documents.)
   - Choose the Google account that will own it, turn on 2-Step Verification, and set a recovery email and phone.
   - Choose Personal or Organization. An organization needs a D-U-N-S number. A personal account created after 13 November 2023 needs T315's closed test before production.
   - Pay the registration fee and finish Google's identity and contact checks. Before confirming, check which contact details Google Play will show publicly.
@@ -1870,10 +1870,12 @@ T298, T300), and the release checks pass (T192, T193).
     - The listing doesn't name FitNotes, in its text or its pictures. The app's own import stays as it is.
     - The owner redoes the feature graphic with a design agent.
     - The screenshots' order is log, day, calendar, routine, rest, stats. It replaces T317's, so that the first three are full screens and show both themes, not a dialog over a dimmed screen.
-- [ ] T312 [P] Draft the App content answers in docs/store/app-content.md: privacy policy address, data safety, ads, app access, target audience, content rating, health apps and the foreground service declaration (after T310). Check each against the manifest and docs/privacy-policy.md. Record the demo video of the rest timer that the declaration asks for.
+- [X] T312 [P] Draft the App content answers in docs/store/app-content.md: privacy policy address, data safety, ads, app access, target audience, content rating, health apps and the foreground service declaration (after T310). Check each against the manifest and docs/privacy-policy.md. Record the demo video of the rest timer that the declaration asks for. (done 2026-12-31: docs/store/app-content.md. The owner had filled in the forms already, and all of them match the app except Data safety, which T314 corrects. The video is docs/store/rest-timer-demo.mp4, recorded from the release build.)
 - [ ] T313 Merge this branch to main through a PR (merge commit), once the owner approves, so the public privacy policy and source match the build. Check that the policy's address opens while signed out.
 - [ ] T314 (owner, with my drafts) Create the app in Play Console as "Lift Matrix", choose the Google-generated signing key, fill in the listing and App content, and upload the bundle to **internal testing**.
   - Move the two testers. Google's key differs from the tester key, so the Play build can't install over the sideloaded one. Each tester makes a Backup, saves it **outside the app** and checks the file is there, uninstalls, installs from Play, then uses Restore / import. Check the history and settings before deleting the backup.
+  - Change the Data safety answer from "shares" to no data collected or shared (docs/store/app-content.md › Data safety).
+  - After the upload, fill in the foreground service form from docs/store/app-content.md, with an unlisted YouTube link to the video.
   - From then on testers update through Play. Send no more sideloaded builds.
 - [ ] T315 (owner) Run the closed test, which this account needs because it is a new Personal one (T308): at least 12 testers opted in for 14 days in a row. The two current testers count if they join it, so at least 10 more are needed. Internal testing doesn't count. Fix what testers report, then apply for production access.
 - [ ] T316 Release to production: the owner sends the release for review and publishes it. Then install it from Play on a phone, tag the commit `v<versionName>`, and record the version, date and review outcome in checklists/release-1.md.
