@@ -6,7 +6,7 @@
 
     <!-- Rest timer foreground service (research R8, Detail §2). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- Rest timer finish vibration (Detail §4.5, rest_timer_vibrate). -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -73,13 +73,16 @@
         </provider>
 
         <!--
-          Rest timer (T138). Type mediaPlayback because the service plays the finish sound (research R8, Detail §2).
-          Open check: if Play review rejects mediaPlayback for a countdown, switch to specialUse with a declared
-          justification; behaviour does not change.
+          Rest timer (T138). Type specialUse: no other type covers a countdown, which is silent until its finish alert
+          (T310, research R8, Detail §2). Google Play reviews the property's text with the app's declaration.
         -->
         <service
             android:name=".service.RestTimerService"
             android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Workout rest timer. The user starts a countdown between sets, up to 60 minutes long. Its notification shows the time left and a Cancel action, and it plays a sound or vibrates when the rest is over if the user has turned that on. It must keep exact time with the screen locked, and it stops by itself when the rest is over." />
+        </service>
     </application>
 </manifest>

@@ -2,10 +2,11 @@ import java.util.Properties
 import javax.inject.Inject
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Signs release builds for sideloaded testing when keystore.properties (gitignored) is at the repo root, with
+// Signs release builds with the Google Play upload key when keystore.properties (gitignored) is at the repo root, with
 // storeFile, storePassword, keyAlias and keyPassword. Without it, release builds are unsigned and CI is unaffected.
-// Every build sent to testers must use the same key, or it won't install over the one they have.
-val testerSigning: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
+// The key only proves an upload comes from the owner: Google Play signs what users install with its own key (T309), so
+// a release build made here can't install over one from Google Play, or the other way round.
+val uploadSigning: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
     Properties().apply { file.inputStream().use { load(it) } }
 }
 
@@ -29,18 +30,18 @@ android {
         applicationId = "app.liftmatrix"
         minSdk = 29
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        if (testerSigning != null) {
-            create("tester") {
-                storeFile = file(testerSigning.getProperty("storeFile"))
-                storePassword = testerSigning.getProperty("storePassword")
-                keyAlias = testerSigning.getProperty("keyAlias")
-                keyPassword = testerSigning.getProperty("keyPassword")
+        if (uploadSigning != null) {
+            create("upload") {
+                storeFile = file(uploadSigning.getProperty("storeFile"))
+                storePassword = uploadSigning.getProperty("storePassword")
+                keyAlias = uploadSigning.getProperty("keyAlias")
+                keyPassword = uploadSigning.getProperty("keyPassword")
             }
         }
     }
@@ -55,11 +56,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfigs.findByName("tester")?.let { signingConfig = it }
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
         // The benchmark module's builds, which the baseline profile plugin would otherwise make from release with its
-        // id and the tester key: they would then install over the tester build, and the test run would uninstall it,
-        // data and all. Declared here, they have their own id and label, so they sit beside the tester build on the
+        // id and the upload key: they would then clash with the installed app, and the test run would uninstall it, data
+        // and all. Declared here, they have their own id and label, so they sit beside the installed app on the
         // reference phone, and the debug key. Both carry the reference history and the activity that loads it
         // (src/benchmarkShared, added below).
         // The Macrobenchmarks (SC-002 to SC-003b, T181): minified like release, and profileable.

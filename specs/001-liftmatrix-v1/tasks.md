@@ -1840,6 +1840,64 @@ scenarios 8, 15 and 16 pass again on both emulators.
 
 ---
 
+## Phase 15p: Publish to Google Play (2026-12-29)
+
+**Purpose**: Ship release 1 on Google Play. The name, application id, icon and privacy policy are ready (T188, T189,
+T298, T300), and the release checks pass (T192, T193).
+
+**Decided by the owner (2026-12-29):**
+
+- Google generates the app signing key (Play App Signing), rather than Play using the tester key, whose certificate says
+  "IronIndex Testing". The two testers move their data once, with Backup and Restore / import.
+- There was no developer account yet, and the owner was considering a new Google account, separate from their personal one. The owner has since created the account (T308).
+
+- [ ] T308 (owner) Open the Google Play developer account. (As of 2026-12-30: created as a Personal account, waiting for Google to approve the owner's documents. Tick it once they are approved.)
+  - Choose the Google account that will own it, turn on 2-Step Verification, and set a recovery email and phone.
+  - Choose Personal or Organization. An organization needs a D-U-N-S number. A personal account created after 13 November 2023 needs T315's closed test before production.
+  - Pay the registration fee and finish Google's identity and contact checks. Before confirming, check which contact details Google Play will show publicly.
+- [X] T309 Sign and version the Play build in androidApp/build.gradle.kts. (done 2026-12-29. **Key:** `upload.jks` in `~/sites/_keys/liftmatrix` (alias `upload`, CN=Lift Matrix Upload, RSA 4096, valid to 2054, certificate SHA-256 `75:EE:69:25…3E:7C:90`), with its password in `upload-keystore.properties` beside it and in the gitignored keystore.properties. The tester key stays, with `tester-keystore.properties` for a sideloaded build if one is needed before Google Play. The owner still has to back up the upload key and password somewhere else. **Version, confirmed by the owner:** 1.0.0, `versionCode` 3. **Bundle:** `androidApp/build/outputs/bundle/release/androidApp-release.aab`, 7.9 MB, signed with the upload key; bundletool 1.18.3 validates it. It is `app.liftmatrix`, minimum SDK 29, target 37, with 6 permissions and no internet, R8's mapping file and the baseline profile, and its 64-bit native libraries are aligned for 16 KB pages. **Tried** as the split APKs bundletool makes for `ci_29` and `ci_37`, each a fresh install: a set logged and still there after a restart, the rest timer's service in the foreground, About showing "Version 1.0.0 (3)", and no crash. AboutTest passes on both. Over a tester-signed build the install is refused (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), as T314 expects. Research R13 now says the Drive OAuth client needs the SHA-1 of Google's app signing key. **Before T314's upload,** build the bundle again from the merged commit (T313).)
+  - Make a new upload key named for Lift Matrix in `~/sites/_keys/liftmatrix`, and point the gitignored keystore.properties at it. It only proves uploads come from the owner; Google's key signs what users install. Keep the tester key, and never commit either. The owner keeps a backup of the upload key and its password.
+  - Rename the `tester` signing config and correct its comments, which describe sideloaded builds.
+  - Raise `versionCode` to 3 and set `versionName` (suggested 1.0.0; the owner confirms).
+  - Build with `./gradlew :androidApp:bundleRelease`. Check the bundle's signature, id, version and permissions (no internet), and try the APKs made from it on ci_29 and ci_37.
+- [X] T310 Settle the rest timer's foreground service type before the first upload (service/RestTimerService.kt, AndroidManifest.xml, research R8) (done 2026-12-29. **Decided by the owner:** `specialUse`; research R8 has the reasons and sources. The manifest has the type, its permission and the reason Google reviews, which T312's declaration should match. **Test:** TimersTest `theRestTimerServiceIsDeclaredAsSpecialUse` failed before and passes. TimersTest passes 13 of 13 on `ci_37` and `ci_29`; the first `ci_29` run failed `tickingTheLastSetCompleteStopsTheWorkoutTimerAndSavesTheTime`, which then passed 6 of 6 alone and in the full rerun. That test reads the workout timer straight after the time is saved, without waiting for it to clear, and doesn't use this service. **Recheck, release build on `ci_37`:** a 30-second rest with the screen locked and deep Doze forced ran as type 0x40000000, played the beep at zero with Android's background audio limits enabled, and stopped the service.)
+  - It is `mediaPlayback`, which Google Play expects to be playback the user starts. A countdown that plays a sound at the end may be rejected. The alternative is `specialUse` with a written justification.
+  - Read Google's current policy, recommend one, and get the owner's decision. If it changes, update the manifest, service, tests, Detail §2 and research R8, then rerun TimersTest on ci_37 and ci_29.
+- [X] T311 [P] Write the store listing in docs/store/: app name (30 characters at most), short description (80), full description (4,000), release notes, category and contact details. Describe only release 1's features. Add phone screenshots with sample data and a 1024 × 500 feature graphic, beside the existing play-icon-512.png. The owner approves the text and pictures. (done 2026-12-30. **Text:** docs/store/listing.md, edited and approved by the owner. **Phone screenshots:** six, `phone-1-log.png` to `phone-6-stats.png`, ready to upload (T317, 2026-12-30). **Feature graphic:** the owner's own, checked against Google's rules and advice 2026-12-30: 1024 × 500, 24-bit PNG with no alpha, the name near the centre, no near-black, white or dark grey, and it doesn't repeat the app icon.)
+  - **Decided by the owner (2026-12-30):**
+    - Pounds in the screenshots.
+    - Each phone screenshot is only the app's screen, with no caption, background or frame.
+    - The listing doesn't name FitNotes, in its text or its pictures. The app's own import stays as it is.
+    - The owner redoes the feature graphic with a design agent.
+    - The screenshots' order is log, day, calendar, routine, rest, stats. It replaces T317's, so that the first three are full screens and show both themes, not a dialog over a dimmed screen.
+- [ ] T312 [P] Draft the App content answers in docs/store/app-content.md: privacy policy address, data safety, ads, app access, target audience, content rating, health apps and the foreground service declaration (after T310). Check each against the manifest and docs/privacy-policy.md. Record the demo video of the rest timer that the declaration asks for.
+- [ ] T313 Merge this branch to main through a PR (merge commit), once the owner approves, so the public privacy policy and source match the build. Check that the policy's address opens while signed out.
+- [ ] T314 (owner, with my drafts) Create the app in Play Console as "Lift Matrix", choose the Google-generated signing key, fill in the listing and App content, and upload the bundle to **internal testing**.
+  - Move the two testers. Google's key differs from the tester key, so the Play build can't install over the sideloaded one. Each tester makes a Backup, saves it **outside the app** and checks the file is there, uninstalls, installs from Play, then uses Restore / import. Check the history and settings before deleting the backup.
+  - From then on testers update through Play. Send no more sideloaded builds.
+- [ ] T315 (owner) Run the closed test, which this account needs because it is a new Personal one (T308): at least 12 testers opted in for 14 days in a row. The two current testers count if they join it, so at least 10 more are needed. Internal testing doesn't count. Fix what testers report, then apply for production access.
+- [ ] T316 Release to production: the owner sends the release for review and publishes it. Then install it from Play on a phone, tag the commit `v<versionName>`, and record the version, date and review outcome in checklists/release-1.md.
+- [X] T317 Group the thousands in History's volumes, as Home's total weight does (ui/training/HistoryTab.kt, ui/format/TextParts.kt) (done 2026-12-30. **Fix:** both *Volume* stats use `volumeText`, which is in TextParts.kt beside `wholeNumber`, because one more function in Formats.kt goes over detekt's limit. **Tests:** VolumeTextTest and `LogWorkoutTest.historyGroupsTheThousandsInVolumes`, both failing before the fix; the full suite passes on ci_37 and ci_29, and all the checks pass. **Screenshots:** six, taken on a temporary ci_37 started with `-skin 1080x1983`, since `wm size` stops at three times its own screen. StoreScreenshots.kt now fails if a picture isn't 1080 × 1920.)
+  - **Found** while making T311's screenshots (2026-12-29): Home's total weight reads "8,375 lbs", but the History tab's day stats read "3705 lbs". The comps don't show the difference, because their History volumes are under 1,000.
+  - **Now**: Home uses `totalWeight` (Formats.kt), a grouped whole number. History's two *Volume* stats, in the day stats and in the dialog for a tapped set, use `NumberFormatter.format`, which never groups.
+  - **Fix**:
+    - Add a formatter for these volumes beside `totalWeight`: grouped in the locale's style, with up to 1 decimal as now ("3,705", "3,705.5"; "3.705,5" in German). Use it for both.
+    - Leave `NumberFormatter.format` alone. It also fills the number fields, and `parse` must read back what it writes.
+    - Leave the rest as it is: set weights, max weight and estimated 1RM, Share Workout's text (contracts/share-text.md) and the CSV export.
+  - **Tests**, first:
+    - The formatter in en-US and de-DE: under 1,000, over 1,000, and with a decimal.
+    - The History tab, with a day whose volume is over 1,000 and a single set over 1,000: both dialogs show the grouped number.
+    - Run the checks and the full suite on ci_37 and ci_29.
+  - **Docs**: Detail §5, where it describes the History tab's stats, says volumes are grouped, recorded under Session 2026-12-29 in both specs.
+  - **Then retake the store screenshots, as the plain app screen** (T311, decided by the owner 2026-12-30), since the stats one shows the old number:
+    - **Only the screen:** no caption, background or rounded frame. The status bar is still cropped off.
+    - **Format:** exactly 1080 × 1920 after the crop, straight from the emulator and never scaled, as a 24-bit PNG. Android's screenshots carry an alpha channel, which Google Play refuses, so StoreScreenshots.kt drops it (`Bitmap.setHasAlpha(false)`) before saving. Set the emulator's size and density so the bench press record still shows in the logging shot.
+    - **Six screens,** in this order, in pounds: log, rest, day, stats, routine, calendar. Leave out the data screen: its *Restore / import* row names FitNotes.
+    - **Tidy up:** replace the seven captioned PNGs in docs/store/. Delete tools/store/make_graphics.py, which only added the captions and drew the old feature graphic. Update the pictures table, alt text and captions note in docs/store/listing.md, and the steps in docs/guides/running-tests.md › Google Play screenshots.
+    - **Check:** look at every picture at full size, and check its size and that it has no alpha (`sips -g all`). None names FitNotes or shows a debug label.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -1864,6 +1922,7 @@ scenarios 8, 15 and 16 pass again on both emulators.
 - **Rest timer shows M:SS (Phase 15m)**: no dependencies on open tasks. T301 touches RestTimerDialog.kt, strings.xml, tokens.md and the timer, offline, large-text and design-capture tests. Do it before T299, which moves the specs folder, and before the benchmarks (T181–T183).
 - **Fixes from the quickstart run (Phase 15n)**: no dependencies on open tasks. T302 and T303 both edit HomeScreen.kt, so run them one after the other, T302 first. Do both before T299, which moves the specs folder. Then rerun scenarios 8 and 16 on both emulators (T303's recheck reran 15) and tick T193 (done 2026-12-29).
 - **Rest timer and Home's date line (Phase 15o)**: no dependencies on open tasks. T304, T306 and T307 all edit RestTimerService.kt, TimersTest and Detail §4.5, so run them one after another. T305 (DateBar.kt, tokens.md › Dates and a new date bar test) shares no files with them and can run alongside. Do all four before T299, which moves the specs folder. All four done 2026-12-29.
+- **Publish to Google Play (Phase 15p)**: T308 can start now and blocks T314. T310 comes before T309's final build and T312's foreground service answer. T309–T313 come before T314, then T315 and T316 in order. T311 can run alongside the rest, but T317 comes before its final pictures, and before T313 so the fix is in the build that is uploaded.
 - **Later updates (Phases 11–14)**: depend on release 1 being shipped. Each update is independent of the others.
 
 ### User Story Dependencies
@@ -1926,7 +1985,7 @@ Task: "Implement the share-text formatter in shared/src/commonMain/kotlin/app/li
 1. Add US2 and US3 (the rest of P1), validating each on its own.
 2. Add US4, US5, US6, US7 and US12 (P2).
 3. Run Phase 15: benchmarks on the reference phone, accessibility checks, quickstart scenarios 1–19.
-4. Ship. The name and application id are final (Lift Matrix, `app.liftmatrix`; T189, T298).
+4. Ship through Phase 15p (T308–T317). The name and application id are final (Lift Matrix, `app.liftmatrix`; T189, T298).
 
 ### Later Updates
 

@@ -358,6 +358,27 @@ class LogWorkoutTest {
         assertTrue(log.daySets(today).all { it.isPending && it.exerciseId == BENCH })
     }
 
+    /** Detail §5 (T317): the day's volume and a set's are grouped, like Home's total weight, and keep their decimal. */
+    @Test
+    fun historyGroupsTheThousandsInVolumes() {
+        val lastWeek = today.minus(DatePeriod(days = 7))
+        seed(BENCH, lastWeek, 120.5 to 9, 100.0 to 5)
+        launch()
+        openFromPicker(BENCH_NAME)
+        rule.onNodeWithText(str(R.string.training_tab_history)).performClick()
+
+        val locale = context.resources.configuration.locales[0]
+        val date = formatLongDate(lastWeek, includeYear = lastWeek.year != today.year, locale)
+        rule.onNodeWithContentDescription(
+            str(R.string.history_day_description, date, plural(R.plurals.sets_count, 2)),
+        ).performClick()
+        rule.onNode(hasText(str(R.string.stat_volume)) and hasText("1,584.5")).assertExists()
+        rule.onNodeWithText(str(R.string.action_close)).performClick()
+
+        rule.onNode(setRow(1)).performClick()
+        rule.onNode(hasText(str(R.string.stat_volume)) and hasText("1,084.5")).assertExists()
+    }
+
     private fun launch(darkTheme: Boolean = false) {
         rule.setAccessibleContent(darkTheme = darkTheme) { AppNavHost() }
         rule.waitForIdle()
