@@ -21,10 +21,14 @@ Log lifts and cardio, time rests and see your records. No account, no nonsense.
 Lift Matrix is a simple workout log for lifting and cardio. Pick an exercise, log your sets and get back to training.
 
 Log your sets
-• Weight and reps start from your last workout, so most sets take a tap or two
-• Log distance and time for cardio, or just reps or time
+• Big buttons that are easy to hit with sweaty hands while your phone sits on the bench
 • Add a comment to a set or to the whole workout
 • Use kilograms or pounds
+• No ads or exercise demonstrations to get in the way
+
+Make it yours
+• Start with 102 exercises in 11 categories, then edit them, remove them or add your own
+• Choose a light or dark theme
 
 See your progress
 • Personal records are marked as you log them, for every rep count
@@ -34,26 +38,18 @@ See your progress
 Follow a routine
 • Build routines with as many days as you like
 • Plan the sets for each exercise, or copy them from last time
-• Log a whole day at once, then adjust as you go
+• Routines are yours and designed to be customized
 
 Time your training
-• The rest timer counts down in a notification, even when your phone is locked
-• Turn on a sound or vibration for the end of a rest, or start a rest after every set you save
+• The rest timer displays in a notification, visually showing rest remaining even when your phone is locked
 • The workout timer records how long you trained
 
 Find any workout
 • See your training in a calendar or a list, and filter it by category or exercise
 • Copy a past workout to today, or move it to another day
-• Share a workout as text
-
-Make it yours
-• Start with 102 exercises in 11 categories, then edit them, remove them or add your own
-• Choose a light or dark theme
-• Works with TalkBack and large text
 
 Keep your own data
-• No account, no ads and no tracking
-• The app has no internet access, so it can't send your log anywhere
+• No account and no tracking
 • Save a backup file wherever you like, and restore it on any Android phone with Lift Matrix
 • Export your workouts as a spreadsheet file (CSV)
 
@@ -77,8 +73,7 @@ The first release of Lift Matrix: log your lifts and cardio, follow routines, ti
 
 ## Contact details (public on the listing)
 
-- **Email:** required. Use the developer account's address, not a personal one. It isn't written here, because this
-  repo is public.
+- **Email:** required.
 - **Website:** `https://github.com/cfbauer/liftmatrix`
 - **Phone:** optional; leave it empty.
 - **Privacy policy:** `https://github.com/cfbauer/liftmatrix/blob/main/docs/privacy-policy.md`
@@ -88,17 +83,17 @@ The first release of Lift Matrix: log your lifts and cardio, follow routines, ti
 | Picture | File | Alt text (140 at most) |
 |---|---|---|
 | App icon | [play-icon-512.png](play-icon-512.png) | |
-| Feature graphic | [feature-graphic-1024x500.png](feature-graphic-1024x500.png) | Lift Matrix logo: three weight plates, purple to lime green, beside the name |
+| Feature graphic | [feature-graphic-1024x500.png](feature-graphic-1024x500.png) | The name Lift Matrix in bold black letters on a lime green block, with purple layers stepping back behind it |
 | Phone 1 | [phone-1-log.png](phone-1-log.png) | Logging a bench press set, with weight and reps controls above four saved sets and one marked as a record |
-| Phone 2 | [phone-2-rest.png](phone-2-rest.png) | Rest timer counting down over the logging screen, with 1:23 left and a pause button |
-| Phone 3 | [phone-3-day.png](phone-3-day.png) | Today's workout with its exercises, sets and total weight, and a bench press record highlighted |
-| Phone 4 | [phone-4-stats.png](phone-4-stats.png) | Bench press totals for one day: sets, reps, volume, max weight and estimated one-rep max |
-| Phone 5 | [phone-5-routine.png](phone-5-routine.png) | A push, pull, legs routine listing each day's exercises, with a Log all button for each day |
-| Phone 6 | [phone-6-calendar.png](phone-6-calendar.png) | December calendar with colored dots on training days and a summary of the selected workout |
+| Phone 2 | [phone-2-day.png](phone-2-day.png) | Today's workout with its exercises, sets and total weight, and a bench press record highlighted |
+| Phone 3 | [phone-3-calendar.png](phone-3-calendar.png) | December calendar with colored dots on training days and a summary of the selected workout |
+| Phone 4 | [phone-4-routine.png](phone-4-routine.png) | A push, pull, legs routine listing each day's exercises, with a Log all button for each day |
+| Phone 5 | [phone-5-rest.png](phone-5-rest.png) | Rest timer counting down over the logging screen, with 1:23 left and a pause button |
+| Phone 6 | [phone-6-stats.png](phone-6-stats.png) | Bench press totals for one day: sets, reps, volume, max weight and estimated one-rep max |
 
-Upload the phone screenshots in this order: search results and the listing show the first three most. Each is only the
-app's screen, with no caption or frame, and the training in them is made up. To take them again, see
-[running-tests.md › Google Play screenshots](../guides/running-tests.md#google-play-screenshots).
+Upload the phone screenshots in this order: Google asks for real app screens in the first three, so those are full
+screens, not dialogs. Each is only the app's screen, with no caption or frame, and the training in them is made up. To
+take them again, see [running-tests.md › Google Play screenshots](../guides/running-tests.md#google-play-screenshots).
 
 Google Play's rules, read 2026-12-29: 2 to 8 phone screenshots, 24-bit PNG or JPEG with no transparency. Four or more
 at 1080 × 1920 make the app eligible for promotion. No rankings, prices, "new", "free" or "download now", in the text

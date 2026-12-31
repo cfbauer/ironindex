@@ -111,7 +111,7 @@ class StoreScreenshots {
             key(darkTheme) { LiftMatrixTheme(darkTheme = darkTheme) { AppNavHost() } }
         }
         waitFor(hasText(str(R.string.home_summary_total_weight)))
-        capture("phone-3-day")
+        capture("phone-2-day")
 
         rule.onNodeWithText(BENCH_NAME, useUnmergedTree = true).performClick()
         waitFor(hasText(str(R.string.track_save)) or hasText(str(R.string.track_update)))
@@ -123,21 +123,21 @@ class StoreScreenshots {
         // Between two ticks: the dialog and the pill behind it are separate windows, so on a tick one can show the new
         // time a frame before the other.
         waitForRest(REST_SHOWN)
-        capture("phone-2-rest", settle = HALF_SECOND_MS)
+        capture("phone-5-rest", settle = HALF_SECOND_MS)
         Espresso.pressBack()
         restTimer.cancel()
 
         rule.onNodeWithText(str(R.string.training_tab_history)).performClick()
         val todayLong = formatLongDate(today, includeYear = false, locale())
         rule.onNode(hasContentDescription("$todayLong, ", substring = true) and hasClickAction()).performClick()
-        capture("phone-4-stats")
+        capture("phone-6-stats")
         rule.onNodeWithText(str(R.string.action_close)).performClick()
         Espresso.pressBack()
 
         darkTheme = false
         waitFor(hasText(str(R.string.home_summary_total_weight)))
         openRoutine()
-        capture("phone-5-routine")
+        capture("phone-4-routine")
         Espresso.pressBack()
         Espresso.pressBack()
 
@@ -147,7 +147,7 @@ class StoreScreenshots {
         rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(day)
         rule.onNode(day).performClick()
         waitFor(hasText(str(R.string.calendar_workout_details)))
-        capture("phone-6-calendar")
+        capture("phone-3-calendar")
     }
 
     /**
