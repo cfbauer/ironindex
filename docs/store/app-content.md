@@ -10,7 +10,7 @@ its permissions or its services, check these again before uploading it.
 | Privacy policy | `https://github.com/cfbauer/liftmatrix/blob/main/docs/privacy-policy.md` | Yes. The page opens while signed out. |
 | Ads | No ads | Yes. The app has no ad library and no internet access. |
 | App access | Nothing is restricted | Yes. There is no account or login. |
-| Data safety | Shares some data | **No: change it to "No".** See [Data safety](#data-safety). |
+| Data safety | No data collected or shared | Yes. The owner corrected it from "Shares some data" on 2026-12-31. See [Data safety](#data-safety). |
 | Target audience | 16–17, and 18 and over | Yes. No children's age group, so the Families policy doesn't apply. |
 | Content rating | Everyone / PEGI 3 | Yes. Nothing in the app calls for a higher rating. |
 | Health apps | Activity and Fitness | Yes. Google's description covers recording exercise routines and workouts. |
